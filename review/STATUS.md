@@ -5,7 +5,7 @@
 - SimpLoaderVI .NET 10 Windows source, independent data identity, and an upstream-update guard.
 - Local .bat/.cmd/.exe loaders with saved arguments/working folders and validation.
 - RMPCS/RustyLlama-style controls and themes, appearance/tray preferences, collapsible navigation, and right-side activity.
-- Approved pink/blue plush puppy artwork with Miami-style SimpLoader VI lettering; cyan-to-pink vertical gradient. The 1254x1254 PNG and eight-size ICO are source assets.
+- Pink/blue sad puppy artwork revised with more realistic video-game-style fur and features, Bowlby One-style block lettering, and the cyan-to-pink vertical gradient. The transparent PNG and eight-size ICO are source assets. Lettering is generated artwork rather than typeset from an embedded font file.
 - 56 loader checks plus 141 shell checks passed. The source and final Windows x64 framework-dependent package build successfully.
 - Main pages and Keybinds XAML were rendered in isolation. Full interactive app/tray, real game behavior, multi-monitor DPI, and real Windows high-contrast switching remain unverified.
 

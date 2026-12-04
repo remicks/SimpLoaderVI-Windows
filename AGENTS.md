@@ -30,7 +30,7 @@
 - Never commit credentials, private keys, personal logs, environment files, model files, build output, or real saves. A private repository is not a secret store. Use official existing provider authentication; never ask for pasted tokens/passwords when a sign-in flow is available.
 - Prefer framework APIs and existing services over new dependencies. Preserve cancellation/error handling. Avoid speculative optimizations and implementation-mirroring tests.
 - Keep themes in `Themes/ThemeStyles.xaml` and the theme services. Validate light/dark contrast and keyboard focus. Do not hardcode a new isolated control palette or translate user names/log data.
-- The approved icon is the sad plush puppy with Miami-style **SimpLoader VI** lettering; the lettering gradient is cyan at the top and pink at the bottom. Preserve the approved artwork unless the user asks for a change. Rebuild ICO frames with `scripts/Build-Icon.ps1` after artwork changes.
+- The icon is a sad pink-and-blue puppy with more realistic fur and features in a stylized video-game rendering, with Bowlby One-style **SimpLoader VI** block lettering; the lettering gradient is cyan at the top and pink at the bottom. Preserve the artwork unless the user asks for a change. Rebuild ICO frames with `scripts/Build-Icon.ps1` after artwork changes.
 - `ProductInfo.UpdateRepository` remains unset until a distribution design is requested. Creating a private GitHub source repository does not make anonymous self-updates work and does not authorize enabling them.
 
 ## Validation and handoff
