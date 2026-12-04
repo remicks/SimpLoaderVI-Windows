@@ -21,6 +21,6 @@ Keep native process/IO tests confined to disposable fixtures. Do not run destruc
 
 Read `../AGENTS.md` and `../CONTRIBUTING.md`. Use separate branches/worktrees for simultaneous assistant work and preserve unrelated changes. The initial local checkpoint is commit `8dcc19e`.
 
-The user has authorized upload to a **private** GitHub repository named SimpLoaderVI-Windows. Repository creation/push and final remote verification are the remaining hosting steps at this handoff snapshot. No release/tag/public deployment or additional integration access has been authorized. The app's update source remains disabled regardless of private source hosting.
+Private source repository: [remicks/SimpLoaderVI-Windows](https://github.com/remicks/SimpLoaderVI-Windows). Repository identity and private visibility were verified before the source upload. No release/tag/public deployment or additional integration access has been authorized. The app's update source remains disabled regardless of private source hosting.
 
 `CHECKPOINT.md` is the historical pause snapshot; this file and the completed review supersede its pending-review/build instructions.
