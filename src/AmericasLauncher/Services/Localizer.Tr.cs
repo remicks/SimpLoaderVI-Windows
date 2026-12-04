@@ -703,5 +703,103 @@ The URL needs a web host name, such as github.com. ||| URL'de github.com gibi bi
 The URL needs the owner and the repository, for example https://github.com/owner/repository. ||| URL'de sahip ve depo olmalı, örneğin https://github.com/owner/repository.
 Background ||| Arka plan
 A picture behind the pages. It is dimmed so text stays readable. ||| Sayfaların arkasında bir resim. Metin okunaklı kalsın diye soluklaştırılır.
+# ---- ported from AmericasLauncher 2.2.4
+Check manually added exe ||| Elle eklenen exe'yi denetle
+Pick a darner.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown. ||| Kendi yerleştirdiğiniz bir darner.exe seçin. Sürümü SHA-256 ile bulunur; bulunamazsa bilinmiyor olarak gösterilir.
+Delete everything about darner ||| darner ile ilgili her şeyi sil
+Deletes darner.exe and Darner's home folder (settings, cache, NVIDIA files, mods and Darner saves). ||| darner.exe'yi ve Darner klasörünü (ayarlar, önbellek, NVIDIA dosyaları, modlar ve Darner kayıtları) siler.
+NVIDIA REFLEX ||| NVIDIA REFLEX
+Lowers input lag on NVIDIA cards. Boost also keeps the card's clocks up. ||| NVIDIA kartlarda giriş gecikmesini azaltır. Boost ayrıca kartın saat hızlarını yüksek tutar.
+On + Boost ||| Açık + Boost
+SERIES X INPUT (sets the DLSS mode) ||| SERIES X GİRİŞİ (DLSS modunu belirler)
+Off (no DLSS) ||| Kapalı (DLSS yok)
+SERIES X OUTPUT ||| SERIES X ÇIKIŞI
+SERIES S INPUT (sets the DLSS mode) ||| SERIES S GİRİŞİ (DLSS modunu belirler)
+Off (no DLSS): 1280x720 ||| Kapalı (DLSS yok): 1280x720
+DLAA: 1920x1080 (not supported on Series S) ||| DLAA: 1920x1080 (Series S'te desteklenmez)
+Quality: 1280x720 ||| Kalite: 1280x720
+Balanced: 1113x626 ||| Dengeli: 1113x626
+Performance: 960x540 ||| Performans: 960x540
+Ultra Performance: 640x360 ||| Ultra Performans: 640x360
+SERIES S OUTPUT ||| SERIES S ÇIKIŞI
+1920x1080 (the game's) ||| 1920x1080 (oyunun kendi değeri)
+2560x1440 (experimental) ||| 2560x1440 (deneysel)
+3840x2160 (experimental, 8 GB cards may run out of memory) ||| 3840x2160 (deneysel, 8 GB kartlarda bellek yetmeyebilir)
+Needs DLSS on, or FSR 4 as the frame generation type. ||| DLSS'in açık olması ya da kare üretme türü olarak FSR 4 gerekir.
+UPSCALE ||| ÖLÇEKLEME
+Input: ||| Giriş:
+Output: ||| Çıkış:
+Without DLSS the game draws at 1080p and shows 1440p. ||| DLSS olmadan oyun 1080p'de çizer ve 1440p gösterir.
+Without DLSS the game draws at the output size. ||| DLSS olmadan oyun çıkış boyutunda çizer.
+DLAA draws at the output size. ||| DLAA çıkış boyutunda çizer.
+DLSS draws the input size and upscales it to the output. ||| DLSS giriş boyutunda çizer ve çıkış boyutuna ölçekler.
+With DLSS on, the 1080p option gives the same sizes as 1440p. ||| DLSS açıkken 1080p seçeneği 1440p ile aynı boyutları verir.
+Without DLSS or FSR 4 the Series S draws at 720p (the game's own upscaler) and shows 1080p. The 1440p and 4K outputs need DLSS on. ||| DLSS veya FSR 4 olmadan Series S 720p'de çizer (oyunun kendi ölçekleyicisi) ve 1080p gösterir. 1440p ve 4K çıkışları DLSS gerektirir.
+DLSS draws this size and upscales it to 1080p. ||| DLSS bu boyutta çizer ve 1080p'ye ölçekler.
+At 4K the Series S draws at 720p and shows 4K. ||| 4K'da Series S 720p'de çizer ve 4K gösterir.
+At 1440p the Series S draws at 720p (Ultra Performance: 480p) and shows 1440p. ||| 1440p'de Series S 720p'de çizer (Ultra Performans: 480p) ve 1440p gösterir.
+Downloads: each button runs the Darner command (darner get-dlss, or darner get-fsr). Its output and any questions appear in the Darner log, where the input box answers them. ||| İndirmeler: her düğme Darner komutunu çalıştırır (darner get-dlss veya darner get-fsr). Çıktısı ve soruları Darner günlüğünde görünür; giriş kutusundan yanıtlanır.
+Get NVIDIA DLSS files ||| NVIDIA DLSS dosyalarını al
+Get AMD FSR files ||| AMD FSR dosyalarını al
+Open darner-settings.txt ||| darner-settings.txt'yi aç
+Auto Mod Installer ||| Otomatik Mod Yükleyici
+ViceX-Darner, for Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched. ||| ViceX-Darner, yalnızca Darner için. Yükle ve Güncelle, vicex.dll'yi ve vicex klasörünü Darner'ın mod klasörüne koyar; diğer modlara dokunulmaz.
+Open project page ||| Proje sayfasını aç
+Not installed for any runner. ||| Hiçbir runner için yüklü değil.
+Installed for Darner: ||| Darner için yüklü:
+Warning: mods are the responsibility of their authors. Check the project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check them for safety, and their releases publish no checksum to verify. ||| Uyarı: modların sorumluluğu yazarlarına aittir. Bir modu yüklemeden veya güncellemeden önce proje sayfasını kendiniz inceleyin ve ona güvendiğinizden emin olun. SimpLoaderVI modların güvenliğini denetlemez ve sürümleri doğrulanacak bir sağlama toplamı yayımlamaz.
+Clear all mods ||| Tüm modları temizle
+Deletes everything inside Darner's mods folder. The folder itself stays. ||| Darner'ın mod klasörünün içindeki her şeyi siler. Klasörün kendisi kalır.
+Deletes everything inside the Victory-based runners' mods folder. The folder itself stays. ||| Victory tabanlı runner'ların mod klasörünün içindeki her şeyi siler. Klasörün kendisi kalır.
+The mods folder is already empty. ||| Mod klasörü zaten boş.
+Some files could not be deleted: ||| Bazı dosyalar silinemedi:
+Install darner.exe first (Install last or Install old). ||| Önce darner.exe'yi yükleyin (Son sürümü yükle veya Eski sürümü yükle).
+Wait until darner has finished. ||| darner'ın bitmesini bekleyin.
+darner-settings.txt does not exist yet. Start Darner once: the game creates it. ||| darner-settings.txt henüz yok. Darner'ı bir kez başlatın: oyun dosyayı oluşturur.
+Could not open the file: ||| Dosya açılamadı:
+Choose the darner.exe you added yourself ||| Kendi eklediğiniz darner.exe'yi seçin
+The file must be darner.exe. ||| Dosya darner.exe olmalıdır.
+Checking darner.exe against all releases... ||| darner.exe tüm sürümlerle karşılaştırılıyor...
+Could not check the release page: ||| Sürüm sayfası denetlenemedi:
+darner.exe is set. Note: game_scarlett_master.exe was not found in that folder; darner must be in the game's folder. ||| darner.exe ayarlandı. Not: bu klasörde game_scarlett_master.exe bulunamadı; darner oyunun klasöründe olmalıdır.
+Stop the game before deleting darner. ||| darner'ı silmeden önce oyunu durdurun.
+There is nothing to delete yet. Install the runner first. ||| Henüz silinecek bir şey yok. Önce runner'ı yükleyin.
+Could not delete everything about darner: ||| darner ile ilgili her şey silinemedi:
+Working... ||| Çalışıyor...
+Update available: ||| Güncelleme var:
+Latest version: ||| Son sürüm:
+Could not read the ViceX-Darner release page: ||| ViceX-Darner sürüm sayfası okunamadı:
+Delete ViceX-Darner (vicex.dll and the vicex folder) from Darner's mods folder? Other mods are not touched. ||| ViceX-Darner (vicex.dll ve vicex klasörü) Darner'ın mod klasöründen silinsin mi? Diğer modlara dokunulmaz.
+Could not delete ViceX-Darner: ||| ViceX-Darner silinemedi:
+Downloading ViceX-Darner... ||| ViceX-Darner indiriliyor...
+Could not install ViceX-Darner: ||| ViceX-Darner yüklenemedi:
+FPS and stats position ||| FPS ve istatistik konumu
+Which corner the frame-rate line and the stats panel sit in. Pick one where they do not cover the game's own display, such as health (top left) or cash and ammo (top right). ||| FPS satırının ve istatistik panelinin hangi köşede duracağı. Oyunun kendi göstergelerini, örneğin canı (sol üst) ya da parayı ve cephaneyi (sağ üst) kapatmayan birini seçin.
+Top left ||| Sol üst
+Top right ||| Sağ üst
+Bottom left ||| Sol alt
+Bottom right ||| Sağ alt
+Stats panel transparency ||| İstatistik paneli saydamlığı
+How see-through the stats panel is. ||| İstatistik panelinin ne kadar saydam olduğu.
+HDR (turn on Windows HDR first) ||| HDR (önce Windows HDR'yi açın)
+On: The game renders HDR for your screen's brightness. Off: SDR, as before. ||| Açık: Oyun ekranınızın parlaklığına göre HDR işler. Kapalı: Önceki gibi SDR.
+Map key speed ||| Haritada tuş hızı
+How far the keys push the stick in the map and menus, so WASD moves the selection slower. 1 is full speed, as the game has it. On foot keys are not changed. ||| Tuşların haritada ve menülerde çubuğu ne kadar ittiği; böylece WASD seçimi daha yavaş hareket ettirir. 1, oyundaki gibi tam hızdır. Yürürkenki tuşlar değişmez.
+0.5 (default) ||| 0.5 (varsayılan)
+1 (full) ||| 1 (tam)
+Skip intro videos ||| Giriş videolarını atla
+On: Skips the logos and intro videos at the start. Videos during play still play. ||| Açık: Başlangıçtaki logoları ve giriş videolarını atlar. Oyun sırasındaki videolar yine oynar.
+Sharpen amount ||| Keskinleştirme miktarı
+Sharpens the picture DLSS makes, before the interface is drawn. Higher is sharper. Only with DLSS on. ||| DLSS'in ürettiği görüntüyü arayüz çizilmeden önce keskinleştirir. Yüksek değer daha keskindir. Yalnızca DLSS açıkken.
+Sharpener ||| Keskinleştirici
+NIS follows edges. CAS sharpens fine texture too. CAS only works on a picture of 8-bit colour; else NIS. ||| NIS kenarları izler. CAS ince dokuları da keskinleştirir. CAS yalnızca 8 bit renkli görüntüde çalışır; aksi halde NIS.
+Texture LOD bias ||| Doku LOD sapması
+A texture level-of-detail bias added to the samplers the game makes. OFF is the game's own. ||| Oyunun oluşturduğu örnekleyicilere eklenen doku ayrıntı düzeyi sapması. OFF oyunun kendi değeridir.
+Card reads game memory ||| Kart oyun belleğini okur
+On: The card reads parts of the game memory where they are, not a copy. Less PC memory. May be slower or not work with every card. Off: copies, as before. ||| Açık: Kart, oyun belleğinin bölümlerini kopyalarından değil bulundukları yerden okur. Daha az PC belleği. Daha yavaş olabilir veya her kartla çalışmayabilir. Kapalı: Önceki gibi kopyalar.
+Off (copies) ||| Kapalı (kopyalar)
+Part ||| Kısmi
+Part and buffers ||| Kısmi ve arabellekler
+version unknown ||| sürüm bilinmiyor
 """;
 }

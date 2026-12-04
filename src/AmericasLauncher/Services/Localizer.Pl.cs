@@ -713,5 +713,103 @@ The URL needs a web host name, such as github.com. ||| Adres URL musi zawierać 
 The URL needs the owner and the repository, for example https://github.com/owner/repository. ||| Adres URL musi zawierać właściciela i repozytorium, np. https://github.com/owner/repository.
 Background ||| Tło
 A picture behind the pages. It is dimmed so text stays readable. ||| Obraz za stronami. Jest przyciemniony, aby tekst pozostał czytelny.
+# ---- ported from AmericasLauncher 2.2.4
+Check manually added exe ||| Sprawdź ręcznie dodany exe
+Pick a darner.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown. ||| Wybierz darner.exe umieszczony samodzielnie. Jego wydanie jest wyszukiwane po SHA-256; w przeciwnym razie wersja jest nieznana.
+Delete everything about darner ||| Usuń wszystko, co dotyczy darnera
+Deletes darner.exe and Darner's home folder (settings, cache, NVIDIA files, mods and Darner saves). ||| Usuwa darner.exe i folder Darnera (ustawienia, pamięć podręczną, pliki NVIDIA, mody i zapisy Darnera).
+NVIDIA REFLEX ||| NVIDIA REFLEX
+Lowers input lag on NVIDIA cards. Boost also keeps the card's clocks up. ||| Zmniejsza opóźnienie sterowania na kartach NVIDIA. Boost dodatkowo utrzymuje wysokie taktowanie karty.
+On + Boost ||| Wł. + Boost
+SERIES X INPUT (sets the DLSS mode) ||| WEJŚCIE SERIES X (ustawia tryb DLSS)
+Off (no DLSS) ||| Wył. (bez DLSS)
+SERIES X OUTPUT ||| WYJŚCIE SERIES X
+SERIES S INPUT (sets the DLSS mode) ||| WEJŚCIE SERIES S (ustawia tryb DLSS)
+Off (no DLSS): 1280x720 ||| Wył. (bez DLSS): 1280x720
+DLAA: 1920x1080 (not supported on Series S) ||| DLAA: 1920x1080 (nieobsługiwane na Series S)
+Quality: 1280x720 ||| Jakość: 1280x720
+Balanced: 1113x626 ||| Zrównoważony: 1113x626
+Performance: 960x540 ||| Wydajność: 960x540
+Ultra Performance: 640x360 ||| Ultra wydajność: 640x360
+SERIES S OUTPUT ||| WYJŚCIE SERIES S
+1920x1080 (the game's) ||| 1920x1080 (z gry)
+2560x1440 (experimental) ||| 2560x1440 (eksperymentalne)
+3840x2160 (experimental, 8 GB cards may run out of memory) ||| 3840x2160 (eksperymentalne, kartom 8 GB może zabraknąć pamięci)
+Needs DLSS on, or FSR 4 as the frame generation type. ||| Wymaga włączonego DLSS albo FSR 4 jako typu generowania klatek.
+UPSCALE ||| SKALOWANIE
+Input: ||| Wejście:
+Output: ||| Wyjście:
+Without DLSS the game draws at 1080p and shows 1440p. ||| Bez DLSS gra rysuje w 1080p i wyświetla w 1440p.
+Without DLSS the game draws at the output size. ||| Bez DLSS gra rysuje w rozmiarze wyjściowym.
+DLAA draws at the output size. ||| DLAA rysuje w rozmiarze wyjściowym.
+DLSS draws the input size and upscales it to the output. ||| DLSS rysuje w rozmiarze wejściowym i skaluje go do wyjściowego.
+With DLSS on, the 1080p option gives the same sizes as 1440p. ||| Przy włączonym DLSS opcja 1080p daje te same rozmiary co 1440p.
+Without DLSS or FSR 4 the Series S draws at 720p (the game's own upscaler) and shows 1080p. The 1440p and 4K outputs need DLSS on. ||| Bez DLSS lub FSR 4 Series S rysuje w 720p (własne skalowanie gry) i wyświetla w 1080p. Wyjścia 1440p i 4K wymagają włączonego DLSS.
+DLSS draws this size and upscales it to 1080p. ||| DLSS rysuje w tym rozmiarze i skaluje do 1080p.
+At 4K the Series S draws at 720p and shows 4K. ||| W 4K Series S rysuje w 720p i wyświetla w 4K.
+At 1440p the Series S draws at 720p (Ultra Performance: 480p) and shows 1440p. ||| W 1440p Series S rysuje w 720p (Ultra wydajność: 480p) i wyświetla w 1440p.
+Downloads: each button runs the Darner command (darner get-dlss, or darner get-fsr). Its output and any questions appear in the Darner log, where the input box answers them. ||| Pobieranie: każdy przycisk uruchamia polecenie Darnera (darner get-dlss lub darner get-fsr). Jego wynik i pytania pojawiają się w dzienniku Darnera, gdzie odpowiada się w polu wprowadzania.
+Get NVIDIA DLSS files ||| Pobierz pliki NVIDIA DLSS
+Get AMD FSR files ||| Pobierz pliki AMD FSR
+Open darner-settings.txt ||| Otwórz darner-settings.txt
+Auto Mod Installer ||| Automatyczny instalator modów
+ViceX-Darner, for Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched. ||| ViceX-Darner, tylko dla Darnera. Instaluj i Aktualizuj umieszczają vicex.dll i folder vicex w folderze modów Darnera; inne mody pozostają nietknięte.
+Open project page ||| Otwórz stronę projektu
+Not installed for any runner. ||| Nie zainstalowano dla żadnego runnera.
+Installed for Darner: ||| Zainstalowano dla Darnera:
+Warning: mods are the responsibility of their authors. Check the project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check them for safety, and their releases publish no checksum to verify. ||| Uwaga: za mody odpowiadają ich autorzy. Sprawdź samodzielnie stronę projektu i upewnij się, że ufasz modowi, zanim go zainstalujesz lub zaktualizujesz. SimpLoaderVI nie sprawdza ich bezpieczeństwa, a ich wydania nie publikują sum kontrolnych.
+Clear all mods ||| Wyczyść wszystkie mody
+Deletes everything inside Darner's mods folder. The folder itself stays. ||| Usuwa całą zawartość folderu modów Darnera. Sam folder zostaje.
+Deletes everything inside the Victory-based runners' mods folder. The folder itself stays. ||| Usuwa całą zawartość folderu modów runnerów opartych na Victory. Sam folder zostaje.
+The mods folder is already empty. ||| Folder modów jest już pusty.
+Some files could not be deleted: ||| Nie udało się usunąć niektórych plików:
+Install darner.exe first (Install last or Install old). ||| Najpierw zainstaluj darner.exe (Zainstaluj najnowszą lub Zainstaluj starszą).
+Wait until darner has finished. ||| Poczekaj, aż darner skończy.
+darner-settings.txt does not exist yet. Start Darner once: the game creates it. ||| darner-settings.txt jeszcze nie istnieje. Uruchom Darnera raz: gra go utworzy.
+Could not open the file: ||| Nie udało się otworzyć pliku:
+Choose the darner.exe you added yourself ||| Wybierz darner.exe dodany samodzielnie
+The file must be darner.exe. ||| Plik musi nazywać się darner.exe.
+Checking darner.exe against all releases... ||| Sprawdzanie darner.exe względem wszystkich wydań...
+Could not check the release page: ||| Nie udało się sprawdzić strony wydań:
+darner.exe is set. Note: game_scarlett_master.exe was not found in that folder; darner must be in the game's folder. ||| darner.exe ustawiony. Uwaga: w tym folderze nie znaleziono game_scarlett_master.exe; darner musi być w folderze gry.
+Stop the game before deleting darner. ||| Zatrzymaj grę przed usunięciem darnera.
+There is nothing to delete yet. Install the runner first. ||| Nie ma jeszcze czego usuwać. Najpierw zainstaluj runnera.
+Could not delete everything about darner: ||| Nie udało się usunąć wszystkiego, co dotyczy darnera:
+Working... ||| Pracuję...
+Update available: ||| Dostępna aktualizacja:
+Latest version: ||| Najnowsza wersja:
+Could not read the ViceX-Darner release page: ||| Nie udało się odczytać strony wydań ViceX-Darner:
+Delete ViceX-Darner (vicex.dll and the vicex folder) from Darner's mods folder? Other mods are not touched. ||| Usunąć ViceX-Darner (vicex.dll i folder vicex) z folderu modów Darnera? Inne mody pozostają nietknięte.
+Could not delete ViceX-Darner: ||| Nie udało się usunąć ViceX-Darner:
+Downloading ViceX-Darner... ||| Pobieranie ViceX-Darner...
+Could not install ViceX-Darner: ||| Nie udało się zainstalować ViceX-Darner:
+FPS and stats position ||| Położenie FPS i statystyk
+Which corner the frame-rate line and the stats panel sit in. Pick one where they do not cover the game's own display, such as health (top left) or cash and ammo (top right). ||| W którym rogu są linia FPS i panel statystyk. Wybierz taki, w którym nie zasłaniają informacji gry, np. zdrowia (lewy górny) albo pieniędzy i amunicji (prawy górny).
+Top left ||| Lewy górny
+Top right ||| Prawy górny
+Bottom left ||| Lewy dolny
+Bottom right ||| Prawy dolny
+Stats panel transparency ||| Przezroczystość panelu statystyk
+How see-through the stats panel is. ||| Jak bardzo przezroczysty jest panel statystyk.
+HDR (turn on Windows HDR first) ||| HDR (najpierw włącz HDR w Windows)
+On: The game renders HDR for your screen's brightness. Off: SDR, as before. ||| Wł.: gra renderuje w HDR dla jasności ekranu. Wył.: SDR, jak wcześniej.
+Map key speed ||| Szybkość klawiszy na mapie
+How far the keys push the stick in the map and menus, so WASD moves the selection slower. 1 is full speed, as the game has it. On foot keys are not changed. ||| Jak mocno klawisze wychylają gałkę na mapie i w menu, by WASD przesuwało wybór wolniej. 1 to pełna prędkość, jak w grze. Klawisze poruszania pieszo się nie zmieniają.
+0.5 (default) ||| 0.5 (domyślnie)
+1 (full) ||| 1 (pełna)
+Skip intro videos ||| Pomiń filmy wprowadzające
+On: Skips the logos and intro videos at the start. Videos during play still play. ||| Wł.: pomija loga i filmy wprowadzające na starcie. Filmy w trakcie gry nadal są odtwarzane.
+Sharpen amount ||| Siła wyostrzania
+Sharpens the picture DLSS makes, before the interface is drawn. Higher is sharper. Only with DLSS on. ||| Wyostrza obraz z DLSS przed narysowaniem interfejsu. Wyżej oznacza ostrzej. Tylko z włączonym DLSS.
+Sharpener ||| Filtr wyostrzania
+NIS follows edges. CAS sharpens fine texture too. CAS only works on a picture of 8-bit colour; else NIS. ||| NIS podąża za krawędziami. CAS wyostrza też drobne tekstury. CAS działa tylko na obrazie z 8-bitowym kolorem; w innym razie NIS.
+Texture LOD bias ||| Przesunięcie LOD tekstur
+A texture level-of-detail bias added to the samplers the game makes. OFF is the game's own. ||| Przesunięcie poziomu szczegółów tekstur dodawane do samplerów tworzonych przez grę. OFF to ustawienie gry.
+Card reads game memory ||| Karta czyta pamięć gry
+On: The card reads parts of the game memory where they are, not a copy. Less PC memory. May be slower or not work with every card. Off: copies, as before. ||| Wł.: karta czyta fragmenty pamięci gry tam, gdzie są, a nie kopię. Mniej pamięci PC. Może być wolniej lub nie działać z każdą kartą. Wył.: kopie, jak wcześniej.
+Off (copies) ||| Wył. (kopie)
+Part ||| Częściowo
+Part and buffers ||| Częściowo i bufory
+version unknown ||| wersja nieznana
 """;
 }

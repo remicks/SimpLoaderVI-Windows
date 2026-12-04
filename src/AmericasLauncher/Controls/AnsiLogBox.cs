@@ -17,6 +17,9 @@ public sealed class AnsiLogBox : RichTextBox
 
     public AnsiLogBox()
     {
+        // RichTextBox keeps unlimited undo history by default: every appended batch and every trim stayed in memory, so
+        // the MaxChars/MaxLines bounds released nothing and a long session grew to gigabytes. A read-only log needs no undo.
+        IsUndoEnabled = false;
         Document.PagePadding = new Thickness(0);
         Document.Blocks.Clear();
     }

@@ -73,10 +73,7 @@ public sealed class LaunchService
         // block inside victory.exe. A file never blocks the game, and the game also survives the launcher closing.
         ct.ThrowIfCancellationRequested();
         var args = FormatArgs(LaunchOptionsService.ComposeArgs(p.LaunchArgs, options), gameFolder, gameExe);
-        var envConsole = (p.UsesConsoleEnv && consoleMode != "off")
-            ? (consoleMode == "s" ? "lockhart" : "anaconda")
-            : null;
-        if (p.SupportsConsole && !p.UsesConsoleEnv && consoleMode != "off")
+        if (p.SupportsConsole && consoleMode != "off")
             args += consoleMode == "s" ? " --console series-s" : " --console series-x";
         if (p.SupportsConsole)
             log($"Console: {(consoleMode == "off" ? "OFF" : consoleMode == "s" ? "Xbox Series S" : "Xbox Series X")}");
@@ -98,7 +95,6 @@ public sealed class LaunchService
         psi.Environment["AL_EXE"] = exe;
         psi.Environment["AL_ARGS"] = args;
         psi.Environment["AL_LOG"] = GameLogPath;
-        if (envConsole != null) psi.Environment["XCL_DEVICE_TYPE"] = envConsole;
 
         var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
         var tailDone = new CancellationTokenSource();

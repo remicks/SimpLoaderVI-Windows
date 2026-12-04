@@ -84,7 +84,9 @@ public partial class MainWindow : Window
         if (!string.IsNullOrWhiteSpace(_config.CustomCacheDir) && SafeStorage.ProblemWithCustomFolder(_config.CustomCacheDir) is { } cacheProblem)
             Log("[!] Custom cache folder " + _config.CustomCacheDir + ": " + cacheProblem + " Choose a dedicated folder in Settings > Storage.");
 
-        RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == _config.SelectedRunnerId) ?? _launchProfiles.FirstOrDefault();
+        // A runner that no longer exists (XCL and CGBJ were removed: their repositories are gone) falls back to the default one.
+        RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == _config.SelectedRunnerId)
+            ?? _launchProfiles.FirstOrDefault(p => p.Id == new AppConfig().SelectedRunnerId) ?? _launchProfiles.FirstOrDefault();
         GameFolderBox.Text = _config.GameFolder;
         GameExeBox.Text = _config.GameExe;
         AutoUpdateToggle.IsChecked = _config.AutoUpdate;
@@ -203,7 +205,6 @@ public partial class MainWindow : Window
     }
 
     /// <summary>"amd", "nvidia", or "off": the graphics card whose recommended settings are used for the selected runner.</summary>
-    private static bool IsXcl(RunnerProfile p) => string.Equals(p.Id, "xcl", StringComparison.OrdinalIgnoreCase);
 
     private string SelectedGpu => Selected == null ? "amd" :
         _config.RunnerGpu.TryGetValue(Selected.Id, out var g) && (g == "amd" || g == "nvidia" || g == "off") ? g
@@ -217,8 +218,8 @@ public partial class MainWindow : Window
     private void UpdateGpuState()
     {
         if (GpuBox == null) return;
-        // XCL and Leila have no AMD / Nvidia setting of their own: the box shows N/A and cannot be changed.
-        var noGpu = Selected != null && (IsLeila(Selected) || IsXcl(Selected));
+        // Leila has no AMD / Nvidia setting of its own: the box shows N/A and cannot be changed.
+        var noGpu = Selected != null && IsLeila(Selected);
         _syncingRunnerBoxes = true;
         GpuBox.IsEnabled = Selected != null && !noGpu;
         SelectByTag(GpuBox, noGpu ? "na" : SelectedGpu);
@@ -872,13 +873,6 @@ public partial class MainWindow : Window
     {
         if (!NvidiaInstalled || _nvidiaRunning || _nvidiaBusy) return;
         if (RefuseWhileFileWorkActive("Starting Darner")) return;
-        var exe = NvidiaExe;
-        var cts = new CancellationTokenSource();
-        _nvidiaCts = cts;
-        _nvidiaRunning = true;
-        ShowActivity(1);
-        UpdateNvidiaState();
-        NvidiaLog($"> {exe}");
         // "Preload shaders" is for this start only.
         var preload = NvPreloadCheck.IsChecked == true;
         if (preload)
@@ -886,13 +880,30 @@ public partial class MainWindow : Window
             NvPreloadCheck.IsChecked = false;
             NvidiaLog("Preloading shaders first (VICTORY_PRELOAD=1): this can take a while.");
         }
+        await RunDarnerAsync(null, preload ? new Dictionary<string, string?> { ["VICTORY_PRELOAD"] = "1" } : null);
+    }
+
+    /// <summary>
+    /// Runs darner.exe in its folder, with its output in the Darner log and the input box connected. <paramref name="command"/>
+    /// is one of Darner's own fixed commands (get-dlss, get-fsr) or null to play.
+    /// </summary>
+    private async Task RunDarnerAsync(string? command, IReadOnlyDictionary<string, string?>? environment)
+    {
+        if (!NvidiaInstalled || _nvidiaRunning || _nvidiaBusy) return;
+        var exe = NvidiaExe;
+        var cts = new CancellationTokenSource();
+        _nvidiaCts = cts;
+        _nvidiaRunning = true;
+        ShowActivity(1);
+        UpdateNvidiaState();
+        NvidiaLog(command == null ? $"> {exe}" : $"> {exe} {command}");
         try
         {
             var code = await ProcessRunner.RunInteractiveAsync(
-                exe, "", Path.GetDirectoryName(exe), NvidiaLog,
+                exe, command ?? "", Path.GetDirectoryName(exe), NvidiaLog,
                 send => { _nvidiaSend = send; },
                 cts.Token,
-                preload ? new Dictionary<string, string?> { ["VICTORY_PRELOAD"] = "1" } : null);
+                environment);
             NvidiaLog($"darner.exe exited with code {code}.");
         }
         catch (OperationCanceledException)
@@ -943,8 +954,42 @@ public partial class MainWindow : Window
     private bool _nvLoading;
     private bool _nvDirty;
 
-    /// <summary>darner-settings.txt in Darner's home folder, the file the game's F1 menu saves to.</summary>
-    private static string NvSettingsPath() => Path.Combine(DarnerHome(), "darner-settings.txt");
+    /// <summary>
+    /// The file the game's F1 menu saves to, found the way darner.exe finds it: DARNER_MENU_FILE (a full path), else
+    /// darner-settings.txt in Darner's home folder.
+    /// </summary>
+    private static string NvSettingsPath() =>
+        Environment.GetEnvironmentVariable("DARNER_MENU_FILE") is { Length: > 0 } file && Path.IsPathFullyQualified(file)
+            ? file
+            : Path.Combine(DarnerHome(), "darner-settings.txt");
+
+    private string _nvFileStamp = "";
+    private System.Windows.Threading.DispatcherTimer? _nvWatchTimer;
+
+    /// <summary>Changes when the settings file is created or saved by the game (or by anything else).</summary>
+    private static string NvSettingsStamp()
+    {
+        try
+        {
+            var path = NvSettingsPath();
+            return File.Exists(path) ? path + "|" + File.GetLastWriteTimeUtc(path).Ticks : "";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return ""; }
+    }
+
+    /// <summary>While the Darner page is open, reloads the settings whenever the file appears or changes (unless edited here).</summary>
+    private void NvWatchSettingsFile()
+    {
+        if (_nvWatchTimer != null) return;
+        _nvWatchTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        _nvWatchTimer.Tick += (_, _) =>
+        {
+            if (NvidiaNavButton.IsChecked != true || _nvLoading || _nvDirty) return;
+            if (NvSettingsStamp() != _nvFileStamp) LoadNvidiaSettings();
+        };
+        _nvWatchTimer.Start();
+        Closed += (_, _) => _nvWatchTimer?.Stop();
+    }
 
     /// <summary>KEY=value lines of the file (the last one of a key wins); a missing file is empty.</summary>
     private static Dictionary<string, string> NvReadSettings()
@@ -987,6 +1032,8 @@ public partial class MainWindow : Window
     private void LoadNvidiaSettings()
     {
         if (NvDlssBox == null) return;
+        NvWatchSettingsFile();
+        _nvFileStamp = NvSettingsStamp();
         // The file is created by the game's first run: without it the settings stay locked.
         var exists = File.Exists(NvSettingsPath());
         NvSettingsBody.IsEnabled = exists;
@@ -1001,13 +1048,16 @@ public partial class MainWindow : Window
         {
             var dlss = Get("DARNER_MENU_DLSS", "quality");
             NvSelectTag(NvDlssBox, dlss, "quality");
+            NvSelectTag(NvXInputBox, dlss, "quality");   // Series X input is the DLSS mode
+            NvSelectTag(NvSResBox, dlss, "quality");     // Series S input is the DLSS mode too
             var fg = Get("DARNER_MENU_FRAMEGEN", "0");
             NvSelectTag(NvFramegenBox, fg == "1" ? "2" : fg, "0");   // "1" is from an older file: 2x
             NvSelectTag(NvFgTypeBox, Get("DARNER_MENU_FG_TYPE", "auto"), "auto");
             NvSelectTag(NvFpsBox, Get("DARNER_MENU_FPS", "1000"), "1000");
+            NvSelectTag(NvReflexBox, Get("DARNER_REFLEX", ""), "");
             NvSelectTag(NvConsoleBox, Get("DARNER_MENU_CONSOLE", "series-x"), "series-x");
             NvSelectTag(NvXResBox, Get("DARNER_MENU_RES", "1440"), "1440");
-            NvSelectTag(NvSResBox, Get("DARNER_MENU_S_RES", NvSizeForMode(dlss)), "720");
+            NvSelectTag(NvSOutBox, Get("DARNER_MENU_S_OUT", ""), "");
             NvSelectTag(NvModelBox, Get("DARNER_DLSS_PRESET", ""), "");
             NvSelectTag(NvTexQualityBox, Get("DARNER_TEXTURE_QUALITY", "full"), "full");
             NvMfgCheck.IsChecked = Get("DARNER_MFG_UNLOCKER", "") == "1";
@@ -1018,6 +1068,7 @@ public partial class MainWindow : Window
             NvMnkCheck.IsChecked = Get("DARNER_MNK", "") == "1";
             LoadNvOther(d);
             NvUpdatePictureRows();
+            UpdateUpscaleInfo();
         }
         finally { _nvLoading = false; }
         NvSettingsStatus.Text = "Loaded from " + NvSettingsPath();
@@ -1164,43 +1215,42 @@ public partial class MainWindow : Window
     {
         var s = NvSelectedTag(NvConsoleBox) == "series-s";
         NvSResRow.Visibility = s ? Visibility.Visible : Visibility.Collapsed;
+        NvSOutRow.Visibility = s ? Visibility.Visible : Visibility.Collapsed;
+        NvXInputRow.Visibility = s ? Visibility.Collapsed : Visibility.Visible;
         NvXResRow.Visibility = s ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void NvSetting_Changed(object sender, RoutedEventArgs e)
     {
+        UpdateUpscaleInfo();
         if (!_nvLoading && IsLoaded) _nvDirty = true;
     }
 
-    /// <summary>On Series S the picture size and the DLSS mode are one setting: DLSS sets the size, the size sets DLSS.</summary>
-    private void NvDlss_Changed(object sender, RoutedEventArgs e)
-    {
-        if (_nvLoading || !IsLoaded) return;   // (also skips the events of InitializeComponent)
-        _nvDirty = true;
-        if (NvSelectedTag(NvConsoleBox) != "series-s") return;
-        _nvLoading = true;
-        try { NvSelectTag(NvSResBox, NvSizeForMode(NvSelectedTag(NvDlssBox)), "720"); }
-        finally { _nvLoading = false; }
-    }
+    /// <summary>The DLSS mode, the Series X input and the Series S input are one setting: each one sets the others.</summary>
+    private void NvDlss_Changed(object sender, RoutedEventArgs e) => NvSetDlssMode(NvDlssBox);
 
-    private void NvSRes_Changed(object sender, RoutedEventArgs e)
+    private void NvXInput_Changed(object sender, RoutedEventArgs e) => NvSetDlssMode(NvXInputBox);
+
+    private void NvSRes_Changed(object sender, RoutedEventArgs e) => NvSetDlssMode(NvSResBox);
+
+    private void NvSetDlssMode(System.Windows.Controls.ComboBox source)
     {
-        if (_nvLoading || !IsLoaded) return;   // (also skips the events of InitializeComponent)
+        if (_nvLoading || !IsLoaded) { UpdateUpscaleInfo(); return; }   // (also skips the events of InitializeComponent)
         _nvDirty = true;
-        if (NvSelectedTag(NvConsoleBox) != "series-s") return;
-        var size = NvSelectedTag(NvSResBox);
-        var dlssOff = NvSelectedTag(NvDlssBox) == "off";
-        // DLSS off is the game's own 720; 720 picked then leaves it off.
-        if (dlssOff && size == "720") return;
-        var mode = NvSeriesSModes.FirstOrDefault(m => m.Size == size).Mode;
-        if (mode == null) return;
+        var mode = NvSelectedTag(source);
         _nvLoading = true;
-        try { NvSelectTag(NvDlssBox, mode, "quality"); }
+        try
+        {
+            foreach (var box in new[] { NvDlssBox, NvXInputBox, NvSResBox })
+                if (box != source) NvSelectTag(box, mode, "quality");
+        }
         finally { _nvLoading = false; }
+        UpdateUpscaleInfo();
     }
 
     private void NvConsole_Changed(object sender, RoutedEventArgs e)
     {
+        UpdateUpscaleInfo();
         if (_nvLoading || !IsLoaded) return;   // (also skips the events of InitializeComponent)
         _nvDirty = true;
         NvUpdatePictureRows();
@@ -1224,6 +1274,7 @@ public partial class MainWindow : Window
                 ("DARNER_MENU_FG_TYPE", NvSelectedTag(NvFgTypeBox), "auto"),
                 ("DARNER_MFG_UNLOCKER", NvMfgCheck.IsChecked == true ? "1" : "", ""),
                 ("DARNER_MENU_FPS", NvSelectedTag(NvFpsBox), "1000"),
+                ("DARNER_REFLEX", NvSelectedTag(NvReflexBox), ""),
                 ("DARNER_FPS_LINE", NvFpsLineCheck.IsChecked == true ? "1" : "0", "1"),
                 ("DARNER_PANEL", NvPanelCheck.IsChecked == true ? "1" : "0", "0"),
                 ("DARNER_FULLSCREEN", NvFullscreenCheck.IsChecked == true ? "1" : "", ""),
@@ -1234,7 +1285,11 @@ public partial class MainWindow : Window
                 ("DARNER_TEXTURE_QUALITY", NvSelectedTag(NvTexQualityBox), "full")
             };
             if (series == "series-s")
-                wanted.Add(("DARNER_MENU_S_RES", NvSelectedTag(NvSResBox), NvSizeForMode(dlss)));
+            {
+                // The Series S scene size follows the DLSS mode; the output size is a setting of its own.
+                wanted.Add(("DARNER_MENU_S_RES", NvSizeForMode(dlss), NvSizeForMode(dlss)));
+                wanted.Add(("DARNER_MENU_S_OUT", NvSelectedTag(NvSOutBox), ""));
+            }
             else
                 wanted.Add(("DARNER_MENU_RES", NvSelectedTag(NvXResBox), "1440"));
 
