@@ -2,7 +2,7 @@
   #error Inno Setup 6.7 or later is required
 #endif
 #ifndef AppVersion
-  #define AppVersion "2.2.2"
+  #define AppVersion "2.2.3"
 #endif
 #ifndef PayloadDir
   #error PayloadDir must point to the verified self-contained publish directory

@@ -4,7 +4,11 @@ This project is derived from isaac-btw/AmericasLauncher. The upstream root LICEN
 
 ThemeStyles.xaml and ThemeCatalog.cs were adapted from the user's RustyLlama working copy, which shares the RMPCS control/theme system and carries a GNU GPL v3 root LICENSE. No fonts or company logos from those applications were copied. Windows fonts are referenced by family name with a Segoe UI fallback.
 
-The pink-and-blue puppy icon was generated for this project at the user's direction and revised to use more realistic video-game-style features and Bowlby One-style lettering. The icon lettering is generated raster artwork; the application separately bundles the actual Bowlby One font for its UI. The full-resolution PNG is in src/AmericasLauncher/assets/simp-loader-vi.png. scripts/Build-Icon.ps1 packages the image into Windows ICO frames for 16, 20, 24, 32, 48, 64, 128, and 256 pixels.
+The pink-and-blue puppy icon was generated for this project at the user's direction and revised to use more realistic video-game-style features and Bowlby One-style lettering. The icon lettering is generated raster artwork; the application separately bundles the actual Bowlby One font for its UI. The full-resolution PNG is in src/AmericasLauncher/assets/simp-loader-vi.png. scripts/Build-Icon.ps1 packages the image into Windows ICO frames for 16, 20, 24, 32, 48, 64, 128, and 256 pixels. That ICO is the window, taskbar, executable and installer icon.
+
+Inside the app, the title bar and sidebar show src/AmericasLauncher/assets/simp-loader-vi-puppy.png, a 512x512 copy of the same puppy without lettering, cut from a 1254x1254 master made for this project at the user's direction.
+
+The notification-area (tray) icon is a plain "VI" drawn from the real Bowlby One glyph outlines (SIL OFL 1.1, see Bundled fonts) with a cyan #4FF0F5 to pink #FF4FAE gradient and a #120822 outline. scripts/Build-Tray-Icon.ps1 renders it from the bundled font into src/AmericasLauncher/assets/simp-loader-vi-tray.png (1024 px) and simp-loader-vi-tray.ico (the same eight sizes).
 
 The upstream root LICENSE and GPL-2.0-only source headers differ. Preserve these notices and verify upstream provenance before preparing redistribution notices; this work does not resolve that inconsistency.
 

@@ -330,7 +330,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0"><Button Content="" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Style="{StaticResource CaptionButtonStyle}" Click="ToggleSidebar_Click" ToolTip="Toggle navigation (Ctrl+B)" AutomationProperties.Name="Toggle navigation" WindowChrome.IsHitTestVisibleInChrome="True" Margin="0,0,8,0" />
-                    <Image Source="/assets/simp-loader-vi.png" Width="18" Height="18" Stretch="Uniform" Margin="0,0,10,0" />
+                    <Image Source="/assets/simp-loader-vi-puppy.png" Width="18" Height="18" Stretch="Uniform" Margin="0,0,10,0" />
                     <TextBlock x:Name="TitleBarText" Text="SimpLoaderVI" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
                     <TextBlock x:Name="TitleUpdateText" Text="- New Update available" Visibility="Collapsed" Margin="8,0,0,0" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
                 </StackPanel>
@@ -375,7 +375,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Top-Left Transparent Logo -->
-                    <StackPanel Grid.Row="0" HorizontalAlignment="Center"><Image Source="/assets/simp-loader-vi.png" Width="54" Height="54" Stretch="Uniform" Margin="0,0,0,8" /><Viewbox StretchDirection="DownOnly" MaxWidth="200" HorizontalAlignment="Center"><TextBlock TextWrapping="NoWrap" x:Name="SidebarBrandText" Text="SimpLoaderVI" FontFamily="{DynamicResource HeadingFontFamily}" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" FontStyle="{DynamicResource BrandFontStyle}" Foreground="{DynamicResource BrandBrush}" HorizontalAlignment="Center" /></Viewbox><TextBlock x:Name="SidebarSubtitle" Text="Local loaders and runners" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,4,0,0" HorizontalAlignment="Center" /></StackPanel>
+                    <StackPanel Grid.Row="0" HorizontalAlignment="Center"><Image Source="/assets/simp-loader-vi-puppy.png" Width="54" Height="54" Stretch="Uniform" Margin="0,0,0,8" /><Viewbox StretchDirection="DownOnly" MaxWidth="200" HorizontalAlignment="Center"><TextBlock TextWrapping="NoWrap" x:Name="SidebarBrandText" Text="SimpLoaderVI" FontFamily="{DynamicResource HeadingFontFamily}" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" FontStyle="{DynamicResource BrandFontStyle}" Foreground="{DynamicResource BrandBrush}" HorizontalAlignment="Center" /></Viewbox><TextBlock x:Name="SidebarSubtitle" Text="Local loaders and runners" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,4,0,0" HorizontalAlignment="Center" /></StackPanel>
 
                     <Border Grid.Row="1" Height="1" Background="{DynamicResource SubtleBorderBrush}" VerticalAlignment="Center" />
 

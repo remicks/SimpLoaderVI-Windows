@@ -55,22 +55,27 @@ internal static class Program
             Check(!LauncherUpdateService.CanSelfUpdate, "Unconfigured fork must not self-update from upstream.");
             var update = new LauncherUpdateService().CheckForUpdateAsync().GetAwaiter().GetResult();
             Check(!update.HasRelease && update.DownloadUrl == null, "Unconfigured update check must not offer a download.");
-            using var iconStream = typeof(ProductInfo).Assembly.GetManifestResourceStream("SimpLoaderVI.Icon")!;
-            Check(iconStream != null, "Missing embedded tray icon.");
-            using var reader = new BinaryReader(iconStream!);
-            Check(reader.ReadUInt16() == 0 && reader.ReadUInt16() == 1, "Invalid Windows icon header.");
-            var count = reader.ReadUInt16();
-            Check(count == 8, "Expected eight icon resolutions.");
-            var sizes = new List<int>();
-            for (var i = 0; i < count; i++)
+            foreach (var resource in new[] { "SimpLoaderVI.Icon", "SimpLoaderVI.TrayIcon" })
             {
-                var size = reader.ReadByte(); sizes.Add(size == 0 ? 256 : size);
-                reader.ReadBytes(15);
+                using var iconStream = typeof(ProductInfo).Assembly.GetManifestResourceStream(resource);
+                Check(iconStream != null, "Missing embedded icon: " + resource);
+                if (iconStream == null) continue;
+                using var reader = new BinaryReader(iconStream, System.Text.Encoding.UTF8, leaveOpen: true);
+                Check(reader.ReadUInt16() == 0 && reader.ReadUInt16() == 1, "Invalid Windows icon header: " + resource);
+                var count = reader.ReadUInt16();
+                Check(count == 8, "Expected eight icon resolutions: " + resource);
+                var sizes = new List<int>();
+                for (var i = 0; i < count; i++)
+                {
+                    var size = reader.ReadByte(); sizes.Add(size == 0 ? 256 : size);
+                    reader.ReadBytes(15);
+                }
+                foreach (var wanted in new[] { 16, 20, 24, 32, 48, 64, 128, 256 })
+                    Check(sizes.Contains(wanted), $"Missing {wanted}px frame: {resource}");
+                iconStream.Position = 0;
+                using var icon = new System.Drawing.Icon(iconStream, 32, 32);
+                Check(icon.Width == 32 && icon.Height == 32, "Native Windows cannot load the 32px frame: " + resource);
             }
-            Check(sizes.Contains(16) && sizes.Contains(32) && sizes.Contains(256), "Missing taskbar/tray/icon resolution.");
-            iconStream!.Position = 0;
-            using var icon = new System.Drawing.Icon(iconStream, 32, 32);
-            Check(icon.Width == 32 && icon.Height == 32, "Native Windows tray icon cannot load its 32px frame.");
             var preferences = new AppConfig { ThemeMode = "Light", AccentName = "Pink & Blue", SidebarCollapsed = true, CloseToTray = true };
             var restored = JsonSerializer.Deserialize<AppConfig>(JsonSerializer.Serialize(preferences))!;
             Check(restored.SidebarCollapsed && restored.CloseToTray && restored.ThemeMode == "Light", "Appearance/tray preferences did not round trip.");
