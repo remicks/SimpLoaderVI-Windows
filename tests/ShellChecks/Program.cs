@@ -75,6 +75,31 @@ internal static class Program
             var restored = JsonSerializer.Deserialize<AppConfig>(JsonSerializer.Serialize(preferences))!;
             Check(restored.SidebarCollapsed && restored.CloseToTray && restored.ThemeMode == "Light", "Appearance/tray preferences did not round trip.");
             Check(!new AppConfig().CloseToTray && !new AppConfig().MinimizeToTray, "Tray-only closing/minimizing must be opt-in.");
+            Check(new AppConfig().AccentName == ThemeCatalog.DefaultPreset && ThemeCatalog.Presets[0].Name == ThemeCatalog.DefaultPreset, "Vice Nights must be the default look.");
+            foreach (var mode in new[] { "Dark", "Light" })
+            {
+                ThemeService.Apply(new AppConfig { ThemeMode = mode });
+                Check(app.Resources["StripeBrush"] is LinearGradientBrush && app.Resources["BrandBrush"] is LinearGradientBrush, "Vice Nights decor brushes missing: " + mode);
+                var brand = (LinearGradientBrush)app.Resources["BrandBrush"];
+                string StopHex(int i) { var c = brand.GradientStops[i].Color; return $"#{c.R:X2}{c.G:X2}{c.B:X2}"; }
+                Check(ThemeCatalog.Contrast(StopHex(0), ColorOf("SurfaceBrush")) >= 4.5 && ThemeCatalog.Contrast(StopHex(1), ColorOf("SurfaceBrush")) >= 4.5, "Brand lettering unreadable: " + mode);
+            }
+            Check(new AppConfig().HeadingFont == ThemeCatalog.DefaultHeadingFont && ThemeCatalog.DefaultHeadingFont == "Bowlby One", "Bowlby One headings must be on by default.");
+            foreach (var name in ThemeCatalog.HeadingFonts.Where(n => n != ThemeCatalog.SameAsInterfaceFont))
+            {
+                Check(ThemeService.BundledFontFamilies().Contains(name), "Bundled heading font did not load: " + name);
+                ThemeService.Apply(new AppConfig { HeadingFont = name });
+                var family = (FontFamily)app.Resources["HeadingFontFamily"];
+                Check(family.Source.Contains("#" + name) && family.Source.Contains("Segoe UI"), "Heading font must use the bundled font with a fallback: " + name);
+                var face = family.GetTypefaces().FirstOrDefault(t => t.TryGetGlyphTypeface(out var g) && g.FamilyNames.Values.Contains(name));
+                Check(face != null, "Bundled heading font has no usable glyphs: " + name);
+                Check((FontWeight)app.Resources["HeadingFontWeight"] == FontWeights.Normal && (FontStyle)app.Resources["BrandFontStyle"] == FontStyles.Normal, "Display fonts must not be synthetically bolded or slanted: " + name);
+            }
+            Check(ThemeCatalog.NormalizeHeadingFont("Pricedown") == ThemeCatalog.DefaultHeadingFont, "An unknown saved heading font must fall back to the default.");
+            ThemeService.Apply(new AppConfig { HeadingFont = ThemeCatalog.SameAsInterfaceFont });
+            Check(((FontFamily)app.Resources["HeadingFontFamily"]).Source == ((FontFamily)app.Resources["UiFontFamily"]).Source && (FontWeight)app.Resources["HeadingFontWeight"] == FontWeights.Bold, "Interface-font headings must match the interface font.");
+            ThemeService.Apply(new AppConfig { AccentName = "Graphite" });
+            Check(app.Resources["BackdropBrush"] == Brushes.Transparent && !app.Resources.Contains("PrimaryGlowEffect"), "Other presets must keep the plain look.");
             Check(!ThemeCatalog.ValidHex("#123") && ThemeCatalog.ValidHex("#FF88CC"), "Custom accent validation failed.");
             Console.WriteLine($"PASS: {checks} shell checks (theme contrast, isolated app identity, update guard, and native icon loading).");
         }
