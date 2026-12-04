@@ -40,7 +40,7 @@ public sealed class AppConfig
 
     public string GameFolder { get; set; } = "";
     public string GameExe { get; set; } = "";
-    public string SelectedRunnerId { get; set; } = "xcl";
+    public string SelectedRunnerId { get; set; } = "revictory";
     /// <summary>Apply each runner's recommended settings when it starts (your own Launch Options win over them).</summary>
     public bool UseRecommended { get; set; } = true;
     public bool AutoUpdate { get; set; } = false;
@@ -72,6 +72,9 @@ public sealed class AppConfig
 
     /// <summary>Runner id -> installed source revision (short git hash).</summary>
     public Dictionary<string, string> InstalledVersions { get; set; } = new();
+
+    /// <summary>ViceX-Darner (Mods > Auto Mod Installer): runner key ("Darner") -> the release tag installed there.</summary>
+    public Dictionary<string, string> ViceXInstalled { get; set; } = new();
 
     /// <summary>Auto Save: runner label ("Darner" or "VIctory") -> the name of the save installed there.</summary>
     public Dictionary<string, string> AutoSaveInstalled { get; set; } = new();

@@ -6,7 +6,7 @@ using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
-// Save and Mods pages (Darner, and the Victory based runners): they only show a folder and open it. Nothing is changed.
+// Save and Mods pages (Darner, and the Victory based runners): they show a folder and open it. Only "Clear all mods" changes it.
 public partial class MainWindow
 {
     private const int MaxListedFiles = 500;
@@ -17,8 +17,9 @@ public partial class MainWindow
     /// </summary>
     private static string DarnerHome()
     {
-        var overrideHome = Environment.GetEnvironmentVariable("VICTORY_HOME");
-        if (!string.IsNullOrWhiteSpace(overrideHome)) return overrideHome;
+        // The way darner.exe finds it: DARNER_HOME, else the older VICTORY_HOME (a full path only), else %LOCALAPPDATA%\darner.
+        foreach (var name in new[] { "DARNER_HOME", "VICTORY_HOME" })
+            if (Environment.GetEnvironmentVariable(name) is { Length: > 0 } home && Path.IsPathFullyQualified(home)) return home;
         return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "darner");
     }
 
@@ -70,13 +71,13 @@ public partial class MainWindow
         return FindSavesFolderIn(string.IsNullOrWhiteSpace(dataOverride) ? Path.Combine(DarnerHome(), "data") : dataOverride);
     }
 
-    private static string FileListText(string root, out int count, bool filesOnly)
+    private static string FileListText(string root, out int count, bool filesOnly, bool topLevelOnly = false)
     {
         var names = new List<string>();
         count = 0;
         try
         {
-            foreach (var entry in Directory.EnumerateFileSystemEntries(root, "*", SearchOption.AllDirectories))
+            foreach (var entry in Directory.EnumerateFileSystemEntries(root, "*", topLevelOnly ? SearchOption.TopDirectoryOnly : SearchOption.AllDirectories))
             {
                 if (filesOnly && Directory.Exists(entry)) continue;
                 count++;
@@ -127,6 +128,7 @@ public partial class MainWindow
     private async void RefreshModsPage()
     {
         if (ModsPathBox == null) return;
+        RefreshViceXPanel();
         _modsFolder = Path.Combine(DarnerHome(), "mods");
         try { Directory.CreateDirectory(_modsFolder); }
         catch (Exception ex)
@@ -141,7 +143,7 @@ public partial class MainWindow
         ModsPathBox.Text = _modsFolder;
         var folder = _modsFolder;
         ModsInfoText.Text = Localizer.T("Loading...");
-        var (text, count) = await Task.Run(() => (FileListText(folder, out var c, filesOnly: false), c));
+        var (text, count) = await Task.Run(() => (FileListText(folder, out var c, filesOnly: false, topLevelOnly: true), c));
         if (!string.Equals(folder, _modsFolder, StringComparison.OrdinalIgnoreCase)) return;   // refreshed again meanwhile
         ModsInfoText.Text = count == 0 ? "No mods are installed." : $"Installed in the mods folder: {count}";
         ModsListBox.Text = count == 0 ? "No mods are installed." : text;
@@ -202,13 +204,64 @@ public partial class MainWindow
         ModsVicPathBox.Text = _vicModsFolder;
         var folder = _vicModsFolder;
         ModsVicInfoText.Text = Localizer.T("Loading...");
-        var (text, count) = await Task.Run(() => (FileListText(folder, out var c, filesOnly: false), c));
+        var (text, count) = await Task.Run(() => (FileListText(folder, out var c, filesOnly: false, topLevelOnly: true), c));
         if (!string.Equals(folder, _vicModsFolder, StringComparison.OrdinalIgnoreCase)) return;   // refreshed again meanwhile
         ModsVicInfoText.Text = count == 0 ? "No mods are installed." : $"Installed in the mods folder: {count}";
         ModsVicListBox.Text = count == 0 ? "No mods are installed." : text;
     }
 
     private void ModsVicRefresh_Click(object sender, RoutedEventArgs e) => RefreshVictoryModsPage();
+
+    private async void ModsClear_Click(object sender, RoutedEventArgs e)
+    {
+        if (await ClearModsFolderAsync(Path.Combine(DarnerHome(), "mods"), "Darner"))
+            _config.ViceXInstalled.Remove(ViceXKeyDarner);
+        _configService.Save(_config);
+        RefreshModsPage();
+    }
+
+    private async void ModsVicClear_Click(object sender, RoutedEventArgs e)
+    {
+        await ClearModsFolderAsync(Path.Combine(VictoryBasedHome(), "mods"), "Victory-based runners");
+        RefreshVictoryModsPage();
+    }
+
+    /// <summary>
+    /// Deletes everything inside one runner's mods folder after a confirmation (the folder itself stays). Only a mods folder
+    /// in a known game home is cleared, never through a link. True when the folder ends up empty.
+    /// </summary>
+    private async Task<bool> ClearModsFolderAsync(string folder, string runner)
+    {
+        if (!Directory.Exists(folder) || !Directory.EnumerateFileSystemEntries(folder).Any())
+        {
+            LocBox.Show("The mods folder is already empty.", "Mods", MessageBoxButton.OK, MessageBoxImage.Information);
+            return true;
+        }
+        if (SafeStorage.ProblemWithGameDataDelete(folder) is { } problem)
+        {
+            LocBox.Show("This mods folder cannot be cleared from here: " + problem, "Mods", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+        if (RefuseWhileStorageWorkActive("Clearing mods")) return false;
+        if (LocBox.Show("Permanently delete everything in the mods folder of " + runner + "? It cannot be undone.\n\n" + folder,
+                "Mods", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return false;
+        var errors = new List<string>();
+        await Task.Run(() =>
+        {
+            foreach (var entry in Directory.EnumerateFileSystemEntries(folder).ToList())
+            {
+                try { SafeStorage.DeleteGameData(entry); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+                {
+                    lock (errors) errors.Add(Path.GetFileName(entry) + ": " + ex.Message);
+                }
+            }
+        });
+        if (errors.Count > 0)
+            LocBox.Show("Some files could not be deleted:\n" + string.Join("\n", errors), "Mods", MessageBoxButton.OK, MessageBoxImage.Error);
+        return errors.Count == 0;
+    }
 
     private void ModsVicOpen_Click(object sender, RoutedEventArgs e)
     {

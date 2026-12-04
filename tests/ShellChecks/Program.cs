@@ -199,7 +199,38 @@ internal static class Program
             var labelWindow = new Window { Content = navLabel };
             Localizer.Apply(labelWindow);
             Check(navLabel.Text == "Saves", "English text that another language uses as a translation must stay as it is.");
-            Console.WriteLine($"PASS: {checks} shell checks (theme contrast, isolated app identity, update guard, icon loading, repository addresses, downloads, translation tables).");
+
+            // Switching back to English restores every control, including ones after a link's text.
+            var linkRun = new System.Windows.Documents.Run("Based on Americas Launcher");
+            var linkText = new TextBlock();
+            linkText.Inlines.Add(new System.Windows.Documents.Hyperlink(linkRun));
+            var laterLabel = new TextBlock { Text = "Save and launch" };
+            var walkWindow = new Window { Content = new StackPanel { Children = { linkText, laterLabel } } };
+            Localizer.SetLanguage(Localizer.Spanish);
+            Localizer.Apply(walkWindow);
+            var translatedBoth = linkRun.Text != "Based on Americas Launcher" && laterLabel.Text == "Guardar y lanzar";
+            Localizer.SetLanguage(Localizer.English);
+            Localizer.Apply(walkWindow);
+            Check(translatedBoth && linkRun.Text == "Based on Americas Launcher" && laterLabel.Text == "Save and launch",
+                "Switching back to English must restore the link and every control after it.");
+
+            // Runners: the removed XCL and CGBJ (their repositories are gone) stay out, and the default runner exists.
+            var runnersFile = Path.Combine(AppContext.BaseDirectory, "Data", "runners.json");
+            for (var dir = new DirectoryInfo(AppContext.BaseDirectory); !File.Exists(runnersFile) && dir != null; dir = dir.Parent)
+                runnersFile = Path.Combine(dir.FullName, "src", "AmericasLauncher", "Data", "runners.json");
+            var profiles = System.Text.Json.JsonSerializer.Deserialize<List<RunnerProfile>>(File.ReadAllText(runnersFile))!;
+            Check(!profiles.Any(p => p.Id is "xcl" or "cgbj"), "XCL and CGBJ must stay removed: their repositories were taken down or deleted.");
+            Check(profiles.Where(p => !string.IsNullOrEmpty(p.GitUrl)).All(p => RunnerService.ProblemWithGitUrl(p.GitUrl!) == null), "Every built-in runner address must be a valid repository address.");
+            Check(profiles.Any(p => p.Id == new AppConfig().SelectedRunnerId && p.Id != "nvidia"), "The default runner must be one of the Launch page's runners.");
+
+            // Darner Upscale box: the sizes Darner draws and shows.
+            static bool Sizes((string Input, string Output, string Note) r, string input, string output) => r.Input == input && r.Output == output;
+            Check(Sizes(AmericasLauncher.MainWindow.SeriesXUpscale("quality", "1440"), "1707x960", "2560x1440") && Sizes(AmericasLauncher.MainWindow.SeriesXUpscale("dlaa", "4k"), "3840x2160", "3840x2160")
+                  && Sizes(AmericasLauncher.MainWindow.SeriesXUpscale("off", "1080to1440"), "1920x1080", "2560x1440"), "Series X upscale sizes are wrong.");
+            Check(Sizes(AmericasLauncher.MainWindow.SeriesSUpscale("performance", "dlss", ""), "960x540", "1920x1080") && Sizes(AmericasLauncher.MainWindow.SeriesSUpscale("ultraperformance", "dlss", "1440"), "853x480", "2560x1440")
+                  && Sizes(AmericasLauncher.MainWindow.SeriesSUpscale("off", "dlss", "4k"), "1280x720", "1920x1080") && Sizes(AmericasLauncher.MainWindow.SeriesSUpscale("off", "fsr4", "4k"), "1280x720", "3840x2160"),
+                "Series S upscale sizes are wrong.");
+            Console.WriteLine($"PASS: {checks} shell checks (theme contrast, isolated app identity, update guard, icon loading, repository addresses, downloads, translation tables, language switching, runner list, upscale sizes).");
         }
         finally { ThemeService.Dispose(); app.Shutdown(); }
     }

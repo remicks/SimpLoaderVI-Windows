@@ -713,5 +713,103 @@ The URL needs a web host name, such as github.com. ||| В адресе нужн�
 The URL needs the owner and the repository, for example https://github.com/owner/repository. ||| В адресе нужны владелец и репозиторий, например https://github.com/owner/repository.
 Background ||| Фон
 A picture behind the pages. It is dimmed so text stays readable. ||| Картинка за страницами. Она затемнена, чтобы текст оставался читаемым.
+# ---- ported from AmericasLauncher 2.2.4
+Check manually added exe ||| Проверить вручную добавленный exe
+Pick a darner.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown. ||| Выберите darner.exe, который вы положили сами. Его выпуск определяется по SHA-256, иначе версия будет неизвестна.
+Delete everything about darner ||| Удалить всё, что связано с darner
+Deletes darner.exe and Darner's home folder (settings, cache, NVIDIA files, mods and Darner saves). ||| Удаляет darner.exe и папку Darner (настройки, кэш, файлы NVIDIA, моды и сохранения Darner).
+NVIDIA REFLEX ||| NVIDIA REFLEX
+Lowers input lag on NVIDIA cards. Boost also keeps the card's clocks up. ||| Снижает задержку ввода на картах NVIDIA. Boost также удерживает высокие частоты карты.
+On + Boost ||| Вкл. + Boost
+SERIES X INPUT (sets the DLSS mode) ||| ВХОД SERIES X (задаёт режим DLSS)
+Off (no DLSS) ||| Выкл. (без DLSS)
+SERIES X OUTPUT ||| ВЫХОД SERIES X
+SERIES S INPUT (sets the DLSS mode) ||| ВХОД SERIES S (задаёт режим DLSS)
+Off (no DLSS): 1280x720 ||| Выкл. (без DLSS): 1280x720
+DLAA: 1920x1080 (not supported on Series S) ||| DLAA: 1920x1080 (не поддерживается на Series S)
+Quality: 1280x720 ||| Качество: 1280x720
+Balanced: 1113x626 ||| Баланс: 1113x626
+Performance: 960x540 ||| Производительность: 960x540
+Ultra Performance: 640x360 ||| Ультрапроизводительность: 640x360
+SERIES S OUTPUT ||| ВЫХОД SERIES S
+1920x1080 (the game's) ||| 1920x1080 (как в игре)
+2560x1440 (experimental) ||| 2560x1440 (экспериментально)
+3840x2160 (experimental, 8 GB cards may run out of memory) ||| 3840x2160 (экспериментально, картам с 8 ГБ может не хватить памяти)
+Needs DLSS on, or FSR 4 as the frame generation type. ||| Нужен включённый DLSS или FSR 4 как тип генерации кадров.
+UPSCALE ||| МАСШТАБИРОВАНИЕ
+Input: ||| Вход:
+Output: ||| Выход:
+Without DLSS the game draws at 1080p and shows 1440p. ||| Без DLSS игра рисует в 1080p и показывает 1440p.
+Without DLSS the game draws at the output size. ||| Без DLSS игра рисует в выходном размере.
+DLAA draws at the output size. ||| DLAA рисует в выходном размере.
+DLSS draws the input size and upscales it to the output. ||| DLSS рисует во входном размере и масштабирует до выходного.
+With DLSS on, the 1080p option gives the same sizes as 1440p. ||| С включённым DLSS вариант 1080p даёт те же размеры, что и 1440p.
+Without DLSS or FSR 4 the Series S draws at 720p (the game's own upscaler) and shows 1080p. The 1440p and 4K outputs need DLSS on. ||| Без DLSS или FSR 4 Series S рисует в 720p (собственное масштабирование игры) и показывает 1080p. Для выходов 1440p и 4K нужен DLSS.
+DLSS draws this size and upscales it to 1080p. ||| DLSS рисует в этом размере и масштабирует до 1080p.
+At 4K the Series S draws at 720p and shows 4K. ||| В 4K Series S рисует в 720p и показывает 4K.
+At 1440p the Series S draws at 720p (Ultra Performance: 480p) and shows 1440p. ||| В 1440p Series S рисует в 720p (ультрапроизводительность: 480p) и показывает 1440p.
+Downloads: each button runs the Darner command (darner get-dlss, or darner get-fsr). Its output and any questions appear in the Darner log, where the input box answers them. ||| Загрузки: каждая кнопка запускает команду Darner (darner get-dlss или darner get-fsr). Её вывод и вопросы появляются в журнале Darner, где на них отвечает поле ввода.
+Get NVIDIA DLSS files ||| Получить файлы NVIDIA DLSS
+Get AMD FSR files ||| Получить файлы AMD FSR
+Open darner-settings.txt ||| Открыть darner-settings.txt
+Auto Mod Installer ||| Автоустановщик модов
+ViceX-Darner, for Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched. ||| ViceX-Darner, только для Darner. «Установить» и «Обновить» кладут vicex.dll и папку vicex в папку модов Darner; другие моды не затрагиваются.
+Open project page ||| Открыть страницу проекта
+Not installed for any runner. ||| Не установлен ни для одного раннера.
+Installed for Darner: ||| Установлен для Darner:
+Warning: mods are the responsibility of their authors. Check the project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check them for safety, and their releases publish no checksum to verify. ||| Внимание: за моды отвечают их авторы. Сами проверьте страницу проекта и убедитесь, что доверяете моду, прежде чем устанавливать или обновлять его. SimpLoaderVI не проверяет их безопасность, а их выпуски не публикуют контрольных сумм.
+Clear all mods ||| Удалить все моды
+Deletes everything inside Darner's mods folder. The folder itself stays. ||| Удаляет всё содержимое папки модов Darner. Сама папка остаётся.
+Deletes everything inside the Victory-based runners' mods folder. The folder itself stays. ||| Удаляет всё содержимое папки модов раннеров на основе Victory. Сама папка остаётся.
+The mods folder is already empty. ||| Папка модов уже пуста.
+Some files could not be deleted: ||| Не удалось удалить некоторые файлы:
+Install darner.exe first (Install last or Install old). ||| Сначала установите darner.exe («Установить последнюю» или «Установить старую»).
+Wait until darner has finished. ||| Дождитесь завершения darner.
+darner-settings.txt does not exist yet. Start Darner once: the game creates it. ||| darner-settings.txt ещё не существует. Запустите Darner один раз: игра создаст его.
+Could not open the file: ||| Не удалось открыть файл:
+Choose the darner.exe you added yourself ||| Выберите darner.exe, который вы добавили сами
+The file must be darner.exe. ||| Файл должен называться darner.exe.
+Checking darner.exe against all releases... ||| Проверка darner.exe по всем выпускам...
+Could not check the release page: ||| Не удалось проверить страницу выпусков:
+darner.exe is set. Note: game_scarlett_master.exe was not found in that folder; darner must be in the game's folder. ||| darner.exe задан. Внимание: в этой папке нет game_scarlett_master.exe; darner должен лежать в папке игры.
+Stop the game before deleting darner. ||| Остановите игру перед удалением darner.
+There is nothing to delete yet. Install the runner first. ||| Пока нечего удалять. Сначала установите раннер.
+Could not delete everything about darner: ||| Не удалось удалить всё, что связано с darner:
+Working... ||| Выполняется...
+Update available: ||| Доступно обновление:
+Latest version: ||| Последняя версия:
+Could not read the ViceX-Darner release page: ||| Не удалось прочитать страницу выпусков ViceX-Darner:
+Delete ViceX-Darner (vicex.dll and the vicex folder) from Darner's mods folder? Other mods are not touched. ||| Удалить ViceX-Darner (vicex.dll и папку vicex) из папки модов Darner? Другие моды не затрагиваются.
+Could not delete ViceX-Darner: ||| Не удалось удалить ViceX-Darner:
+Downloading ViceX-Darner... ||| Загрузка ViceX-Darner...
+Could not install ViceX-Darner: ||| Не удалось установить ViceX-Darner:
+FPS and stats position ||| Положение FPS и статистики
+Which corner the frame-rate line and the stats panel sit in. Pick one where they do not cover the game's own display, such as health (top left) or cash and ammo (top right). ||| В каком углу находятся строка FPS и панель статистики. Выберите тот, где они не закрывают данные игры, например здоровье (слева вверху) или деньги и патроны (справа вверху).
+Top left ||| Слева вверху
+Top right ||| Справа вверху
+Bottom left ||| Слева внизу
+Bottom right ||| Справа внизу
+Stats panel transparency ||| Прозрачность панели статистики
+How see-through the stats panel is. ||| Насколько прозрачна панель статистики.
+HDR (turn on Windows HDR first) ||| HDR (сначала включите HDR в Windows)
+On: The game renders HDR for your screen's brightness. Off: SDR, as before. ||| Вкл.: игра выводит HDR под яркость вашего экрана. Выкл.: SDR, как раньше.
+Map key speed ||| Скорость клавиш на карте
+How far the keys push the stick in the map and menus, so WASD moves the selection slower. 1 is full speed, as the game has it. On foot keys are not changed. ||| Насколько клавиши отклоняют стик на карте и в меню, чтобы WASD двигал выбор медленнее. 1 — полная скорость, как в игре. Клавиши ходьбы не меняются.
+0.5 (default) ||| 0.5 (по умолчанию)
+1 (full) ||| 1 (полная)
+Skip intro videos ||| Пропускать вступительные видео
+On: Skips the logos and intro videos at the start. Videos during play still play. ||| Вкл.: пропускает логотипы и вступительные видео при запуске. Видео во время игры по-прежнему воспроизводятся.
+Sharpen amount ||| Сила резкости
+Sharpens the picture DLSS makes, before the interface is drawn. Higher is sharper. Only with DLSS on. ||| Повышает резкость картинки DLSS до отрисовки интерфейса. Чем выше, тем резче. Только с включённым DLSS.
+Sharpener ||| Фильтр резкости
+NIS follows edges. CAS sharpens fine texture too. CAS only works on a picture of 8-bit colour; else NIS. ||| NIS следует за краями. CAS повышает резкость и мелких текстур. CAS работает только с 8-битным цветом; иначе NIS.
+Texture LOD bias ||| Смещение LOD текстур
+A texture level-of-detail bias added to the samplers the game makes. OFF is the game's own. ||| Смещение уровня детализации текстур, добавляемое к сэмплерам игры. OFF — как в самой игре.
+Card reads game memory ||| Карта читает память игры
+On: The card reads parts of the game memory where they are, not a copy. Less PC memory. May be slower or not work with every card. Off: copies, as before. ||| Вкл.: карта читает части памяти игры на месте, а не копию. Меньше памяти ПК. Может быть медленнее или не работать с некоторыми картами. Выкл.: копии, как раньше.
+Off (copies) ||| Выкл. (копии)
+Part ||| Частично
+Part and buffers ||| Частично и буферы
+version unknown ||| версия неизвестна
 """;
 }

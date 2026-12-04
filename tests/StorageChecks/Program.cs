@@ -215,7 +215,59 @@ internal static class Program
             configs.Save(loaded);
             Check(new ConfigService(configFile).Load().ThemeMode == "Light" && Directory.GetFiles(configDir, "*.tmp").Length == 0, "Settings did not round trip or left a temporary file.");
 
-            Console.WriteLine($"PASS: {_checks} storage checks (save import/restore transactions, ownership-checked deletion, link safety, folder validation, settings recovery).");
+            // User-confirmed game data deletes (Clear all mods, Delete everything about darner, ViceX): a fixture game home only.
+            var gameHome = Path.Combine(root, "fake-darner");
+            var homes = new[] { gameHome };
+            var fixtureMods = Path.Combine(gameHome, "mods");
+            Directory.CreateDirectory(Path.Combine(fixtureMods, "othermod"));
+            File.WriteAllText(Path.Combine(fixtureMods, "othermod", "a.dll"), "x");
+            File.WriteAllText(Path.Combine(fixtureMods, "keep.dll"), "keep");
+            var outsideHome = Path.Combine(root, "not-a-game-home");
+            Directory.CreateDirectory(outsideHome);
+            Check(SafeStorage.ProblemWithGameDataDelete(outsideHome, homes) != null, "A folder outside the game homes must not be deletable as game data.");
+            Check(SafeStorage.ProblemWithGameDataDelete(root, homes) != null, "The folder above a game home must not be deletable as game data.");
+            Check(SafeStorage.ProblemWithGameDataDelete(Path.Combine(gameHome, "..", "not-a-game-home"), homes) != null, "A path that climbs out of the game home must be refused.");
+            Throws<InvalidOperationException>(() => SafeStorage.DeleteGameData(outsideHome, homes), "Deleting outside the game homes must throw.");
+            Check(Directory.Exists(outsideHome), "A refused game data delete must leave the folder alone.");
+            Check(SafeStorage.ProblemWithGameDataDelete(Path.Combine(root, "x"), null) != null, "The default game homes must not include a temp fixture.");
+            if (MakeJunction(Path.Combine(fixtureMods, "linked"), outsideHome))
+            {
+                File.WriteAllText(Path.Combine(outsideHome, "precious.txt"), "precious");
+                Check(SafeStorage.ProblemWithGameDataDelete(Path.Combine(fixtureMods, "linked", "precious.txt"), homes) != null, "A path through a junction must be refused.");
+                SafeStorage.DeleteGameData(Path.Combine(fixtureMods, "linked"), homes);
+                Check(!Directory.Exists(Path.Combine(fixtureMods, "linked")) && File.Exists(Path.Combine(outsideHome, "precious.txt")),
+                    "Deleting a junction in a mods folder must remove only the link, not its target.");
+            }
+
+            // ViceX: only vicex.dll and the vicex folder are unpacked, other mods stay, a bad zip changes nothing.
+            var vicexZip = Path.Combine(root, "vicex.zip");
+            WriteZip(vicexZip, ("vicex.dll", "new-dll"), ("vicex/", ""), ("vicex/config.ini", "cfg"), ("INSTALL.txt", "readme"), ("other.dll", "no"));
+            File.WriteAllText(Path.Combine(fixtureMods, "vicex.dll"), "old-dll");
+            Directory.CreateDirectory(Path.Combine(fixtureMods, "vicex"));
+            File.WriteAllText(Path.Combine(fixtureMods, "vicex", "old.ini"), "old");
+            AmericasLauncher.MainWindow.ViceXInstallInto(fixtureMods, vicexZip, homes);
+            Check(File.ReadAllText(Path.Combine(fixtureMods, "vicex.dll")) == "new-dll" && File.Exists(Path.Combine(fixtureMods, "vicex", "config.ini"))
+                  && !File.Exists(Path.Combine(fixtureMods, "vicex", "old.ini")), "ViceX update must replace vicex.dll and the vicex folder.");
+            Check(!File.Exists(Path.Combine(fixtureMods, "INSTALL.txt")) && !File.Exists(Path.Combine(fixtureMods, "other.dll")), "Only vicex.dll and the vicex folder may be unpacked.");
+            Check(File.ReadAllText(Path.Combine(fixtureMods, "keep.dll")) == "keep" && File.Exists(Path.Combine(fixtureMods, "othermod", "a.dll")), "ViceX install must not touch other mods.");
+            Check(!Directory.EnumerateDirectories(fixtureMods, ".vicex-new-*").Any(), "ViceX install must not leave its staging folder.");
+            var evilZip = Path.Combine(root, "vicex-evil.zip");
+            WriteZip(evilZip, ("vicex.dll", "evil"), ("vicex/../../escaped.txt", "x"));
+            Throws<InvalidDataException>(() => AmericasLauncher.MainWindow.ViceXInstallInto(fixtureMods, evilZip, homes), "A ViceX zip that escapes the mods folder must be refused.");
+            Check(File.ReadAllText(Path.Combine(fixtureMods, "vicex.dll")) == "new-dll" && !File.Exists(Path.Combine(gameHome, "escaped.txt"))
+                  && !Directory.EnumerateDirectories(fixtureMods, ".vicex-new-*").Any(), "A refused ViceX zip must leave the installed one and no staging folder.");
+            var noDllZip = Path.Combine(root, "vicex-nodll.zip");
+            WriteZip(noDllZip, ("vicex/config.ini", "cfg"));
+            Throws<InvalidDataException>(() => AmericasLauncher.MainWindow.ViceXInstallInto(fixtureMods, noDllZip, homes), "A ViceX zip without vicex.dll must be refused.");
+            Check(File.ReadAllText(Path.Combine(fixtureMods, "vicex.dll")) == "new-dll", "A ViceX zip without vicex.dll must leave the installed one.");
+
+            // Clear all mods / Delete everything: each entry, then the whole home, through the game data rules.
+            foreach (var entry in Directory.EnumerateFileSystemEntries(fixtureMods).ToList()) SafeStorage.DeleteGameData(entry, homes);
+            Check(Directory.Exists(fixtureMods) && !Directory.EnumerateFileSystemEntries(fixtureMods).Any(), "Clear all mods must empty the folder and keep it.");
+            SafeStorage.DeleteGameData(gameHome, homes);
+            Check(!Directory.Exists(gameHome) && Directory.Exists(outsideHome), "Deleting the game home must remove only it.");
+
+            Console.WriteLine($"PASS: {_checks} storage checks (save import/restore transactions, ownership-checked deletion, link safety, folder validation, settings recovery, game data deletes, ViceX unpack).");
             return 0;
         }
         catch (Exception ex)

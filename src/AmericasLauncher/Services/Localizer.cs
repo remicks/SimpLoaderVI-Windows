@@ -220,8 +220,12 @@ public static partial class Localizer
         if (!seen.Add(d)) return;
         // Log output and user-chosen loader names are data, not interface labels.
         if (d is AmericasLauncher.Controls.AnsiLogBox || d is FrameworkElement { Tag: "UserContent" }) return;
-        Handle(d);
-        foreach (var child in LogicalTreeHelper.GetChildren(d))
+        // One control that cannot be translated must not stop the walk, or every control after it keeps the old language.
+        try { Handle(d); }
+        catch { /* the interface must never break over a translation */ }
+        // Copied first: setting a Run's text changes the inline collection being enumerated, which threw "Collection was
+        // modified" and ended the walk there. Switching back to English runs one pass, so later pages kept the old language.
+        foreach (var child in LogicalTreeHelper.GetChildren(d).Cast<object>().ToArray())
             if (child is DependencyObject c) Walk(c, seen);
         // A button's menu is not part of the window's tree until it opens.
         if (d is FrameworkElement { ContextMenu: { } menu }) Walk(menu, seen);

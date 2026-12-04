@@ -722,7 +722,7 @@
                             <Grid>
                             <Button x:Name="NvidiaGearButton" HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource SecondaryButton}" Padding="10,4" ToolTip="More options" AutomationProperties.Name="More Darner options" Click="NvidiaGear_Click" Panel.ZIndex="5">
                                 <TextBlock Text="" FontFamily="Segoe MDL2 Assets" FontSize="14" />
-                            <Button.ContextMenu><ContextMenu x:Name="NvidiaGearMenu" Placement="Bottom"><MenuItem Header="Delete darner.exe in folder" ToolTip="Deletes the darner.exe in the folder you chose." Click="NvidiaDeleteExe_Click" Foreground="{DynamicResource DangerBrush}" /></ContextMenu></Button.ContextMenu></Button>
+                            <Button.ContextMenu><ContextMenu x:Name="NvidiaGearMenu" Placement="Bottom"><MenuItem Header="Check manually added exe" ToolTip="Pick a darner.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown." Click="NvidiaCheckManual_Click" /><Separator /><MenuItem Header="Delete darner.exe in folder" ToolTip="Deletes the darner.exe in the folder you chose." Click="NvidiaDeleteExe_Click" Foreground="{DynamicResource DangerBrush}" /><MenuItem Header="Delete everything about darner" ToolTip="Deletes darner.exe and Darner's home folder (settings, cache, NVIDIA files, mods and Darner saves)." Click="NvidiaDeleteAll_Click" Foreground="{DynamicResource DangerBrush}" /></ContextMenu></Button.ContextMenu></Button>
                             <StackPanel>
                                 <TextBlock Text="1. Get the runner" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock x:Name="NvidiaStatusText" Text="" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,8" />
@@ -785,14 +785,33 @@
                                         </ComboBox>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,12" Width="270">
+                                        <TextBlock Text="NVIDIA REFLEX" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
+                                        <ComboBox x:Name="NvReflexBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed" ToolTip="Lowers input lag on NVIDIA cards. Boost also keeps the card's clocks up.">
+                                            <ComboBoxItem Tag="" Content="Off" />
+                                            <ComboBoxItem Tag="on" Content="On" />
+                                            <ComboBoxItem Tag="boost" Content="On + Boost" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="CONSOLE" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
                                         <ComboBox x:Name="NvConsoleBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvConsole_Changed">
                                             <ComboBoxItem Tag="series-x" Content="Series X" />
                                             <ComboBoxItem Tag="series-s" Content="Series S (faster)" />
                                         </ComboBox>
                                     </StackPanel>
+                                    <StackPanel x:Name="NvXInputRow" Margin="0,0,24,12" Width="270">
+                                        <TextBlock Text="SERIES X INPUT (sets the DLSS mode)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
+                                        <ComboBox x:Name="NvXInputBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="2" SelectionChanged="NvXInput_Changed">
+                                            <ComboBoxItem Tag="off" Content="Off (no DLSS)" />
+                                            <ComboBoxItem Tag="dlaa" Content="DLAA (native)" />
+                                            <ComboBoxItem Tag="quality" Content="Quality" />
+                                            <ComboBoxItem Tag="balanced" Content="Balanced" />
+                                            <ComboBoxItem Tag="performance" Content="Performance" />
+                                            <ComboBoxItem Tag="ultraperformance" Content="Ultra Performance" />
+                                        </ComboBox>
+                                    </StackPanel>
                                     <StackPanel x:Name="NvXResRow" Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="SERIES X PICTURE" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
+                                        <TextBlock Text="SERIES X OUTPUT" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
                                         <ComboBox x:Name="NvXResBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
                                             <ComboBoxItem Tag="1440" Content="2560x1440" />
                                             <ComboBoxItem Tag="1080to1440" Content="1080p to 1440p" />
@@ -800,15 +819,33 @@
                                         </ComboBox>
                                     </StackPanel>
                                     <StackPanel x:Name="NvSResRow" Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="SERIES S PICTURE (sets the DLSS mode)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="NvSResBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="1" SelectionChanged="NvSRes_Changed">
-                                            <ComboBoxItem Tag="1080" Content="1920x1080 (DLAA)" />
-                                            <ComboBoxItem Tag="720" Content="1280x720 (Quality)" />
-                                            <ComboBoxItem Tag="626" Content="1113x626 (Balanced)" />
-                                            <ComboBoxItem Tag="540" Content="960x540 (Performance)" />
-                                            <ComboBoxItem Tag="360" Content="640x360 (Ultra Performance, fastest)" />
+                                        <TextBlock Text="SERIES S INPUT (sets the DLSS mode)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
+                                        <ComboBox x:Name="NvSResBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="2" SelectionChanged="NvSRes_Changed">
+                                            <ComboBoxItem Tag="off" Content="Off (no DLSS): 1280x720" />
+                                            <ComboBoxItem Tag="dlaa" Content="DLAA: 1920x1080 (not supported on Series S)" IsEnabled="False" />
+                                            <ComboBoxItem Tag="quality" Content="Quality: 1280x720" />
+                                            <ComboBoxItem Tag="balanced" Content="Balanced: 1113x626" />
+                                            <ComboBoxItem Tag="performance" Content="Performance: 960x540" />
+                                            <ComboBoxItem Tag="ultraperformance" Content="Ultra Performance: 640x360" />
                                         </ComboBox>
                                     </StackPanel>
+                                    <StackPanel x:Name="NvSOutRow" Margin="0,0,24,12" Width="270">
+                                        <TextBlock Text="SERIES S OUTPUT" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
+                                        <ComboBox x:Name="NvSOutBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                            <ComboBoxItem Tag="" Content="1920x1080 (the game's)" />
+                                            <ComboBoxItem Tag="1440" Content="2560x1440 (experimental)" />
+                                            <ComboBoxItem Tag="4k" Content="3840x2160 (experimental, 8 GB cards may run out of memory)" />
+                                        </ComboBox>
+                                        <TextBlock Text="Needs DLSS on, or FSR 4 as the frame generation type." FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Border x:Name="UpscaleBox" Margin="0,0,24,12" Width="260" Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10" VerticalAlignment="Top" HorizontalAlignment="Left">
+                                        <StackPanel>
+                                            <TextBlock Text="UPSCALE" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,6" />
+                                            <TextBlock x:Name="UpscaleInputText" Text="" FontSize="13" Foreground="{DynamicResource TextBrush}" />
+                                            <TextBlock x:Name="UpscaleOutputText" Text="" FontSize="13" Foreground="{DynamicResource SuccessBrush}" FontWeight="SemiBold" Margin="0,3,0,0" />
+                                            <TextBlock x:Name="UpscaleNoteText" Text="" FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                        </StackPanel>
+                                    </Border>
                                     <StackPanel Margin="0,0,24,12" Width="270">
                                         <TextBlock Text="DLSS MODEL" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
                                         <ComboBox x:Name="NvModelBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
@@ -851,13 +888,22 @@
                                                 <TextBlock Text="The rest of the game's F1 menu: picture tweaks, controls and performance switches. Saved with the same Save button." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
                                             </StackPanel>
                                         </Expander.Header>
-                                        <StackPanel x:Name="NvOtherPanel" />
+                                        <StackPanel>
+                                            <StackPanel x:Name="NvOtherPanel" />
+                                            <TextBlock Text="Downloads: each button runs the Darner command (darner get-dlss, or darner get-fsr). Its output and any questions appear in the Darner log, where the input box answers them." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,8" />
+                                            <WrapPanel>
+                                                <Button x:Name="NvGetDlssButton" Style="{StaticResource SecondaryButton}" Content="Get NVIDIA DLSS files" Margin="0,0,12,8" Click="NvGetDlss_Click" />
+                                                <Button x:Name="NvGetFsrButton" Style="{StaticResource SecondaryButton}" Content="Get AMD FSR files" Margin="0,0,12,8" Click="NvGetFsr_Click" />
+                                            </WrapPanel>
+                                        </StackPanel>
                                     </Expander>
                                 </Border>
-                                <WrapPanel Margin="0,6,0,0">
+                                <Grid Margin="0,6,0,0">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <Button x:Name="NvSaveSettingsButton" Style="{StaticResource PrimaryActionButton}" Content="Save settings" Margin="0,0,12,0" Click="NvSaveSettings_Click" />
-                                    <TextBlock x:Name="NvSettingsStatus" Text="" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                                </WrapPanel>
+                                    <TextBlock x:Name="NvSettingsStatus" Grid.Column="1" Text="" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                    <Button x:Name="NvOpenSettingsTxtButton" Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Open darner-settings.txt" Margin="12,0,0,0" Click="NvOpenSettingsTxt_Click" />
+                                </Grid>
                                     </StackPanel>
                                 </StackPanel>
                             </Expander>
@@ -1242,6 +1288,22 @@
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" MaxWidth="820" HorizontalAlignment="Stretch">
                         <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Mods" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,12" />
+                        <!-- Auto Mod Installer: ViceX-Darner is the first mod (MainWindow.ViceX.cs) -->
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="Auto Mod Installer" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                                <TextBlock Text="ViceX-Darner, for Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                                <WrapPanel>
+                                    <Button x:Name="ViceXInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install" Margin="0,0,10,8" Click="ViceXInstall_Click" />
+                                    <Button x:Name="ViceXCheckButton" Style="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,10,8" Click="ViceXCheck_Click" />
+                                    <Button x:Name="ViceXPageButton" Style="{StaticResource SecondaryButton}" Content="Open project page" Margin="0,0,10,8" Click="ViceXPage_Click" ToolTip="https://git.gtahub.st/Draco/ViceX-darner" />
+                                    <Button x:Name="ViceXDeleteButton" Style="{StaticResource DangerButton}" Content="Delete" Margin="0,0,10,8" Click="ViceXDelete_Click" />
+                                </WrapPanel>
+                                <TextBlock x:Name="ViceXRunnersText" FontSize="12" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,2,0,0" Text="Not installed for any runner." />
+                                <TextBlock x:Name="ViceXStatusText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                <TextBlock FontSize="14" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" Margin="0,12,0,0" Text="Warning: mods are the responsibility of their authors. Check the project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check them for safety, and their releases publish no checksum to verify." />
+                            </StackPanel>
+                        </Border>
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                             <StackPanel>
                                 <TextBlock Text="Darner mods folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
@@ -1249,7 +1311,8 @@
                                 <TextBox x:Name="ModsPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" FontSize="12.5" Margin="0,0,0,10" />
                                 <WrapPanel Margin="0,0,0,12">
                                     <Button x:Name="ModsOpenButton" Style="{StaticResource PrimaryActionButton}" Content="Open mods folder" Margin="0,0,10,0" Click="ModsOpen_Click" />
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Click="ModsRefresh_Click" />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Margin="0,0,10,0" Click="ModsRefresh_Click" />
+                                    <Button Style="{StaticResource DangerButton}" Content="Clear all mods" Click="ModsClear_Click" ToolTip="Deletes everything inside Darner's mods folder. The folder itself stays." />
                                 </WrapPanel>
                                 <TextBlock x:Name="ModsInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
                                 <Border Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4">
@@ -1265,7 +1328,8 @@
                                 <TextBox x:Name="ModsVicPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" FontSize="12.5" Margin="0,0,0,10" />
                                 <WrapPanel Margin="0,0,0,12">
                                     <Button x:Name="ModsVicOpenButton" Style="{StaticResource PrimaryActionButton}" Content="Open mods folder" Margin="0,0,10,0" Click="ModsVicOpen_Click" />
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Click="ModsVicRefresh_Click" />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Margin="0,0,10,0" Click="ModsVicRefresh_Click" />
+                                    <Button Style="{StaticResource DangerButton}" Content="Clear all mods" Click="ModsVicClear_Click" ToolTip="Deletes everything inside the Victory-based runners' mods folder. The folder itself stays." />
                                 </WrapPanel>
                                 <TextBlock x:Name="ModsVicInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
                                 <Border Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4">

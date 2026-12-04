@@ -713,5 +713,103 @@ The URL needs a web host name, such as github.com. ||| L'URL doit contenir un no
 The URL needs the owner and the repository, for example https://github.com/owner/repository. ||| L'URL doit contenir le propriétaire et le dépôt, par exemple https://github.com/owner/repository.
 Background ||| Arrière-plan
 A picture behind the pages. It is dimmed so text stays readable. ||| Une image derrière les pages. Elle est assombrie pour que le texte reste lisible.
+# ---- ported from AmericasLauncher 2.2.4
+Check manually added exe ||| Vérifier l'exe ajouté à la main
+Pick a darner.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown. ||| Choisissez un darner.exe que vous avez placé vous-même. Sa version est retrouvée par son SHA-256 ; sinon elle est indiquée comme inconnue.
+Delete everything about darner ||| Supprimer tout ce qui concerne darner
+Deletes darner.exe and Darner's home folder (settings, cache, NVIDIA files, mods and Darner saves). ||| Supprime darner.exe et le dossier de Darner (réglages, cache, fichiers NVIDIA, mods et sauvegardes Darner).
+NVIDIA REFLEX ||| NVIDIA REFLEX
+Lowers input lag on NVIDIA cards. Boost also keeps the card's clocks up. ||| Réduit la latence d'entrée sur les cartes NVIDIA. Boost garde aussi les fréquences de la carte élevées.
+On + Boost ||| Activé + Boost
+SERIES X INPUT (sets the DLSS mode) ||| ENTRÉE SERIES X (règle le mode DLSS)
+Off (no DLSS) ||| Désactivé (sans DLSS)
+SERIES X OUTPUT ||| SORTIE SERIES X
+SERIES S INPUT (sets the DLSS mode) ||| ENTRÉE SERIES S (règle le mode DLSS)
+Off (no DLSS): 1280x720 ||| Désactivé (sans DLSS) : 1280x720
+DLAA: 1920x1080 (not supported on Series S) ||| DLAA : 1920x1080 (non pris en charge sur Series S)
+Quality: 1280x720 ||| Qualité : 1280x720
+Balanced: 1113x626 ||| Équilibré : 1113x626
+Performance: 960x540 ||| Performances : 960x540
+Ultra Performance: 640x360 ||| Ultra performances : 640x360
+SERIES S OUTPUT ||| SORTIE SERIES S
+1920x1080 (the game's) ||| 1920x1080 (celle du jeu)
+2560x1440 (experimental) ||| 2560x1440 (expérimental)
+3840x2160 (experimental, 8 GB cards may run out of memory) ||| 3840x2160 (expérimental, les cartes de 8 Go peuvent manquer de mémoire)
+Needs DLSS on, or FSR 4 as the frame generation type. ||| Nécessite DLSS activé, ou FSR 4 comme type de génération d'images.
+UPSCALE ||| MISE À L'ÉCHELLE
+Input: ||| Entrée :
+Output: ||| Sortie :
+Without DLSS the game draws at 1080p and shows 1440p. ||| Sans DLSS, le jeu dessine en 1080p et affiche en 1440p.
+Without DLSS the game draws at the output size. ||| Sans DLSS, le jeu dessine à la taille de sortie.
+DLAA draws at the output size. ||| DLAA dessine à la taille de sortie.
+DLSS draws the input size and upscales it to the output. ||| DLSS dessine à la taille d'entrée et la met à l'échelle de la sortie.
+With DLSS on, the 1080p option gives the same sizes as 1440p. ||| Avec DLSS activé, l'option 1080p donne les mêmes tailles que 1440p.
+Without DLSS or FSR 4 the Series S draws at 720p (the game's own upscaler) and shows 1080p. The 1440p and 4K outputs need DLSS on. ||| Sans DLSS ni FSR 4, la Series S dessine en 720p (la mise à l'échelle du jeu) et affiche en 1080p. Les sorties 1440p et 4K nécessitent DLSS.
+DLSS draws this size and upscales it to 1080p. ||| DLSS dessine à cette taille et la met à l'échelle en 1080p.
+At 4K the Series S draws at 720p and shows 4K. ||| En 4K, la Series S dessine en 720p et affiche en 4K.
+At 1440p the Series S draws at 720p (Ultra Performance: 480p) and shows 1440p. ||| En 1440p, la Series S dessine en 720p (Ultra performances : 480p) et affiche en 1440p.
+Downloads: each button runs the Darner command (darner get-dlss, or darner get-fsr). Its output and any questions appear in the Darner log, where the input box answers them. ||| Téléchargements : chaque bouton lance la commande Darner (darner get-dlss ou darner get-fsr). Sa sortie et ses questions apparaissent dans le journal Darner, où la zone de saisie y répond.
+Get NVIDIA DLSS files ||| Obtenir les fichiers NVIDIA DLSS
+Get AMD FSR files ||| Obtenir les fichiers AMD FSR
+Open darner-settings.txt ||| Ouvrir darner-settings.txt
+Auto Mod Installer ||| Installateur automatique de mods
+ViceX-Darner, for Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched. ||| ViceX-Darner, pour Darner uniquement. Installer et Mettre à jour placent vicex.dll et le dossier vicex dans le dossier des mods de Darner ; les autres mods ne sont pas touchés.
+Open project page ||| Ouvrir la page du projet
+Not installed for any runner. ||| Installé pour aucun runner.
+Installed for Darner: ||| Installé pour Darner :
+Warning: mods are the responsibility of their authors. Check the project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check them for safety, and their releases publish no checksum to verify. ||| Attention : les mods sont sous la responsabilité de leurs auteurs. Consultez vous-même la page du projet et assurez-vous de faire confiance à un mod avant de l'installer ou de le mettre à jour. SimpLoaderVI ne vérifie pas leur sécurité et leurs versions ne publient aucune somme de contrôle.
+Clear all mods ||| Effacer tous les mods
+Deletes everything inside Darner's mods folder. The folder itself stays. ||| Supprime tout le contenu du dossier des mods de Darner. Le dossier lui-même reste.
+Deletes everything inside the Victory-based runners' mods folder. The folder itself stays. ||| Supprime tout le contenu du dossier des mods des runners basés sur Victory. Le dossier lui-même reste.
+The mods folder is already empty. ||| Le dossier des mods est déjà vide.
+Some files could not be deleted: ||| Certains fichiers n'ont pas pu être supprimés :
+Install darner.exe first (Install last or Install old). ||| Installez d'abord darner.exe (Installer la dernière ou Installer une ancienne).
+Wait until darner has finished. ||| Attendez que darner ait terminé.
+darner-settings.txt does not exist yet. Start Darner once: the game creates it. ||| darner-settings.txt n'existe pas encore. Lancez Darner une fois : le jeu le crée.
+Could not open the file: ||| Impossible d'ouvrir le fichier :
+Choose the darner.exe you added yourself ||| Choisissez le darner.exe que vous avez ajouté
+The file must be darner.exe. ||| Le fichier doit être darner.exe.
+Checking darner.exe against all releases... ||| Vérification de darner.exe par rapport à toutes les versions...
+Could not check the release page: ||| Impossible de vérifier la page des versions :
+darner.exe is set. Note: game_scarlett_master.exe was not found in that folder; darner must be in the game's folder. ||| darner.exe est défini. Remarque : game_scarlett_master.exe est introuvable dans ce dossier ; darner doit être dans le dossier du jeu.
+Stop the game before deleting darner. ||| Arrêtez le jeu avant de supprimer darner.
+There is nothing to delete yet. Install the runner first. ||| Il n'y a encore rien à supprimer. Installez d'abord le runner.
+Could not delete everything about darner: ||| Impossible de supprimer tout ce qui concerne darner :
+Working... ||| En cours...
+Update available: ||| Mise à jour disponible :
+Latest version: ||| Dernière version :
+Could not read the ViceX-Darner release page: ||| Impossible de lire la page des versions de ViceX-Darner :
+Delete ViceX-Darner (vicex.dll and the vicex folder) from Darner's mods folder? Other mods are not touched. ||| Supprimer ViceX-Darner (vicex.dll et le dossier vicex) du dossier des mods de Darner ? Les autres mods ne sont pas touchés.
+Could not delete ViceX-Darner: ||| Impossible de supprimer ViceX-Darner :
+Downloading ViceX-Darner... ||| Téléchargement de ViceX-Darner...
+Could not install ViceX-Darner: ||| Impossible d'installer ViceX-Darner :
+FPS and stats position ||| Position des FPS et des statistiques
+Which corner the frame-rate line and the stats panel sit in. Pick one where they do not cover the game's own display, such as health (top left) or cash and ammo (top right). ||| Le coin où se placent la ligne des FPS et le panneau de statistiques. Choisissez-en un où ils ne cachent pas l'affichage du jeu, comme la santé (en haut à gauche) ou l'argent et les munitions (en haut à droite).
+Top left ||| En haut à gauche
+Top right ||| En haut à droite
+Bottom left ||| En bas à gauche
+Bottom right ||| En bas à droite
+Stats panel transparency ||| Transparence du panneau de statistiques
+How see-through the stats panel is. ||| Le degré de transparence du panneau de statistiques.
+HDR (turn on Windows HDR first) ||| HDR (activez d'abord le HDR de Windows)
+On: The game renders HDR for your screen's brightness. Off: SDR, as before. ||| Activé : le jeu effectue un rendu HDR adapté à la luminosité de votre écran. Désactivé : SDR, comme avant.
+Map key speed ||| Vitesse des touches sur la carte
+How far the keys push the stick in the map and menus, so WASD moves the selection slower. 1 is full speed, as the game has it. On foot keys are not changed. ||| Jusqu'où les touches poussent le stick sur la carte et dans les menus, pour que WASD déplace la sélection plus lentement. 1 est la pleine vitesse, comme dans le jeu. Les touches à pied ne changent pas.
+0.5 (default) ||| 0.5 (par défaut)
+1 (full) ||| 1 (pleine)
+Skip intro videos ||| Passer les vidéos d'introduction
+On: Skips the logos and intro videos at the start. Videos during play still play. ||| Activé : passe les logos et les vidéos d'introduction au démarrage. Les vidéos en cours de jeu sont toujours lues.
+Sharpen amount ||| Intensité de la netteté
+Sharpens the picture DLSS makes, before the interface is drawn. Higher is sharper. Only with DLSS on. ||| Rend plus nette l'image produite par DLSS, avant le dessin de l'interface. Plus haut est plus net. Seulement avec DLSS activé.
+Sharpener ||| Filtre de netteté
+NIS follows edges. CAS sharpens fine texture too. CAS only works on a picture of 8-bit colour; else NIS. ||| NIS suit les contours. CAS accentue aussi les textures fines. CAS ne fonctionne qu'avec une image en couleur 8 bits ; sinon NIS.
+Texture LOD bias ||| Biais de LOD des textures
+A texture level-of-detail bias added to the samplers the game makes. OFF is the game's own. ||| Un biais de niveau de détail des textures ajouté aux échantillonneurs créés par le jeu. OFF correspond au réglage du jeu.
+Card reads game memory ||| La carte lit la mémoire du jeu
+On: The card reads parts of the game memory where they are, not a copy. Less PC memory. May be slower or not work with every card. Off: copies, as before. ||| Activé : la carte lit des parties de la mémoire du jeu là où elles sont, pas une copie. Moins de mémoire PC. Peut être plus lent ou ne pas fonctionner avec toutes les cartes. Désactivé : copies, comme avant.
+Off (copies) ||| Désactivé (copies)
+Part ||| Partiel
+Part and buffers ||| Partiel et tampons
+version unknown ||| version inconnue
 """;
 }

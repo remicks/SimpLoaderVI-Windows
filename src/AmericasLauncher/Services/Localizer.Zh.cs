@@ -749,5 +749,103 @@ The URL needs a web host name, such as github.com. ||| URL 需要包含网站主
 The URL needs the owner and the repository, for example https://github.com/owner/repository. ||| URL 需要包含所有者和仓库，例如 https://github.com/owner/repository。
 Background ||| 背景
 A picture behind the pages. It is dimmed so text stays readable. ||| 页面后面的图片。会被调暗，让文字保持清晰可读。
+# ---- ported from AmericasLauncher 2.2.4
+Check manually added exe ||| 检查手动添加的 exe
+Pick a darner.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown. ||| 选择你自己放置的 darner.exe。会按 SHA-256 查找其版本；找不到时显示为未知。
+Delete everything about darner ||| 删除 darner 的全部内容
+Deletes darner.exe and Darner's home folder (settings, cache, NVIDIA files, mods and Darner saves). ||| 删除 darner.exe 和 Darner 主文件夹（设置、缓存、NVIDIA 文件、模组和 Darner 存档）。
+NVIDIA REFLEX ||| NVIDIA REFLEX
+Lowers input lag on NVIDIA cards. Boost also keeps the card's clocks up. ||| 降低 NVIDIA 显卡的输入延迟。Boost 还会让显卡保持高频率。
+On + Boost ||| 开启 + Boost
+SERIES X INPUT (sets the DLSS mode) ||| SERIES X 输入（决定 DLSS 模式）
+Off (no DLSS) ||| 关闭（无 DLSS）
+SERIES X OUTPUT ||| SERIES X 输出
+SERIES S INPUT (sets the DLSS mode) ||| SERIES S 输入（决定 DLSS 模式）
+Off (no DLSS): 1280x720 ||| 关闭（无 DLSS）：1280x720
+DLAA: 1920x1080 (not supported on Series S) ||| DLAA：1920x1080（Series S 不支持）
+Quality: 1280x720 ||| 质量：1280x720
+Balanced: 1113x626 ||| 平衡：1113x626
+Performance: 960x540 ||| 性能：960x540
+Ultra Performance: 640x360 ||| 超级性能：640x360
+SERIES S OUTPUT ||| SERIES S 输出
+1920x1080 (the game's) ||| 1920x1080（游戏自带）
+2560x1440 (experimental) ||| 2560x1440（实验性）
+3840x2160 (experimental, 8 GB cards may run out of memory) ||| 3840x2160（实验性，8 GB 显卡可能显存不足）
+Needs DLSS on, or FSR 4 as the frame generation type. ||| 需要开启 DLSS，或将帧生成类型设为 FSR 4。
+UPSCALE ||| 放大
+Input: ||| 输入：
+Output: ||| 输出：
+Without DLSS the game draws at 1080p and shows 1440p. ||| 不使用 DLSS 时，游戏以 1080p 绘制并以 1440p 显示。
+Without DLSS the game draws at the output size. ||| 不使用 DLSS 时，游戏按输出尺寸绘制。
+DLAA draws at the output size. ||| DLAA 按输出尺寸绘制。
+DLSS draws the input size and upscales it to the output. ||| DLSS 按输入尺寸绘制，并放大到输出尺寸。
+With DLSS on, the 1080p option gives the same sizes as 1440p. ||| 开启 DLSS 时，1080p 选项与 1440p 的尺寸相同。
+Without DLSS or FSR 4 the Series S draws at 720p (the game's own upscaler) and shows 1080p. The 1440p and 4K outputs need DLSS on. ||| 不使用 DLSS 或 FSR 4 时，Series S 以 720p 绘制（游戏自带放大）并以 1080p 显示。1440p 和 4K 输出需要开启 DLSS。
+DLSS draws this size and upscales it to 1080p. ||| DLSS 按此尺寸绘制并放大到 1080p。
+At 4K the Series S draws at 720p and shows 4K. ||| 4K 时 Series S 以 720p 绘制并以 4K 显示。
+At 1440p the Series S draws at 720p (Ultra Performance: 480p) and shows 1440p. ||| 1440p 时 Series S 以 720p 绘制（超级性能：480p）并以 1440p 显示。
+Downloads: each button runs the Darner command (darner get-dlss, or darner get-fsr). Its output and any questions appear in the Darner log, where the input box answers them. ||| 下载：每个按钮都会运行 Darner 命令（darner get-dlss 或 darner get-fsr）。其输出和提问显示在 Darner 日志中，可在输入框中回答。
+Get NVIDIA DLSS files ||| 获取 NVIDIA DLSS 文件
+Get AMD FSR files ||| 获取 AMD FSR 文件
+Open darner-settings.txt ||| 打开 darner-settings.txt
+Auto Mod Installer ||| 自动模组安装器
+ViceX-Darner, for Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched. ||| ViceX-Darner，仅适用于 Darner。安装和更新会把 vicex.dll 和 vicex 文件夹放入 Darner 的模组文件夹；其他模组不受影响。
+Open project page ||| 打开项目页面
+Not installed for any runner. ||| 尚未为任何运行器安装。
+Installed for Darner: ||| 已为 Darner 安装：
+Warning: mods are the responsibility of their authors. Check the project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check them for safety, and their releases publish no checksum to verify. ||| 警告：模组由其作者负责。安装或更新前，请亲自查看项目页面并确认你信任该模组。SimpLoaderVI 不检查其安全性，其发布版本也不提供校验和。
+Clear all mods ||| 清除所有模组
+Deletes everything inside Darner's mods folder. The folder itself stays. ||| 删除 Darner 模组文件夹中的全部内容。文件夹本身保留。
+Deletes everything inside the Victory-based runners' mods folder. The folder itself stays. ||| 删除基于 Victory 的运行器模组文件夹中的全部内容。文件夹本身保留。
+The mods folder is already empty. ||| 模组文件夹已经是空的。
+Some files could not be deleted: ||| 部分文件无法删除：
+Install darner.exe first (Install last or Install old). ||| 请先安装 darner.exe（安装最新版或安装旧版）。
+Wait until darner has finished. ||| 请等待 darner 完成。
+darner-settings.txt does not exist yet. Start Darner once: the game creates it. ||| darner-settings.txt 还不存在。先启动一次 Darner：游戏会创建它。
+Could not open the file: ||| 无法打开文件：
+Choose the darner.exe you added yourself ||| 选择你自己添加的 darner.exe
+The file must be darner.exe. ||| 文件必须是 darner.exe。
+Checking darner.exe against all releases... ||| 正在将 darner.exe 与所有版本比对...
+Could not check the release page: ||| 无法检查发布页面：
+darner.exe is set. Note: game_scarlett_master.exe was not found in that folder; darner must be in the game's folder. ||| 已设置 darner.exe。注意：该文件夹中未找到 game_scarlett_master.exe；darner 必须位于游戏文件夹中。
+Stop the game before deleting darner. ||| 删除 darner 前请先停止游戏。
+There is nothing to delete yet. Install the runner first. ||| 还没有可删除的内容。请先安装运行器。
+Could not delete everything about darner: ||| 无法删除 darner 的全部内容：
+Working... ||| 正在处理...
+Update available: ||| 有可用更新：
+Latest version: ||| 最新版本：
+Could not read the ViceX-Darner release page: ||| 无法读取 ViceX-Darner 发布页面：
+Delete ViceX-Darner (vicex.dll and the vicex folder) from Darner's mods folder? Other mods are not touched. ||| 从 Darner 的模组文件夹中删除 ViceX-Darner（vicex.dll 和 vicex 文件夹）？其他模组不受影响。
+Could not delete ViceX-Darner: ||| 无法删除 ViceX-Darner：
+Downloading ViceX-Darner... ||| 正在下载 ViceX-Darner...
+Could not install ViceX-Darner: ||| 无法安装 ViceX-Darner：
+FPS and stats position ||| FPS 和统计信息位置
+Which corner the frame-rate line and the stats panel sit in. Pick one where they do not cover the game's own display, such as health (top left) or cash and ammo (top right). ||| 帧率行和统计面板所在的角落。请选择不会遮挡游戏自身信息的位置，例如生命值（左上）或金钱和弹药（右上）。
+Top left ||| 左上
+Top right ||| 右上
+Bottom left ||| 左下
+Bottom right ||| 右下
+Stats panel transparency ||| 统计面板透明度
+How see-through the stats panel is. ||| 统计面板的透明程度。
+HDR (turn on Windows HDR first) ||| HDR（请先开启 Windows HDR）
+On: The game renders HDR for your screen's brightness. Off: SDR, as before. ||| 开启：游戏按你屏幕的亮度渲染 HDR。关闭：与之前一样使用 SDR。
+Map key speed ||| 地图按键速度
+How far the keys push the stick in the map and menus, so WASD moves the selection slower. 1 is full speed, as the game has it. On foot keys are not changed. ||| 按键在地图和菜单中推动摇杆的幅度，使 WASD 移动选择更慢。1 为游戏原本的全速。步行按键不受影响。
+0.5 (default) ||| 0.5（默认）
+1 (full) ||| 1（全速）
+Skip intro videos ||| 跳过开场视频
+On: Skips the logos and intro videos at the start. Videos during play still play. ||| 开启：跳过启动时的标志和开场视频。游戏过程中的视频仍会播放。
+Sharpen amount ||| 锐化强度
+Sharpens the picture DLSS makes, before the interface is drawn. Higher is sharper. Only with DLSS on. ||| 在绘制界面前锐化 DLSS 生成的画面。数值越高越锐利。仅在开启 DLSS 时有效。
+Sharpener ||| 锐化器
+NIS follows edges. CAS sharpens fine texture too. CAS only works on a picture of 8-bit colour; else NIS. ||| NIS 沿边缘锐化。CAS 也会锐化细微纹理。CAS 仅适用于 8 位色彩的画面，否则使用 NIS。
+Texture LOD bias ||| 纹理 LOD 偏移
+A texture level-of-detail bias added to the samplers the game makes. OFF is the game's own. ||| 加到游戏所建采样器上的纹理细节级别偏移。OFF 为游戏自身的设置。
+Card reads game memory ||| 显卡读取游戏内存
+On: The card reads parts of the game memory where they are, not a copy. Less PC memory. May be slower or not work with every card. Off: copies, as before. ||| 开启：显卡直接读取游戏内存中的部分内容，而不是副本。占用更少的电脑内存。可能更慢，或不适用于所有显卡。关闭：与之前一样使用副本。
+Off (copies) ||| 关闭（副本）
+Part ||| 部分
+Part and buffers ||| 部分及缓冲区
+version unknown ||| 版本未知
 """;
 }

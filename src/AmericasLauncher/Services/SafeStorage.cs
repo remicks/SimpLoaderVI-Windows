@@ -178,6 +178,42 @@ public static class SafeStorage
         DeleteTreeNoFollow(Normalize(target));
     }
 
+    /// <summary>
+    /// Why game data (a runner's home, its mods, or one mod) may not be deleted, or null. Only for deletes the user asked
+    /// for and confirmed: the target must be one of <see cref="GameHomes"/> or inside one, and no link may be on its path.
+    /// <paramref name="homes"/> replaces <see cref="GameHomes"/> for checks that use disposable fixture folders.
+    /// </summary>
+    public static string? ProblemWithGameDataDelete(string target, IReadOnlyList<string>? homes = null)
+    {
+        homes ??= GameHomes;
+        string t;
+        try { t = Normalize(target); }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return "Invalid path."; }
+        if (!homes.Any(home => IsSameOrInside(t, home)))
+            return "It is not inside a known game folder (" + string.Join(", ", homes) + ").";
+        // A link may itself be removed (only the link goes, never what it points to), but not anything reached through one.
+        if (Path.GetDirectoryName(t) is { } parent && HasReparsePoint(parent)) return "It is inside a link or junction.";
+        return null;
+    }
+
+    /// <summary>
+    /// Deletes game data the user confirmed (see <see cref="ProblemWithGameDataDelete"/>): a file, or a folder tree without
+    /// following links. Missing targets are fine.
+    /// </summary>
+    public static void DeleteGameData(string target, IReadOnlyList<string>? homes = null)
+    {
+        if (!Directory.Exists(target) && !File.Exists(target)) return;
+        var problem = ProblemWithGameDataDelete(target, homes);
+        if (problem != null) throw new InvalidOperationException("Refusing to delete " + target + ": " + problem);
+        var full = Normalize(target);
+        if (File.Exists(full))
+        {
+            if ((File.GetAttributes(full) & FileAttributes.ReparsePoint) == 0) File.SetAttributes(full, FileAttributes.Normal);
+            File.Delete(full);   // a file link: removes the link only
+        }
+        else DeleteTreeNoFollow(full);
+    }
+
     /// <summary>Deletes a folder tree without following junctions or symbolic links.</summary>
     public static void DeleteTreeNoFollow(string path)
     {
