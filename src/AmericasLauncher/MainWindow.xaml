@@ -21,6 +21,11 @@
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentTextBrush}" />
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="2" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleBorderBrush}" />
                                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
@@ -39,6 +44,11 @@
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentTextBrush}" />
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="2" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}" />
                                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
@@ -88,51 +98,16 @@
             </Setter>
         </Style>
 
-        <!-- Primary Patriot Blue Button -->
+        <!-- Main action (theme accent) -->
         <Style x:Key="PrimaryActionButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}" />
 
-        <!-- Patriot Crimson Launch Button -->
+        <!-- Play / launch action (same look as the main action) -->
         <Style x:Key="AccentActionButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}" />
 
-        <!-- Secondary Slate Button -->
+        <!-- Secondary action -->
         <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}" />
 
         <!-- On/off switch button -->
-        <Style x:Key="SwitchToggleStyle" TargetType="ToggleButton">
-            <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Padding" Value="14,10" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Content" Value="OFF" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ToggleButton">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1E3A8A" />
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource SecondaryAccentBrush}" />
-                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-                                <Setter Property="Content" Value="ON" />
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.9" />
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.45" />
-                                <Setter Property="Content" Value="N/A" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
 
         <!-- Collapsible card: the header (title + description) is always shown, the content opens on click -->
         <Style x:Key="CardExpanderStyle" TargetType="Expander">
@@ -141,22 +116,28 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Expander">
                         <DockPanel>
-                            <ToggleButton x:Name="HeaderToggle" DockPanel.Dock="Top" Content="{TemplateBinding Header}" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Cursor="Hand" Focusable="False">
+                            <ToggleButton x:Name="HeaderToggle" DockPanel.Dock="Top" Content="{TemplateBinding Header}" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Cursor="Hand" FocusVisualStyle="{x:Null}">
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="HeaderFocus" Background="Transparent" BorderBrush="Transparent" BorderThickness="2" CornerRadius="8" Margin="-4" Padding="2">
                                         <Grid Background="Transparent">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <ContentPresenter Grid.Column="0" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
-                                            <Border x:Name="ChevronBox" Grid.Column="1" Width="30" Height="30" CornerRadius="15" Background="#2A3448" Margin="14,0,0,0" VerticalAlignment="Top">
+                                            <Border x:Name="ChevronBox" Grid.Column="1" Width="30" Height="30" CornerRadius="15" Background="{DynamicResource RaisedBrush}" Margin="14,0,0,0" VerticalAlignment="Top">
                                                 <Path x:Name="Chevron" Data="M0,0 L5,5 L10,0" Stroke="{DynamicResource MutedBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" />
                                             </Border>
                                         </Grid>
+                                        </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="ChevronBox" Property="Background" Value="#33405A" />
+                                                <Setter TargetName="ChevronBox" Property="Background" Value="{DynamicResource HoverBrush}" />
+                                            </Trigger>
+                                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                                <Setter TargetName="HeaderFocus" Property="BorderBrush" Value="{DynamicResource AccentTextBrush}" />
+                                                <Setter TargetName="ChevronBox" Property="Background" Value="{DynamicResource HoverBrush}" />
                                             </Trigger>
                                             <Trigger Property="IsChecked" Value="True">
                                                 <Setter TargetName="Chevron" Property="RenderTransform">
@@ -203,6 +184,11 @@
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentTextBrush}" />
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="2" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}" />
                                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
@@ -235,6 +221,11 @@
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentTextBrush}" />
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="2" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}" />
                                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
@@ -308,11 +299,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="CardBorder" Property="Background" Value="#273044" />
-                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="#475B80" />
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource HoverBrush}" />
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="CardBorder" Property="Background" Value="#24304A" />
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource SelectionBrush}" />
                                 <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource SecondaryAccentBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -343,14 +334,14 @@
                     <TextBlock x:Name="TitleBarText" Text="SimpLoaderVI" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
                     <TextBlock x:Name="TitleUpdateText" Text="- New Update available" Visibility="Collapsed" Margin="8,0,0,0" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal"><Button x:Name="ActivityToggleButton" Content="Activity" Style="{StaticResource CaptionButtonStyle}" Width="100" Click="ToggleActivity_Click" ToolTip="Toggle activity panel (Ctrl+J)" AutomationProperties.Name="Toggle activity" WindowChrome.IsHitTestVisibleInChrome="True" />
-                    <Button Style="{StaticResource CaptionButtonStyle}" Click="Minimize_Click" ToolTip="Minimize">
+                <StackPanel Grid.Column="1" Orientation="Horizontal"><Button x:Name="CancelDownloadButton" Content="Cancel download" Style="{StaticResource CaptionButtonStyle}" Padding="12,0" Visibility="Collapsed" Click="CancelDownload_Click" ToolTip="Stop the download that is running" AutomationProperties.Name="Cancel download" WindowChrome.IsHitTestVisibleInChrome="True" /><Button x:Name="ActivityToggleButton" Content="Activity" Style="{StaticResource CaptionButtonStyle}" Width="100" Click="ToggleActivity_Click" ToolTip="Toggle activity panel (Ctrl+J)" AutomationProperties.Name="Toggle activity" WindowChrome.IsHitTestVisibleInChrome="True" />
+                    <Button Style="{StaticResource CaptionButtonStyle}" Click="Minimize_Click" ToolTip="Minimize" AutomationProperties.Name="Minimize">
                         <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.3" Data="M0,5 L10,5" Width="10" Height="10" VerticalAlignment="Center" HorizontalAlignment="Center" />
                     </Button>
-                    <Button Style="{StaticResource CaptionButtonStyle}" Click="Maximize_Click" ToolTip="Maximize / Restore">
+                    <Button Style="{StaticResource CaptionButtonStyle}" Click="Maximize_Click" ToolTip="Maximize / Restore" AutomationProperties.Name="Maximize or restore">
                         <Path x:Name="MaxRestoreIcon" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.3" Data="M0,0 H9 V9 H0 Z" Width="10" Height="10" VerticalAlignment="Center" HorizontalAlignment="Center" />
                     </Button>
-                    <Button Style="{StaticResource CloseCaptionButtonStyle}" Click="Close_Click" ToolTip="Close">
+                    <Button Style="{StaticResource CloseCaptionButtonStyle}" Click="Close_Click" ToolTip="Close" AutomationProperties.Name="Close">
                         <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.3" Data="M0,0 L9,9 M9,0 L0,9" Width="10" Height="10" VerticalAlignment="Center" HorizontalAlignment="Center" />
                     </Button>
                 </StackPanel>
@@ -366,6 +357,9 @@
                 <ColumnDefinition Width="*" />
             <ColumnDefinition x:Name="ActivityColumn" Width="0" /></Grid.ColumnDefinitions>
 
+            <!-- Background picture (Settings > Appearance) under a scrim in the window colour, so page text stays readable. -->
+            <Border Grid.Column="1" Grid.ColumnSpan="2" Background="{DynamicResource BackgroundImageBrush}" IsHitTestVisible="False" />
+            <Border Grid.Column="1" Grid.ColumnSpan="2" Background="{DynamicResource BackgroundScrimBrush}" IsHitTestVisible="False" />
             <!-- Horizon glow behind the pages (Vice Nights only; transparent for other themes). -->
             <Border Grid.Column="1" Grid.ColumnSpan="2" Background="{DynamicResource BackdropBrush}" IsHitTestVisible="False" />
 
@@ -451,7 +445,7 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <StackPanel Margin="0,0,0,16">
-                        <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Local Loaders" FontSize="24" FontWeight="{DynamicResource HeadingFontWeight}" />
+                        <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Local Loaders" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" />
                         <TextBlock Text="Add .bat, .cmd, or .exe files already on your PC. Only add files you trust; they run with your current permissions." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,0" />
                     </StackPanel>
                     <Grid Grid.Row="1">
@@ -501,7 +495,7 @@
                         <TextBlock x:Name="LocalLoaderStatus" Text="No loaders yet. Choose Add Loader to get started." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,10" />
                         <WrapPanel>
                             <Button x:Name="SaveLocalLoaderButton" Content="Save Loader" Style="{StaticResource SecondaryButton}" Click="SaveLocalLoader_Click" Margin="0,0,10,8" />
-                            <Button x:Name="LaunchLocalLoaderButton" Content="Launch Saved Loader" Style="{StaticResource PrimaryActionButton}" Click="LaunchLocalLoader_Click" Margin="0,0,10,8" />
+                            <Button x:Name="LaunchLocalLoaderButton" Content="Save and launch" Style="{StaticResource PrimaryActionButton}" ToolTip="Saves any changes to this loader, then starts it." Click="LaunchLocalLoader_Click" Margin="0,0,10,8" />
                             <Button x:Name="StopLocalLoaderButton" Content="Stop Loader" Style="{StaticResource SecondaryButton}" Click="StopLocalLoader_Click" IsEnabled="False" Margin="0,0,10,8" />
                             <Button x:Name="RemoveLocalLoaderButton" Content="Remove Entry" Style="{StaticResource DangerButton}" Click="RemoveLocalLoader_Click" Margin="0,0,0,8" />
                         </WrapPanel>
@@ -542,7 +536,18 @@
                                             <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="{Binding Notes}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
                                         </StackPanel>
-                                        <Border Grid.Column="1" Width="6" CornerRadius="3" Background="{Binding StatusColor}" VerticalAlignment="Stretch" Margin="0,2,0,2" />
+                                        <Border Grid.Column="1" Width="6" CornerRadius="3" VerticalAlignment="Stretch" Margin="0,2,0,2" ToolTip="{Binding StatusText}" AutomationProperties.HelpText="{Binding StatusText}">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{DynamicResource SwitchOffBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HealthState}" Value="UpToDate"><Setter Property="Background" Value="{DynamicResource SuccessBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding HealthState}" Value="UpdateAvailable"><Setter Property="Background" Value="{DynamicResource WarningBrush}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding HealthState}" Value="Broken"><Setter Property="Background" Value="{DynamicResource DangerBrush}" /></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                        </Border>
                                         <!-- Pencil (Custom Runners only): rename the runner -->
                                         <Button Grid.Column="0" Style="{StaticResource CardPencilButton}" Tag="{Binding}" ToolTip="Rename this runner" AutomationProperties.Name="Rename runner" Click="RenameRunner_Click">
                                             <TextBlock Text="" FontFamily="Segoe MDL2 Assets" FontSize="11" />
@@ -581,8 +586,18 @@
                                             <ColumnDefinition Width="6" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <Button x:Name="GpuButton" Grid.Column="0" Style="{StaticResource PrimaryActionButton}" Content="GPU: AMD" Height="30" FontSize="11" Padding="6,0" Click="Gpu_Click" />
-                                        <Button x:Name="ConsoleButton" Grid.Column="2" Style="{StaticResource PrimaryActionButton}" Content="Xbox Series X" Height="30" FontSize="11" Padding="6,0" Click="Console_Click" />
+                                        <ComboBox x:Name="GpuBox" Grid.Column="0" Style="{StaticResource ModernComboBox}" FontSize="11.5" AutomationProperties.Name="Graphics card" SelectionChanged="GpuBox_SelectionChanged">
+                                            <ComboBoxItem Tag="amd" Content="GPU: AMD" />
+                                            <ComboBoxItem Tag="nvidia" Content="GPU: Nvidia" />
+                                            <ComboBoxItem Tag="off" Content="GPU: Off" />
+                                            <ComboBoxItem Tag="na" Content="GPU: N/A" Visibility="Collapsed" />
+                                        </ComboBox>
+                                        <ComboBox x:Name="ConsoleBox" Grid.Column="2" Style="{StaticResource ModernComboBox}" FontSize="11.5" AutomationProperties.Name="Console" SelectionChanged="ConsoleBox_SelectionChanged">
+                                            <ComboBoxItem Tag="x" Content="Series X" />
+                                            <ComboBoxItem Tag="s" Content="Series S (faster)" />
+                                            <ComboBoxItem Tag="off" Content="Console: Off" />
+                                            <ComboBoxItem Tag="na" Content="Console: N/A" Visibility="Collapsed" />
+                                        </ComboBox>
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -601,8 +616,7 @@
                             <!-- Shown only with "Review Before Build" on (Settings) -->
                             <Button x:Name="UpdateSourceButton" Style="{StaticResource PrimaryActionButton}" Content="↻  Update Source" Margin="0,0,10,0" Visibility="Collapsed" ToolTip="Download or update the runner's source with git. Nothing is built or run." Click="UpdateSource_Click" />
                             <Button x:Name="InstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install / Update" Click="Install_Click" />
-                            <Button x:Name="LeilaInstallLastButton" Style="{StaticResource PrimaryActionButton}" Content="Install last" Visibility="Collapsed" ToolTip="Downloads the newest leila.exe into the folder you choose." Click="LeilaInstallLast_Click" />
-                            <Button x:Name="LeilaInstallOldButton" Style="{StaticResource SecondaryButton}" Content="Install old" Margin="10,0,0,0" Visibility="Collapsed" ToolTip="Pick an earlier release of leila.exe." Click="LeilaInstallOld_Click" />
+                            <Button x:Name="LeilaInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install ▾" Visibility="Collapsed" ToolTip="Install latest downloads the newest leila.exe. Other versions lets you pick an earlier release. Both ask where to save it." Click="LeilaInstall_Click"><Button.ContextMenu><ContextMenu x:Name="LeilaInstallMenu" Placement="Bottom"><MenuItem Header="Install latest" ToolTip="Downloads the newest leila.exe into the folder you choose." Click="LeilaInstallLast_Click" /><MenuItem Header="Other versions…" ToolTip="Pick an earlier release of leila.exe." Click="LeilaInstallOld_Click" /></ContextMenu></Button.ContextMenu></Button>
                             <Button x:Name="LaunchButton" Style="{StaticResource AccentActionButton}" Content="▶  Launch Game" Margin="10,0,0,0" Click="Launch_Click" />
                         </StackPanel>
 
@@ -615,11 +629,12 @@
 
                     <!-- Red Warning Banner when Game Folder / Exe is missing -->
                     <StackPanel Grid.Row="2" Margin="0,0,0,12">
-                        <Border x:Name="MissingPathsBanner" Background="#450A0A" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8" Visibility="Collapsed">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="⚠" FontSize="14" Foreground="#FCA5A5" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                <TextBlock Text="Game Folder and Game Exe are not selected. Please select them in Settings." FontSize="13" FontWeight="SemiBold" Foreground="#FCA5A5" VerticalAlignment="Center" />
-                            </StackPanel>
+                        <Border x:Name="MissingPathsBanner" Background="{DynamicResource DangerSurfaceBrush}" BorderBrush="{DynamicResource DangerBrush}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8" Visibility="Collapsed">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Choose game folder" Padding="12,4" Margin="12,0,0,0" ToolTip="Pick the folder with the game; its exe is found for you." Click="ChooseGameFolder_Click" />
+                                <TextBlock Text="⚠" FontSize="14" Foreground="{DynamicResource DangerBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <TextBlock Text="The game folder and game exe are not chosen yet." FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            </DockPanel>
                         </Border>
 
                     </StackPanel>
@@ -637,14 +652,14 @@
                     <StackPanel>
 
                             <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Welcome to SimpLoaderVI" FontSize="36" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,6,150,8" />
-                            <TextBlock Text="Install a runner, choose your settings and launch your own copy of the game. The Launcher is free and will always remain free." FontSize="13.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,20" />
+                            <TextBlock Text="Set up Quick Play once, then check for updates and play your own copy of the game. Runners, loaders, saves and mods each have their own page. SimpLoaderVI is free and always will be." FontSize="13.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,20" />
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="16" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
+                                <StackPanel x:Name="HomeMainColumn" Grid.Column="0">
                                     <!-- Quick Play: set up once, then check for updates, build and play -->
                                     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,0">
                                         <Grid>
@@ -657,31 +672,22 @@
                                                 <TextBlock x:Name="OneClickInfoText" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
                                                 <WrapPanel>
                                                     <Button x:Name="OneClickSetupButton" Style="{StaticResource PrimaryActionButton}" Content="Start setup" Margin="0,0,10,8" Click="OneClickNewSetup_Click" />
-                                                    <Button x:Name="OneClickCheckButton" Style="{StaticResource PrimaryActionButton}" Content="Check Update" Margin="0,0,10,8" Click="OneClickCheck_Click" />
+                                                    <Button x:Name="OneClickCheckButton" Style="{StaticResource PrimaryActionButton}" Content="Check for updates" Margin="0,0,10,8" Click="OneClickCheck_Click" />
                                                     <Button x:Name="OneClickBuildButton" Style="{StaticResource SecondaryButton}" Content="Build" Margin="0,0,10,8" Click="OneClickBuild_Click" />
                                                     <Button x:Name="OneClickPlayButton" Style="{StaticResource AccentActionButton}" Content="Play" Margin="0,0,10,8" Click="OneClickPlay_Click" />
                                                 </WrapPanel>
                                                 <TextBlock x:Name="OneClickStatusText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
                                             </StackPanel>
-                                            <Button x:Name="OneClickGearButton" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource SecondaryButton}" Padding="10,4" ToolTip="Quick Play settings" Click="OneClickGear_Click">
+                                            <Button x:Name="OneClickGearButton" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource SecondaryButton}" Padding="10,4" ToolTip="Quick Play settings" AutomationProperties.Name="Quick Play settings" Click="OneClickGear_Click">
                                                 <TextBlock Text="" FontFamily="Segoe MDL2 Assets" FontSize="14" />
-                                            </Button>
-                                            <Popup x:Name="OneClickMenu" PlacementTarget="{Binding ElementName=OneClickGearButton}" Placement="Left" HorizontalOffset="-6" StaysOpen="False" AllowsTransparency="True">
-                                                <Border Background="#1A2030" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8">
-                                                    <StackPanel MinWidth="180">
-                                                        <Button x:Name="OneClickChangeButton" Style="{StaticResource SecondaryButton}" Content="Change Settings" Margin="0,0,0,6" Click="OneClickChange_Click" />
-                                                        <Button x:Name="OneClickNewButton" Style="{StaticResource SecondaryButton}" Content="New Setup" Margin="0,0,0,6" Click="OneClickNewSetup_Click" />
-                                                        <Button x:Name="OneClickDeleteButton" Style="{StaticResource DangerButton}" Content="Delete Setup" Click="OneClickDelete_Click" />
-                                                    </StackPanel>
-                                                </Border>
-                                            </Popup>
+                                            <Button.ContextMenu><ContextMenu x:Name="OneClickMenu" Placement="Bottom"><MenuItem x:Name="OneClickChangeButton" Header="Change Settings" Click="OneClickChange_Click" /><MenuItem x:Name="OneClickNewButton" Header="New Setup" Click="OneClickNewSetup_Click" /><MenuItem x:Name="OneClickDeleteButton" Header="Delete Setup" Click="OneClickDelete_Click" Foreground="{DynamicResource DangerBrush}" /></ContextMenu></Button.ContextMenu></Button>
                                         </Grid>
                                     </Border>
                                     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">
                                         <StackPanel><TextBlock Text="Your own loaders" FontSize="18" FontWeight="SemiBold" /><TextBlock Text="Add an existing .bat, .cmd, or .exe file. Save its arguments and working folder, then launch it whenever you need it." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,16" /><Button Content="Open Local Loaders" Style="{StaticResource PrimaryActionButton}" Click="OpenLocalLoaders_Click" HorizontalAlignment="Left" /></StackPanel>
                                     </Border>
                                 </StackPanel>
-                                <StackPanel Grid.Column="2">
+                                <StackPanel x:Name="ReleaseNotesColumn" Grid.Column="2">
                                     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14,8">
                                         <Expander x:Name="ReleaseNotesExpander" IsExpanded="True" Foreground="{DynamicResource TextBrush}">
                                             <Expander.Header>
@@ -707,36 +713,21 @@
                     <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <TextBlock VerticalAlignment="Center">
-                            <Run Text="Darner" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                            <Run Text="Darner" FontSize="22" FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
                             <Run Text="  by TrustNo1-Coder" FontSize="11.5" FontWeight="Normal" Foreground="{DynamicResource MutedBrush}" />
                         </TextBlock>
-                        <TextBlock Text="Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Play with Framegen starts it and shows its log below." FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
+                        <TextBlock Text="Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Play with Framegen starts it; its output is in the Activity panel." FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
 
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
                             <Grid>
-                            <Button x:Name="NvidiaGearButton" HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource SecondaryButton}" Padding="10,4" ToolTip="More options" Click="NvidiaGear_Click" Panel.ZIndex="5">
+                            <Button x:Name="NvidiaGearButton" HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource SecondaryButton}" Padding="10,4" ToolTip="More options" AutomationProperties.Name="More Darner options" Click="NvidiaGear_Click" Panel.ZIndex="5">
                                 <TextBlock Text="" FontFamily="Segoe MDL2 Assets" FontSize="14" />
-                            </Button>
-                            <Popup x:Name="NvidiaGearMenu" PlacementTarget="{Binding ElementName=NvidiaGearButton}" Placement="Left" HorizontalOffset="-6" StaysOpen="False" AllowsTransparency="True">
-                                <Border Background="#1A2030" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8">
-                                    <StackPanel MinWidth="200">
-                                        <Button Style="{StaticResource DangerButton}" Content="Delete darner.exe in folder" ToolTip="Deletes the darner.exe in the folder you chose." Click="NvidiaDeleteExe_Click" />
-                                    </StackPanel>
-                                </Border>
-                            </Popup>
+                            <Button.ContextMenu><ContextMenu x:Name="NvidiaGearMenu" Placement="Bottom"><MenuItem Header="Delete darner.exe in folder" ToolTip="Deletes the darner.exe in the folder you chose." Click="NvidiaDeleteExe_Click" Foreground="{DynamicResource DangerBrush}" /></ContextMenu></Button.ContextMenu></Button>
                             <StackPanel>
                                 <TextBlock Text="1. Get the runner" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock x:Name="NvidiaStatusText" Text="" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,8" />
                                 <WrapPanel>
-                                    <Button x:Name="NvidiaInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install ▾" Margin="0,0,10,0" ToolTip="Install last downloads the newest darner.exe. Install old lets you pick an earlier release. Both ask where to save it." Click="NvidiaInstall_Click" />
-                                    <Popup x:Name="NvidiaInstallMenu" PlacementTarget="{Binding ElementName=NvidiaInstallButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
-                                        <Border Background="#1A2030" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,4,0,0">
-                                            <StackPanel MinWidth="170">
-                                                <Button x:Name="NvidiaInstallLastButton" Style="{StaticResource SecondaryButton}" Content="Install last" Margin="0,0,0,6" ToolTip="Downloads the newest darner.exe." Click="NvidiaInstallLast_Click" />
-                                                <Button x:Name="NvidiaInstallOldButton" Style="{StaticResource SecondaryButton}" Content="Install old" ToolTip="Pick an earlier release of darner.exe, for when the newest one is broken." Click="NvidiaInstallOld_Click" />
-                                            </StackPanel>
-                                        </Border>
-                                    </Popup>
+                                    <Button x:Name="NvidiaInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install ▾" Margin="0,0,10,0" ToolTip="Install latest downloads the newest darner.exe. Other versions lets you pick an earlier release. Both ask where to save it." Click="NvidiaInstall_Click"><Button.ContextMenu><ContextMenu x:Name="NvidiaInstallMenu" Placement="Bottom"><MenuItem x:Name="NvidiaInstallLastButton" Header="Install latest" ToolTip="Downloads the newest darner.exe." Click="NvidiaInstallLast_Click" /><MenuItem x:Name="NvidiaInstallOldButton" Header="Other versions…" ToolTip="Pick an earlier release of darner.exe, for when the newest one is broken." Click="NvidiaInstallOld_Click" /></ContextMenu></Button.ContextMenu></Button>
                                     <Button x:Name="NvidiaCheckButton" Style="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,10,0" ToolTip="Checks whether the runner has a newer release." Click="NvidiaCheck_Click" />
                                 </WrapPanel>
                             </StackPanel>
@@ -852,7 +843,7 @@
                                     </StackPanel>
                                     <CheckBox x:Name="NvPreloadCheck" Content="Preload shaders (next start only)" Foreground="{DynamicResource TextBrush}" FontSize="13" Margin="0,0,24,10" Width="270" ToolTip="Makes every shader before the game starts: takes a while, maybe a long time. Done once, at the next Play with Framegen." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed" />
                                 </WrapPanel>
-                                <Border Background="#182030" BorderBrush="#2B364D" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,8,0,14">
+                                <Border Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,8,0,14">
                                     <Expander x:Name="NvOtherExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
                                         <Expander.Header>
                                             <StackPanel>
@@ -872,10 +863,10 @@
                             </Expander>
                         </Border>
 
-                        <Border Background="#0F2A1D" BorderBrush="#16A34A" BorderThickness="1" CornerRadius="10" Padding="14,8" Margin="0,0,0,10">
-                            <TextBlock Text="Tip: once you are inside the game, press F1 to open the game's own settings menu (DLSS, frame generation, frame rate cap and more)." FontSize="12.5" FontWeight="SemiBold" Foreground="#86EFAC" TextWrapping="Wrap" />
+                        <Border Background="{DynamicResource SuccessSurfaceBrush}" BorderBrush="{DynamicResource SuccessBrush}" BorderThickness="1" CornerRadius="10" Padding="14,8" Margin="0,0,0,10">
+                            <TextBlock Text="Tip: once you are inside the game, press F1 to open the game's own settings menu (DLSS, frame generation, frame rate cap and more)." FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" TextWrapping="Wrap" />
                         </Border>
-                        <TextBlock Text="Log" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="2,0,0,6" />
+                        <Button Style="{StaticResource SecondaryButton}" Content="Show Darner's log" HorizontalAlignment="Left" Margin="0,0,0,6" ToolTip="Opens the Activity panel on Darner's output (Ctrl+J)." Click="ShowDarnerLog_Click" />
 
                     
                     </StackPanel>
@@ -960,33 +951,36 @@
                                             <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal">
                                                 <TextBlock Text="{Binding Rank, StringFormat=\#{0}}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
                                                 <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
-                                                <Border Background="#1E3A8A" CornerRadius="4" Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Reached}" FontSize="11" FontWeight="SemiBold" Foreground="#DBEAFE" />
+                                                <Border Background="{DynamicResource AccentBrush}" CornerRadius="4" Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Reached}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}" />
                                                 </Border>
-                                                <Border Background="#3B1D1D" CornerRadius="4" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                <Border Background="{DynamicResource DangerSurfaceBrush}" CornerRadius="4" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center">
                                                     <Border.Style>
                                                         <Style TargetType="Border">
-                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Setter Property="Visibility" Value="Visible" />
                                                             <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Status}" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
                                                                 <DataTrigger Binding="{Binding Status}" Value="">
                                                                     <Setter Property="Visibility" Value="Collapsed" />
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
                                                     </Border.Style>
-                                                    <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold" Foreground="#FCA5A5" />
+                                                    <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}" />
                                                 </Border>
                                             </StackPanel>
                                             <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ScoreText}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
 
                                             <WrapPanel Grid.Row="1" Grid.Column="0" Margin="0,10,0,10">
-                                                <Border Background="#182030" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
+                                                <Border Background="{DynamicResource RaisedBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
                                                     <TextBlock Text="{Binding RtText}" FontSize="11.5" Foreground="{DynamicResource TextBrush}" />
                                                 </Border>
-                                                <Border Background="#182030" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
+                                                <Border Background="{DynamicResource RaisedBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
                                                     <TextBlock Text="{Binding PlatformText}" FontSize="11.5" Foreground="{DynamicResource TextBrush}" />
                                                 </Border>
-                                                <Border Background="#182030" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
+                                                <Border Background="{DynamicResource RaisedBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
                                                     <TextBlock Text="{Binding GpuText}" FontSize="11.5" Foreground="{DynamicResource TextBrush}" />
                                                 </Border>
                                             </WrapPanel>
@@ -1012,7 +1006,7 @@
                                             </Grid>
 
                                             <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource SecondaryButton}" Content="Report a test" Padding="12,6" Margin="0,0,8,0" Tag="{Binding ReportUrl}" ToolTip="Open this build's test report on portwatch-vi.xyz" Click="PortRepo_Click" />
+                                                <Button Style="{StaticResource SecondaryButton}" Content="View test report" Padding="12,6" Margin="0,0,8,0" Tag="{Binding ReportUrl}" ToolTip="Open this build's test report on portwatch-vi.xyz" Click="PortRepo_Click" />
                                                 <Button Style="{StaticResource SecondaryButton}" Content="GitHub ↗" Padding="12,6" Tag="{Binding RepoUrl}" IsEnabled="{Binding HasRepo}" ToolTip="Open this project's repository" Click="PortRepo_Click" />
                                             </StackPanel>
                                         </Grid>
@@ -1030,8 +1024,8 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0" Margin="0,0,0,16">
-                        <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Runners" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
-                        <TextBlock Text="Click any runner to open its GitHub repository in your browser." FontSize="13" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0" />
+                        <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Sources" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
+                        <TextBlock Text="Where each runner and tool comes from. Click one to open its repository in your browser." FontSize="13" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0" />
                         <Button Tag="https://github.com/readmet3xt-lab/foxhound" Click="PortRepo_Click" HorizontalContentAlignment="Stretch" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,12,0,0" Cursor="Hand">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -1073,7 +1067,7 @@
                 <ScrollViewer x:Name="FoxHoundView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel>
                         <TextBlock VerticalAlignment="Center">
-                            <Run Text="FoxHound" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                            <Run Text="FoxHound" FontSize="22" FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
                             <Run Text="  by readmet3xt-lab" FontSize="11.5" FontWeight="Normal" Foreground="{DynamicResource MutedBrush}" />
                         </TextBlock>
                         <TextBlock Text="Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings)." FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
@@ -1083,15 +1077,7 @@
                                 <TextBlock Text="1. Get FoxHound" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock x:Name="FoxHoundStatusText" Text="" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,8" />
                                 <WrapPanel>
-                                    <Button x:Name="FoxHoundInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install ▾" Margin="0,0,10,0" ToolTip="Install last downloads the newest stable FoxHound. Install old lets you pick any release, experimental ones included." Click="FoxHoundInstall_Click" />
-                                    <Popup x:Name="FoxHoundInstallMenu" PlacementTarget="{Binding ElementName=FoxHoundInstallButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
-                                        <Border Background="#1A2030" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,4,0,0">
-                                            <StackPanel MinWidth="170">
-                                                <Button x:Name="FoxHoundInstallLastButton" Style="{StaticResource SecondaryButton}" Content="Install last" Margin="0,0,0,6" ToolTip="Downloads the newest stable foxhound-windows-x64.zip. Experimental releases are not used." Click="FoxHoundInstallLast_Click" />
-                                                <Button x:Name="FoxHoundInstallOldButton" Style="{StaticResource SecondaryButton}" Content="Install old" ToolTip="Pick any FoxHound release, including experimental ones." Click="FoxHoundInstallOld_Click" />
-                                            </StackPanel>
-                                        </Border>
-                                    </Popup>
+                                    <Button x:Name="FoxHoundInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install ▾" Margin="0,0,10,0" ToolTip="Install latest downloads the newest stable FoxHound. Other versions lets you pick any release, experimental ones included." Click="FoxHoundInstall_Click"><Button.ContextMenu><ContextMenu x:Name="FoxHoundInstallMenu" Placement="Bottom"><MenuItem x:Name="FoxHoundInstallLastButton" Header="Install latest" ToolTip="Downloads the newest stable foxhound-windows-x64.zip. Experimental releases are not used." Click="FoxHoundInstallLast_Click" /><MenuItem x:Name="FoxHoundInstallOldButton" Header="Other versions…" ToolTip="Pick any FoxHound release, including experimental ones." Click="FoxHoundInstallOld_Click" /></ContextMenu></Button.ContextMenu></Button>
                                     <Button x:Name="FoxHoundCheckButton" Style="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,10,0" Click="FoxHoundCheck_Click" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Releases page" Margin="0,0,10,0" Click="FoxHoundReleases_Click" />
                                 </WrapPanel>
@@ -1189,8 +1175,8 @@
                             </Expander>
                         </Border>
 
-                        <Border Background="#0F2A1D" BorderBrush="#16A34A" BorderThickness="1" CornerRadius="10" Padding="14,8" Margin="0,0,0,10">
-                            <TextBlock Text="Tip: once you are inside the game, press F1 to open the game's own settings menu (DLSS, frame generation, frame rate cap and more)." FontSize="12.5" FontWeight="SemiBold" Foreground="#86EFAC" TextWrapping="Wrap" />
+                        <Border Background="{DynamicResource SuccessSurfaceBrush}" BorderBrush="{DynamicResource SuccessBrush}" BorderThickness="1" CornerRadius="10" Padding="14,8" Margin="0,0,0,10">
+                            <TextBlock Text="Tip: once you are inside the game, press F1 to open the game's own settings menu (DLSS, frame generation, frame rate cap and more)." FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" TextWrapping="Wrap" />
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
@@ -1198,11 +1184,11 @@
                 <!-- VIEW: SAVE (Darner & Victory Based Runners in one page) -->
                 <ScrollViewer x:Name="SaveView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel MaxWidth="1040"><StackPanel HorizontalAlignment="Stretch">
-                        <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Save" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
+                        <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Saves" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
                         <TextBlock Text="All Victory-based runners support this page." FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,6,0,12" />
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                             <StackPanel>
-                                <TextBlock Text="Darner Save folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                                <TextBlock Text="Darner saves folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock Text="Found automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
                                 <TextBox x:Name="SavePathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" FontSize="12.5" Margin="0,0,0,10" />
                                 <WrapPanel Margin="0,0,0,8">
@@ -1215,7 +1201,7 @@
 
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16">
                             <StackPanel>
-                                <TextBlock Text="VIctory Based Runners Save folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                                <TextBlock Text="Victory-based runners saves folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock Text="Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
                                 <TextBox x:Name="SaveVicPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" FontSize="12.5" Margin="0,0,0,10" />
                                 <WrapPanel Margin="0,0,0,8">
@@ -1229,10 +1215,10 @@
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Top">
                                     <TextBlock Text="Auto Save" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                    <TextBlock Text="Saves from the saves folder of the GitHub repository. Install puts the chosen save into Darner, the Victory based runners, or both." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                                    <TextBlock Text="Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. The saves you had before your first install are kept, so you can restore them." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
                                     <WrapPanel Margin="0,0,0,8">
-                                        <Button x:Name="AutoSaveInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install" Margin="0,0,10,0" Click="AutoSaveInstall_Click" />
-                                        <Button x:Name="AutoSaveReSaveButton" Style="{StaticResource SecondaryButton}" Content="Re-Save" IsEnabled="False" Click="AutoSaveReSave_Click" />
+                                        <Button x:Name="AutoSaveInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install selected save" Margin="0,0,10,0" Click="AutoSaveInstall_Click" />
+                                        <Button x:Name="AutoSaveReSaveButton" Style="{StaticResource SecondaryButton}" Content="Restore previous saves" IsEnabled="False" ToolTip="Puts back the saves you had before the last install." Click="AutoSaveReSave_Click" />
                                     </WrapPanel>
                                     <TextBlock x:Name="AutoSaveInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,8" />
                                 </StackPanel>
@@ -1241,7 +1227,7 @@
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" Margin="2,3">
                                                 <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}" Margin="0,0,12,0" />
-                                                <TextBlock Text="{Binding InstalledOn}" Foreground="#4ADE80" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding InstalledOn}" Foreground="{DynamicResource SuccessBrush}" FontWeight="SemiBold" />
                                             </StackPanel>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
@@ -1258,7 +1244,7 @@
                         <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Mods" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,12" />
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                             <StackPanel>
-                                <TextBlock Text="Darner Mods Folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                                <TextBlock Text="Darner mods folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock Text="%LOCALAPPDATA%\darner\mods. The launcher creates it if it is missing. The runner loads every .dll in it at the next start. The folder cannot be changed here." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
                                 <TextBox x:Name="ModsPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" FontSize="12.5" Margin="0,0,0,10" />
                                 <WrapPanel Margin="0,0,0,12">
@@ -1274,7 +1260,7 @@
 
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16">
                             <StackPanel>
-                                <TextBlock Text="VIctory Based Runners Mods Folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                                <TextBlock Text="Victory-based runners mods folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock Text="%LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
                                 <TextBox x:Name="ModsVicPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" FontSize="12.5" Margin="0,0,0,10" />
                                 <WrapPanel Margin="0,0,0,12">
@@ -1289,13 +1275,6 @@
                         </Border>
                     </StackPanel>
 
-                        <!-- Auto Mod Installer (coming later) -->
-                        <Border Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="16,0,0,16" VerticalAlignment="Stretch">
-                            <StackPanel>
-                                <TextBlock Text="Auto Mod Installer" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                <TextBlock Text="Soon" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                            </StackPanel>
-                        </Border>
                     </Grid>
                 </ScrollViewer>
 
@@ -1303,10 +1282,10 @@
                 <ScrollViewer x:Name="SettingsView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel MaxWidth="1040" HorizontalAlignment="Stretch" Margin="0,0,0,16">
                         <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Settings" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
-                        <TextBlock Text="Configure your game directory, executable path, storage, and launcher updates." FontSize="13" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,20" />
+                        <TextBlock Text="Appearance, game folder, runner settings and launch options, storage and cleanup." FontSize="13" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,20" />
 
                         <!-- Launcher Updates Card -->
-                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16"><StackPanel><TextBlock Text="Appearance and tray" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,14" /><WrapPanel><StackPanel Width="160" Margin="0,0,14,12"><Label Content="Theme mode" Target="{Binding ElementName=AppearanceModeBox}" /><ComboBox x:Name="AppearanceModeBox" /></StackPanel><StackPanel Width="190" Margin="0,0,14,12"><Label Content="Accent palette" Target="{Binding ElementName=AppearanceAccentBox}" /><ComboBox x:Name="AppearanceAccentBox" /></StackPanel><StackPanel Width="160" Margin="0,0,14,12"><Label Content="Custom accent" Target="{Binding ElementName=AppearanceHexBox}" /><TextBox x:Name="AppearanceHexBox" MaxLength="7" Style="{StaticResource ModernTextBox}" /></StackPanel><StackPanel Width="190" Margin="0,0,14,12"><Label Content="Interface font" Target="{Binding ElementName=AppearanceFontBox}" /><ComboBox x:Name="AppearanceFontBox" /></StackPanel><StackPanel Width="190" Margin="0,0,0,12"><Label Content="Heading font" Target="{Binding ElementName=AppearanceHeadingFontBox}" /><ComboBox x:Name="AppearanceHeadingFontBox" /></StackPanel></WrapPanel><TextBlock x:Name="HeadingFontHint" Text="" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,8" Visibility="Collapsed" /><TextBlock Text="Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,12" /><CheckBox x:Name="MinimizeToTrayCheck" Content="Minimize to the system tray" Margin="0,0,0,10" /><CheckBox x:Name="CloseToTrayCheck" Content="Close to the system tray (use Exit to quit)" Margin="0,0,0,14" /><WrapPanel><Button Content="Save appearance and tray settings" Style="{StaticResource PrimaryActionButton}" Click="SaveAppearance_Click" /><TextBlock x:Name="ThemeSettingsStatus" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="8,8,0,0" /></WrapPanel></StackPanel></Border><Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16">
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16"><StackPanel><TextBlock Text="Appearance and tray" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,14" /><WrapPanel><StackPanel Width="160" Margin="0,0,14,12"><Label Content="Theme mode" Target="{Binding ElementName=AppearanceModeBox}" /><ComboBox x:Name="AppearanceModeBox" /></StackPanel><StackPanel Width="190" Margin="0,0,14,12"><Label Content="Accent palette" Target="{Binding ElementName=AppearanceAccentBox}" /><ComboBox x:Name="AppearanceAccentBox" /></StackPanel><StackPanel Width="160" Margin="0,0,14,12"><Label Content="Custom accent" Target="{Binding ElementName=AppearanceHexBox}" /><TextBox x:Name="AppearanceHexBox" MaxLength="7" Style="{StaticResource ModernTextBox}" /></StackPanel><StackPanel Width="190" Margin="0,0,14,12"><Label Content="Interface font" Target="{Binding ElementName=AppearanceFontBox}" /><ComboBox x:Name="AppearanceFontBox" /></StackPanel><StackPanel Width="190" Margin="0,0,14,12"><Label Content="Heading font" Target="{Binding ElementName=AppearanceHeadingFontBox}" /><ComboBox x:Name="AppearanceHeadingFontBox" /></StackPanel><StackPanel Width="190" Margin="0,0,0,12"><Label Content="Background" Target="{Binding ElementName=AppearanceBackgroundBox}" /><ComboBox x:Name="AppearanceBackgroundBox" ToolTip="A picture behind the pages. It is dimmed so text stays readable." /></StackPanel></WrapPanel><TextBlock x:Name="HeadingFontHint" Text="" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,8" Visibility="Collapsed" /><TextBlock Text="Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,12" /><CheckBox x:Name="MinimizeToTrayCheck" Content="Minimize to the system tray" Margin="0,0,0,10" /><CheckBox x:Name="CloseToTrayCheck" Content="Close to the system tray (use Exit to quit)" Margin="0,0,0,14" /><WrapPanel><Button Content="Save appearance and tray settings" Style="{StaticResource PrimaryActionButton}" Click="SaveAppearance_Click" /><TextBlock x:Name="ThemeSettingsStatus" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="8,8,0,0" /></WrapPanel></StackPanel></Border><Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="210" />
@@ -1314,8 +1293,8 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <Button x:Name="CheckLauncherUpdateButton" Grid.Column="0" Style="{StaticResource PrimaryActionButton}" Content="Check for Updates" Click="CheckLauncherUpdate_Click" />
-                                <ToggleButton x:Name="AutoUpdateToggle" Grid.Column="1" Style="{StaticResource SwitchToggleStyle}" Content="Auto Update: OFF" IsChecked="False" Checked="AutoUpdate_Changed" Unchecked="AutoUpdate_Changed" Margin="12,0,0,0" />
+                                <Button x:Name="CheckLauncherUpdateButton" Grid.Column="0" Style="{StaticResource PrimaryActionButton}" Content="Check for updates" Click="CheckLauncherUpdate_Click" />
+                                <CheckBox x:Name="AutoUpdateToggle" Grid.Column="1" Style="{StaticResource SettingSwitch}" Content="Update automatically" IsChecked="False" Checked="AutoUpdate_Changed" Unchecked="AutoUpdate_Changed" Margin="12,0,0,0" />
                                 <TextBlock x:Name="LauncherUpdateStatusText" Grid.Column="2" Margin="16,0,12,0" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource MutedBrush}" Text="Current version" TextWrapping="Wrap" />
                                 <Button x:Name="OpenReleaseButton" Grid.Column="3" Style="{StaticResource AccentActionButton}" Content="Update Now" Visibility="Collapsed" Click="OpenRelease_Click" />
                             </Grid>
@@ -1398,12 +1377,12 @@
                                 <Expander.Header>
                                     <StackPanel>
                                         <TextBlock Text="Recommended Settings &amp; Launch Options" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                        <TextBlock Text="What each runner's project recommends (pick your GPU on the Launch screen) and your own extra arguments and variables for it. Yours win over the recommended ones." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                        <TextBlock Text="What each runner's project recommends (pick your GPU on the Runners page) and your own extra arguments and variables for it. Yours win over the recommended ones." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
                                     </StackPanel>
                                 </Expander.Header>
                                 <StackPanel>
                                     <TextBlock Text="Recommended settings" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,8" />
-                                    <ToggleButton x:Name="UseRecommendedToggle" Style="{StaticResource SwitchToggleStyle}" Content="Recommended settings: ON" HorizontalAlignment="Left" Height="34" Padding="14,0" Checked="UseRecommended_Changed" Unchecked="UseRecommended_Changed" />
+                                    <CheckBox x:Name="UseRecommendedToggle" Style="{StaticResource SettingSwitch}" Content="Use the recommended settings" HorizontalAlignment="Left" Checked="UseRecommended_Changed" Unchecked="UseRecommended_Changed" />
                                     <TextBlock x:Name="RecommendedTitleText" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,14,0,6" />
                                     <TextBox x:Name="RecommendedBodyText" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" Padding="10,8" MaxHeight="260" VerticalScrollBarVisibility="Auto" />
 
@@ -1471,17 +1450,17 @@
                                 <Expander.Header>
                                     <StackPanel>
                                         <TextBlock Text="Storage &amp; Cache" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                        <TextBlock Text="Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                        <TextBlock Text="Installed runners, the pipeline / shader cache and custom folders. Cool Start removes runners and caches; saves, mods and settings stay." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
                                     </StackPanel>
                                 </Expander.Header>
                                 <StackPanel>
                                 <WrapPanel Margin="0,0,0,12">
-                                    <Button Style="{StaticResource DangerButton}" Content="Cool Start (Reset)" Padding="12,6" Margin="0,0,8,0" ToolTip="Delete all runners, cache, and Americas Launcher local files to start fresh" Click="CoolStart_Click" />
+                                    <Button Style="{StaticResource DangerButton}" Content="Cool Start (Reset)" Padding="12,6" Margin="0,0,8,0" ToolTip="Deletes the downloaded runners, the shader caches and SimpLoaderVI's own files. Your saves, mods and settings are kept. You see the exact folders before anything is deleted." Click="CoolStart_Click" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Refresh Sizes" Padding="12,6" Click="RefreshStorage_Click" />
                                 </WrapPanel>
 
                                 <!-- Custom Directories -->
-                                <Border Background="#182030" BorderBrush="#2B364D" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
+                                <Border Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
                                     <StackPanel>
                                         <TextBlock Text="Custom Directories" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,8" />
                                         <Grid Margin="0,0,0,8">
@@ -1512,7 +1491,7 @@
                                 </Border>
 
                                 <!-- Pipeline Cache Row -->
-                                <Border Background="#182030" BorderBrush="#2B364D" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
+                                <Border Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
@@ -1529,7 +1508,7 @@
                                 </Border>
 
                                 <!-- Darner Cache Row -->
-                                <Border Background="#182030" BorderBrush="#2B364D" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
+                                <Border Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
@@ -1550,7 +1529,7 @@
                                 <ItemsControl x:Name="RunnerStorageList">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Background="#182030" BorderBrush="#2B364D" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
+                                            <Border Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*" />
@@ -1577,7 +1556,7 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <ToggleButton x:Name="ReviewBeforeBuildToggle" Grid.Column="0" Style="{StaticResource SwitchToggleStyle}" Content="Review Before Build: OFF" IsChecked="False" Checked="ReviewBeforeBuild_Changed" Unchecked="ReviewBeforeBuild_Changed" />
+                                <CheckBox x:Name="ReviewBeforeBuildToggle" Grid.Column="0" Style="{StaticResource SettingSwitch}" Content="Review before build" IsChecked="False" Checked="ReviewBeforeBuild_Changed" Unchecked="ReviewBeforeBuild_Changed" />
                                 <TextBlock Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Text="Splits Install / Update into Update Source (downloads the runner with git, builds and runs nothing) and Build (builds the downloaded source without updating it), so a runner's new code can be checked before it is built." />
                             </Grid>
                         </Border>
@@ -1621,7 +1600,7 @@
                     </Border></TabItem></TabControl></Grid></Border></Grid>
 
         <!-- Shown while Auto Update downloads a new version at startup -->
-        <Border x:Name="AutoUpdateBanner" Grid.Row="2" Visibility="Collapsed" Panel.ZIndex="99" Background="#1E293B" BorderBrush="{DynamicResource SecondaryAccentBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,16,16" VerticalAlignment="Bottom" HorizontalAlignment="Right" MaxWidth="420">
+        <Border x:Name="AutoUpdateBanner" Grid.Row="2" Visibility="Collapsed" Panel.ZIndex="99" Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource SecondaryAccentBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,16,16" VerticalAlignment="Bottom" HorizontalAlignment="Right" MaxWidth="420">
             <TextBlock x:Name="AutoUpdateBannerText" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" />
         </Border>
     </Grid>

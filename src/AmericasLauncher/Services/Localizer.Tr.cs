@@ -12,7 +12,7 @@ Close ||| Kapat
 Github Page ||| GitHub sayfası
 Home ||| Ana sayfa
 Launch ||| Başlat
-Save ||| Kayıtlar
+Save ||| Kaydet
 Mods ||| Modlar
 Port Status ||| Port durumu
 Runners ||| Runner'lar
@@ -27,7 +27,6 @@ Runner Status ||| Runner durumu
 Please select a runner ||| Lütfen bir runner seçin
 Runner Settings ||| Runner ayarları
 GPU: Off ||| GPU: Kapalı
-Console: OFF ||| Konsol: KAPALI
 Console: N/A ||| Konsol: Yok
 Choose your graphics card (AMD, Nvidia, or Off). When Off, recommended settings are disabled. ||| Ekran kartınızı seçin (AMD, Nvidia veya Kapalı). Kapalıyken önerilen ayarlar devre dışı kalır.
 Click to cycle between Xbox Series X, Xbox Series S, and OFF for this runner. ||| Bu runner için Xbox Series X, Xbox Series S ve KAPALI arasında geçiş yapmak için tıklayın.
@@ -48,7 +47,6 @@ Send ||| Gönder
 Git is unavailable ||| Git kullanılamıyor
 Downloaded, not built ||| İndirildi, derlenmedi
 Not installed ||| Kurulu değil
-Checking for updates... ||| Güncellemeler kontrol ediliyor...
 Source newer than build ||| Kaynak, derlemeden daha yeni
 Up to date ||| Güncel
 New update available ||| Yeni güncelleme var
@@ -115,7 +113,6 @@ Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best w
 1. Get the runner ||| 1. Runner'ı al
 Install ▾ ||| Kur ▾
 Install last ||| Son sürümü kur
-Install old ||| Eski sürümü kur
 Downloads the newest darner.exe. ||| En yeni darner.exe'yi indirir.
 Install last downloads the newest darner.exe. Install old lets you pick an earlier release. Both ask where to save it. ||| Son sürümü kur en yeni darner.exe'yi indirir. Eski sürümü kur daha önceki bir sürümü seçmenizi sağlar. İkisi de nereye kaydedileceğini sorar.
 Pick an earlier release of darner.exe, for when the newest one is broken. ||| En yeni sürüm bozuksa darner.exe'nin önceki bir sürümünü seçin.
@@ -126,7 +123,6 @@ Could not load the releases: {0} ||| Sürümler yüklenemedi: {0}
 No releases with a darner.exe were found. ||| darner.exe içeren hiçbir sürüm bulunamadı.
 {0}  (installed) ||| {0}  (kurulu)
 Install old ||| Eski sürümü kur
-Check for updates ||| Güncellemeleri kontrol et
 Checks whether the runner has a newer release. ||| Runner'ın daha yeni bir sürümü olup olmadığını kontrol eder.
 2. Play ||| 2. Oyna
 Play with Framegen ||| Framegen ile oyna
@@ -135,7 +131,6 @@ Stop ||| Durdur
 3. DLSS settings ||| 3. DLSS ayarları
 The same settings as the game's F1 menu, saved to darner-settings.txt (only these are changed; the rest of the file stays as it is). Applies at the next start. ||| Oyunun F1 menüsüyle aynı ayarlar, darner-settings.txt dosyasına kaydedilir (yalnızca bunlar değişir; dosyanın geri kalanı olduğu gibi kalır). Bir sonraki başlatmada uygulanır.
 To change these settings, install the Darner runner and run the game once. The settings file is created automatically when it runs. ||| Bu ayarları değiştirmek için Darner runner'ını kurun ve oyunu bir kez çalıştırın. Ayar dosyası çalıştığında otomatik oluşturulur.
-FRAME GENERATION ||| KARE ÜRETİMİ
 FRAME GEN TYPE ||| KARE ÜRETİM TÜRÜ
 FRAME RATE CAP ||| KARE HIZI SINIRI
 CONSOLE ||| KONSOL
@@ -436,10 +431,8 @@ DISPLAY ||| EKRAN
 DLAA (native) ||| DLAA (yerel)
 Default ||| Varsayılan
 Downloads foxhound-windows-x64.zip from the latest release and unpacks it. ||| En son sürümden foxhound-windows-x64.zip dosyasını indirir ve açar.
-FRAME RATE ||| KARE HIZI
 FSR 3 (older cards) ||| FSR 3 (eski kartlar)
 Full (default) ||| Tam (varsayılan)
-GAME EXE (game_scarlett_master.exe) ||| OYUN EXE'Sİ (game_scarlett_master.exe)
 Half ||| Yarım
 High ||| Yüksek
 Install ||| Kur
@@ -504,5 +497,211 @@ Works with the Victory based runners. ||| Victory tabanlı runner'larla çalış
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| Henüz kayıt klasörü yok. Bir Victory tabanlı runner'ı bir kez çalıştırın; klasör otomatik oluşturulur.
 Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Otomatik bulunur: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. Title ID her bilgisayarda farklıdır, bu yüzden launcher onu sizin için bulur. Klasör burada değiştirilemez.
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods. Yoksa launcher oluşturur. Klasör burada değiştirilemez.
+# ---- pages and messages added in 2.2.2
+Toggle navigation (Ctrl+B) ||| Gezinmeyi göster veya gizle (Ctrl+B)
+Cancel download ||| İndirmeyi iptal et
+Stop the download that is running ||| Devam eden indirmeyi durdurur
+Activity ||| Etkinlik
+Toggle activity panel (Ctrl+J) ||| Etkinlik panelini göster veya gizle (Ctrl+J)
+Hide activity ||| Etkinliği gizle
+Close activity ||| Etkinliği kapat
+Local loaders and runners ||| Yerel yükleyiciler ve runner'lar
+Local Loaders ||| Yerel yükleyiciler
+Saves ||| Kayıtlar
+Sources ||| Kaynaklar
+A launcher update is available ||| Bir başlatıcı güncellemesi var
+Based on Americas Launcher ||| Americas Launcher tabanlı
+Add .bat, .cmd, or .exe files already on your PC. Only add files you trust; they run with your current permissions. ||| Bilgisayarınızda zaten olan .bat, .cmd veya .exe dosyalarını ekleyin. Yalnızca güvendiğiniz dosyaları ekleyin; mevcut izinlerinizle çalışırlar.
+Add Loader ||| Yükleyici ekle
+_Name ||| _Ad
+_Loader file ||| _Yükleyici dosyası
+_Working folder (optional) ||| _Çalışma klasörü (isteğe bağlı)
+Leave blank to use the loader's folder. ||| Yükleyicinin klasörünü kullanmak için boş bırakın.
+_Arguments (one per line) ||| _Bağımsız değişkenler (satır başına bir)
+Enter each argument on its own line, without surrounding quotes. Spaces within a line stay together. Blank lines are ignored. Batch files accept plain values only: no quotes, %, !, ^, &, |, <, or >. ||| Her bağımsız değişkeni tırnak olmadan kendi satırına yazın. Bir satırdaki boşluklar bir arada kalır. Boş satırlar yok sayılır. Toplu iş dosyaları yalnızca düz değerleri kabul eder: tırnak, %, !, ^, &, |, < veya > olmaz.
+Show console window (for console programs and scripts) ||| Konsol penceresini göster (konsol programları ve betikler için)
+Save changes before launching. Removing a loader only removes this saved entry; its files stay on disk. ||| Başlatmadan önce değişiklikleri kaydedin. Bir yükleyiciyi kaldırmak yalnızca bu kaydı kaldırır; dosyaları diskte kalır.
+No loaders yet. Choose Add Loader to get started. ||| Henüz yükleyici yok. Başlamak için Yükleyici ekle'yi seçin.
+Save Loader ||| Yükleyiciyi kaydet
+Save and launch ||| Kaydet ve başlat
+Saves any changes to this loader, then starts it. ||| Bu yükleyicideki değişiklikleri kaydeder, sonra başlatır.
+Stop Loader ||| Yükleyiciyi durdur
+Remove Entry ||| Kaydı kaldır
+Remove loader entry ||| Yükleyici kaydını kaldır
+Edit settings or launch this saved loader. ||| Ayarları düzenleyin veya kayıtlı bu yükleyiciyi başlatın.
+Discard the unsaved loader changes? ||| Kaydedilmemiş yükleyici değişiklikleri atılsın mı?
+Choose Add Loader to create an entry. ||| Kayıt oluşturmak için Yükleyici ekle'yi seçin.
+Browse to a loader, give it a name, then choose Save Loader. ||| Bir yükleyiciye göz atın, ad verin, sonra Yükleyiciyi kaydet'i seçin.
+Choose a local loader ||| Yerel bir yükleyici seçin
+Choose the loader's working folder ||| Yükleyicinin çalışma klasörünü seçin
+Loader saved. Ready to launch. ||| Yükleyici kaydedildi. Başlatmaya hazır.
+Could not save loader: {0} ||| Yükleyici kaydedilemedi: {0}
+Entry removed. No files were deleted. ||| Kayıt kaldırıldı. Hiçbir dosya silinmedi.
+Could not remove entry: {0} ||| Kayıt kaldırılamadı: {0}
+Could not run loader: {0} ||| Yükleyici çalıştırılamadı: {0}
+Stopping loader... ||| Yükleyici durduruluyor...
+Could not stop loader: {0} ||| Yükleyici durdurulamadı: {0}
+GPU: AMD ||| GPU: AMD
+GPU: Nvidia ||| GPU: Nvidia
+GPU: N/A ||| GPU: yok
+Series X ||| Series X
+Console: Off ||| Konsol: Kapalı
+This runner has no graphics card setting. ||| Bu runner'ın ekran kartı ayarı yok.
+Your graphics card (AMD, Nvidia, or Off). When Off, recommended settings are not used. ||| Ekran kartınız (AMD, Nvidia veya Kapalı). Kapalıyken önerilen ayarlar kullanılmaz.
+The console this runner reports: Series X, Series S (faster), or Off. ||| Bu runner'ın bildirdiği konsol: Series X, Series S (daha hızlı) veya Kapalı.
+This runner has no console selection. ||| Bu runner'da konsol seçimi yok.
+Install latest ||| En yenisini yükle
+Other versions… ||| Diğer sürümler…
+Other versions ||| Diğer sürümler
+Install latest downloads the newest leila.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| En yenisini yükle en yeni leila.exe'yi indirir. Diğer sürümler daha eski bir sürümü seçmenizi sağlar. İkisi de nereye kaydedileceğini sorar.
+Downloads the newest leila.exe into the folder you choose. ||| En yeni leila.exe'yi seçtiğiniz klasöre indirir.
+Pick an earlier release of leila.exe. ||| leila.exe'nin daha eski bir sürümünü seçin.
+No releases with a leila.exe were found. ||| leila.exe içeren sürüm bulunamadı.
+Choose a release of leila.exe to download: ||| İndirilecek leila.exe sürümünü seçin:
+Choose the folder for leila.exe (Leila sets up its game folder on first start) ||| leila.exe için klasör seçin (Leila oyun klasörünü ilk açılışta ayarlar)
+Install latest downloads the newest darner.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| En yenisini yükle en yeni darner.exe'yi indirir. Diğer sürümler daha eski bir sürümü seçmenizi sağlar. İkisi de nereye kaydedileceğini sorar.
+Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Play with Framegen starts it; its output is in the Activity panel. ||| Eski adı Nvidia - VIctory: adı Darner oldu ama aynı şekilde çalışır. En iyisi Nvidia ile. Yükle, git.gtahub.st üzerindeki Darner sürümlerinden en yeni darner.exe'yi indirir; Framegen ile oyna onu başlatır; çıktısı Etkinlik panelindedir.
+Show Darner's log ||| Darner günlüğünü göster
+Opens the Activity panel on Darner's output (Ctrl+J). ||| Etkinlik panelini Darner çıktısında açar (Ctrl+J).
+Could not load the releases from the release page: {0} ||| Sürümler sürüm sayfasından yüklenemedi: {0}
+No releases with a darner.exe were found on the release page. ||| Sürüm sayfasında darner.exe içeren sürüm bulunamadı.
+Delete darner.exe from {0}? ||| darner.exe {0} konumundan silinsin mi?
+Your game files and Darner's settings stay. Install it again from the Install menu. ||| Oyun dosyalarınız ve Darner ayarları kalır. Yükle menüsünden yeniden yükleyin.
+Saved. Darner is running: restart it to use them (its F1 menu may overwrite them meanwhile). ||| Kaydedildi. Darner çalışıyor: kullanmak için yeniden başlatın (bu arada F1 menüsü bunların üzerine yazabilir).
+Install latest downloads the newest stable FoxHound. Other versions lets you pick any release, experimental ones included. ||| En yenisini yükle en yeni kararlı FoxHound'u indirir. Diğer sürümler deneysel olanlar dahil herhangi bir sürümü seçmenizi sağlar.
+Close FoxHound before installing another version. ||| Başka bir sürüm yüklemeden önce FoxHound'u kapatın.
+Could not check for updates (offline?). ||| Güncellemeler denetlenemedi (çevrimdışı mı?).
+Latest release: {0}. Click Install to download it. ||| Son sürüm: {0}. İndirmek için Yükle'ye tıklayın.
+A new release is available ({0} -> {1}). Click Install to update. ||| Yeni bir sürüm var ({0} -> {1}). Güncellemek için Yükle'ye tıklayın.
+Could not start Foxhound.exe: {0} ||| Foxhound.exe başlatılamadı: {0}
+Saved in {0}. FoxHound reads them when it starts. Keys this page does not show are kept as they are. ||| {0} içine kaydedildi. FoxHound bunları başlarken okur. Bu sayfanın göstermediği anahtarlar olduğu gibi kalır.
+No FoxHound settings yet. Run Foxhound.exe once and choose its game folder; then these settings appear here. ||| Henüz FoxHound ayarı yok. Foxhound.exe'yi bir kez çalıştırıp oyun klasörünü seçin; ardından bu ayarlar burada görünür.
+Could not read FoxHound's settings: {0} ||| FoxHound ayarları okunamadı: {0}
+Saved. FoxHound is running: restart it to use them. ||| Kaydedildi. FoxHound çalışıyor: kullanmak için yeniden başlatın.
+Fullscreen (borderless) ||| Tam ekran (kenarlıksız)
+Borderless window ||| Kenarlıksız pencere
+Window with a title bar ||| Başlık çubuklu pencere
+Detail on demand ||| İsteğe bağlı ayrıntı
+All detail loaded ||| Tüm ayrıntılar yüklü
+Above normal ||| Normalin üstü
+Profile {n0} ||| Profil {n0}
+Choose game folder ||| Oyun klasörünü seç
+Pick the folder with the game; its exe is found for you. ||| Oyunun klasörünü seçin; exe dosyası sizin için bulunur.
+The game folder and game exe are not chosen yet. ||| Oyun klasörü ve oyun exe'si henüz seçilmedi.
+A clear path from setup to play ||| Kurulumdan oyuna net bir yol
+Download a runner, review its source, then build and launch. Build and game output appear in the Activity panel. ||| Bir runner indirin, kaynağını inceleyin, sonra derleyip başlatın. Derleme ve oyun çıktısı Etkinlik panelinde görünür.
+Add a local .bat, .cmd, or .exe loader ||| Yerel bir .bat, .cmd veya .exe yükleyici ekleyin
+Welcome to SimpLoaderVI ||| SimpLoaderVI'ya hoş geldiniz
+Set up Quick Play once, then check for updates and play your own copy of the game. Runners, loaders, saves and mods each have their own page. SimpLoaderVI is free and always will be. ||| Hızlı Oyun'u bir kez kurun, sonra güncellemeleri denetleyip kendi oyun kopyanızı oynayın. Runner'lar, yükleyiciler, kayıtlar ve modların her birinin kendi sayfası var. SimpLoaderVI ücretsizdir ve hep öyle kalacak.
+Your own loaders ||| Kendi yükleyicileriniz
+Add an existing .bat, .cmd, or .exe file. Save its arguments and working folder, then launch it whenever you need it. ||| Var olan bir .bat, .cmd veya .exe dosyası ekleyin. Bağımsız değişkenlerini ve çalışma klasörünü kaydedin, sonra istediğinizde başlatın.
+Open Local Loaders ||| Yerel yükleyicileri aç
+Set up once: pick a runner and its settings. After that it is just Check for updates, Build and Play. ||| Bir kez kurun: bir runner ve ayarlarını seçin. Sonrası yalnızca Güncellemeleri denetle, Derle ve Oyna.
+Setup saved. Press Check for updates. ||| Kurulum kaydedildi. Güncellemeleri denetle'ye basın.
+Top 10 of The race, from ||| The race ilk 10, kaynak:
+Opens portwatch-vi.xyz in your browser to report a test. ||| Bir test bildirmek için portwatch-vi.xyz'yi tarayıcınızda açar.
+Closest effort to playable ||| Oynanabilire en yakın çaba
+Frame rate ||| Kare hızı
+Graphical fidelity ||| Grafik doğruluğu
+Memory use ||| Bellek kullanımı
+View test report ||| Test raporunu görüntüle
+Open this build's test report on portwatch-vi.xyz ||| Bu derlemenin test raporunu portwatch-vi.xyz'de aç
+GitHub ↗ ||| GitHub ↗
+Open this project's repository ||| Bu projenin deposunu aç
+Where each runner and tool comes from. Click one to open its repository in your browser. ||| Her runner ve aracın nereden geldiği. Deposunu tarayıcıda açmak için birine tıklayın.
+Darner saves folder ||| Darner kayıt klasörü
+Victory-based runners saves folder ||| Victory tabanlı runner'ların kayıt klasörü
+Darner mods folder ||| Darner mod klasörü
+Victory-based runners mods folder ||| Victory tabanlı runner'ların mod klasörü
+Auto Save ||| Auto Save
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. The saves you had before your first install are kept, so you can restore them. ||| github.com/isaac-btw/AmericasLauncher saves klasöründen hazır kayıtlar. Seçili kaydı yükle, seçileni Darner'a, Victory tabanlı runner'lara veya ikisine koyar. İlk yüklemeden önceki kayıtlarınız saklanır, böylece geri yükleyebilirsiniz.
+Install selected save ||| Seçili kaydı yükle
+Restore previous saves ||| Önceki kayıtları geri yükle
+Puts back the saves you had before the last install. ||| Son yüklemeden önceki kayıtlarınızı geri koyar.
+Loading saves... ||| Kayıtlar yükleniyor...
+No saves in the list yet. ||| Listede henüz kayıt yok.
+Could not load the saves list: {0} ||| Kayıt listesi yüklenemedi: {0}
+Choose a save in the list first. ||| Önce listeden bir kayıt seçin.
+Could not make the saves.old backup: {0} ||| saves.old yedeği oluşturulamadı: {0}
+Your current save was kept in a backup folder called saves.old, next to the saves folder, for: {0}. ||| Mevcut kaydınız, saves klasörünün yanındaki saves.old adlı yedek klasörde saklandı: {0}.
+This backup stays the same from now on, however often you install. To bring your current save back, press Restore previous saves. ||| Bu yedek, kaç kez yüklerseniz yükleyin artık değişmez. Mevcut kaydınızı geri almak için Önceki kayıtları geri yükle'ye basın.
+VIctory Based Runners ||| VIctory tabanlı runner'lar
+Install save ||| Kaydı yükle
+Choose at least one runner. ||| En az bir runner seçin.
+Install "{0}" into: ||| "{0}" şuraya yüklensin:
+Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| Önce {0} uygulamasını bir kez başlatın ki kayıt klasörü (data\<TITLE_ID>\saves) oluşsun. Oraya hiçbir şey yüklenmedi.
+Installing {0}... ||| {0} yükleniyor...
+Downloading ||| İndiriliyor
+Installed {0} into {1}. ||| {0}, {1} içine yüklendi.
+There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Geri getirilecek bir saves.old yedeği henüz yok. Yedek, Yükle'ye ilk bastığınızda oluşturulur.
+This brings back the saves you had before your first install, for: {0}. The current saves folder is deleted. Continue? ||| Bu, ilk yüklemeden önceki kayıtlarınızı geri getirir: {0}. Mevcut kayıt klasörü silinir. Devam edilsin mi?
+Previous saves restored: {0}. ||| Önceki kayıtlar geri yüklendi: {0}.
+Restoring the previous saves failed: {0} ||| Önceki kayıtlar geri yüklenemedi: {0}
+Appearance, game folder, runner settings and launch options, storage and cleanup. ||| Görünüm, oyun klasörü, runner ayarları ve başlatma seçenekleri, depolama ve temizlik.
+Appearance and tray ||| Görünüm ve tepsi
+Theme mode ||| Tema modu
+Accent palette ||| Vurgu paleti
+Custom accent ||| Özel vurgu
+Interface font ||| Arayüz yazı tipi
+Heading font ||| Başlık yazı tipi
+Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback. ||| Hex renginizi kullanmak için Vurgu paletinde Özel'i seçin. Yazı tipleri Windows'ta yüklü olanlardan gelir, yedek olarak Segoe UI kullanılır.
+Minimize to the system tray ||| Sistem tepsisine küçült
+Close to the system tray (use Exit to quit) ||| Sistem tepsisine kapat (çıkmak için Çıkış'ı kullanın)
+Save appearance and tray settings ||| Görünüm ve tepsi ayarlarını kaydet
+Update automatically ||| Otomatik güncelle
+What each runner's project recommends (pick your GPU on the Runners page) and your own extra arguments and variables for it. Yours win over the recommended ones. ||| Her runner'ın projesinin önerdikleri (GPU'nuzu Runner'lar sayfasında seçin) ve kendi ek bağımsız değişkenleriniz ve değişkenleriniz. Sizinkiler önerilenlerin önüne geçer.
+Use the recommended settings ||| Önerilen ayarları kullan
+Installed runners, the pipeline / shader cache and custom folders. Cool Start removes runners and caches; saves, mods and settings stay. ||| Yüklü runner'lar, pipeline / shader önbelleği ve özel klasörler. Cool Start runner'ları ve önbellekleri kaldırır; kayıtlar, modlar ve ayarlar kalır.
+Deletes the downloaded runners, the shader caches and SimpLoaderVI's own files. Your saves, mods and settings are kept. You see the exact folders before anything is deleted. ||| İndirilen runner'ları, shader önbelleklerini ve SimpLoaderVI'nın kendi dosyalarını siler. Kayıtlarınız, modlarınız ve ayarlarınız korunur. Bir şey silinmeden önce tam klasörleri görürsünüz.
+Pipeline / shared cache for Darner ||| Darner için pipeline / paylaşılan önbellek
+Review before build ||| Derlemeden önce incele
+Enter a color in #RRGGBB format. ||| #RRGGBB biçiminde bir renk girin.
+Appearance and tray settings saved. ||| Görünüm ve tepsi ayarları kaydedildi.
+Could not save settings: {0} ||| Ayarlar kaydedilemedi: {0}
+Not saved. {0} ||| Kaydedilmedi. {0}
+Cleared. This Custom Runner's buttons are disabled until a GitHub URL is set. ||| Temizlendi. Bir GitHub URL'si ayarlanana kadar bu Custom Runner'ın düğmeleri devre dışı.
+That folder cannot be used: {0} ||| Bu klasör kullanılamaz: {0}
+Choose a folder ||| Bir klasör seçin
+Changing the runners folder ||| Runner klasörünü değiştirme
+Changing the cache folder ||| Önbellek klasörünü değiştirme
+The cache will be kept in its own folder inside the one you chose: ||| Önbellek, seçtiğiniz klasörün içindeki kendi klasöründe tutulacak:
+Clearing the cache only ever removes that folder. ||| Önbelleği temizlemek yalnızca o klasörü kaldırır.
+Cache folder ||| Önbellek klasörü
+There is nothing to reset: no runner, cache or SimpLoaderVI folders were found. ||| Sıfırlanacak bir şey yok: runner, önbellek veya SimpLoaderVI klasörü bulunamadı.
+Cool Start permanently deletes these folders: ||| Cool Start bu klasörleri kalıcı olarak siler:
+Your game saves and mods are kept. Your settings and local loaders are saved again afterwards. ||| Oyun kayıtlarınız ve modlarınız korunur. Ayarlarınız ve yerel yükleyicileriniz ardından yeniden kaydedilir.
+Start fresh? ||| Sıfırdan başlansın mı?
+Cool Start complete. Runners, caches and SimpLoaderVI's local files were reset. Saves and mods were kept. ||| Cool Start tamamlandı. Runner'lar, önbellekler ve SimpLoaderVI'nın yerel dosyaları sıfırlandı. Kayıtlar ve modlar korundu.
+Cool Start finished, but these folders were left alone because they are not safe to delete: ||| Cool Start bitti, ancak bu klasörler silinmesi güvenli olmadığı için olduğu gibi bırakıldı:
+No runners are installed yet. Install one on the Runners page first. ||| Henüz yüklü runner yok. Önce Runner'lar sayfasından birini yükleyin.
+SimpLoaderVI will not delete {0}: {1} ||| SimpLoaderVI {0} öğesini silmeyecek: {1}
+Not deleted ||| Silinmedi
+Permanently delete {0}? ||| {0} kalıcı olarak silinsin mi?
+Failed to delete Darner cache: {0} ||| Darner önbelleği silinemedi: {0}
+This runner's URL cannot be opened. ||| Bu runner'ın URL'si açılamıyor.
+The download was cancelled. ||| İndirme iptal edildi.
+Busy ||| Meşgul
+{0} is not available while another download, install or save operation is running. Wait for it to finish. ||| {0}, başka bir indirme, yükleme veya kayıt işlemi sürerken kullanılamaz. Bitmesini bekleyin.
+{0} is not available while a game, loader, install, download or save operation is running. Stop or finish it first. ||| {0}, bir oyun, yükleyici, yükleme, indirme veya kayıt işlemi sürerken kullanılamaz. Önce durdurun ya da bitmesini bekleyin.
+Installing a save ||| Kayıt yükleme
+Restoring previous saves ||| Önceki kayıtları geri yükleme
+Installing FoxHound ||| FoxHound yükleme
+Starting Darner ||| Darner'ı başlatma
+Updating the source ||| Kaynağı güncelleme
+Installing or building ||| Yükleme veya derleme
+Starting the game ||| Oyunu başlatma
+A download, install or save operation is still running. Wait for it to finish, then exit. ||| Bir indirme, yükleme veya kayıt işlemi hâlâ sürüyor. Bitmesini bekleyin, sonra çıkın.
+A game or loader is still running. Exit the launcher anyway? ||| Bir oyun veya yükleyici hâlâ çalışıyor. Yine de başlatıcıdan çıkılsın mı?
+Show / Hide ||| Göster / Gizle
+No URL is set. ||| URL ayarlanmadı.
+The URL cannot start with '-'. ||| URL '-' ile başlayamaz.
+The URL contains spaces, quotes or other characters a repository address does not have. ||| URL, bir depo adresinde olmayan boşluk, tırnak veya başka karakterler içeriyor.
+Use an https:// address, for example https://github.com/owner/repository. ||| Bir https:// adresi kullanın, örneğin https://github.com/owner/repository.
+Remove the user name or password from the URL. ||| URL'den kullanıcı adını veya parolayı kaldırın.
+Remove the ?query or #part from the URL. ||| URL'den ?sorgu veya #parça kısmını kaldırın.
+The URL needs a web host name, such as github.com. ||| URL'de github.com gibi bir web ana bilgisayar adı olmalı.
+The URL needs the owner and the repository, for example https://github.com/owner/repository. ||| URL'de sahip ve depo olmalı, örneğin https://github.com/owner/repository.
+Background ||| Arka plan
+A picture behind the pages. It is dimmed so text stays readable. ||| Sayfaların arkasında bir resim. Metin okunaklı kalsın diye soluklaştırılır.
 """;
 }

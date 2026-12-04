@@ -5,20 +5,28 @@ on:
     tags:
       - "v*.*.*"
 
+# Nothing can write by default. Only the publish job, which runs no project code, may create the release.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-windows:
     name: Build Windows Release
     runs-on: windows-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
 
     steps:
+      # Actions are pinned to commits (the tag they had when pinned is in the comment).
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Setup .NET 10
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: "10.0.x"
 
@@ -44,36 +52,81 @@ jobs:
         # Uses disposable fixtures under the runner's temp folder only.
         run: dotnet run --project tests/StorageChecks/StorageChecks.csproj -c Release
 
-      - name: Ensure installer compiler
+      - name: Install installer compiler
         shell: pwsh
         run: |
-          choco upgrade innosetup --yes --no-progress
+          # A fixed Inno Setup version, so a new compiler release cannot change the installer unnoticed.
+          choco install innosetup --version 6.7.1 --yes --no-progress --allow-downgrade
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compiler preparation failed.' }
 
       - name: Build self-contained installer and portable packages
         shell: pwsh
         run: ./scripts/Build-Release.ps1 -Version '${{ steps.ver.outputs.version }}'
 
-      # These notes are also what the launcher shows in its "Updated to ..." popup.
+      # These notes are also what the launcher shows on Home.
       - name: Prepare release notes
         shell: pwsh
         run: |
           $file = "release-notes/${{ github.ref_name }}.md"
-          if (Test-Path $file) {
-            Copy-Item $file notes.md
-          } else {
-            "See the README for installation instructions: https://github.com/${{ github.repository }}#readme" | Out-File notes.md -Encoding utf8
-          }
+          $tag = "${{ github.ref_name }}"
+          $notes = if (Test-Path $file) { Get-Content $file -Raw } else { "# SimpLoaderVI $tag`n" }
+          # Standard download text, so each note file only has to describe what changed.
+          $footer = @"
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+          ## Downloads
+
+          - **SimpLoaderVI-$tag-Setup-win-x64.exe**: installs for your Windows account, no administrator needed.
+          - **SimpLoaderVI-$tag-Portable-win-x64.zip**: extract all files to a writable folder and run SimpLoaderVI.exe.
+          - Both include .NET 10. Settings are kept in %LOCALAPPDATA%\SimpLoaderVI. Checksums are in SHA256SUMS.txt; builds are unsigned.
+          "@
+          ($notes.TrimEnd() + "`n" + $footer) | Out-File "build/release-$tag/notes.md" -Encoding utf8
+
+      - name: Upload release files
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: SimpLoaderVI ${{ github.ref_name }}
-          body_path: notes.md
-          files: |
+          name: release
+          if-no-files-found: error
+          path: |
             build/release-${{ github.ref_name }}/SimpLoaderVI-${{ github.ref_name }}-Setup-win-x64.exe
             build/release-${{ github.ref_name }}/SimpLoaderVI-${{ github.ref_name }}-Portable-win-x64.zip
             build/release-${{ github.ref_name }}/SHA256SUMS.txt
+            build/release-${{ github.ref_name }}/notes.md
+
+  publish:
+    name: Publish GitHub Release
+    needs: build-windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download release files
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release
+          path: release
+
+      - name: Verify checksums
+        working-directory: release
+        run: sha256sum --check --strict SHA256SUMS.txt
+
+      # Created as a draft with every file attached, then published only when that worked.
+      - name: Create draft release
+        id: draft
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          name: SimpLoaderVI ${{ github.ref_name }}
+          body_path: release/notes.md
+          files: |
+            release/SimpLoaderVI-${{ github.ref_name }}-Setup-win-x64.exe
+            release/SimpLoaderVI-${{ github.ref_name }}-Portable-win-x64.zip
+            release/SHA256SUMS.txt
           fail_on_unmatched_files: true
-          draft: false
+          draft: true
           prerelease: false
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: gh release edit "$TAG" --draft=false

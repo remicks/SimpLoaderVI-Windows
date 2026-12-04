@@ -60,18 +60,20 @@ public sealed class RunnerProfile : INotifyPropertyChanged
             if (_healthState == value) return;
             _healthState = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HealthState)));
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(StatusColor)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(StatusText)));
         }
     }
 
+    /// <summary>What the card's status bar means, for its tooltip and screen readers (the colour alone is not enough).</summary>
     [JsonIgnore]
-    public string StatusColor => HealthState switch
+    public string StatusText => HealthState switch
     {
-        RunnerHealthState.UpToDate => "#22C55E",        // Green
-        RunnerHealthState.Broken => "#EF4444",          // Red
-        RunnerHealthState.UpdateAvailable => "#EAB308", // Yellow
-        _ => "#0F172A"                                  // Black (Not Installed)
+        RunnerHealthState.UpToDate => "Installed and up to date",
+        RunnerHealthState.Broken => "Repository unavailable",
+        RunnerHealthState.UpdateAvailable => "Update available",
+        _ => "Not installed"
     };
+
     [JsonPropertyName("id")] public string Id { get; set; } = "";
 
     private string _name = "";

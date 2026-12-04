@@ -16,6 +16,8 @@ public partial class MainWindow
     private const string FoxHoundZipName = "foxhound-windows-x64.zip";
 
     private bool _foxBusy;
+    private Process? _foxProcess;   // Foxhound.exe started from this page, while it runs
+    private bool FoxHoundRunning => _foxProcess is { HasExited: false };
     private string? _foxNote;   // the last result or problem, shown instead of the default status line
 
     private static string FoxHoundRoot => Path.Combine(Paths.Root, "foxhound");
@@ -32,9 +34,9 @@ public partial class MainWindow
                 ? $"Installed in {FoxHoundRoot}" + (string.IsNullOrEmpty(_config.FoxHoundTag) ? "" : $" (release {_config.FoxHoundTag})")
                 : "Not installed yet. Click Install.";
         }
-        FoxHoundInstallButton.IsEnabled = !_foxBusy;
+        FoxHoundInstallButton.IsEnabled = !_foxBusy && !FoxHoundRunning;
         FoxHoundCheckButton.IsEnabled = !_foxBusy && FoxHoundInstalled;
-        FoxHoundOpenButton.IsEnabled = !_foxBusy && FoxHoundInstalled;
+        FoxHoundOpenButton.IsEnabled = !_foxBusy && FoxHoundInstalled && !FoxHoundRunning;
     }
 
     /// <summary>The newest release's tag and the download address of the Windows zip (empty when the release has none).</summary>
@@ -77,7 +79,7 @@ public partial class MainWindow
     }
 
     /// <summary>Install / Install ▾: the menu with Install last and Install old.</summary>
-    private void FoxHoundInstall_Click(object sender, RoutedEventArgs e) => FoxHoundInstallMenu.IsOpen = true;
+    private void FoxHoundInstall_Click(object sender, RoutedEventArgs e) => OpenMenu(FoxHoundInstallMenu, FoxHoundInstallButton);
 
     /// <summary>Install last: the newest stable release only (GitHub's "latest" never returns a prerelease).</summary>
     private async void FoxHoundInstallLast_Click(object sender, RoutedEventArgs e)
@@ -110,7 +112,7 @@ public partial class MainWindow
 
         if (releases.Count == 0)
         {
-            LocBox.Show(Localizer.T("No releases with a foxhound zip were found."), "Install old", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show(Localizer.T("No releases with a foxhound zip were found."), "Other versions", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -146,40 +148,32 @@ public partial class MainWindow
     private async Task FoxHoundInstallAsync(string? pickedTag, string? pickedUrl)
     {
         if (_foxBusy) return;
+        if (FoxHoundRunning)
+        {
+            LocBox.Show("Close FoxHound before installing another version.", "FoxHound", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (RefuseWhileFileWorkActive("Installing FoxHound")) return;
         _foxBusy = true;
         _foxNote = null;
-        FoxHoundStatusText.Text = "Downloading FoxHound...";
+        FoxHoundStatusText.Text = Localizer.T("Downloading FoxHound...");
         UpdateFoxHoundState();
-        var part = Path.Combine(Path.GetTempPath(), "AmericasLauncher-foxhound.zip");
+        var part = Path.Combine(Path.GetTempPath(), $"{ProductInfo.Name}-foxhound-{Guid.NewGuid():N}.zip");
+        string? staging = null;
         try
         {
             var (tag, url) = pickedTag == null || pickedUrl == null ? await GetLatestFoxHoundAsync() : (pickedTag, pickedUrl);
             if (url.Length == 0)
                 throw new InvalidOperationException($"the latest release has no {FoxHoundZipName}. Use the Releases page.");
 
-            using (var resp = await NvidiaHttp.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
-            {
-                resp.EnsureSuccessStatusCode();
-                await using var input = await resp.Content.ReadAsStreamAsync();
-                await using var output = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None);
-                await input.CopyToAsync(output);
-            }
+            await DownloadAsync(url, part, 1L << 30, s => FoxHoundStatusText.Text = Localizer.T("Downloading FoxHound...") + " " + s);
 
-            // The old copy is replaced. Its settings are not in this folder (they are in %LOCALAPPDATA%\foxhound).
-            FoxHoundStatusText.Text = "Unpacking...";
-            if (Directory.Exists(FoxHoundRoot)) Directory.Delete(FoxHoundRoot, recursive: true);
-            Directory.CreateDirectory(FoxHoundRoot);
-            ZipFile.ExtractToDirectory(part, FoxHoundRoot, overwriteFiles: true);
-
-            // A zip that wraps everything in one folder is unpacked one level down instead.
-            if (!File.Exists(FoxHoundExe))
-            {
-                var inner = Directory.GetDirectories(FoxHoundRoot).FirstOrDefault(d => File.Exists(Path.Combine(d, "Foxhound.exe")));
-                if (inner == null) throw new InvalidOperationException("Foxhound.exe was not found in the zip.");
-                foreach (var entry in Directory.GetFileSystemEntries(inner))
-                    Directory.Move(entry, Path.Combine(FoxHoundRoot, Path.GetFileName(entry)));
-                Directory.Delete(inner);
-            }
+            // Unpacked into a new folder first and swapped in only when Foxhound.exe is there: a bad zip or a failed
+            // unpack leaves the installed copy as it was. Its settings are not in this folder (%LOCALAPPDATA%\foxhound).
+            FoxHoundStatusText.Text = Localizer.T("Unpacking...");
+            staging = Path.Combine(Paths.Root, $"foxhound.new-{Guid.NewGuid():N}");
+            var unpacked = await Task.Run(() => UnpackFoxHound(part, staging));
+            await Task.Run(() => SafeStorage.SwapDirectory(unpacked, FoxHoundRoot));
 
             _config.FoxHoundTag = tag;
             _configService.Save(_config);
@@ -187,14 +181,46 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            _foxNote = "Install failed: " + ex.Message;
+            _foxNote = Localizer.T("Install failed: ") + ex.Message;
         }
         finally
         {
             try { File.Delete(part); } catch { /* temp file */ }
+            if (staging != null)
+            {
+                try { SafeStorage.DeleteOwnedDirectory(staging, Paths.Root); } catch { /* removed next time */ }
+            }
             _foxBusy = false;
             UpdateFoxHoundState();
         }
+    }
+
+    /// <summary>
+    /// Unpacks the FoxHound zip into <paramref name="staging"/> with size and path checks, and returns the folder that
+    /// holds Foxhound.exe (the staging folder, or the one folder the zip wraps everything in).
+    /// </summary>
+    private static string UnpackFoxHound(string zipPath, string staging)
+    {
+        const long maxBytes = 2L * 1024 * 1024 * 1024;
+        Directory.CreateDirectory(staging);
+        var root = Path.GetFullPath(staging) + Path.DirectorySeparatorChar;
+        using (var zip = ZipFile.OpenRead(zipPath))
+        {
+            if (zip.Entries.Count > 20000) throw new InvalidDataException("The FoxHound zip has too many files.");
+            if (zip.Entries.Sum(e => e.Length) > maxBytes) throw new InvalidDataException("The FoxHound zip is too large once unpacked.");
+            foreach (var entry in zip.Entries)
+            {
+                var target = Path.GetFullPath(Path.Combine(staging, entry.FullName.Replace('/', Path.DirectorySeparatorChar)));
+                if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("Unsafe path in the FoxHound zip: " + entry.FullName);
+                if (entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\')) { Directory.CreateDirectory(target); continue; }
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                entry.ExtractToFile(target, overwrite: true);
+            }
+        }
+        if (File.Exists(Path.Combine(staging, "Foxhound.exe"))) return staging;
+        var inner = Directory.GetDirectories(staging).FirstOrDefault(d => File.Exists(Path.Combine(d, "Foxhound.exe")));
+        return inner ?? throw new InvalidDataException("Foxhound.exe was not found in the zip.");
     }
 
     private async void FoxHoundCheck_Click(object sender, RoutedEventArgs e)
@@ -225,10 +251,23 @@ public partial class MainWindow
 
     private void FoxHoundOpen_Click(object sender, RoutedEventArgs e)
     {
-        if (!FoxHoundInstalled) return;
+        if (!FoxHoundInstalled || FoxHoundRunning) return;
         try
         {
-            Process.Start(new ProcessStartInfo(FoxHoundExe) { WorkingDirectory = FoxHoundRoot, UseShellExecute = true });
+            // Tracked while it runs: FoxHound is not reinstalled, and storage is not cleaned, under it.
+            var process = Process.Start(new ProcessStartInfo(FoxHoundExe) { WorkingDirectory = FoxHoundRoot, UseShellExecute = false });
+            if (process != null)
+            {
+                _foxProcess = process;
+                process.EnableRaisingEvents = true;
+                process.Exited += (_, _) => Dispatcher.BeginInvoke(() =>
+                {
+                    if (ReferenceEquals(_foxProcess, process)) _foxProcess = null;
+                    process.Dispose();
+                    UpdateFoxHoundState();
+                });
+                UpdateFoxHoundState();
+            }
         }
         catch (Exception ex)
         {
@@ -237,8 +276,7 @@ public partial class MainWindow
         }
     }
 
-    private void FoxHoundReleases_Click(object sender, RoutedEventArgs e) =>
-        Process.Start(new ProcessStartInfo($"https://github.com/{FoxHoundRepo}/releases") { UseShellExecute = true });
+    private void FoxHoundReleases_Click(object sender, RoutedEventArgs e) => OpenSite($"https://github.com/{FoxHoundRepo}/releases");
 }
 
 // ---- FoxHound settings: %LOCALAPPDATA%\foxhound\launcher.ini (the file its own window writes) ----
@@ -300,10 +338,18 @@ public partial class MainWindow
         var exists = File.Exists(FoxIniPath);
         FoxSaveButton.IsEnabled = exists;
         FoxSettingsInfo.Text = exists
-            ? Localizer.T($"Saved in {FoxIniPath}. FoxHound reads them when it starts. Keys this page does not show are kept as they are.")
+            ? string.Format(Localizer.T("Saved in {0}. FoxHound reads them when it starts. Keys this page does not show are kept as they are."), FoxIniPath)
             : Localizer.T("No FoxHound settings yet. Run Foxhound.exe once and choose its game folder; then these settings appear here.");
 
-        var lines = exists ? File.ReadAllLines(FoxIniPath).ToList() : new List<string>();
+        List<string> lines;
+        try { lines = exists ? File.ReadAllLines(FoxIniPath).ToList() : new List<string>(); }
+        catch (Exception ex)
+        {
+            // FoxHound may be writing the file right now, or it is locked: the page still opens.
+            FoxSaveButton.IsEnabled = false;
+            FoxSettingsInfo.Text = Localizer.T("Could not read FoxHound's settings: ") + ex.Message;
+            lines = new List<string>();
+        }
         FoxGameExeBox.Text = FoxGet(lines, "game_exe") ?? "";
         FoxStreamlineBox.Text = FoxGet(lines, "streamline_dir") ?? "";
         FoxSelect(FoxResBox, FoxGet(lines, "resolution"), "1440");
@@ -348,8 +394,10 @@ public partial class MainWindow
             FoxSet(lines, "ambient", FoxAmbientBox.Text.Trim());
             FoxSet(lines, "log", FoxLogBox.Text.Trim());
             if (FoxWaterBox.Text.Trim().Length > 0) FoxSet(lines, "water", FoxWaterBox.Text.Trim());
-            File.WriteAllText(FoxIniPath, string.Join("\r\n", lines) + "\r\n", new System.Text.UTF8Encoding(false));
-            FoxSettingsStatus.Text = Localizer.T("Saved. FoxHound uses them the next time it starts.");
+            WriteTextAtomic(FoxIniPath, string.Join("\r\n", lines) + "\r\n");
+            FoxSettingsStatus.Text = Localizer.T(FoxHoundRunning
+                ? "Saved. FoxHound is running: restart it to use them."
+                : "Saved. FoxHound uses them the next time it starts.");
         }
         catch (Exception ex)
         {

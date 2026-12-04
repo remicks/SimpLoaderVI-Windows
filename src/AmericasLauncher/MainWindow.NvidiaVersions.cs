@@ -41,7 +41,7 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Install old: shows the three bundled versions, then every other release of the Darner releases page.
+    /// Install old: shows every release of the Darner releases page that has a darner.exe.
     /// Clicking one downloads its darner.exe into a folder the user picks.
     /// </summary>
     private async Task ShowNvidiaOldReleasesAsync()
@@ -62,8 +62,14 @@ public partial class MainWindow
             _nvidiaBusy = false;
             UpdateNvidiaState();
         }
-        if (warning != null)
-            LocBox.Show("Could not load the other releases from the release page: " + warning, "Install old", MessageBoxButton.OK, MessageBoxImage.Warning);
+        if (warning != null || releases.Count == 0)
+        {
+            LocBox.Show(warning != null
+                    ? "Could not load the releases from the release page: " + warning
+                    : "No releases with a darner.exe were found on the release page.",
+                "Other versions", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
         // Newest first by the version numbers; the "-test" suffix is ignored for the order.
         releases = releases.OrderByDescending(r => VersionNumbers(r.Tag), VersionComparer.Instance).ToList();
 

@@ -54,7 +54,7 @@ public sealed class LauncherUpdateService
     private static HttpClient CreateClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd($"AmericasLauncher/{CurrentVersionString}");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd($"{ProductInfo.Name}/{CurrentVersionString}");
         client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
         return client;
     }
@@ -185,9 +185,11 @@ public sealed class LauncherUpdateService
         if (string.IsNullOrWhiteSpace(release.DownloadUrl))
             throw new InvalidOperationException("This release has no download yet.");
 
-        var work = Path.Combine(Path.GetTempPath(), "AmericasLauncherUpdate");
-        if (Directory.Exists(work)) Directory.Delete(work, recursive: true);
+        // A new folder for each attempt: nothing that was already in %TEMP% is deleted or reused.
+        var work = Path.Combine(Path.GetTempPath(), $"SimpLoaderVI-update-{Guid.NewGuid():N}");
         Directory.CreateDirectory(work);
+        try
+        {
         var zip = Path.Combine(work, "update.zip");
 
         onStatus("Downloading update...");
@@ -226,6 +228,12 @@ public sealed class LauncherUpdateService
 
         onStatus("Extracting update...");
         var staging = Path.Combine(work, "files");
+        // The archive's size is checked before anything is written (an update is far below this).
+        using (var archive = ZipFile.OpenRead(zip))
+        {
+            if (archive.Entries.Count > 5000 || archive.Entries.Sum(e => e.Length) > 2L * 1024 * 1024 * 1024)
+                throw new InvalidDataException("The update archive is larger than expected.");
+        }
         await Task.Run(() => ZipFile.ExtractToDirectory(zip, staging), ct);
         var newRoot = FindAppRoot(staging) ?? throw new InvalidDataException(
             $"{ExeName} was not found in the downloaded zip. The wrong platform zip may have been downloaded. Please update manually.");
@@ -241,8 +249,12 @@ public sealed class LauncherUpdateService
             WorkingDirectory = installDir,
         });
 
-        try { Directory.Delete(work, recursive: true); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* %TEMP%, harmless */ }
+        }
+        finally
+        {
+            try { SafeStorage.DeleteOwnedDirectory(work, Path.GetTempPath()); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException) { /* %TEMP%, harmless */ }
+        }
     }
 
     /// <summary>The zip has the files at its root; tolerate one wrapping folder.</summary>

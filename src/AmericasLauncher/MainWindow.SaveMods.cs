@@ -11,12 +11,35 @@ public partial class MainWindow
 {
     private const int MaxListedFiles = 500;
 
-    /// <summary>The runner's home folder: VICTORY_HOME if set, else %LOCALAPPDATA%\victory.</summary>
-    private static string VictoryHome()
+    /// <summary>
+    /// Darner's home folder: VICTORY_HOME if set (Darner reads the same variable), else %LOCALAPPDATA%\darner.
+    /// Its saves, mods, cache and darner-settings.txt are here.
+    /// </summary>
+    private static string DarnerHome()
     {
         var overrideHome = Environment.GetEnvironmentVariable("VICTORY_HOME");
         if (!string.IsNullOrWhiteSpace(overrideHome)) return overrideHome;
         return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "darner");
+    }
+
+    /// <summary>
+    /// Writes a settings file that another program also reads: to a temporary file beside it first, then moved over
+    /// it, so the program never sees half a file.
+    /// </summary>
+    private static void WriteTextAtomic(string path, string text)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var temp = path + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
+        try
+        {
+            File.WriteAllText(temp, text, new System.Text.UTF8Encoding(false));
+            File.Move(temp, path, overwrite: true);
+        }
+        catch
+        {
+            try { File.Delete(temp); } catch { /* nothing was written */ }
+            throw;
+        }
     }
 
     /// <summary>The Victory based runners' home: %LOCALAPPDATA%\victory (their saves and mods live here).</summary>
@@ -44,7 +67,7 @@ public partial class MainWindow
     private static string? FindSavesFolder()
     {
         var dataOverride = Environment.GetEnvironmentVariable("VICTORY_DATA_DIR");
-        return FindSavesFolderIn(string.IsNullOrWhiteSpace(dataOverride) ? Path.Combine(VictoryHome(), "data") : dataOverride);
+        return FindSavesFolderIn(string.IsNullOrWhiteSpace(dataOverride) ? Path.Combine(DarnerHome(), "data") : dataOverride);
     }
 
     private static string FileListText(string root, out int count, bool filesOnly)
@@ -82,7 +105,7 @@ public partial class MainWindow
         SaveOpenButton.IsEnabled = _savesFolder != null;
         if (_savesFolder == null)
         {
-            SavePathBox.Text = Path.Combine(VictoryHome(), "data", "<TITLE_ID>", "saves");
+            SavePathBox.Text = Path.Combine(DarnerHome(), "data", "<TITLE_ID>", "saves");
             SaveInfoText.Text = "No save folder yet. Install the Darner runner and run the game once; the folder is created automatically.";
             SaveInfoText.Visibility = Visibility.Visible;
             return;
@@ -100,10 +123,11 @@ public partial class MainWindow
 
     private string? _modsFolder;
 
-    private void RefreshModsPage()
+    // async: a mods folder with many files is listed off the window's thread.
+    private async void RefreshModsPage()
     {
         if (ModsPathBox == null) return;
-        _modsFolder = Path.Combine(VictoryHome(), "mods");
+        _modsFolder = Path.Combine(DarnerHome(), "mods");
         try { Directory.CreateDirectory(_modsFolder); }
         catch (Exception ex)
         {
@@ -115,7 +139,10 @@ public partial class MainWindow
         }
         ModsOpenButton.IsEnabled = true;
         ModsPathBox.Text = _modsFolder;
-        var text = FileListText(_modsFolder, out var count, filesOnly: false);
+        var folder = _modsFolder;
+        ModsInfoText.Text = Localizer.T("Loading...");
+        var (text, count) = await Task.Run(() => (FileListText(folder, out var c, filesOnly: false), c));
+        if (!string.Equals(folder, _modsFolder, StringComparison.OrdinalIgnoreCase)) return;   // refreshed again meanwhile
         ModsInfoText.Text = count == 0 ? "No mods are installed." : $"Installed in the mods folder: {count}";
         ModsListBox.Text = count == 0 ? "No mods are installed." : text;
     }
@@ -157,7 +184,8 @@ public partial class MainWindow
 
     private string? _vicModsFolder;
 
-    private void RefreshVictoryModsPage()
+    // async: a mods folder with many files is listed off the window's thread.
+    private async void RefreshVictoryModsPage()
     {
         if (ModsVicPathBox == null) return;
         _vicModsFolder = Path.Combine(VictoryBasedHome(), "mods");
@@ -172,7 +200,10 @@ public partial class MainWindow
         }
         ModsVicOpenButton.IsEnabled = true;
         ModsVicPathBox.Text = _vicModsFolder;
-        var text = FileListText(_vicModsFolder, out var count, filesOnly: false);
+        var folder = _vicModsFolder;
+        ModsVicInfoText.Text = Localizer.T("Loading...");
+        var (text, count) = await Task.Run(() => (FileListText(folder, out var c, filesOnly: false), c));
+        if (!string.Equals(folder, _vicModsFolder, StringComparison.OrdinalIgnoreCase)) return;   // refreshed again meanwhile
         ModsVicInfoText.Text = count == 0 ? "No mods are installed." : $"Installed in the mods folder: {count}";
         ModsVicListBox.Text = count == 0 ? "No mods are installed." : text;
     }

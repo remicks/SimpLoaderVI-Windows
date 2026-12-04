@@ -223,6 +223,8 @@ public static partial class Localizer
         Handle(d);
         foreach (var child in LogicalTreeHelper.GetChildren(d))
             if (child is DependencyObject c) Walk(c, seen);
+        // A button's menu is not part of the window's tree until it opens.
+        if (d is FrameworkElement { ContextMenu: { } menu }) Walk(menu, seen);
         if (d is Visual or System.Windows.Media.Media3D.Visual3D)
         {
             var n = VisualTreeHelper.GetChildrenCount(d);
@@ -269,6 +271,11 @@ public static partial class Localizer
             var t = Next(hc, 3, header);
             if (t != null) hc.SetCurrentValue(HeaderedContentControl.HeaderProperty, t);
         }
+        if (d is HeaderedItemsControl hi && hi.Header is string itemHeader)   // menu entries
+        {
+            var t = Next(hi, 3, itemHeader);
+            if (t != null) hi.SetCurrentValue(HeaderedItemsControl.HeaderProperty, t);
+        }
         if (d is Window w && !string.IsNullOrEmpty(w.Title))
         {
             var t = Next(w, 4, w.Title);
@@ -303,6 +310,7 @@ public static partial class Localizer
         if (_toEnglish == null)
         {
             var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var englishKeys = new List<string>();
             foreach (var data in new[] { RuData, EsData, FrData, TrData, PlData, PtData, ZhData, ItData })
                 foreach (var raw in data.Split('\n'))
                 {
@@ -314,7 +322,10 @@ public static partial class Localizer
                     var translated = line[(at + 5)..].Trim();
                     if (english.Length == 0 || translated.Length == 0 || Placeholder.IsMatch(english)) continue;
                     map.TryAdd(translated, english);
+                    englishKeys.Add(english);
                 }
+            // A translation that is itself English text ("Saves" in Portuguese) must not turn real English into another label.
+            foreach (var english in englishKeys) map.Remove(english);
             _toEnglish = map;
         }
         var core = text.Trim();
@@ -363,4 +374,8 @@ public static class LocBox
 
     public static MessageBoxResult Show(Window owner, string text, string caption, MessageBoxButton button, MessageBoxImage icon) =>
         MessageBox.Show(owner, Localizer.T(text), Localizer.T(caption), button, icon);
+
+    public static MessageBoxResult Show(Window owner, string text, string caption, MessageBoxButton button, MessageBoxImage icon,
+        MessageBoxResult defaultResult) =>
+        MessageBox.Show(owner, Localizer.T(text), Localizer.T(caption), button, icon, defaultResult);
 }

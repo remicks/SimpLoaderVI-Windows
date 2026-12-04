@@ -19,10 +19,7 @@ public partial class MainWindow
         _config.LocalLoaders ??= new();
         RefreshLocalLoaders(_config.LocalLoaders.FirstOrDefault());
         if (_editingLocalLoader != null) LocalLoaderStatus.Text = "Edit settings or launch this saved loader.";
-        Closing += (_, e) =>
-        {
-            if (!CanDiscardLocalLoaderEdits()) e.Cancel = true;
-        };
+        // Unsaved edits are asked about on a real exit only (CanExitNow), not when the window hides to the tray.
     }
 
     private void RefreshLocalLoaders(LocalLoader? selected)
@@ -66,7 +63,7 @@ public partial class MainWindow
     }
 
     private bool CanDiscardLocalLoaderEdits() => !HasLocalLoaderEdits() ||
-        MessageBox.Show(this, "Discard the unsaved loader changes?", "Local Loaders",
+        LocBox.Show(this, "Discard the unsaved loader changes?", "Local Loaders",
             MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
 
     private void LocalLoader_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -112,7 +109,10 @@ public partial class MainWindow
         if (dialog.ShowDialog(this) == true) LocalLoaderFolderBox.Text = dialog.FolderName;
     }
 
-    private void SaveLocalLoader_Click(object sender, RoutedEventArgs e)
+    private void SaveLocalLoader_Click(object sender, RoutedEventArgs e) => SaveLocalLoader();
+
+    /// <summary>Saves the loader shown in the editor; false (the reason in the status line) when it is not valid.</summary>
+    private bool SaveLocalLoader()
     {
         var previous = _config.LocalLoaders;
         try
@@ -126,18 +126,20 @@ public partial class MainWindow
             _configService.Save(_config);
             RefreshLocalLoaders(loader);
             LocalLoaderStatus.Text = "Loader saved. Ready to launch.";
+            return true;
         }
         catch (Exception ex)
         {
             _config.LocalLoaders = previous;
             LocalLoaderStatus.Text = "Could not save loader: " + ex.Message;
+            return false;
         }
     }
 
     private void RemoveLocalLoader_Click(object sender, RoutedEventArgs e)
     {
         if (_editingLocalLoader == null) return;
-        if (MessageBox.Show(this, $"Remove '{_editingLocalLoader.Name}' from the launcher? Its files will stay on disk.",
+        if (LocBox.Show(this, $"Remove '{_editingLocalLoader.Name}' from the launcher? Its files will stay on disk.",
                 "Remove loader entry", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         var previous = _config.LocalLoaders;
         try
@@ -156,12 +158,10 @@ public partial class MainWindow
 
     private async void LaunchLocalLoader_Click(object sender, RoutedEventArgs e)
     {
-        if (_localLoaderProcess != null || _editingLocalLoader == null) return;
-        if (HasLocalLoaderEdits())
-        {
-            LocalLoaderStatus.Text = "Save your loader changes before launching.";
-            return;
-        }
+        if (_localLoaderProcess != null) return;
+        // One step: changes in the editor (or a new loader) are saved first, then it starts.
+        if ((_editingLocalLoader == null || HasLocalLoaderEdits()) && !SaveLocalLoader()) return;
+        if (_editingLocalLoader == null) return;
         Process? process = null;
         try
         {
@@ -207,7 +207,7 @@ public partial class MainWindow
         LocalLoaderEditor.IsEnabled = !running;
         NewLocalLoaderButton.IsEnabled = !running;
         SaveLocalLoaderButton.IsEnabled = !running;
-        LaunchLocalLoaderButton.IsEnabled = !running && _editingLocalLoader != null;
+        LaunchLocalLoaderButton.IsEnabled = !running;
         RemoveLocalLoaderButton.IsEnabled = !running && _editingLocalLoader != null;
         StopLocalLoaderButton.IsEnabled = running;
     }

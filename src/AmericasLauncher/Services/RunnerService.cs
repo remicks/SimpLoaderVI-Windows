@@ -39,11 +39,18 @@ public sealed class RunnerService
     {
         if (!Directory.Exists(path)) return 0;
         long total = 0;
+        // Junctions and symbolic links are not followed: a link to another drive (or back up the tree) is not counted.
+        var options = new EnumerationOptions
+        {
+            RecurseSubdirectories = true,
+            IgnoreInaccessible = true,
+            AttributesToSkip = FileAttributes.ReparsePoint
+        };
         try
         {
-            foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+            foreach (var file in new DirectoryInfo(path).EnumerateFiles("*", options))
             {
-                try { total += new FileInfo(file).Length; } catch { /* ignore locked/inaccessible files */ }
+                try { total += file.Length; } catch { /* ignore locked/inaccessible files */ }
             }
         }
         catch { /* ignore */ }
@@ -89,28 +96,6 @@ public sealed class RunnerService
         return killed;
     }
 
-    /// <summary>
-    /// Total CPU time used so far by the running processes of this runner's own exe,
-    /// and how many such processes there are. Used to show how busy the runner is.
-    /// </summary>
-    public static (TimeSpan Cpu, int Count) GetRunnerCpuTime(RunnerProfile p)
-    {
-        var total = TimeSpan.Zero;
-        var count = 0;
-        foreach (var proc in FindRunnerProcesses(p))
-        {
-            try
-            {
-                total += proc.TotalProcessorTime;
-                count++;
-            }
-            catch { /* the process exited while we were reading it */ }
-            finally { proc.Dispose(); }
-        }
-
-        return (total, count);
-    }
-
     /// <summary>Running processes that were started from this runner's own built exe. The caller disposes them.</summary>
     private static List<Process> FindRunnerProcesses(RunnerProfile p)
     {
@@ -145,6 +130,76 @@ public sealed class RunnerService
         catch { return ""; }
     }
 
+    /// <summary>
+    /// Why <paramref name="url"/> cannot be used as a runner's git URL, or null when it can. Only plain https
+    /// repository addresses are accepted: no other scheme, no user name or password, no query, and nothing git
+    /// could read as an option.
+    /// </summary>
+    public static string? ProblemWithGitUrl(string? url)
+    {
+        url = (url ?? "").Trim();
+        if (url.Length == 0) return "No URL is set.";
+        if (url.StartsWith('-')) return "The URL cannot start with '-'.";
+        if (url.Any(c => char.IsWhiteSpace(c) || char.IsControl(c) || c is '"' or '\'' or '`' or '<' or '>' or '|' or '^' or '%' or '\\'))
+            return "The URL contains spaces, quotes or other characters a repository address does not have.";
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+            return "Use an https:// address, for example https://github.com/owner/repository.";
+        if (uri.UserInfo.Length > 0) return "Remove the user name or password from the URL.";
+        if (uri.Query.Length > 0 || uri.Fragment.Length > 0) return "Remove the ?query or #part from the URL.";
+        if (uri.HostNameType != UriHostNameType.Dns || !uri.Host.Contains('.')) return "The URL needs a web host name, such as github.com.";
+        if (uri.AbsolutePath.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries).Length < 2)
+            return "The URL needs the owner and the repository, for example https://github.com/owner/repository.";
+        return null;
+    }
+
+    /// <summary>The address git would use, compared without case, a trailing '/' or ".git".</summary>
+    public static string NormalizeGitUrl(string? url)
+    {
+        url = (url ?? "").Trim().TrimEnd('/');
+        if (url.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) url = url[..^4];
+        return url.TrimEnd('/').ToLowerInvariant();
+    }
+
+    // ls-remote results for a short while: the startup health check, the update badge and the Nvidia page ask for
+    // the same repositories within seconds of each other.
+    private static readonly Dictionary<string, (string Head, DateTime At)> RemoteHeads = new();
+    private static readonly TimeSpan RemoteHeadLifetime = TimeSpan.FromSeconds(60);
+
+    /// <summary>
+    /// The commit the remote default branch points at. Returns null when the repository could not be reached
+    /// (offline, missing, bad URL) and "" when it answered without a usable commit.
+    /// </summary>
+    private static async Task<string?> GetRemoteHeadAsync(string gitUrl, CancellationToken ct)
+    {
+        if (ProblemWithGitUrl(gitUrl) != null) return null;
+        var key = NormalizeGitUrl(gitUrl);
+        lock (RemoteHeads)
+        {
+            if (RemoteHeads.TryGetValue(key, out var hit) && DateTime.UtcNow - hit.At < RemoteHeadLifetime) return hit.Head;
+        }
+
+        var lines = new List<string>();
+        var code = await ProcessRunner.RunAsync(
+            "git", ["ls-remote", "--", gitUrl.Trim(), "HEAD"], null,
+            s => { lock (lines) lines.Add(s); }, ct);
+        if (code != 0) return null;
+
+        string remote;
+        lock (lines)
+        {
+            remote = lines.Select(l => l.Trim())
+                .FirstOrDefault(l => l.Length >= 40 && l[..40].All(Uri.IsHexDigit))?[..40] ?? "";
+        }
+        lock (RemoteHeads) RemoteHeads[key] = (remote, DateTime.UtcNow);
+        return remote;
+    }
+
+    /// <summary>Forgets the cached remote commits, so the next check asks the server again (after an update).</summary>
+    public static void ForgetRemoteHeads()
+    {
+        lock (RemoteHeads) RemoteHeads.Clear();
+    }
+
     /// <summary>Compares the installed revision with the remote default branch (needs internet).</summary>
     public async Task<UpdateStatus> CheckForUpdateAsync(RunnerProfile p, CancellationToken ct = default, bool sourceOnly = false)
     {
@@ -158,19 +213,8 @@ public sealed class RunnerService
             var local = await GetHeadAsync(SourceDir(p), cts.Token, full: true);
             if (local == "") return UpdateStatus.Unknown;
 
-            var lines = new List<string>();
-            var code = await ProcessRunner.RunAsync(
-                "git", $"ls-remote \"{p.GitUrl}\" HEAD", null,
-                s => { lock (lines) lines.Add(s); }, cts.Token);
-            if (code != 0) return UpdateStatus.Unknown;
-
-            string remote;
-            lock (lines)
-            {
-                remote = lines.Select(l => l.Trim())
-                    .FirstOrDefault(l => l.Length >= 40 && l[..40].All(Uri.IsHexDigit))?[..40] ?? "";
-            }
-            if (remote == "") return UpdateStatus.Unknown;
+            var remote = await GetRemoteHeadAsync(p.GitUrl, cts.Token);
+            if (string.IsNullOrEmpty(remote)) return UpdateStatus.Unknown;
 
             return string.Equals(local, remote, StringComparison.OrdinalIgnoreCase)
                 ? UpdateStatus.UpToDate
@@ -189,25 +233,14 @@ public sealed class RunnerService
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(15));
 
-            var lines = new List<string>();
-            var code = await ProcessRunner.RunAsync(
-                "git", $"ls-remote \"{p.GitUrl}\" HEAD", null,
-                s => { lock (lines) lines.Add(s); }, cts.Token);
-
-            if (code != 0)
+            var remote = await GetRemoteHeadAsync(p.GitUrl, cts.Token);
+            if (remote == null)
                 return RunnerHealthState.Broken;
 
             if (!IsInstalled(p))
                 return RunnerHealthState.NotInstalled;
 
             var local = await GetHeadAsync(SourceDir(p), cts.Token, full: true);
-            string remote;
-            lock (lines)
-            {
-                remote = lines.Select(l => l.Trim())
-                    .FirstOrDefault(l => l.Length >= 40 && l[..40].All(Uri.IsHexDigit))?[..40] ?? "";
-            }
-
             if (local != "" && remote != "" && !string.Equals(local, remote, StringComparison.OrdinalIgnoreCase))
                 return RunnerHealthState.UpdateAvailable;
 
@@ -247,23 +280,48 @@ public sealed class RunnerService
             if (!await _dependencies.EnsureAsync(dependency, log, ct)) return false;
         }
 
+        if (ProblemWithGitUrl(p.GitUrl) is { } urlProblem)
+        {
+            log($"[!!] {p.Name}: the git URL '{p.GitUrl}' cannot be used. {urlProblem}");
+            return false;
+        }
+
         var dir = SourceDir(p);
         var before = "";
+        if (HasSource(p))
+        {
+            // The URL was changed (a Custom Runner pointed at another repository): the old clone is not updated
+            // from the wrong place. It is removed and the new repository is downloaded below.
+            var origin = (await ProcessRunner.RunAndCaptureAsync("git", ["remote", "get-url", "origin"], dir, ct)).Trim();
+            if (origin.Length > 0 && NormalizeGitUrl(origin) != NormalizeGitUrl(p.GitUrl))
+            {
+                log($"The source in {dir} came from {origin}, but this runner now uses {p.GitUrl}. Downloading the new repository instead.");
+                try { SafeStorage.DeleteOwnedDirectory(dir, SourcesRoot); }
+                catch (Exception ex)
+                {
+                    log($"[!!] The old source could not be removed: {ex.Message}");
+                    return false;
+                }
+            }
+        }
         if (HasSource(p))
         {
             before = await GetHeadAsync(dir, ct, full: true);
             log(reviewStep ? "=== Updating source (download only, nothing is built) ===" : "=== Updating source ===");
             // Fetch then reset hard so diverging/rebased upstream branches never block the update.
             // Runner source dirs are never modified by the launcher, so discarding local state is safe.
-            if (await ProcessRunner.RunAsync("git", "fetch --prune origin", dir, log, ct) != 0)
+            if (await ProcessRunner.RunAsync("git", ["fetch", "--prune", "origin"], dir, log, ct) != 0)
             {
                 log("[!!] git fetch failed.");
                 return false;
             }
             // Determine the upstream tracking branch (e.g. origin/main or origin/master)
-            var trackResult = await ProcessRunner.RunAndCaptureAsync("git", "rev-parse --abbrev-ref --symbolic-full-name @{u}", dir, ct);
-            var upstream = string.IsNullOrWhiteSpace(trackResult) ? "origin/HEAD" : trackResult.Trim();
-            if (await ProcessRunner.RunAsync("git", $"reset --hard {upstream}", dir, log, ct) != 0)
+            var trackResult = await ProcessRunner.RunAndCaptureAsync("git", ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], dir, ct);
+            var upstream = trackResult.Trim();
+            // Only a remote-tracking branch name is used; anything else falls back to the remote's default branch.
+            if (!upstream.StartsWith("origin/", StringComparison.Ordinal) || upstream.Any(c => char.IsWhiteSpace(c)))
+                upstream = "origin/HEAD";
+            if (await ProcessRunner.RunAsync("git", ["reset", "--hard", upstream, "--"], dir, log, ct) != 0)
             {
                 log("[!!] git reset failed.");
                 return false;
@@ -272,9 +330,18 @@ public sealed class RunnerService
         else
         {
             log(reviewStep ? "=== Downloading source (nothing is built) ===" : "=== Downloading source ===");
-            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);   // leftover from a failed clone
+            try
+            {
+                // A leftover from a failed clone: removed only inside the sources folder, never through a link.
+                if (Directory.Exists(dir)) SafeStorage.DeleteOwnedDirectory(dir, SourcesRoot);
+            }
+            catch (Exception ex)
+            {
+                log($"[!!] The unfinished download in {dir} could not be removed: {ex.Message}");
+                return false;
+            }
             Directory.CreateDirectory(Path.GetDirectoryName(dir)!);
-            if (await ProcessRunner.RunAsync("git", $"clone --depth 1 \"{p.GitUrl}\" \"{dir}\"", null, log, ct) != 0)
+            if (await ProcessRunner.RunAsync("git", ["clone", "--depth", "1", "--", p.GitUrl.Trim(), dir], null, log, ct) != 0)
             {
                 log("[!!] git clone failed.");
                 log("If it says the repository was not found, the runner may have been deleted or the URL is wrong " +
@@ -283,6 +350,7 @@ public sealed class RunnerService
             }
         }
 
+        ForgetRemoteHeads();
         var after = await GetHeadAsync(dir, ct, full: true);
         var shortAfter = after.Length > 7 ? after[..7] : after;
         if (before == "")
@@ -299,10 +367,10 @@ public sealed class RunnerService
             var shortBefore = before.Length > 7 ? before[..7] : before;
             log($"[ok] Source updated {shortBefore} -> {shortAfter}.{notBuilt} New commits:");
             var commits = await ProcessRunner.RunAndCaptureAsync(
-                "git", $"log --oneline --no-decorate -n 30 {before}..{after}", dir, ct);
+                "git", ["log", "--oneline", "--no-decorate", "-n", "30", $"{before}..{after}", "--"], dir, ct);
             foreach (var line in commits.Split('\n', StringSplitOptions.RemoveEmptyEntries))
                 log("    " + line.TrimEnd());
-            var stat = await ProcessRunner.RunAndCaptureAsync("git", $"diff --shortstat {before} {after}", dir, ct);
+            var stat = await ProcessRunner.RunAndCaptureAsync("git", ["diff", "--shortstat", before, after, "--"], dir, ct);
             if (!string.IsNullOrWhiteSpace(stat)) log("   " + stat.Trim());
         }
 
@@ -369,58 +437,70 @@ public sealed class RunnerService
             log("[!!] vcvars64.bat was not found and the MSVC / Windows SDK folders could not be used: the build may fail to find link.exe or msvcrt.lib.");
         else if (manualEnv != null)
             log("[..] vcvars64.bat was not found: using the MSVC and Windows SDK folders directly.");
-        var buildScript = Path.Combine(Path.GetTempPath(), "AmericasLauncher-build.cmd");
-        foreach (var command in p.BuildCommands)
+        // A new name for each build: two builds (or another user's leftover file) never share the script.
+        var buildScript = Path.Combine(Path.GetTempPath(), $"SimpLoaderVI-build-{Guid.NewGuid():N}.cmd");
+        var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+        try
         {
-            log($"> {command}");
-            // Run through a script file instead of one long "cmd /c" line: no quoting surprises with "(x86)" paths,
-            // vcvars' own noise ("The system cannot find the file specified.") is hidden, and a missing LIB is reported.
-            var lines = new List<string> { "@echo off", "chcp 65001 >NUL" };
-            if (vcvars != null)
+            foreach (var command in p.BuildCommands)
             {
-                lines.Add("set \"VSCMD_SKIP_SENDTELEMETRY=1\"");
-                lines.Add($"call \"{vcvars}\" >NUL 2>&1");
-                lines.Add("if not defined LIB echo [!!] vcvars did not set LIB: the Windows SDK or C++ tools are not installed correctly.");
-            }
-            if (manualEnv is { } env)
-            {
-                lines.Add($"set \"LIB={env.Lib};%LIB%\"");
-                lines.Add($"set \"INCLUDE={env.Include};%INCLUDE%\"");
-            }
-            // The build commands use "rustup" and "cargo +toolchain", which only rustup's proxies understand. Put
-            // rustup's bin folder first so another cargo on PATH (Chocolatey, MSYS2, a standalone Rust) is not used.
-            lines.Add("set \"AL_CARGO_BIN=%USERPROFILE%\\.cargo\\bin\"");
-            lines.Add("if defined CARGO_HOME set \"AL_CARGO_BIN=%CARGO_HOME%\\bin\"");
-            lines.Add("if exist \"%AL_CARGO_BIN%\\rustup.exe\" set \"PATH=%AL_CARGO_BIN%;%PATH%\"");
-            lines.Add(command);
-            lines.Add("exit /b %ERRORLEVEL%");
-            await File.WriteAllLinesAsync(buildScript, lines, new System.Text.UTF8Encoding(false), ct);
+                log($"> {command}");
+                // Run through a script file instead of one long "cmd /c" line: no quoting surprises with "(x86)" paths,
+                // vcvars' own noise ("The system cannot find the file specified.") is hidden, and a missing LIB is reported.
+                var lines = new List<string> { "@echo off", "chcp 65001 >NUL" };
+                if (vcvars != null)
+                {
+                    lines.Add("set \"VSCMD_SKIP_SENDTELEMETRY=1\"");
+                    lines.Add($"call \"{vcvars}\" >NUL 2>&1");
+                    lines.Add("if not defined LIB echo [!!] vcvars did not set LIB: the Windows SDK or C++ tools are not installed correctly.");
+                }
+                if (manualEnv is { } env)
+                {
+                    lines.Add($"set \"LIB={env.Lib};%LIB%\"");
+                    lines.Add($"set \"INCLUDE={env.Include};%INCLUDE%\"");
+                }
+                // The build commands use "rustup" and "cargo +toolchain", which only rustup's proxies understand. Put
+                // rustup's bin folder first so another cargo on PATH (Chocolatey, MSYS2, a standalone Rust) is not used.
+                lines.Add("set \"AL_CARGO_BIN=%USERPROFILE%\\.cargo\\bin\"");
+                lines.Add("if defined CARGO_HOME set \"AL_CARGO_BIN=%CARGO_HOME%\\bin\"");
+                lines.Add("if exist \"%AL_CARGO_BIN%\\rustup.exe\" set \"PATH=%AL_CARGO_BIN%;%PATH%\"");
+                lines.Add(command);
+                lines.Add("exit /b %ERRORLEVEL%");
+                await File.WriteAllLinesAsync(buildScript, lines, new System.Text.UTF8Encoding(false), ct);
 
-            var duplicateSymbols = false;
-            void BuildLog(string line)
-            {
-                if (line.Contains("LNK2005", StringComparison.Ordinal) || line.Contains("LNK1169", StringComparison.Ordinal))
-                    duplicateSymbols = true;
-                log(line);
-            }
+                var duplicateSymbols = false;
+                void BuildLog(string line)
+                {
+                    if (line.Contains("LNK2005", StringComparison.Ordinal) || line.Contains("LNK1169", StringComparison.Ordinal))
+                        duplicateSymbols = true;
+                    log(line);
+                }
 
-            var code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{buildScript}\"\"", dir, BuildLog, ct, buildEnv);
-            if (code != 0 && duplicateSymbols && buildEnv != null)
-            {
-                // The runner already defines the Agility SDK symbols (its source was not recognised): link without
-                // the launcher's exports object and use the runner's own runtime version.
-                log("[!!] Duplicate D3D12SDKVersion / D3D12SDKPath symbols: the runner exports them itself. Building again without the launcher's exports.");
-                buildEnv = null;
-                code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{buildScript}\"\"", dir, log, ct, null);
+                var code = await ProcessRunner.RunAsync(cmd, $"/d /c \"\"{buildScript}\"\"", dir, BuildLog, ct, buildEnv);
+                if (code != 0 && duplicateSymbols && buildEnv != null)
+                {
+                    // The runner already defines the Agility SDK symbols (its source was not recognised): link without
+                    // the launcher's exports object and use the runner's own runtime version.
+                    log("[!!] Duplicate D3D12SDKVersion / D3D12SDKPath symbols: the runner exports them itself. Building again without the launcher's exports.");
+                    buildEnv = null;
+                    code = await ProcessRunner.RunAsync(cmd, $"/d /c \"\"{buildScript}\"\"", dir, log, ct, null);
+                }
+                if (code != 0)
+                {
+                    // A link failure with the launcher's object that was not a duplicate symbol: the object is made
+                    // again next time, in case the cached one is damaged.
+                    if (buildEnv != null && !duplicateSymbols) AgilityService.ForgetExportsObject();
+                    log($"[!!] Command failed with exit code {code}.");
+                    if (code == 1181 || !DependencyService.HasWindowsSdk())
+                        log("[!!] LNK1181 means the linker cannot find a system library. Install \"Windows 11 SDK\" (or Windows 10 SDK) " +
+                            "with the Visual Studio Installer (Modify on Build Tools), then run Install / Update (or Build) again.");
+                    return false;
+                }
             }
-            if (code != 0)
-            {
-                log($"[!!] Command failed with exit code {code}.");
-                if (code == 1181 || !DependencyService.HasWindowsSdk())
-                    log("[!!] LNK1181 means the linker cannot find a system library. Install \"Windows 11 SDK\" (or Windows 10 SDK) " +
-                        "with the Visual Studio Installer (Modify on Build Tools), then run Install / Update (or Build) again.");
-                return false;
-            }
+        }
+        finally
+        {
+            try { File.Delete(buildScript); } catch { /* removed with the temp folder later */ }
         }
 
         if (!IsInstalled(p))
@@ -447,7 +527,7 @@ public sealed class RunnerService
     {
         var lines = new List<string>();
         var code = await ProcessRunner.RunAsync(
-            "git", full ? "rev-parse HEAD" : "rev-parse --short HEAD", dir, s => { lock (lines) lines.Add(s); }, ct);
+            "git", full ? new[] { "rev-parse", "HEAD" } : new[] { "rev-parse", "--short", "HEAD" }, dir, s => { lock (lines) lines.Add(s); }, ct);
 
         lock (lines) return code == 0 ? (lines.FirstOrDefault()?.Trim() ?? "") : "";
     }

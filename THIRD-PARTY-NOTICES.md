@@ -17,3 +17,19 @@ The heading fonts are bundled unmodified from the [Google Fonts repository](http
 | Bowlby One | Copyright (c) 2011 by vernon adams; Reserved Font Names "Bowlby", "Bowlby One" and "Bowlby One SC" | `OFL-BowlbyOne.txt` |
 | Rubik Mono One | Copyright 2015 The Rubik Project Authors | `OFL-RubikMonoOne.txt` |
 | Bungee | Copyright 2023 The Bungee Project Authors | `OFL-Bungee.txt` |
+
+## Background pictures
+
+The window backgrounds (Settings > Appearance > Background) are in `src/AmericasLauncher/assets/backgrounds`. Each was cropped and resized to 1920x1080; the four marked "graded" were also recoloured with a violet-to-pink gradient map to match the Vice Nights palette.
+
+| File | Source | Licence |
+|---|---|---|
+| `01-neon-grid-sunset.jpg` | [Neon Lights 80s Tron Scene Front Sunset](https://commons.wikimedia.org/wiki/File:Neon_Lights_80s_Tron_Scene_Front_Sunset.png), Wikimedia Commons | CC0 1.0 |
+| `02-retro-cloudy-sunset.jpg` (graded) | [Retro cloudy sunset](https://commons.wikimedia.org/wiki/File:Retro_cloudy_sunset_(27717422803).jpg), Wikimedia Commons | CC0 1.0 |
+| `03-retro-sunrise-lake.jpg` (graded) | [Retro Sunrise over lake](https://commons.wikimedia.org/wiki/File:Retro_Sunrise_over_lake_(28333272325).jpg), Wikimedia Commons | CC0 1.0 |
+| `04-sunset-3.jpg` (graded) | [Sunset 3](https://commons.wikimedia.org/wiki/File:Sunset_3_(27717445273).jpg), Wikimedia Commons | CC0 1.0 |
+| `05-retro-car-sunset.jpg` (graded) | [Retro Car At Sunset](https://commons.wikimedia.org/wiki/File:Retro_Car_At_Sunset_(Unsplash).jpg), Wikimedia Commons | CC0 1.0 |
+| `06-tropical-beach.jpg` | [rawpixel 3294981](https://www.rawpixel.com/image/3294981/free-photo-image-sea-arecaceae-beach), rawpixel public-domain collection | CC0 1.0 |
+| `07-palms-purple.jpg` | [rawpixel 3300420](https://www.rawpixel.com/image/3300420/free-photo-image-tropical-palm-tree-arecaceae), rawpixel public-domain collection | CC0 1.0 |
+| `08-evening-palms.jpg` | [rawpixel 3303880](https://www.rawpixel.com/image/3303880/free-photo-image-palm-tree-tree-silhouette-nature), rawpixel public-domain collection | CC0 1.0 |
+| `09-sunset-grid.jpg`, `10-neon-skyline.jpg`, `11-palm-coast.jpg`, `12-wireframe-mountains.jpg` | Drawn for SimpLoaderVI (generated with WPF drawing code) | Same as this project |

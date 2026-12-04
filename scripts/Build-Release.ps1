@@ -1,5 +1,5 @@
 param(
-    [string]$Version = '2.2.1',
+    [string]$Version = '2.2.2',
     [string]$IsccPath,
     [string]$OutputDirectory,
     [string]$PackageSource
@@ -22,7 +22,6 @@ try {
     & dotnet publish (Join-Path $root 'src\AmericasLauncher\AmericasLauncher.csproj') -c Release -r win-x64 --self-contained true "-p:Version=$Version" -p:DebugType=none -p:DebugSymbols=false -o $payload @restoreOptions
     if ($LASTEXITCODE -ne 0) { throw 'Self-contained publication failed.' }
     Copy-Item -LiteralPath (Join-Path $root 'LICENSE'),(Join-Path $root 'THIRD-PARTY-NOTICES.md'),(Join-Path $root 'installer\ReleaseInfo.txt') -Destination $payload
-    Copy-Item -LiteralPath (Join-Path $root 'review\REVIEW_AND_ROADMAP.md') -Destination (Join-Path $payload 'DEVELOPMENT-NOTES.md')
     $assemblyVersion = [Reflection.AssemblyName]::GetAssemblyName((Join-Path $payload 'SimpLoaderVI.dll')).Version.ToString(3)
     if ($assemblyVersion -ne $Version) { throw 'Published assembly version mismatch.' }
     if (!(Test-Path -LiteralPath (Join-Path $payload 'coreclr.dll')) -or !(Test-Path -LiteralPath (Join-Path $payload 'Data\runners.json'))) { throw 'Incomplete self-contained payload.' }

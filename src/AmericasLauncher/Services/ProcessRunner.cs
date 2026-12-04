@@ -24,28 +24,47 @@ public static class ProcessRunner
         env["GIT_CONFIG_VALUE_0"] = "";
     }
 
-    /// <summary>
-    /// Runs a console process hidden and forwards every output line to <paramref name="log"/>.
-    /// <paramref name="log"/> may be called from background threads.
-    /// </summary>
-    public static async Task<int> RunAsync(
-        string fileName, string arguments, string? workingDirectory,
-        Action<string> log, CancellationToken ct = default,
-        IReadOnlyDictionary<string, string?>? environment = null)
+    /// <summary>A hidden console process with redirected output. Either a ready argument string or an argument list
+    /// (each item passed as one argument, never parsed by a shell) is used.</summary>
+    private static ProcessStartInfo Hidden(string fileName, string? arguments, IEnumerable<string>? argumentList,
+        string? workingDirectory, IReadOnlyDictionary<string, string?>? environment)
     {
         var psi = new ProcessStartInfo
         {
             FileName = fileName,
-            Arguments = arguments,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
             CreateNoWindow = true
         };
+        if (argumentList != null) foreach (var a in argumentList) psi.ArgumentList.Add(a);
+        else psi.Arguments = arguments ?? "";
         if (!string.IsNullOrEmpty(workingDirectory)) psi.WorkingDirectory = workingDirectory;
         NoGitPrompts(psi.Environment);
         if (environment != null) LaunchOptionsService.Apply(psi.Environment, environment);
+        return psi;
+    }
 
+    /// <summary>
+    /// Runs a console process hidden and forwards every output line to <paramref name="log"/>.
+    /// <paramref name="log"/> may be called from background threads.
+    /// </summary>
+    public static Task<int> RunAsync(
+        string fileName, string arguments, string? workingDirectory,
+        Action<string> log, CancellationToken ct = default,
+        IReadOnlyDictionary<string, string?>? environment = null) =>
+        RunCoreAsync(Hidden(fileName, arguments, null, workingDirectory, environment), log, ct);
+
+    /// <summary>Like <see cref="RunAsync(string, string, string?, Action{string}, CancellationToken, IReadOnlyDictionary{string, string?}?)"/>,
+    /// with each argument passed as data (no quoting or parsing).</summary>
+    public static Task<int> RunAsync(
+        string fileName, IEnumerable<string> arguments, string? workingDirectory,
+        Action<string> log, CancellationToken ct = default,
+        IReadOnlyDictionary<string, string?>? environment = null) =>
+        RunCoreAsync(Hidden(fileName, null, arguments, workingDirectory, environment), log, ct);
+
+    private static async Task<int> RunCoreAsync(ProcessStartInfo psi, Action<string> log, CancellationToken ct)
+    {
         using var process = new Process { StartInfo = psi };
         process.OutputDataReceived += (_, e) => { if (e.Data != null) log(e.Data); };
         process.ErrorDataReceived += (_, e) => { if (e.Data != null) log(e.Data); };
@@ -67,38 +86,42 @@ public static class ProcessRunner
 
     /// <summary>
     /// Runs a console process hidden and returns its stdout as a string (stderr is discarded).
-    /// Returns an empty string on non-zero exit or error.
+    /// Returns an empty string on non-zero exit, error or cancellation (the process is stopped on cancellation).
     /// </summary>
-    public static async Task<string> RunAndCaptureAsync(
+    public static Task<string> RunAndCaptureAsync(
         string fileName, string arguments, string? workingDirectory,
-        CancellationToken ct = default)
-    {
-        var psi = new ProcessStartInfo
-        {
-            FileName = fileName,
-            Arguments = arguments,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true
-        };
-        if (!string.IsNullOrEmpty(workingDirectory)) psi.WorkingDirectory = workingDirectory;
-        NoGitPrompts(psi.Environment);
+        CancellationToken ct = default) =>
+        CaptureCoreAsync(Hidden(fileName, arguments, null, workingDirectory, null), ct);
 
+    /// <summary>Like <see cref="RunAndCaptureAsync(string, string, string?, CancellationToken)"/>, with each argument passed as data.</summary>
+    public static Task<string> RunAndCaptureAsync(
+        string fileName, IEnumerable<string> arguments, string? workingDirectory,
+        CancellationToken ct = default) =>
+        CaptureCoreAsync(Hidden(fileName, null, arguments, workingDirectory, null), ct);
+
+    private static async Task<string> CaptureCoreAsync(ProcessStartInfo psi, CancellationToken ct)
+    {
+        Process? process = null;
         try
         {
-            using var process = new Process { StartInfo = psi };
+            process = new Process { StartInfo = psi };
             var sb = new StringBuilder();
-            process.OutputDataReceived += (_, e) => { if (e.Data != null) sb.AppendLine(e.Data); };
+            process.OutputDataReceived += (_, e) => { if (e.Data != null) lock (sb) sb.AppendLine(e.Data); };
             process.Start();
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
             await process.WaitForExitAsync(ct);
-            return process.ExitCode == 0 ? sb.ToString() : string.Empty;
+            lock (sb) return process.ExitCode == 0 ? sb.ToString() : string.Empty;
         }
         catch
         {
+            // Cancelled or timed out: do not leave the child running.
+            try { if (process is { HasExited: false }) process.Kill(entireProcessTree: true); } catch { /* exited or never started */ }
             return string.Empty;
+        }
+        finally
+        {
+            process?.Dispose();
         }
     }
 
