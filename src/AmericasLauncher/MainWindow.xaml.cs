@@ -389,7 +389,7 @@ public partial class MainWindow : Window
     private void CoolStart_Click(object sender, RoutedEventArgs e)
     {
         var confirm = LocBox.Show(
-            "Cool Start will delete all installed runners (Victory / XCL), pipeline/shader cache, and reset Americas Launcher local files.\n\nAre you sure you want to start fresh?",
+            "Cool Start will delete all installed runners (Victory / XCL), pipeline/shader cache, and reset SimpLoaderVI local files.\n\nAre you sure you want to start fresh?",
             "Cool Start (Clean Reset)",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
@@ -1808,12 +1808,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void Coffee_Click(object sender, RoutedEventArgs e)
-    {
-        try { Process.Start(new ProcessStartInfo("https://buymeacoffee.com/americaslauncher") { UseShellExecute = true }); }
-        catch (Exception ex) { LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
-    }
-
     private bool _languageInit;
 
     private void Language_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
@@ -1902,7 +1896,7 @@ public partial class MainWindow : Window
 
         var available = await _gitAvailability;
         if (!available && !_reportedMissingGit)
-            Log("[!] Git is unavailable. Install Git or add it to PATH, then reopen AmericasLauncher to check for runner updates.");
+            Log("[!] Git is unavailable. Install Git or add it to PATH, then reopen SimpLoaderVI to check for runner updates.");
 
         _reportedMissingGit = !available;
         return available;
