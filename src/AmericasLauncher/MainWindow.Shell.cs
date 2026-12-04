@@ -22,10 +22,14 @@ public partial class MainWindow
         AppearanceModeBox.ItemsSource = ThemeCatalog.Modes;
         AppearanceModeBox.SelectedItem = ThemeCatalog.Modes.Contains(_config.ThemeMode) ? _config.ThemeMode : "Dark";
         AppearanceAccentBox.ItemsSource = ThemeCatalog.Presets.Select(p => p.Name).ToArray();
-        AppearanceAccentBox.SelectedItem = ThemeCatalog.Presets.Any(p => p.Name == _config.AccentName) ? _config.AccentName : "Pink & Blue";
+        AppearanceAccentBox.SelectedItem = ThemeCatalog.Presets.Any(p => p.Name == _config.AccentName) ? _config.AccentName : ThemeCatalog.DefaultPreset;
         AppearanceHexBox.Text = _config.CustomAccent;
         AppearanceFontBox.ItemsSource = new[] { "Segoe UI", "Segoe UI Variable Text", "Aptos", "Calibri", "Tahoma" };
         AppearanceFontBox.SelectedItem = _config.UiFont;
+        AppearanceHeadingFontBox.ItemsSource = ThemeCatalog.HeadingFonts;
+        AppearanceHeadingFontBox.SelectedItem = ThemeCatalog.NormalizeHeadingFont(_config.HeadingFont);
+        AppearanceHeadingFontBox.SelectionChanged += (_, _) => UpdateHeadingFontHint();
+        UpdateHeadingFontHint();
         MinimizeToTrayCheck.IsChecked = _config.MinimizeToTray;
         CloseToTrayCheck.IsChecked = _config.CloseToTray;
         foreach (var item in SidebarNavigation.Children.OfType<RadioButton>()) _navigationMargins[item] = item.Margin;
@@ -104,13 +108,14 @@ public partial class MainWindow
             AppearanceHexBox.Focus();
             return;
         }
-        var before = (_config.ThemeMode, _config.AccentName, _config.CustomAccent, _config.UiFont, _config.MinimizeToTray, _config.CloseToTray);
+        var before = (_config.ThemeMode, _config.AccentName, _config.CustomAccent, _config.UiFont, _config.HeadingFont, _config.MinimizeToTray, _config.CloseToTray);
         try
         {
             _config.ThemeMode = AppearanceModeBox.SelectedItem as string ?? "Dark";
-            _config.AccentName = AppearanceAccentBox.SelectedItem as string ?? "Pink & Blue";
+            _config.AccentName = AppearanceAccentBox.SelectedItem as string ?? ThemeCatalog.DefaultPreset;
             if (ThemeCatalog.ValidHex(AppearanceHexBox.Text)) _config.CustomAccent = ThemeCatalog.NormalizeHex(AppearanceHexBox.Text);
             _config.UiFont = AppearanceFontBox.SelectedItem as string ?? "Segoe UI";
+            _config.HeadingFont = ThemeCatalog.NormalizeHeadingFont(AppearanceHeadingFontBox.SelectedItem as string);
             _config.MinimizeToTray = MinimizeToTrayCheck.IsChecked == true;
             _config.CloseToTray = CloseToTrayCheck.IsChecked == true;
             _configService.Save(_config);
@@ -119,9 +124,18 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            (_config.ThemeMode, _config.AccentName, _config.CustomAccent, _config.UiFont, _config.MinimizeToTray, _config.CloseToTray) = before;
+            (_config.ThemeMode, _config.AccentName, _config.CustomAccent, _config.UiFont, _config.HeadingFont, _config.MinimizeToTray, _config.CloseToTray) = before;
             ThemeSettingsStatus.Text = "Could not save settings: " + ex.Message;
         }
+    }
+
+    /// <summary>Says so when the chosen heading font is missing from this build, so headings use the interface font.</summary>
+    private void UpdateHeadingFontHint()
+    {
+        var name = AppearanceHeadingFontBox.SelectedItem as string;
+        var missing = name != null && name != ThemeCatalog.SameAsInterfaceFont && !ThemeService.BundledFontFamilies().Contains(name);
+        HeadingFontHint.Text = missing ? name + " could not be loaded from this build, so headings use the interface font." : "";
+        HeadingFontHint.Visibility = missing ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void InitializeTray()

@@ -76,6 +76,12 @@ public partial class MainWindow : Window
             RunnersDirectoryList.ItemsSource = _profiles;   // every runner, the Darner one too
         RunnerService.CustomRunnersRoot = _config.CustomRunnersDir;
         RunnerService.CustomCacheRoot = _config.CustomCacheDir;
+        // Older versions accepted any folder. Keep using a saved choice (deletion is ownership-checked regardless),
+        // but say so when it would no longer be accepted.
+        if (!string.IsNullOrWhiteSpace(_config.CustomRunnersDir) && SafeStorage.ProblemWithCustomFolder(_config.CustomRunnersDir) is { } runnersProblem)
+            Log("[!] Custom runners folder " + _config.CustomRunnersDir + ": " + runnersProblem + " Choose a dedicated folder in Settings > Storage.");
+        if (!string.IsNullOrWhiteSpace(_config.CustomCacheDir) && SafeStorage.ProblemWithCustomFolder(_config.CustomCacheDir) is { } cacheProblem)
+            Log("[!] Custom cache folder " + _config.CustomCacheDir + ": " + cacheProblem + " Choose a dedicated folder in Settings > Storage.");
 
         RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == _config.SelectedRunnerId) ?? _launchProfiles.FirstOrDefault();
         GameFolderBox.Text = _config.GameFolder;
@@ -338,13 +344,47 @@ public partial class MainWindow : Window
             CustomCacheDirBox.Text = string.IsNullOrWhiteSpace(_config.CustomCacheDir) ? RunnerService.PipelineCacheDir : _config.CustomCacheDir;
     }
 
+    /// <summary>
+    /// True while anything may be reading or writing runner, cache or save storage: a build/update/install, a running
+    /// game or local loader, a Darner/FoxHound/Leila job, a save install/restore, or another cleanup.
+    /// Storage locations must not change and nothing may be deleted meanwhile.
+    /// </summary>
+    private bool StorageWorkActive =>
+        _mainBusy || _storageBusy || _launchCts != null || _autoSaveBusy || _foxBusy || _leilaBusy ||
+        _nvidiaBusy || _nvidiaRunning || _localLoaderProcess != null;
+
+    private bool _mainBusy;
+    private bool _storageBusy;
+
+    /// <summary>Shows a message and returns true when storage work is active, so the caller stops.</summary>
+    private bool RefuseWhileStorageWorkActive(string action)
+    {
+        if (!StorageWorkActive) return false;
+        LocBox.Show(action + " is not available while a game, loader, install, download or save operation is running. Stop or finish it first.",
+            "Busy", MessageBoxButton.OK, MessageBoxImage.Information);
+        return true;
+    }
+
+    /// <summary>Asks for a custom folder and returns it, or null when cancelled or not acceptable (the reason is shown).</summary>
+    private string? PickCustomStorageFolder(string title)
+    {
+        var dlg = new OpenFolderDialog { Title = Localizer.T(title) };
+        if (dlg.ShowDialog() != true) return null;
+        if (SafeStorage.ProblemWithCustomFolder(dlg.FolderName) is { } problem)
+        {
+            LocBox.Show("That folder cannot be used: " + problem, "Choose a folder", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return null;
+        }
+        return SafeStorage.Normalize(dlg.FolderName);
+    }
+
     private void BrowseCustomRunnersDir_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFolderDialog { Title = Localizer.T("Select Custom Runners Directory") };
-        if (dlg.ShowDialog() == true)
+        if (RefuseWhileStorageWorkActive("Changing the runners folder")) return;
+        if (PickCustomStorageFolder("Select Custom Runners Directory") is { } folder)
         {
-            _config.CustomRunnersDir = dlg.FolderName;
-            RunnerService.CustomRunnersRoot = dlg.FolderName;
+            _config.CustomRunnersDir = folder;
+            RunnerService.CustomRunnersRoot = folder;
             _configService.Save(_config);
             UpdateCustomDirBoxes();
             RefreshStorage_Click(this, new RoutedEventArgs());
@@ -355,6 +395,7 @@ public partial class MainWindow : Window
 
     private void ResetCustomRunnersDir_Click(object sender, RoutedEventArgs e)
     {
+        if (RefuseWhileStorageWorkActive("Changing the runners folder")) return;
         _config.CustomRunnersDir = "";
         RunnerService.CustomRunnersRoot = "";
         _configService.Save(_config);
@@ -366,19 +407,22 @@ public partial class MainWindow : Window
 
     private void BrowseCustomCacheDir_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFolderDialog { Title = Localizer.T("Select Custom Pipeline / Shader Cache Directory") };
-        if (dlg.ShowDialog() == true)
+        if (RefuseWhileStorageWorkActive("Changing the cache folder")) return;
+        if (PickCustomStorageFolder("Select Custom Pipeline / Shader Cache Directory") is { } folder)
         {
-            _config.CustomCacheDir = dlg.FolderName;
-            RunnerService.CustomCacheRoot = dlg.FolderName;
+            _config.CustomCacheDir = folder;
+            RunnerService.CustomCacheRoot = folder;
             _configService.Save(_config);
             UpdateCustomDirBoxes();
             RefreshStorage_Click(this, new RoutedEventArgs());
+            LocBox.Show("The cache will be kept in its own folder inside the one you chose:\n\n" + RunnerService.PipelineCacheDir +
+                "\n\nClearing the cache only ever removes that folder.", "Cache folder", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 
     private void ResetCustomCacheDir_Click(object sender, RoutedEventArgs e)
     {
+        if (RefuseWhileStorageWorkActive("Changing the cache folder")) return;
         _config.CustomCacheDir = "";
         RunnerService.CustomCacheRoot = "";
         _configService.Save(_config);
@@ -386,33 +430,63 @@ public partial class MainWindow : Window
         RefreshStorage_Click(this, new RoutedEventArgs());
     }
 
-    private void CoolStart_Click(object sender, RoutedEventArgs e)
+    /// <summary>
+    /// What Cool Start removes: SimpLoaderVI's own folder, the runner source folders, and the shader/pipeline caches.
+    /// Each entry is a folder and the container it must sit strictly inside. Game homes (darner, victory, xcl) only
+    /// lose their cache folder: saves, mods and logs are kept.
+    /// </summary>
+    private static List<(string Target, string Container)> CoolStartTargets()
     {
+        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var list = new List<(string, string)>
+        {
+            (Paths.Root, localAppData),
+            (RunnerService.SourcesRoot, RunnerService.EffectiveRunnersRoot),
+            (RunnerService.PipelineCacheDir, RunnerService.PipelineCacheContainer)
+        };
+        foreach (var home in SafeStorage.GameHomes) list.Add((Path.Combine(home, "cache"), home));
+        return list
+            .Select(t => (SafeStorage.Normalize(t.Item1), SafeStorage.Normalize(t.Item2)))
+            .DistinctBy(t => t.Item1, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    private async void CoolStart_Click(object sender, RoutedEventArgs e)
+    {
+        if (RefuseWhileStorageWorkActive("Cool Start")) return;
+        var targets = CoolStartTargets().Where(t => Directory.Exists(t.Target)).ToList();
+        // A folder inside another target goes with it, so list only the outermost ones.
+        targets = targets.Where(t => !targets.Any(o => SafeStorage.IsStrictlyInside(t.Target, o.Target))).ToList();
+        if (targets.Count == 0)
+        {
+            LocBox.Show("There is nothing to reset: no runner, cache or SimpLoaderVI folders were found.", "Cool Start", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
         var confirm = LocBox.Show(
-            "Cool Start will delete all installed runners (Victory / XCL), pipeline/shader cache, and reset SimpLoaderVI local files.\n\nAre you sure you want to start fresh?",
+            "Cool Start permanently deletes these folders:\n\n" + string.Join("\n", targets.Select(t => "  " + t.Target)) +
+            "\n\nYour game saves and mods are kept. Your settings and local loaders are saved again afterwards.\n\nStart fresh?",
             "Cool Start (Clean Reset)",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
         if (confirm != MessageBoxResult.Yes) return;
+        if (RefuseWhileStorageWorkActive("Cool Start")) return;
 
+        _storageBusy = true;
+        var skipped = new List<string>();
         try
         {
-            var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string[] dirsToDelete =
-            [
-                Paths.Root,
-                RunnerService.EffectiveRunnersRoot,
-                RunnerService.PipelineCacheDir,
-                Path.Combine(localAppData, "darner"),
-                Path.Combine(localAppData, "victory"),   // the folder before the rename, if still there
-                Path.Combine(localAppData, "xcl")
-            ];
-
-            foreach (var dir in dirsToDelete.Distinct(StringComparer.OrdinalIgnoreCase))
+            await Task.Run(() =>
             {
-                if (Directory.Exists(dir))
-                    RunnerService.DeleteDirectorySafe(dir);
-            }
+                foreach (var (target, container) in targets)
+                {
+                    if (SafeStorage.ProblemWithOwnedDelete(target, container) is { } problem)
+                    {
+                        lock (skipped) skipped.Add(target + " (" + problem + ")");
+                        continue;
+                    }
+                    SafeStorage.DeleteOwnedDirectory(target, container);
+                }
+            });
 
             _config.InstalledVersions.Clear();
             _config.CustomRunnersDir = "";
@@ -425,11 +499,18 @@ public partial class MainWindow : Window
             RefreshStorage_Click(this, new RoutedEventArgs());
             _ = CheckAllRunnersHealthAsync();
             _ = RefreshVersionAsync();
-            LocBox.Show("Cool Start complete. All runners and local files have been reset.", "Cool Start", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show(skipped.Count == 0
+                    ? "Cool Start complete. Runners, caches and SimpLoaderVI's local files were reset. Saves and mods were kept."
+                    : "Cool Start finished, but these folders were left alone because they are not safe to delete:\n\n" + string.Join("\n", skipped),
+                "Cool Start", MessageBoxButton.OK, skipped.Count == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
         }
         catch (Exception ex)
         {
             LocBox.Show("Cool Start failed: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            _storageBusy = false;
         }
     }
 
@@ -1200,21 +1281,24 @@ public partial class MainWindow : Window
                 }
                 var body = string.Join(Environment.NewLine, lines).Trim();
 
-                ReleaseNotesPanel.Children.Add(new System.Windows.Controls.TextBlock
+                // Theme brushes (not fixed colours), so the notes stay readable in light mode and after a theme change.
+                var heading = new System.Windows.Controls.TextBlock
                 {
                     Text = note.Tag,
                     FontSize = 15,
                     FontWeight = FontWeights.Bold,
-                    Foreground = (Brush)new BrushConverter().ConvertFromString("#F8FAFC")!,
                     Margin = new Thickness(0, 10, 0, 4)
-                });
-                ReleaseNotesPanel.Children.Add(new System.Windows.Controls.TextBlock
+                };
+                heading.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "TextBrush");
+                ReleaseNotesPanel.Children.Add(heading);
+                var text = new System.Windows.Controls.TextBlock
                 {
                     Text = body,
                     FontSize = 12.5,
-                    TextWrapping = TextWrapping.Wrap,
-                    Foreground = (Brush)new BrushConverter().ConvertFromString("#CBD5E1")!
-                });
+                    TextWrapping = TextWrapping.Wrap
+                };
+                text.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "MutedBrush");
+                ReleaseNotesPanel.Children.Add(text);
             }
         }
         catch { /* release notes are optional */ }
@@ -1597,11 +1681,35 @@ public partial class MainWindow : Window
     private static string DarnerCacheDir =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "darner", "cache");
 
+    /// <summary>Deletes one app-owned folder after confirming the exact path. Returns false when cancelled or refused.</summary>
+    private async Task<bool> DeleteOwnedFolderAsync(string what, string target, string container)
+    {
+        if (RefuseWhileStorageWorkActive("Deleting " + what)) return false;
+        if (!Directory.Exists(target)) return true;
+        if (SafeStorage.ProblemWithOwnedDelete(target, container) is { } problem)
+        {
+            LocBox.Show("SimpLoaderVI will not delete " + target + ": " + problem, "Not deleted", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+        if (LocBox.Show("Permanently delete " + what + "?\n\n" + target, "Delete", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return false;
+        _storageBusy = true;
+        try
+        {
+            await Task.Run(() => SafeStorage.DeleteOwnedDirectory(target, container));
+            return true;
+        }
+        finally
+        {
+            _storageBusy = false;
+        }
+    }
+
     private async void DeleteDarnerCache_Click(object sender, RoutedEventArgs e)
     {
         try
         {
-            await Task.Run(() => RunnerService.DeleteDirectorySafe(DarnerCacheDir));
+            await DeleteOwnedFolderAsync("the Darner cache", DarnerCacheDir, Path.GetDirectoryName(DarnerCacheDir)!);
             await RefreshStorageAsync();
         }
         catch (Exception ex)
@@ -1614,7 +1722,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            await Task.Run(() => RunnerService.DeleteDirectorySafe(RunnerService.PipelineCacheDir));
+            await DeleteOwnedFolderAsync("the pipeline cache", RunnerService.PipelineCacheDir, RunnerService.PipelineCacheContainer);
             await RefreshStorageAsync();
         }
         catch (Exception ex)
@@ -1628,7 +1736,7 @@ public partial class MainWindow : Window
         if (sender is not System.Windows.Controls.Button { Tag: RunnerProfile profile }) return;
         try
         {
-            await Task.Run(() => RunnerService.DeleteDirectorySafe(RunnerService.SourceDir(profile)));
+            if (!await DeleteOwnedFolderAsync(profile.Name, RunnerService.SourceDir(profile), RunnerService.SourcesRoot)) return;
             _config.InstalledVersions.Remove(profile.Id);
             _configService.Save(_config);
 
@@ -1993,6 +2101,7 @@ public partial class MainWindow : Window
 
     private void SetBusy(bool busy)
     {
+        _mainBusy = busy;
         if (busy) ShowActivity();
         var isBroken = Selected?.HealthState == RunnerHealthState.Broken;
         var missingCustom = IsMissingCustomUrl(Selected);

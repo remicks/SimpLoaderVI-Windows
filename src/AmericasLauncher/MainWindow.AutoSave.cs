@@ -99,6 +99,7 @@ public partial class MainWindow
     private async void AutoSaveInstall_Click(object sender, RoutedEventArgs e)
     {
         if (_autoSaveBusy) return;
+        if (RefuseWhileStorageWorkActive("Installing a save")) return;
         if (AutoSaveListBox.SelectedItem is not AutoSaveItem save)
         {
             LocBox.Show("Choose a save in the list first.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -106,6 +107,9 @@ public partial class MainWindow
         }
 
         // 1) The first Install keeps the current saves folder of each runner as saves.old. Made only when there is none yet.
+        // Busy from here on, so the backup and the install cannot overlap another save operation.
+        _autoSaveBusy = true;
+        UpdateAutoSaveButtons();
         var made = new List<string>();
         try
         {
@@ -115,13 +119,15 @@ public partial class MainWindow
                 if (saves == null) continue;
                 var backup = AutoSaveBackupPath(saves);
                 if (Directory.Exists(backup)) continue;
-                await Task.Run(() => CopyAutoSaveBackup(saves, backup));
+                await Task.Run(() => SafeStorage.CopyTreeTo(saves, backup));
                 made.Add(label);
             }
         }
         catch (Exception ex)
         {
             LocBox.Show("Could not make the saves.old backup: " + ex.Message, "Auto Save", MessageBoxButton.OK, MessageBoxImage.Error);
+            _autoSaveBusy = false;
+            UpdateAutoSaveButtons();
             return;
         }
         if (made.Count > 0)
@@ -157,7 +163,7 @@ public partial class MainWindow
             victoryBox
         }, ok, cancel);
         win.ShowDialog();
-        if (!picked) return;
+        if (!picked) { _autoSaveBusy = false; UpdateAutoSaveButtons(); return; }
 
         var targets = new List<string>();
         if (darnerBox.IsChecked == true) targets.Add(AutoSaveDarner);
@@ -168,13 +174,11 @@ public partial class MainWindow
             LocBox.Show("Start " + string.Join(" and ", missing) + " once first, so its saves folder (data\\<TITLE_ID>\\saves) is created. Nothing was installed there.",
                 "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
             targets = targets.Except(missing).ToList();
-            if (targets.Count == 0) return;
+            if (targets.Count == 0) { _autoSaveBusy = false; UpdateAutoSaveButtons(); return; }
         }
 
         // 3) Download the zip and put its saves folder in place of the current one.
-        _autoSaveBusy = true;
-        UpdateAutoSaveButtons();
-        var zipPath = Path.Combine(Path.GetTempPath(), "AmericasLauncher-save.zip");
+        var zipPath = Path.Combine(Path.GetTempPath(), ProductInfo.Name + "-save-" + Guid.NewGuid().ToString("N") + ".zip");
         var done = new List<string>();
         try
         {
@@ -211,6 +215,7 @@ public partial class MainWindow
     private async void AutoSaveReSave_Click(object sender, RoutedEventArgs e)
     {
         if (_autoSaveBusy) return;
+        if (RefuseWhileStorageWorkActive("Re-Save")) return;
         if (!AutoSaveHasBackup()) { UpdateAutoSaveButtons(); return; }
         var backups = new List<(string Label, string Saves, string Backup)>();
         foreach (var label in new[] { AutoSaveDarner, AutoSaveVictory })
@@ -237,11 +242,8 @@ public partial class MainWindow
         {
             await Task.Run(() =>
             {
-                foreach (var b in backups)
-                {
-                    if (Directory.Exists(b.Saves)) Directory.Delete(b.Saves, true);
-                    Directory.Move(b.Backup, b.Saves);
-                }
+                // Each restore swaps saves.old into place; the current saves are only removed once that worked.
+                foreach (var b in backups) SafeStorage.SwapDirectory(b.Backup, b.Saves);
             });
             foreach (var b in backups) _config.AutoSaveInstalled.Remove(b.Label);
             _configService.Save(_config);
@@ -259,57 +261,21 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Copies the saves folder to saves.old. Written under a temporary name first, so a half copy is never taken for a backup.</summary>
-    private static void CopyAutoSaveBackup(string saves, string backup)
-    {
-        var temp = backup + ".tmp";
-        if (Directory.Exists(temp)) Directory.Delete(temp, true);
-        Directory.CreateDirectory(temp);
-        foreach (var dir in Directory.EnumerateDirectories(saves, "*", SearchOption.AllDirectories))
-            Directory.CreateDirectory(Path.Combine(temp, Path.GetRelativePath(saves, dir)));
-        foreach (var file in Directory.EnumerateFiles(saves, "*", SearchOption.AllDirectories))
-            File.Copy(file, Path.Combine(temp, Path.GetRelativePath(saves, file)), true);
-        Directory.Move(temp, backup);
-    }
-
     /// <summary>
-    /// Extracts the "saves" folder of the zip and puts it in place of the given saves folder. The zip is unpacked
-    /// beside it first, so a broken zip leaves the current saves folder as it was.
+    /// Extracts the "saves" folder of the zip and puts it in place of the given saves folder. The archive is unpacked
+    /// and checked beside it first (it must contain save files), then swapped in; the previous saves are only removed
+    /// once the new folder is in place. A broken, empty or unsafe zip leaves the current saves as they were.
     /// </summary>
-    private static void ReplaceSavesFolder(string zipPath, string saves)
+    internal static void ReplaceSavesFolder(string zipPath, string saves)
     {
-        var staging = saves + ".new";
-        if (Directory.Exists(staging)) Directory.Delete(staging, true);
-        Directory.CreateDirectory(staging);
+        var staging = SafeStorage.StageSavesFromZip(zipPath, saves);
         try
         {
-            var root = Path.GetFullPath(staging) + Path.DirectorySeparatorChar;
-            using var zip = ZipFile.OpenRead(zipPath);
-            foreach (var entry in zip.Entries)
-            {
-                // Some zips were made on Windows and use backslashes.
-                var name = entry.FullName.Replace('\\', '/');
-                if (!name.StartsWith("saves/", StringComparison.OrdinalIgnoreCase)) continue;
-                var relative = name["saves/".Length..];
-                if (relative.Length == 0) continue;
-                var target = Path.GetFullPath(Path.Combine(staging, relative.Replace('/', Path.DirectorySeparatorChar)));
-                if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException("Unsafe path in the save: " + entry.FullName);
-                if (name.EndsWith('/'))
-                {
-                    Directory.CreateDirectory(target);
-                    continue;
-                }
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                entry.ExtractToFile(target, overwrite: true);
-            }
+            SafeStorage.SwapDirectory(staging, saves);
         }
-        catch
+        finally
         {
-            if (Directory.Exists(staging)) Directory.Delete(staging, true);
-            throw;
+            if (Directory.Exists(staging)) SafeStorage.DeleteTreeNoFollow(staging);
         }
-        if (Directory.Exists(saves)) Directory.Delete(saves, true);
-        Directory.Move(staging, saves);
     }
 }

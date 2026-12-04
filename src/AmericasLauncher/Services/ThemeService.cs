@@ -57,15 +57,25 @@ public static class ThemeService
         Set("AccentBrush", accent); Set("AccentTextBrush", ThemeCatalog.ReadableAccent(accent, palette.Surface)); Set("OnAccentBrush", ThemeCatalog.OnAccent(accent));
         Set("SecondaryAccentBrush", IsDark ? "#62B9FF" : "#1765A5");
         Set("SuccessBrush", IsDark ? "#64E6BA" : "#146C43"); Set("WarningBrush", IsDark ? "#FFD080" : "#865000"); Set("DangerBrush", IsDark ? "#FF8D9C" : "#B4233A");
+        ApplyDecor(app, config.AccentName == ThemeCatalog.DefaultPreset, palette, accent);
         var font = new FontFamily(config.UiFont is "Segoe UI" or "Segoe UI Variable Text" or "Aptos" or "Calibri" or "Tahoma" ? config.UiFont + ", Segoe UI" : "Segoe UI");
         app.Resources["UiFontFamily"] = font;
-        app.Resources["HeadingFontFamily"] = font;
+        var display = BundledHeadingFamily(ThemeCatalog.NormalizeHeadingFont(config.HeadingFont), font);
+        app.Resources["HeadingFontFamily"] = display ?? font;
+        // The display fonts come in one heavy weight and are upright; synthetic bold/italic is only for the fallback.
+        app.Resources["HeadingFontWeight"] = display != null ? FontWeights.Normal : FontWeights.Bold;
+        app.Resources["BrandFontStyle"] = display != null ? FontStyles.Normal : FontStyles.Italic;
         if (SystemParameters.HighContrast)
         {
             foreach (var key in new[] { "WindowBrush", "SurfaceBrush", "RaisedBrush" }) app.Resources[key] = SystemColors.WindowBrush;
             foreach (var key in new[] { "TextBrush", "MutedBrush", "BorderBrush", "SubtleBorderBrush", "AccentTextBrush", "SuccessBrush", "WarningBrush", "DangerBrush" }) app.Resources[key] = SystemColors.WindowTextBrush;
             foreach (var key in new[] { "AccentBrush", "SecondaryAccentBrush", "HoverBrush", "SelectionBrush", "SwitchOffBrush" }) app.Resources[key] = SystemColors.HighlightBrush;
             foreach (var key in new[] { "OnAccentBrush", "SelectedTextBrush", "SwitchThumbBrush" }) app.Resources[key] = SystemColors.HighlightTextBrush;
+            app.Resources["BrandBrush"] = SystemColors.WindowTextBrush;
+            app.Resources["NavMarkerBrush"] = SystemColors.HighlightBrush;
+            app.Resources["StripeBrush"] = SystemColors.HighlightBrush;
+            app.Resources["BackdropBrush"] = Brushes.Transparent;
+            app.Resources.Remove("PrimaryGlowEffect");
         }
         if (!_listening)
         {
@@ -73,6 +83,79 @@ public static class ThemeService
             SystemEvents.UserPreferenceChanged += WindowsChanged;
             _listening = true;
         }
+    }
+
+    private static readonly Uri FontBase = new("pack://application:,,,/SimpLoaderVI;component/");
+    private static HashSet<string>? _bundledFamilies;
+
+    /// <summary>Family names of the fonts bundled in assets/fonts (read once per run; empty if none could be loaded).</summary>
+    public static IReadOnlySet<string> BundledFontFamilies()
+    {
+        if (_bundledFamilies != null) return _bundledFamilies;
+        var found = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            foreach (var family in Fonts.GetFontFamilies(new Uri(FontBase, "./assets/fonts/")))
+                foreach (var name in family.FamilyNames.Values) found.Add(name);
+        }
+        catch { /* fonts missing or unreadable: headings fall back to the interface font */ }
+        return _bundledFamilies = found;
+    }
+
+    /// <summary>The bundled heading font with the interface font as fallback, or null for "Interface font" or a missing font.</summary>
+    public static FontFamily? BundledHeadingFamily(string name, FontFamily interfaceFont)
+    {
+        if (name == ThemeCatalog.SameAsInterfaceFont || !BundledFontFamilies().Contains(name)) return null;
+        return new FontFamily(FontBase, "./assets/fonts/#" + name + ", " + interfaceFont.Source);
+    }
+
+    private static Color C(string hex) => (Color)ColorConverter.ConvertFromString(hex);
+
+    private static Brush Frozen(Brush brush) { brush.Freeze(); return brush; }
+
+    private static LinearGradientBrush Gradient(Point start, Point end, params (string Hex, double Offset)[] stops)
+    {
+        var brush = new LinearGradientBrush { StartPoint = start, EndPoint = end };
+        foreach (var (hex, offset) in stops) brush.GradientStops.Add(new GradientStop(C(hex), offset));
+        return brush;
+    }
+
+    /// <summary>
+    /// Decorative resources: the stripe under the title bar, the brand lettering, a horizon glow behind the pages,
+    /// the navigation marker and the primary-button glow. Vice Nights gets the neon sunset treatment; every other
+    /// preset keeps the plain look. None of these carry text, so they never affect readability.
+    /// </summary>
+    private static void ApplyDecor(Application app, bool vice, ThemePalette palette, string accent)
+    {
+        var across = (new Point(0, 0), new Point(1, 0));
+        var down = (new Point(0, 0), new Point(0, 1));
+        if (!vice)
+        {
+            app.Resources["StripeBrush"] = Frozen(Gradient(across.Item1, across.Item2, ("#F07DBB", 0), ("#B993EF", 0.5), ("#62B9FF", 1)));
+            app.Resources["BrandBrush"] = Frozen(new SolidColorBrush(C(palette.Text)));
+            app.Resources["NavMarkerBrush"] = Frozen(new SolidColorBrush(C(accent)));
+            app.Resources["BackdropBrush"] = Brushes.Transparent;
+            app.Resources.Remove("PrimaryGlowEffect");
+            return;
+        }
+        // Cyan at the top to hot pink at the bottom, like the approved icon lettering; darker inks in light mode.
+        app.Resources["BrandBrush"] = Frozen(IsDark
+            ? Gradient(down.Item1, down.Item2, ("#4FF0F5", 0.1), ("#FF4FAE", 0.9))
+            : Gradient(down.Item1, down.Item2, ("#0B7187", 0.1), ("#B80F68", 0.9)));
+        app.Resources["StripeBrush"] = Frozen(Gradient(across.Item1, across.Item2,
+            ("#2DE2E6", 0), ("#7B5CFF", 0.28), ("#FF2E97", 0.55), ("#FF7A3D", 0.8), ("#FFC94A", 1)));
+        app.Resources["NavMarkerBrush"] = Frozen(new SolidColorBrush(C(IsDark ? "#2DE2E6" : "#0B7187")));
+        // A low sunset glow along the bottom of the page area; transparent where the content sits.
+        app.Resources["BackdropBrush"] = Frozen(IsDark
+            ? Gradient(down.Item1, down.Item2, ("#00120822", 0), ("#00120822", 0.55), ("#262D0F5E", 0.8), ("#40D6127A", 1))
+            : Gradient(down.Item1, down.Item2, ("#00FFF1E8", 0), ("#00FFF1E8", 0.6), ("#26FF7AB8", 0.85), ("#38FF9A4A", 1)));
+        if (IsDark)
+        {
+            var glow = new System.Windows.Media.Effects.DropShadowEffect { Color = C("#FF2E97"), BlurRadius = 16, ShadowDepth = 0, Opacity = 0.55 };
+            glow.Freeze();
+            app.Resources["PrimaryGlowEffect"] = glow;
+        }
+        else app.Resources.Remove("PrimaryGlowEffect");
     }
 
     private static void SystemChanged(object? sender, PropertyChangedEventArgs e)

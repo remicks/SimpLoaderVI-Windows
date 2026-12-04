@@ -5,9 +5,11 @@ public sealed class AppConfig
 {
     public List<LocalLoader> LocalLoaders { get; set; } = new();
     public string ThemeMode { get; set; } = "Dark";
-    public string AccentName { get; set; } = "Pink & Blue";
+    public string AccentName { get; set; } = "Vice Nights";   // ThemeCatalog.DefaultPreset (kept literal: the loader checks compile this file alone)
     public string CustomAccent { get; set; } = "#F07DBB";
     public string UiFont { get; set; } = "Segoe UI";
+    /// <summary>Font for page titles and the brand lettering: a bundled display font or "Interface font".</summary>
+    public string HeadingFont { get; set; } = "Bowlby One";   // ThemeCatalog.DefaultHeadingFont
     public bool SidebarCollapsed { get; set; }
     public bool ActivityVisible { get; set; }
     public bool MinimizeToTray { get; set; }

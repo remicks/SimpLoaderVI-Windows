@@ -10,6 +10,7 @@ On Windows with the .NET 10 SDK:
 dotnet build src/AmericasLauncher/AmericasLauncher.csproj -c Release
 dotnet run --project tests/LocalLoaderChecks/LocalLoaderChecks.csproj -c Release
 dotnet run --project tests/ShellChecks/ShellChecks.csproj -c Release
+dotnet run --project tests/StorageChecks/StorageChecks.csproj -c Release
 dotnet publish src/AmericasLauncher/AmericasLauncher.csproj -c Release -r win-x64 --self-contained false -o build/SimpLoaderVI-win-x64
 ```
 

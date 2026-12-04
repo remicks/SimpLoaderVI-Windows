@@ -21,6 +21,11 @@
     </Content>
     <!-- Every release note is shown in Home > Release Notes. -->
     <EmbeddedResource Include="..\..\release-notes\v*.md" LogicalName="relnotes/%(Filename)%(Extension)" />
+    <!-- Heading fonts from Google Fonts, SIL Open Font License 1.1; the licenses ship next to the exe. -->
+    <Resource Include="assets\fonts\*.ttf" />
+    <Content Include="assets\fonts\OFL-*.txt" Link="licenses\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Resource Include="assets\simp-loader-vi.png" />
     <Resource Include="assets\simp-loader-vi.ico" />
     <EmbeddedResource Include="assets\simp-loader-vi.ico" LogicalName="SimpLoaderVI.Icon"/>
