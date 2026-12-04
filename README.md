@@ -14,6 +14,8 @@ This working copy has its own `%LOCALAPPDATA%\SimpLoaderVI` settings directory. 
 
 See [BUILD.md](BUILD.md) for building and the local executable, [local loader instructions](docs/LOCAL_LOADERS.md), and the [review and ranked roadmap](review/REVIEW_AND_ROADMAP.md).
 
-The inherited save import, reset, and cache deletion features have unresolved data-loss risks described in the review. Those functions were inspected and tested only with temporary fixtures, not real game data. This is a local development build, not a published release.
+The latest source includes ownership-checked cleanup and transactional save replacement. Remaining configuration and runner-installation hardening is described in the review. Storage checks use temporary fixtures, not real game data.
+
+Download the per-user installer or self-contained portable ZIP from [GitHub Releases](https://github.com/remicks/SimpLoaderVI-Windows/releases). Both include .NET 10. Extract the entire portable ZIP before running `SimpLoaderVI.exe`; settings use `%LOCALAPPDATA%\SimpLoaderVI` in both formats. The installer offers desktop/Start Menu shortcuts and preserves settings and game data on uninstall.
 
 Based on [isaac-btw/AmericasLauncher](https://github.com/isaac-btw/AmericasLauncher). Original documentation is preserved in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md). Shared control and theme resources were adapted from the user's RMPCS/RustyLlama apps; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). No Degenerates Inc. branding appears in the application interface or icon.

@@ -27,7 +27,8 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          $v = "${{ github.ref_name }}".TrimStart('v', 'V')
+          $v = $env:GITHUB_REF_NAME.TrimStart('v', 'V')
+          if ($v -notmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') { throw 'Invalid release tag.' }
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Restore dependencies
@@ -43,20 +44,15 @@ jobs:
         # Uses disposable fixtures under the runner's temp folder only.
         run: dotnet run --project tests/StorageChecks/StorageChecks.csproj -c Release
 
-      - name: Publish (self-contained, single-file)
-        run: >
-          dotnet publish src/AmericasLauncher/AmericasLauncher.csproj
-          -c Release
-          -r win-x64
-          --self-contained true
-          -p:Version=${{ steps.ver.outputs.version }}
-          -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true
-          -p:DebugType=none
-          -o publish
+      - name: Ensure installer compiler
+        shell: pwsh
+        run: |
+          choco upgrade innosetup --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compiler preparation failed.' }
 
-      - name: Zip output
-        run: Compress-Archive -Path publish\* -DestinationPath SimpLoaderVI-${{ github.ref_name }}-win-x64.zip
+      - name: Build self-contained installer and portable packages
+        shell: pwsh
+        run: ./scripts/Build-Release.ps1 -Version '${{ steps.ver.outputs.version }}'
 
       # These notes are also what the launcher shows in its "Updated to ..." popup.
       - name: Prepare release notes
@@ -74,6 +70,10 @@ jobs:
         with:
           name: SimpLoaderVI ${{ github.ref_name }}
           body_path: notes.md
-          files: SimpLoaderVI-${{ github.ref_name }}-win-x64.zip
+          files: |
+            build/release-${{ github.ref_name }}/SimpLoaderVI-${{ github.ref_name }}-Setup-win-x64.exe
+            build/release-${{ github.ref_name }}/SimpLoaderVI-${{ github.ref_name }}-Portable-win-x64.zip
+            build/release-${{ github.ref_name }}/SHA256SUMS.txt
+          fail_on_unmatched_files: true
           draft: false
           prerelease: false

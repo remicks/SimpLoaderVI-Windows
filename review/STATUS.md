@@ -24,6 +24,13 @@ Keep native process/IO tests confined to disposable fixtures. Do not run destruc
 
 Read `../AGENTS.md` and `../CONTRIBUTING.md`. Use separate branches/worktrees for simultaneous assistant work and preserve unrelated changes. The initial local checkpoint is commit `8dcc19e`.
 
-Private source repository: [remicks/SimpLoaderVI-Windows](https://github.com/remicks/SimpLoaderVI-Windows). Repository identity and private visibility were verified before the source upload. No release/tag/public deployment or additional integration access has been authorized. The app's update source remains disabled regardless of private source hosting.
+Private source repository: [remicks/SimpLoaderVI-Windows](https://github.com/remicks/SimpLoaderVI-Windows). Repository identity and private visibility were verified. The user authorized syncing main, preserving the new puppy icon, and committing/pushing/publishing installer and portable formats on 2026-12-04. Repository visibility stays private and the app's update source remains disabled.
+
+## Installer and portable packaging (2.2.1)
+
+- `scripts/Build-Release.ps1` publishes Windows x64 self-contained output, creates the portable ZIP, compiles `installer/SimpLoaderVI.iss`, and writes SHA-256 checksums. Runtime and license files are included in both formats.
+- The installer uses Vice Nights colors and puppy artwork with an RMPCS-inspired persistent stage rail, folder choice, optional shortcuts, progress and opt-in launch. Installation is per-user; uninstall preserves configuration, loader targets and game data.
+- Current local checks: 56 loader, 168 shell, 45 storage passed. Junction cases were skipped because `mklink /J` is unavailable here. Installer visual/interactive, upgrade/uninstall and DPI testing remain unverified: both available desktop automation entry points failed to connect. No real installation was changed during validation.
+- The self-contained 2.2.1 app and themed installer compiled successfully. All 480 files in the portable ZIP were checked against the published payload by SHA-256; assembly version and embedded 2.2.1 release notes were verified. Setup and portable checksums are supplied with the release. Builds are unsigned.
 
 `CHECKPOINT.md` is the historical pause snapshot; this file and the completed review supersede its pending-review/build instructions.

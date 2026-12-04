@@ -1,0 +1,12 @@
+SimpLoaderVI for Windows x64
+
+Includes the .NET 10 runtime. No separate runtime download is needed.
+Installs for your Windows account without administrator access.
+Desktop and Start Menu shortcuts are configurable. Startup remains off.
+
+Uninstall removes installed application files and shortcuts. Your settings,
+local loader targets and game data remain in their existing locations.
+
+This development release includes the new ownership-checked cleanup and
+transactional save protection. Runner downloads and configuration recovery
+still have open hardening work documented in review/REVIEW_AND_ROADMAP.md.
