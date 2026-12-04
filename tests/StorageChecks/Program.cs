@@ -1,0 +1,219 @@
+using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using AmericasLauncher.Services;
+
+// Ownership-checked cleanup and transactional save replacement, exercised only on disposable fixtures under %TEMP%.
+// Nothing here touches real saves, mods, caches or runner folders.
+internal static class Program
+{
+    private static int _checks;
+
+    private static void Check(bool value, string message)
+    {
+        if (!value) throw new Exception(message);
+        _checks++;
+    }
+
+    private static void Throws<T>(Action action, string message) where T : Exception
+    {
+        try { action(); }
+        catch (T) { _checks++; return; }
+        throw new Exception(message);
+    }
+
+    private static void WriteZip(string path, params (string Name, string Text)[] entries)
+    {
+        using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
+        foreach (var (name, text) in entries)
+        {
+            var entry = zip.CreateEntry(name);
+            if (name.EndsWith('/')) continue;
+            using var writer = new StreamWriter(entry.Open());
+            writer.Write(text);
+        }
+    }
+
+    private static void MakeSaves(string saves)
+    {
+        Directory.CreateDirectory(Path.Combine(saves, "slot1"));
+        File.WriteAllText(Path.Combine(saves, "slot1", "game.sav"), "original");
+        File.WriteAllText(Path.Combine(saves, "profile.dat"), "original-profile");
+    }
+
+    private static bool OriginalSavesIntact(string saves) =>
+        File.Exists(Path.Combine(saves, "slot1", "game.sav")) &&
+        File.ReadAllText(Path.Combine(saves, "slot1", "game.sav")) == "original" &&
+        File.ReadAllText(Path.Combine(saves, "profile.dat")) == "original-profile";
+
+    private static bool NoLeftovers(string parent) =>
+        !Directory.EnumerateDirectories(parent).Any(d => Path.GetFileName(d).StartsWith("saves.", StringComparison.OrdinalIgnoreCase));
+
+    private static bool MakeJunction(string link, string target)
+    {
+        using var p = Process.Start(new ProcessStartInfo("cmd.exe") { ArgumentList = { "/d", "/c", "mklink", "/J", link, target }, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true })!;
+        p.WaitForExit();
+        return p.ExitCode == 0 && Directory.Exists(link);
+    }
+
+    public static int Main()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "SimpLoaderVI-StorageChecks-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(root);
+        try
+        {
+            // ---- Save replacement ----
+            var title = Path.Combine(root, "data", "TITLE");
+            var saves = Path.Combine(title, "saves");
+
+            // 1) An archive without a saves/ folder must not erase the current saves (the original P0 data-loss case).
+            MakeSaves(saves);
+            var empty = Path.Combine(root, "empty.zip");
+            WriteZip(empty, ("readme.txt", "no saves here"), ("other/file.bin", "x"));
+            Throws<InvalidDataException>(() => StageAndSwap(empty, saves), "An archive with no save files must be refused.");
+            Check(OriginalSavesIntact(saves), "Current saves were changed by an archive with no save files.");
+            Check(NoLeftovers(title), "Staging folders were left behind after a refused archive.");
+
+            // 2) Only directory entries under saves/ (no files) is still empty.
+            var dirsOnly = Path.Combine(root, "dirs-only.zip");
+            WriteZip(dirsOnly, ("saves/", ""), ("saves/slot1/", ""));
+            Throws<InvalidDataException>(() => StageAndSwap(dirsOnly, saves), "An archive with only folders must be refused.");
+            Check(OriginalSavesIntact(saves), "Current saves were changed by a folders-only archive.");
+
+            // 3) Path traversal is refused and changes nothing.
+            var escape = Path.Combine(root, "escape.zip");
+            WriteZip(escape, ("saves/ok.sav", "fine"), ("saves/../../escaped.txt", "bad"));
+            Throws<InvalidDataException>(() => StageAndSwap(escape, saves), "An escaping archive entry must be refused.");
+            Check(OriginalSavesIntact(saves), "Current saves were changed by an escaping archive.");
+            Check(!File.Exists(Path.Combine(root, "data", "escaped.txt")) && !File.Exists(Path.Combine(title, "escaped.txt")), "An escaping entry was written.");
+            Check(NoLeftovers(title), "Staging folders were left behind after an escaping archive.");
+
+            // 4) A valid archive replaces the saves completely, including backslash-separated names.
+            var good = Path.Combine(root, "good.zip");
+            WriteZip(good, ("saves/slot2/new.sav", "new-save"), ("saves\\settings.ini", "new-settings"), ("unrelated.txt", "skip"));
+            StageAndSwap(good, saves);
+            Check(File.ReadAllText(Path.Combine(saves, "slot2", "new.sav")) == "new-save", "New save file missing after install.");
+            Check(File.ReadAllText(Path.Combine(saves, "settings.ini")) == "new-settings", "Backslash entry was not installed.");
+            Check(!File.Exists(Path.Combine(saves, "profile.dat")), "Old save files should be replaced, not merged.");
+            Check(NoLeftovers(title), "Previous saves folder was left beside the new one.");
+
+            // 5) Swap rollback: if the new folder cannot be moved in, the original goes back in place.
+            Directory.Delete(saves, true);
+            MakeSaves(saves);
+            var replacement = Path.Combine(title, "replacement");
+            Directory.CreateDirectory(replacement);
+            File.WriteAllText(Path.Combine(replacement, "new.sav"), "new");
+            using (new FileStream(Path.Combine(replacement, "new.sav"), FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                try { SafeStorage.SwapDirectory(replacement, saves); throw new Exception("A locked replacement folder should not be swapped in."); }
+                catch (IOException) { _checks++; }
+                catch (UnauthorizedAccessException) { _checks++; }
+            }
+            Check(OriginalSavesIntact(saves), "Original saves were not restored after a failed swap.");
+            Directory.Delete(replacement, true);
+            Check(NoLeftovers(title), "A failed swap left the original aside instead of restoring it.");
+
+            // 6) Restore (Re-Save) swaps a backup in and removes the replaced saves only afterwards.
+            var backup = Path.Combine(title, "saves.old");
+            SafeStorage.CopyTreeTo(saves, backup);
+            Check(File.ReadAllText(Path.Combine(backup, "slot1", "game.sav")) == "original", "Backup copy is incomplete.");
+            Throws<IOException>(() => SafeStorage.CopyTreeTo(saves, backup), "Copying over an existing backup must be refused.");
+            File.WriteAllText(Path.Combine(saves, "slot1", "game.sav"), "changed");
+            SafeStorage.SwapDirectory(backup, saves);
+            Check(OriginalSavesIntact(saves) && !Directory.Exists(backup), "Restore did not bring the backup back.");
+            Check(NoLeftovers(title), "Restore left folders behind.");
+
+            // ---- Ownership-checked deletion ----
+            var container = Path.Combine(root, "owned");
+            var cache = Path.Combine(container, SafeStorage.OwnedCacheFolderName);
+            Directory.CreateDirectory(Path.Combine(cache, "nested"));
+            File.WriteAllText(Path.Combine(cache, "nested", "a.bin"), "x");
+            File.SetAttributes(Path.Combine(cache, "nested", "a.bin"), FileAttributes.ReadOnly);
+            var keep = Path.Combine(container, "user-file.txt");
+            File.WriteAllText(keep, "keep me");
+
+            Check(SafeStorage.ProblemWithOwnedDelete(container, container) != null, "A container must never delete itself.");
+            Check(SafeStorage.ProblemWithOwnedDelete(root, container) != null, "A folder outside its container must be refused.");
+            Check(SafeStorage.ProblemWithOwnedDelete(Path.GetPathRoot(root)!, root) != null, "A drive root must be refused.");
+            var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            Check(SafeStorage.ProblemWithOwnedDelete(Path.Combine(localAppData, "victory"), localAppData) != null, "A whole game home must be refused.");
+            Check(SafeStorage.ProblemWithOwnedDelete(Path.Combine(localAppData, "darner", "data"), Path.Combine(localAppData, "darner")) != null, "Game data must be refused.");
+            Check(SafeStorage.ProblemWithOwnedDelete(Path.Combine(localAppData, "victory", "mods"), Path.Combine(localAppData, "victory")) != null, "Mods must be refused.");
+            Check(SafeStorage.ProblemWithOwnedDelete(Path.Combine(localAppData, "darner", "cache"), Path.Combine(localAppData, "darner")) == null, "A game home's cache should be clearable.");
+            Check(SafeStorage.ProblemWithOwnedDelete(Path.Combine(localAppData, "Microsoft"), localAppData) == null, "Sanity: ordinary children are allowed by the rule itself.");
+            Throws<InvalidOperationException>(() => SafeStorage.DeleteOwnedDirectory(container, root + "-other"), "Deleting outside the container must throw.");
+
+            SafeStorage.DeleteOwnedDirectory(cache, container);
+            Check(!Directory.Exists(cache), "Owned cache was not deleted.");
+            Check(File.ReadAllText(keep) == "keep me", "Deleting the owned cache touched the user's other files.");
+
+            // Links are removed, never followed.
+            var outside = Path.Combine(root, "outside");
+            Directory.CreateDirectory(outside);
+            File.WriteAllText(Path.Combine(outside, "precious.txt"), "precious");
+            var linked = Path.Combine(container, "linked-tree");
+            Directory.CreateDirectory(linked);
+            if (MakeJunction(Path.Combine(linked, "jump"), outside))
+            {
+                SafeStorage.DeleteOwnedDirectory(linked, container);
+                Check(!Directory.Exists(linked), "Tree containing a junction was not deleted.");
+                Check(File.ReadAllText(Path.Combine(outside, "precious.txt")) == "precious", "Deletion followed a junction and removed its target's files.");
+
+                var linkTarget = Path.Combine(container, "linked-cache");
+                Check(MakeJunction(linkTarget, outside), "Could not create test junction.");
+                Check(SafeStorage.ProblemWithOwnedDelete(linkTarget, container) != null, "A target that is itself a junction must be refused.");
+                Check(SafeStorage.ProblemWithOwnedDelete(Path.Combine(linkTarget, "sub"), container) != null, "A target inside a junction must be refused.");
+                Check(SafeStorage.ProblemWithCustomFolder(linkTarget) != null, "A junction must not be accepted as a custom folder.");
+                Directory.Delete(linkTarget);   // removes the link only
+                Check(File.Exists(Path.Combine(outside, "precious.txt")), "Removing the test junction removed its target.");
+            }
+            else Console.WriteLine("NOTE: junction checks skipped (mklink /J unavailable).");
+
+            // ---- Custom folder validation ----
+            Check(SafeStorage.ProblemWithCustomFolder(Path.GetPathRoot(root)) != null, "A drive root must not be a custom folder.");
+            Check(SafeStorage.ProblemWithCustomFolder(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)) != null, "The user profile must not be a custom folder.");
+            Check(SafeStorage.ProblemWithCustomFolder(Path.GetDirectoryName(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))) != null, "C:\\Users must not be a custom folder.");
+            Check(SafeStorage.ProblemWithCustomFolder(localAppData) != null, "%LOCALAPPDATA% must not be a custom folder.");
+            Check(SafeStorage.ProblemWithCustomFolder(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp")) != null, "Folders inside Windows must be refused.");
+            Check(SafeStorage.ProblemWithCustomFolder(Path.Combine(localAppData, "darner")) != null, "A game home must not be a custom folder.");
+            Check(SafeStorage.ProblemWithCustomFolder(Path.Combine(localAppData, "victory", "data", "X")) != null, "Game data must not be a custom folder.");
+            Check(SafeStorage.ProblemWithCustomFolder(Paths.Root) != null, "SimpLoaderVI's settings folder must not be a custom folder.");
+            Check(SafeStorage.ProblemWithCustomFolder("relative\\folder") != null, "Relative paths must be refused.");
+            Check(SafeStorage.ProblemWithCustomFolder(container) == null, "An ordinary dedicated folder should be accepted.");
+
+            // ---- Cache location ----
+            var before = RunnerService.CustomCacheRoot;
+            try
+            {
+                RunnerService.CustomCacheRoot = container;
+                Check(string.Equals(RunnerService.PipelineCacheDir, Path.Combine(container, SafeStorage.OwnedCacheFolderName), StringComparison.OrdinalIgnoreCase),
+                    "A custom cache must live in an app-owned child folder.");
+                Check(SafeStorage.IsStrictlyInside(RunnerService.PipelineCacheDir, RunnerService.PipelineCacheContainer), "Cache must be inside its container.");
+                RunnerService.CustomCacheRoot = "";
+                Check(SafeStorage.IsStrictlyInside(RunnerService.PipelineCacheDir, RunnerService.PipelineCacheContainer), "Default cache must be inside its container.");
+                Check(SafeStorage.IsStrictlyInside(RunnerService.SourcesRoot, RunnerService.EffectiveRunnersRoot), "Runner sources must be inside the runners root.");
+            }
+            finally { RunnerService.CustomCacheRoot = before; }
+
+            Console.WriteLine($"PASS: {_checks} storage checks (save import/restore transactions, ownership-checked deletion, link safety, folder validation).");
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("FAIL: " + ex.Message);
+            return 1;
+        }
+        finally
+        {
+            try { SafeStorage.DeleteTreeNoFollow(root); } catch { /* temp fixture */ }
+        }
+    }
+
+    /// <summary>The same steps as the app's ReplaceSavesFolder.</summary>
+    private static void StageAndSwap(string zip, string saves)
+    {
+        var staging = SafeStorage.StageSavesFromZip(zip, saves);
+        try { SafeStorage.SwapDirectory(staging, saves); }
+        finally { if (Directory.Exists(staging)) SafeStorage.DeleteTreeNoFollow(staging); }
+    }
+}

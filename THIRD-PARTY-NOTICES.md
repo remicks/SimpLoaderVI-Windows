@@ -7,3 +7,13 @@ ThemeStyles.xaml and ThemeCatalog.cs were adapted from the user's RustyLlama wor
 The pink-and-blue puppy icon was created for this project at the user's direction. The full-resolution PNG is in src/AmericasLauncher/assets/simp-loader-vi.png. scripts/Build-Icon.ps1 packages the image into Windows ICO frames for 16, 20, 24, 32, 48, 64, 128, and 256 pixels.
 
 The upstream root LICENSE and GPL-2.0-only source headers differ. Preserve these notices and verify upstream provenance before preparing redistribution notices; this work does not resolve that inconsistency.
+
+## Bundled fonts
+
+The heading fonts are bundled unmodified from the [Google Fonts repository](https://github.com/google/fonts) under the SIL Open Font License, Version 1.1. Each license, with its copyright and Reserved Font Names, is in `src/AmericasLauncher/assets/fonts/OFL-*.txt` and is copied to `licenses/` beside the executable.
+
+| Font | Copyright | License file |
+|---|---|---|
+| Bowlby One | Copyright (c) 2011 by vernon adams; Reserved Font Names "Bowlby", "Bowlby One" and "Bowlby One SC" | `OFL-BowlbyOne.txt` |
+| Rubik Mono One | Copyright 2015 The Rubik Project Authors | `OFL-RubikMonoOne.txt` |
+| Bungee | Copyright 2023 The Bungee Project Authors | `OFL-Bungee.txt` |

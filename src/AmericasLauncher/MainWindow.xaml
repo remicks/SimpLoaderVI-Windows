@@ -79,7 +79,7 @@
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Root" Property="Background" Value="{DynamicResource SubtleBorderBrush}" />
                                 <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-                                <Setter TargetName="Indicator" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="Indicator" Property="Background" Value="{DynamicResource NavMarkerBrush}" />
                                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
                             </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource SecondaryAccentBrush}" /></Trigger></ControlTemplate.Triggers>
@@ -357,15 +357,8 @@
             </Grid>
         </Border>
 
-        <Border Grid.Row="1">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                    <GradientStop Color="#F07DBB" Offset="0.0" />
-                    <GradientStop Color="#B993EF" Offset="0.5" />
-                    <GradientStop Color="#62B9FF" Offset="1.0" />
-                </LinearGradientBrush>
-            </Border.Background>
-        </Border>
+        <!-- Accent stripe under the title bar: a sunset gradient in Vice Nights. -->
+        <Border Grid.Row="1" Background="{DynamicResource StripeBrush}" />
 
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
@@ -373,8 +366,8 @@
                 <ColumnDefinition Width="*" />
             <ColumnDefinition x:Name="ActivityColumn" Width="0" /></Grid.ColumnDefinitions>
 
-            <!-- Background picture: slightly transparent, behind everything -->
-            
+            <!-- Horizon glow behind the pages (Vice Nights only; transparent for other themes). -->
+            <Border Grid.Column="1" Grid.ColumnSpan="2" Background="{DynamicResource BackdropBrush}" IsHitTestVisible="False" />
 
             <!-- LEFT SIDEBAR -->
             <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="0,0,1,0" Padding="10,16,10,14">
@@ -388,7 +381,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Top-Left Transparent Logo -->
-                    <StackPanel Grid.Row="0" HorizontalAlignment="Center"><Image Source="/assets/simp-loader-vi.png" Width="54" Height="54" Stretch="Uniform" Margin="0,0,0,8" /><TextBlock x:Name="SidebarBrandText" Text="SimpLoaderVI" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" /><TextBlock x:Name="SidebarSubtitle" Text="Local loaders and runners" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,4,0,0" HorizontalAlignment="Center" /></StackPanel>
+                    <StackPanel Grid.Row="0" HorizontalAlignment="Center"><Image Source="/assets/simp-loader-vi.png" Width="54" Height="54" Stretch="Uniform" Margin="0,0,0,8" /><Viewbox StretchDirection="DownOnly" MaxWidth="200" HorizontalAlignment="Center"><TextBlock TextWrapping="NoWrap" x:Name="SidebarBrandText" Text="SimpLoaderVI" FontFamily="{DynamicResource HeadingFontFamily}" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" FontStyle="{DynamicResource BrandFontStyle}" Foreground="{DynamicResource BrandBrush}" HorizontalAlignment="Center" /></Viewbox><TextBlock x:Name="SidebarSubtitle" Text="Local loaders and runners" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,4,0,0" HorizontalAlignment="Center" /></StackPanel>
 
                     <Border Grid.Row="1" Height="1" Background="{DynamicResource SubtleBorderBrush}" VerticalAlignment="Center" />
 
@@ -458,7 +451,7 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <StackPanel Margin="0,0,0,16">
-                        <TextBlock Text="Local Loaders" FontSize="24" FontWeight="Bold" />
+                        <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Local Loaders" FontSize="24" FontWeight="{DynamicResource HeadingFontWeight}" />
                         <TextBlock Text="Add .bat, .cmd, or .exe files already on your PC. Only add files you trust; they run with your current permissions." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,0" />
                     </StackPanel>
                     <Grid Grid.Row="1">
@@ -643,7 +636,7 @@
                     <Grid>
                     <StackPanel>
 
-                            <TextBlock Text="Welcome to SimpLoaderVI" FontSize="36" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,6,150,8" />
+                            <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Welcome to SimpLoaderVI" FontSize="36" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,6,150,8" />
                             <TextBlock Text="Install a runner, choose your settings and launch your own copy of the game. The Launcher is free and will always remain free." FontSize="13.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,20" />
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -916,7 +909,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock Text="Port Status" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                            <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Port Status" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
                             <TextBlock FontSize="12.5" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0">
                                 <Run Text="Top 10 of The race, from " />
                                 <Hyperlink NavigateUri="https://portwatch-vi.xyz/" Foreground="{DynamicResource AccentTextBrush}" RequestNavigate="Hyperlink_RequestNavigate">
@@ -1037,7 +1030,7 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0" Margin="0,0,0,16">
-                        <TextBlock Text="Runners" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                        <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Runners" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
                         <TextBlock Text="Click any runner to open its GitHub repository in your browser." FontSize="13" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0" />
                         <Button Tag="https://github.com/readmet3xt-lab/foxhound" Click="PortRepo_Click" HorizontalContentAlignment="Stretch" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,12,0,0" Cursor="Hand">
                             <Grid>
@@ -1205,7 +1198,7 @@
                 <!-- VIEW: SAVE (Darner & Victory Based Runners in one page) -->
                 <ScrollViewer x:Name="SaveView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel MaxWidth="1040"><StackPanel HorizontalAlignment="Stretch">
-                        <TextBlock Text="Save" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                        <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Save" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
                         <TextBlock Text="All Victory-based runners support this page." FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,6,0,12" />
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                             <StackPanel>
@@ -1262,7 +1255,7 @@
                     <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" MaxWidth="820" HorizontalAlignment="Stretch">
-                        <TextBlock Text="Mods" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,12" />
+                        <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Mods" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,12" />
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                             <StackPanel>
                                 <TextBlock Text="Darner Mods Folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
@@ -1309,11 +1302,11 @@
                 <!-- VIEW 3: SETTINGS -->
                 <ScrollViewer x:Name="SettingsView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel MaxWidth="1040" HorizontalAlignment="Stretch" Margin="0,0,0,16">
-                        <TextBlock Text="Settings" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                        <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Settings" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
                         <TextBlock Text="Configure your game directory, executable path, storage, and launcher updates." FontSize="13" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,20" />
 
                         <!-- Launcher Updates Card -->
-                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16"><StackPanel><TextBlock Text="Appearance and tray" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,14" /><WrapPanel><StackPanel Width="160" Margin="0,0,14,12"><Label Content="Theme mode" Target="{Binding ElementName=AppearanceModeBox}" /><ComboBox x:Name="AppearanceModeBox" /></StackPanel><StackPanel Width="190" Margin="0,0,14,12"><Label Content="Accent palette" Target="{Binding ElementName=AppearanceAccentBox}" /><ComboBox x:Name="AppearanceAccentBox" /></StackPanel><StackPanel Width="160" Margin="0,0,14,12"><Label Content="Custom accent" Target="{Binding ElementName=AppearanceHexBox}" /><TextBox x:Name="AppearanceHexBox" MaxLength="7" Style="{StaticResource ModernTextBox}" /></StackPanel><StackPanel Width="190" Margin="0,0,0,12"><Label Content="Interface font" Target="{Binding ElementName=AppearanceFontBox}" /><ComboBox x:Name="AppearanceFontBox" /></StackPanel></WrapPanel><TextBlock Text="Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,12" /><CheckBox x:Name="MinimizeToTrayCheck" Content="Minimize to the system tray" Margin="0,0,0,10" /><CheckBox x:Name="CloseToTrayCheck" Content="Close to the system tray (use Exit to quit)" Margin="0,0,0,14" /><WrapPanel><Button Content="Save appearance and tray settings" Style="{StaticResource PrimaryActionButton}" Click="SaveAppearance_Click" /><TextBlock x:Name="ThemeSettingsStatus" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="8,8,0,0" /></WrapPanel></StackPanel></Border><Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16">
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16"><StackPanel><TextBlock Text="Appearance and tray" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,14" /><WrapPanel><StackPanel Width="160" Margin="0,0,14,12"><Label Content="Theme mode" Target="{Binding ElementName=AppearanceModeBox}" /><ComboBox x:Name="AppearanceModeBox" /></StackPanel><StackPanel Width="190" Margin="0,0,14,12"><Label Content="Accent palette" Target="{Binding ElementName=AppearanceAccentBox}" /><ComboBox x:Name="AppearanceAccentBox" /></StackPanel><StackPanel Width="160" Margin="0,0,14,12"><Label Content="Custom accent" Target="{Binding ElementName=AppearanceHexBox}" /><TextBox x:Name="AppearanceHexBox" MaxLength="7" Style="{StaticResource ModernTextBox}" /></StackPanel><StackPanel Width="190" Margin="0,0,14,12"><Label Content="Interface font" Target="{Binding ElementName=AppearanceFontBox}" /><ComboBox x:Name="AppearanceFontBox" /></StackPanel><StackPanel Width="190" Margin="0,0,0,12"><Label Content="Heading font" Target="{Binding ElementName=AppearanceHeadingFontBox}" /><ComboBox x:Name="AppearanceHeadingFontBox" /></StackPanel></WrapPanel><TextBlock x:Name="HeadingFontHint" Text="" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,8" Visibility="Collapsed" /><TextBlock Text="Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,12" /><CheckBox x:Name="MinimizeToTrayCheck" Content="Minimize to the system tray" Margin="0,0,0,10" /><CheckBox x:Name="CloseToTrayCheck" Content="Close to the system tray (use Exit to quit)" Margin="0,0,0,14" /><WrapPanel><Button Content="Save appearance and tray settings" Style="{StaticResource PrimaryActionButton}" Click="SaveAppearance_Click" /><TextBlock x:Name="ThemeSettingsStatus" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="8,8,0,0" /></WrapPanel></StackPanel></Border><Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="210" />
@@ -1593,7 +1586,7 @@
                 </ScrollViewer>
 
             </Grid>
-        <Border x:Name="ActivityPanel" Grid.Column="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1,0,0,0" Padding="14" Panel.ZIndex="20" Visibility="Collapsed"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions><DockPanel Margin="0,0,0,12"><Button DockPanel.Dock="Right" Content="" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Click="ToggleActivity_Click" Style="{StaticResource SecondaryButton}" ToolTip="Close activity" AutomationProperties.Name="Close activity" Padding="8" /><TextBlock Text="Activity" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" /></DockPanel><TabControl x:Name="ActivityTabs" Grid.Row="1"><TabItem Header="Runners"><Border Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4">
+        <Border x:Name="ActivityPanel" Grid.Column="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1,0,0,0" Padding="14" Panel.ZIndex="20" Visibility="Collapsed"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions><DockPanel Margin="0,0,0,12"><Button DockPanel.Dock="Right" Content="" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Click="ToggleActivity_Click" Style="{StaticResource SecondaryButton}" ToolTip="Close activity" AutomationProperties.Name="Close activity" Padding="8" /><TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Activity" FontSize="20" FontWeight="{DynamicResource HeadingFontWeight}" VerticalAlignment="Center" /></DockPanel><TabControl x:Name="ActivityTabs" Grid.Row="1"><TabItem Header="Runners"><Border Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*" />

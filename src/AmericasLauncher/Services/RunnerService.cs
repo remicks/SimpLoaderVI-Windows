@@ -18,15 +18,22 @@ public sealed class RunnerService
     public static string EffectiveRunnersRoot =>
         !string.IsNullOrWhiteSpace(CustomRunnersRoot) ? CustomRunnersRoot : Paths.Root;
 
-    public static string SourceDir(RunnerProfile p) => Path.Combine(EffectiveRunnersRoot, "sources", p.Id);
+    /// <summary>The folder that holds every runner's source folder. Only its children are ever deleted.</summary>
+    public static string SourcesRoot => Path.Combine(EffectiveRunnersRoot, "sources");
+    public static string SourceDir(RunnerProfile p) => Path.Combine(SourcesRoot, p.Id);
     public static string ExePath(RunnerProfile p) => Path.Combine(SourceDir(p), p.Exe);
-    public static string PipelineCacheDir =>
+
+    /// <summary>
+    /// The folder the pipeline cache lives in: the chosen custom folder, or %LOCALAPPDATA%\victory. The cache itself is
+    /// always a child of it, so clearing the cache can never delete the chosen folder or anything else in it.
+    /// </summary>
+    public static string PipelineCacheContainer =>
         !string.IsNullOrWhiteSpace(CustomCacheRoot)
             ? CustomCacheRoot
-            : Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "victory",
-                "cache");
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "victory");
+
+    public static string PipelineCacheDir =>
+        Path.Combine(PipelineCacheContainer, string.IsNullOrWhiteSpace(CustomCacheRoot) ? "cache" : SafeStorage.OwnedCacheFolderName);
 
     public static long GetDirectorySize(string path)
     {
@@ -56,15 +63,6 @@ public sealed class RunnerService
         return $"{size:0.##} {units[idx]}";
     }
 
-    public static void DeleteDirectorySafe(string path)
-    {
-        if (!Directory.Exists(path)) return;
-        foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
-        {
-            File.SetAttributes(file, FileAttributes.Normal);
-        }
-        Directory.Delete(path, recursive: true);
-    }
 
     public bool IsInstalled(RunnerProfile p) => File.Exists(ExePath(p));
 

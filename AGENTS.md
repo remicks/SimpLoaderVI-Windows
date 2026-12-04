@@ -24,12 +24,12 @@
 
 ## Implementation boundaries
 
-- Never exercise delete/reset/save-import/restore/install/update code against real game data during testing. Use uniquely named disposable fixtures and verify cleanup boundaries. Some inherited operations remain unsafe; do not infer safety from a method named `DeleteDirectorySafe`.
+- Never exercise delete/reset/save-import/restore/install/update code against real game data during testing. Use uniquely named disposable fixtures and verify cleanup boundaries. Route every recursive delete through `SafeStorage.DeleteOwnedDirectory` (ownership container, protected-folder and link checks) and every save replacement through `SafeStorage` staging/swap. Some inherited operations (FoxHound reinstall, failed-clone cleanup, self-updater) still delete directly; see the roadmap.
 - Only stop processes owned/tracked by this app. Handle startup failure, instant exit, cancellation, detached children, and disposal. Do not kill unrelated processes by name.
 - Keep arguments as data. Executable loaders use `ArgumentList`; batch loaders deliberately restrict shell-sensitive argument values and use the system interpreter with AutoRun/delayed expansion off. Keep validation before saving and before launch.
 - Never commit credentials, private keys, personal logs, environment files, model files, build output, or real saves. A private repository is not a secret store. Use official existing provider authentication; never ask for pasted tokens/passwords when a sign-in flow is available.
 - Prefer framework APIs and existing services over new dependencies. Preserve cancellation/error handling. Avoid speculative optimizations and implementation-mirroring tests.
-- Keep themes in `Themes/ThemeStyles.xaml` and the theme services. Validate light/dark contrast and keyboard focus. Do not hardcode a new isolated control palette or translate user names/log data.
+- Keep themes in `Themes/ThemeStyles.xaml` and the theme services. The default preset is **Vice Nights** (`ThemeCatalog.DefaultPreset`): deep violet surfaces, hot-pink accent, neon-cyan navigation marker, sunset title stripe, gradient brand lettering and a horizon glow. Its decorative brushes (`StripeBrush`, `BrandBrush`, `BackdropBrush`, `NavMarkerBrush`, `PrimaryGlowEffect`) are set in `ThemeService.ApplyDecor`; other presets keep the plain look. Page titles and the brand use `HeadingFontFamily`; the default heading font is **Bowlby One**, with **Rubik Mono One**, **Bungee** and the interface font as options (Settings > Appearance > Heading font). The display fonts are bundled unmodified in `assets/fonts` under the SIL OFL 1.1 (licenses ship as `licenses/OFL-*.txt`; see THIRD-PARTY-NOTICES.md). Keep their license files with them, do not rename them (Reserved Font Names), and do not add fonts without a redistribution-compatible license. Validate light/dark contrast and keyboard focus. Do not hardcode a new isolated control palette or translate user names/log data.
 - The approved icon is the sad plush puppy with Miami-style **SimpLoader VI** lettering; the lettering gradient is cyan at the top and pink at the bottom. Preserve the approved artwork unless the user asks for a change. Rebuild ICO frames with `scripts/Build-Icon.ps1` after artwork changes.
 - `ProductInfo.UpdateRepository` remains unset until a distribution design is requested. Creating a private GitHub source repository does not make anonymous self-updates work and does not authorize enabling them.
 
@@ -41,6 +41,7 @@ Run appropriate checks on Windows using the .NET 10 SDK:
 dotnet build src/AmericasLauncher/AmericasLauncher.csproj -c Release
 dotnet run --project tests/LocalLoaderChecks/LocalLoaderChecks.csproj -c Release
 dotnet run --project tests/ShellChecks/ShellChecks.csproj -c Release
+dotnet run --project tests/StorageChecks/StorageChecks.csproj -c Release
 ```
 
 Use `BUILD.md` for a framework-dependent local package. Do not create a release/tag or push unless the user has authorized it. Clearly distinguish code inspection, fixture execution, isolated WPF renders, actual interactive app/tray tests, and real game integration. Passing fixture checks do not prove the remaining destructive features safe.
