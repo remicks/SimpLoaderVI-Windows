@@ -38,18 +38,17 @@ public partial class MainWindow
     /// <summary>Installed: Leila by its leila.exe in the chosen folder; every other runner by its own check.</summary>
     private bool RunnerInstalled(RunnerProfile p) => IsLeila(p) ? LeilaInstalled : _runners.IsInstalled(p);
 
-    /// <summary>Leila shows Install last / Install old in place of Install / Update.</summary>
+    /// <summary>Leila shows "Install ▾" (Install latest / Other versions…) in place of Install / Update.</summary>
     private void UpdateLeilaButtons()
     {
-        if (LeilaInstallLastButton == null) return;
+        if (LeilaInstallButton == null) return;
         var leila = Selected is { } p && IsLeila(p);
         InstallButton.Visibility = leila ? Visibility.Collapsed : Visibility.Visible;
-        LeilaInstallLastButton.Visibility = leila ? Visibility.Visible : Visibility.Collapsed;
-        LeilaInstallOldButton.Visibility = leila ? Visibility.Visible : Visibility.Collapsed;
-        var idle = !_leilaBusy && _launchCts == null;
-        LeilaInstallLastButton.IsEnabled = idle;
-        LeilaInstallOldButton.IsEnabled = idle;
+        LeilaInstallButton.Visibility = leila ? Visibility.Visible : Visibility.Collapsed;
+        LeilaInstallButton.IsEnabled = !_leilaBusy && _launchCts == null;
     }
+
+    private void LeilaInstall_Click(object sender, RoutedEventArgs e) => OpenMenu(LeilaInstallMenu, LeilaInstallButton);
 
     /// <summary>Releases of Leila that have a leila.exe, newest first. Install last takes the first one.</summary>
     private static async Task<List<(string Tag, string Label, string Url)>> LeilaReleasesAsync()
@@ -96,7 +95,7 @@ public partial class MainWindow
 
         if (releases.Count == 0)
         {
-            LocBox.Show("No releases with a leila.exe were found.", "Install old", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show("No releases with a leila.exe were found.", "Other versions", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -156,28 +155,17 @@ public partial class MainWindow
                 url = newest.Url;
             }
 
-            using (var resp = await NvidiaHttp.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
-            {
-                resp.EnsureSuccessStatusCode();
-                await using var input = await resp.Content.ReadAsStreamAsync();
-                await using var output = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None);
-                await input.CopyToAsync(output);
-            }
-
             // Leila's release notes give the file's SHA-256 for each release: a listed release that does not match is not kept.
-            string hash;
-            await using (var check = File.OpenRead(part))
-                hash = Convert.ToHexString(await SHA256.HashDataAsync(check)).ToLowerInvariant();
-            if (LeilaSha256.TryGetValue(tag, out var expected))
-            {
-                if (!string.Equals(hash, expected, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidOperationException($"the SHA-256 does not match the release notes of {tag}; leila.exe was not kept");
-                Log($"SHA-256 matches the release notes of {tag}.");
-            }
+            var listed = LeilaSha256.TryGetValue(tag, out var expected) ? expected : null;
+            await DownloadAsync(url, target, 1L << 30, null, listed);
+            if (listed != null) Log($"SHA-256 matches the release notes of {tag}.");
             else
+            {
+                string hash;
+                await using (var check = File.OpenRead(target))
+                    hash = Convert.ToHexString(await SHA256.HashDataAsync(check)).ToLowerInvariant();
                 Log($"SHA-256 of this release is not listed in the launcher ({hash}); it is not verified.");
-
-            File.Move(part, target, overwrite: true);
+            }
             _config.LeilaFolder = folder;
             _config.LeilaTag = tag;
             _configService.Save(_config);

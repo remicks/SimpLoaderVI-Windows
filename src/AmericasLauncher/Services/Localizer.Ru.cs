@@ -13,7 +13,7 @@ Close ||| Закрыть
 Github Page ||| Страница на GitHub
 Home ||| Главная
 Launch ||| Запуск
-Save ||| Сохранения
+Save ||| Сохранить
 Mods ||| Моды
 Port Status ||| Статус порта
 Runners ||| Раннеры
@@ -29,7 +29,6 @@ Runner Status ||| Статус раннера
 Please select a runner ||| Выберите раннер
 Runner Settings ||| Настройки раннера
 GPU: Off ||| GPU: выкл.
-Console: OFF ||| Консоль: ВЫКЛ
 Console: N/A ||| Консоль: н/д
 Choose your graphics card (AMD, Nvidia, or Off). When Off, recommended settings are disabled. ||| Выберите видеокарту (AMD, Nvidia или выкл.). При значении «выкл.» рекомендуемые настройки отключены.
 Click to cycle between Xbox Series X, Xbox Series S, and OFF for this runner. ||| Нажмите, чтобы переключать Xbox Series X, Xbox Series S и ВЫКЛ для этого раннера.
@@ -50,7 +49,6 @@ Send ||| Отправить
 Git is unavailable ||| Git недоступен
 Downloaded, not built ||| Скачано, не собрано
 Not installed ||| Не установлен
-Checking for updates... ||| Проверка обновлений...
 Source newer than build ||| Исходники новее сборки
 Up to date ||| Актуально
 New update available ||| Доступно обновление
@@ -119,7 +117,6 @@ Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best w
 1. Get the runner ||| 1. Получить раннер
 Install ▾ ||| Установить ▾
 Install last ||| Установить последнюю
-Install old ||| Установить старую
 Downloads the newest darner.exe. ||| Скачивает свежий darner.exe.
 Install last downloads the newest darner.exe. Install old lets you pick an earlier release. Both ask where to save it. ||| «Установить последнюю» скачивает свежий darner.exe, «Установить старую» позволяет выбрать более ранний релиз. В обоих случаях спросит, куда сохранить.
 Pick an earlier release of darner.exe, for when the newest one is broken. ||| Выберите более ранний релиз darner.exe — на случай, если последняя версия сломана.
@@ -130,7 +127,6 @@ Could not load the releases: {0} ||| Не удалось загрузить сп
 No releases with a darner.exe were found. ||| Релизы с darner.exe не найдены.
 {0}  (installed) ||| {0}  (установлена)
 Install old ||| Установить старую
-Check for updates ||| Проверить обновления
 Checks whether the runner has a newer release. ||| Проверяет, есть ли у раннера более новый релиз.
 2. Play ||| 2. Игра
 Play with Framegen ||| Играть с Framegen
@@ -139,7 +135,6 @@ Stop ||| Остановить
 3. DLSS settings ||| 3. Настройки DLSS
 The same settings as the game's F1 menu, saved to darner-settings.txt (only these are changed; the rest of the file stays as it is). Applies at the next start. ||| Те же настройки, что в меню F1 игры; сохраняются в darner-settings.txt (меняются только они, остальная часть файла не затрагивается). Применяются при следующем запуске.
 To change these settings, install the Darner runner and run the game once. The settings file is created automatically when it runs. ||| Чтобы менять эти настройки, установите раннер Darner и один раз запустите игру. Файл настроек создаётся автоматически при запуске.
-FRAME GENERATION ||| ГЕНЕРАЦИЯ КАДРОВ
 FRAME GEN TYPE ||| ТИП ГЕНЕРАЦИИ КАДРОВ
 FRAME RATE CAP ||| ОГРАНИЧЕНИЕ FPS
 CONSOLE ||| КОНСОЛЬ
@@ -446,10 +441,8 @@ DISPLAY ||| ЭКРАН
 DLAA (native) ||| DLAA (нативный)
 Default ||| По умолчанию
 Downloads foxhound-windows-x64.zip from the latest release and unpacks it. ||| Скачивает foxhound-windows-x64.zip из последнего релиза и распаковывает его.
-FRAME RATE ||| ЧАСТОТА КАДРОВ
 FSR 3 (older cards) ||| FSR 3 (старые карты)
 Full (default) ||| Полная (по умолчанию)
-GAME EXE (game_scarlett_master.exe) ||| EXE ИГРЫ (game_scarlett_master.exe)
 Half ||| Половинная
 High ||| Высокая
 Install ||| Установить
@@ -514,5 +507,211 @@ Works with the Victory based runners. ||| Работает с раннерами
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| Папки сохранений пока нет. Запустите раннер на базе Victory один раз; папка создастся автоматически.
 Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Находится автоматически: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. Title ID у каждого компьютера свой, поэтому лаунчер находит его сам. Папку здесь нельзя изменить.
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods. Лаунчер создаёт её, если её нет. Папку здесь нельзя изменить.
+# ---- pages and messages added in 2.2.2
+Toggle navigation (Ctrl+B) ||| Показать или скрыть навигацию (Ctrl+B)
+Cancel download ||| Отменить загрузку
+Stop the download that is running ||| Останавливает текущую загрузку
+Activity ||| Активность
+Toggle activity panel (Ctrl+J) ||| Показать или скрыть панель активности (Ctrl+J)
+Hide activity ||| Скрыть активность
+Close activity ||| Закрыть активность
+Local loaders and runners ||| Локальные загрузчики и раннеры
+Local Loaders ||| Локальные загрузчики
+Saves ||| Сохранения
+Sources ||| Источники
+A launcher update is available ||| Доступно обновление лаунчера
+Based on Americas Launcher ||| Основан на Americas Launcher
+Add .bat, .cmd, or .exe files already on your PC. Only add files you trust; they run with your current permissions. ||| Добавьте файлы .bat, .cmd или .exe, которые уже есть на компьютере. Добавляйте только файлы, которым доверяете: они запускаются с вашими текущими правами.
+Add Loader ||| Добавить загрузчик
+_Name ||| _Имя
+_Loader file ||| _Файл загрузчика
+_Working folder (optional) ||| _Рабочая папка (необязательно)
+Leave blank to use the loader's folder. ||| Оставьте пустым, чтобы использовать папку загрузчика.
+_Arguments (one per line) ||| _Аргументы (по одному в строке)
+Enter each argument on its own line, without surrounding quotes. Spaces within a line stay together. Blank lines are ignored. Batch files accept plain values only: no quotes, %, !, ^, &, |, <, or >. ||| Вводите каждый аргумент на отдельной строке, без кавычек. Пробелы внутри строки сохраняются. Пустые строки пропускаются. Пакетные файлы принимают только простые значения: без кавычек, %, !, ^, &, |, < и >.
+Show console window (for console programs and scripts) ||| Показывать окно консоли (для консольных программ и скриптов)
+Save changes before launching. Removing a loader only removes this saved entry; its files stay on disk. ||| Сохраните изменения перед запуском. Удаление загрузчика удаляет только эту запись; его файлы остаются на диске.
+No loaders yet. Choose Add Loader to get started. ||| Загрузчиков пока нет. Нажмите «Добавить загрузчик», чтобы начать.
+Save Loader ||| Сохранить загрузчик
+Save and launch ||| Сохранить и запустить
+Saves any changes to this loader, then starts it. ||| Сохраняет изменения этого загрузчика и запускает его.
+Stop Loader ||| Остановить загрузчик
+Remove Entry ||| Удалить запись
+Remove loader entry ||| Удалить запись загрузчика
+Edit settings or launch this saved loader. ||| Измените настройки или запустите этот сохранённый загрузчик.
+Discard the unsaved loader changes? ||| Отменить несохранённые изменения загрузчика?
+Choose Add Loader to create an entry. ||| Нажмите «Добавить загрузчик», чтобы создать запись.
+Browse to a loader, give it a name, then choose Save Loader. ||| Выберите загрузчик, дайте ему имя и нажмите «Сохранить загрузчик».
+Choose a local loader ||| Выберите локальный загрузчик
+Choose the loader's working folder ||| Выберите рабочую папку загрузчика
+Loader saved. Ready to launch. ||| Загрузчик сохранён. Можно запускать.
+Could not save loader: {0} ||| Не удалось сохранить загрузчик: {0}
+Entry removed. No files were deleted. ||| Запись удалена. Файлы не удалялись.
+Could not remove entry: {0} ||| Не удалось удалить запись: {0}
+Could not run loader: {0} ||| Не удалось запустить загрузчик: {0}
+Stopping loader... ||| Остановка загрузчика...
+Could not stop loader: {0} ||| Не удалось остановить загрузчик: {0}
+GPU: AMD ||| GPU: AMD
+GPU: Nvidia ||| GPU: Nvidia
+GPU: N/A ||| GPU: не применимо
+Series X ||| Series X
+Console: Off ||| Консоль: выкл.
+This runner has no graphics card setting. ||| У этого раннера нет настройки видеокарты.
+Your graphics card (AMD, Nvidia, or Off). When Off, recommended settings are not used. ||| Ваша видеокарта (AMD, Nvidia или выкл.). Когда выключено, рекомендуемые настройки не используются.
+The console this runner reports: Series X, Series S (faster), or Off. ||| Консоль, которую сообщает раннер: Series X, Series S (быстрее) или выкл.
+This runner has no console selection. ||| У этого раннера нет выбора консоли.
+Install latest ||| Установить последнюю
+Other versions… ||| Другие версии…
+Other versions ||| Другие версии
+Install latest downloads the newest leila.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| «Установить последнюю» скачивает новейший leila.exe. «Другие версии» позволяет выбрать более ранний выпуск. Оба спрашивают, куда сохранить.
+Downloads the newest leila.exe into the folder you choose. ||| Скачивает новейший leila.exe в выбранную папку.
+Pick an earlier release of leila.exe. ||| Выберите более ранний выпуск leila.exe.
+No releases with a leila.exe were found. ||| Выпуски с leila.exe не найдены.
+Choose a release of leila.exe to download: ||| Выберите выпуск leila.exe для загрузки:
+Choose the folder for leila.exe (Leila sets up its game folder on first start) ||| Выберите папку для leila.exe (Leila настроит папку игры при первом запуске)
+Install latest downloads the newest darner.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| «Установить последнюю» скачивает новейший darner.exe. «Другие версии» позволяет выбрать более ранний выпуск. Оба спрашивают, куда сохранить.
+Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Play with Framegen starts it; its output is in the Activity panel. ||| Раньше Nvidia - VIctory: теперь называется Darner, но работает так же. Лучше всего с Nvidia. «Установить» скачивает новейший darner.exe из выпусков Darner на git.gtahub.st; «Играть с Framegen» запускает его; его вывод — на панели «Активность».
+Show Darner's log ||| Показать журнал Darner
+Opens the Activity panel on Darner's output (Ctrl+J). ||| Открывает панель «Активность» с выводом Darner (Ctrl+J).
+Could not load the releases from the release page: {0} ||| Не удалось загрузить выпуски со страницы выпусков: {0}
+No releases with a darner.exe were found on the release page. ||| На странице выпусков не найдено выпусков с darner.exe.
+Delete darner.exe from {0}? ||| Удалить darner.exe из {0}?
+Your game files and Darner's settings stay. Install it again from the Install menu. ||| Файлы игры и настройки Darner останутся. Установите его снова из меню «Установить».
+Saved. Darner is running: restart it to use them (its F1 menu may overwrite them meanwhile). ||| Сохранено. Darner запущен: перезапустите его, чтобы применить (пока он работает, меню F1 может их перезаписать).
+Install latest downloads the newest stable FoxHound. Other versions lets you pick any release, experimental ones included. ||| «Установить последнюю» скачивает новейший стабильный FoxHound. «Другие версии» позволяет выбрать любой выпуск, включая экспериментальные.
+Close FoxHound before installing another version. ||| Закройте FoxHound перед установкой другой версии.
+Could not check for updates (offline?). ||| Не удалось проверить обновления (нет сети?).
+Latest release: {0}. Click Install to download it. ||| Последний выпуск: {0}. Нажмите «Установить», чтобы скачать его.
+A new release is available ({0} -> {1}). Click Install to update. ||| Доступен новый выпуск ({0} -> {1}). Нажмите «Установить», чтобы обновить.
+Could not start Foxhound.exe: {0} ||| Не удалось запустить Foxhound.exe: {0}
+Saved in {0}. FoxHound reads them when it starts. Keys this page does not show are kept as they are. ||| Сохранено в {0}. FoxHound читает их при запуске. Ключи, которых нет на этой странице, остаются как есть.
+No FoxHound settings yet. Run Foxhound.exe once and choose its game folder; then these settings appear here. ||| Настроек FoxHound пока нет. Запустите Foxhound.exe один раз и выберите папку игры, после этого настройки появятся здесь.
+Could not read FoxHound's settings: {0} ||| Не удалось прочитать настройки FoxHound: {0}
+Saved. FoxHound is running: restart it to use them. ||| Сохранено. FoxHound запущен: перезапустите его, чтобы применить.
+Fullscreen (borderless) ||| Полный экран (без рамки)
+Borderless window ||| Окно без рамки
+Window with a title bar ||| Окно с заголовком
+Detail on demand ||| Детали по запросу
+All detail loaded ||| Все детали загружены
+Above normal ||| Выше среднего
+Profile {n0} ||| Профиль {n0}
+Choose game folder ||| Выбрать папку игры
+Pick the folder with the game; its exe is found for you. ||| Выберите папку с игрой; её exe будет найден автоматически.
+The game folder and game exe are not chosen yet. ||| Папка игры и exe игры ещё не выбраны.
+A clear path from setup to play ||| Понятный путь от настройки до игры
+Download a runner, review its source, then build and launch. Build and game output appear in the Activity panel. ||| Скачайте раннер, проверьте исходный код, затем соберите и запустите. Вывод сборки и игры появляется на панели «Активность».
+Add a local .bat, .cmd, or .exe loader ||| Добавьте локальный загрузчик .bat, .cmd или .exe
+Welcome to SimpLoaderVI ||| Добро пожаловать в SimpLoaderVI
+Set up Quick Play once, then check for updates and play your own copy of the game. Runners, loaders, saves and mods each have their own page. SimpLoaderVI is free and always will be. ||| Настройте «Быструю игру» один раз, затем проверяйте обновления и играйте в свою копию игры. У раннеров, загрузчиков, сохранений и модов есть свои страницы. SimpLoaderVI бесплатен и всегда будет бесплатным.
+Your own loaders ||| Ваши загрузчики
+Add an existing .bat, .cmd, or .exe file. Save its arguments and working folder, then launch it whenever you need it. ||| Добавьте существующий файл .bat, .cmd или .exe. Сохраните его аргументы и рабочую папку и запускайте, когда нужно.
+Open Local Loaders ||| Открыть локальные загрузчики
+Set up once: pick a runner and its settings. After that it is just Check for updates, Build and Play. ||| Настройте один раз: выберите раннер и его настройки. Дальше — только «Проверить обновления», «Собрать» и «Играть».
+Setup saved. Press Check for updates. ||| Настройка сохранена. Нажмите «Проверить обновления».
+Top 10 of The race, from ||| Топ-10 The race, с
+Opens portwatch-vi.xyz in your browser to report a test. ||| Открывает portwatch-vi.xyz в браузере, чтобы сообщить о тесте.
+Closest effort to playable ||| Ближе всего к играбельному
+Frame rate ||| Частота кадров
+Graphical fidelity ||| Качество графики
+Memory use ||| Использование памяти
+View test report ||| Открыть отчёт о тесте
+Open this build's test report on portwatch-vi.xyz ||| Открыть отчёт о тесте этой сборки на portwatch-vi.xyz
+GitHub ↗ ||| GitHub ↗
+Open this project's repository ||| Открыть репозиторий этого проекта
+Where each runner and tool comes from. Click one to open its repository in your browser. ||| Откуда взят каждый раннер и инструмент. Нажмите, чтобы открыть его репозиторий в браузере.
+Darner saves folder ||| Папка сохранений Darner
+Victory-based runners saves folder ||| Папка сохранений раннеров на основе Victory
+Darner mods folder ||| Папка модов Darner
+Victory-based runners mods folder ||| Папка модов раннеров на основе Victory
+Auto Save ||| Auto Save
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. The saves you had before your first install are kept, so you can restore them. ||| Готовые сохранения из папки saves в github.com/isaac-btw/AmericasLauncher. «Установить выбранное сохранение» помещает его в Darner, в раннеры на основе Victory или в оба. Сохранения, которые были до первой установки, сохраняются, и их можно восстановить.
+Install selected save ||| Установить выбранное сохранение
+Restore previous saves ||| Восстановить прежние сохранения
+Puts back the saves you had before the last install. ||| Возвращает сохранения, которые были до последней установки.
+Loading saves... ||| Загрузка сохранений...
+No saves in the list yet. ||| В списке пока нет сохранений.
+Could not load the saves list: {0} ||| Не удалось загрузить список сохранений: {0}
+Choose a save in the list first. ||| Сначала выберите сохранение в списке.
+Could not make the saves.old backup: {0} ||| Не удалось создать резервную копию saves.old: {0}
+Your current save was kept in a backup folder called saves.old, next to the saves folder, for: {0}. ||| Текущее сохранение помещено в резервную папку saves.old рядом с папкой saves для: {0}.
+This backup stays the same from now on, however often you install. To bring your current save back, press Restore previous saves. ||| Эта копия больше не меняется, сколько бы раз вы ни устанавливали. Чтобы вернуть текущее сохранение, нажмите «Восстановить прежние сохранения».
+VIctory Based Runners ||| Раннеры на основе VIctory
+Install save ||| Установить сохранение
+Choose at least one runner. ||| Выберите хотя бы один раннер.
+Install "{0}" into: ||| Установить «{0}» в:
+Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| Сначала запустите {0} один раз, чтобы создать папку сохранений (data\<TITLE_ID>\saves). Туда ничего не установлено.
+Installing {0}... ||| Установка {0}...
+Downloading ||| Загрузка
+Installed {0} into {1}. ||| {0} установлено в {1}.
+There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Резервной копии saves.old пока нет. Она создаётся при первом нажатии «Установить».
+This brings back the saves you had before your first install, for: {0}. The current saves folder is deleted. Continue? ||| Это вернёт сохранения, которые были до первой установки, для: {0}. Текущая папка сохранений будет удалена. Продолжить?
+Previous saves restored: {0}. ||| Прежние сохранения восстановлены: {0}.
+Restoring the previous saves failed: {0} ||| Не удалось восстановить прежние сохранения: {0}
+Appearance, game folder, runner settings and launch options, storage and cleanup. ||| Внешний вид, папка игры, настройки и параметры запуска раннеров, хранилище и очистка.
+Appearance and tray ||| Внешний вид и трей
+Theme mode ||| Режим темы
+Accent palette ||| Палитра акцента
+Custom accent ||| Свой акцент
+Interface font ||| Шрифт интерфейса
+Heading font ||| Шрифт заголовков
+Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback. ||| Выберите «Свой» в палитре акцента, чтобы использовать свой hex-цвет. Шрифты берутся из установленных в Windows, запасной — Segoe UI.
+Minimize to the system tray ||| Сворачивать в системный трей
+Close to the system tray (use Exit to quit) ||| Закрывать в системный трей (для выхода — «Выход»)
+Save appearance and tray settings ||| Сохранить настройки внешнего вида и трея
+Update automatically ||| Обновлять автоматически
+What each runner's project recommends (pick your GPU on the Runners page) and your own extra arguments and variables for it. Yours win over the recommended ones. ||| Что рекомендует проект каждого раннера (выберите GPU на странице «Раннеры»), и ваши собственные аргументы и переменные. Ваши важнее рекомендуемых.
+Use the recommended settings ||| Использовать рекомендуемые настройки
+Installed runners, the pipeline / shader cache and custom folders. Cool Start removes runners and caches; saves, mods and settings stay. ||| Установленные раннеры, кэш конвейеров / шейдеров и свои папки. Cool Start удаляет раннеры и кэши; сохранения, моды и настройки остаются.
+Deletes the downloaded runners, the shader caches and SimpLoaderVI's own files. Your saves, mods and settings are kept. You see the exact folders before anything is deleted. ||| Удаляет скачанные раннеры, кэши шейдеров и собственные файлы SimpLoaderVI. Ваши сохранения, моды и настройки остаются. Перед удалением вы увидите точный список папок.
+Pipeline / shared cache for Darner ||| Кэш конвейеров / общий кэш для Darner
+Review before build ||| Проверять перед сборкой
+Enter a color in #RRGGBB format. ||| Введите цвет в формате #RRGGBB.
+Appearance and tray settings saved. ||| Настройки внешнего вида и трея сохранены.
+Could not save settings: {0} ||| Не удалось сохранить настройки: {0}
+Not saved. {0} ||| Не сохранено. {0}
+Cleared. This Custom Runner's buttons are disabled until a GitHub URL is set. ||| Очищено. Кнопки этого Custom Runner отключены, пока не задан адрес GitHub.
+That folder cannot be used: {0} ||| Эту папку нельзя использовать: {0}
+Choose a folder ||| Выберите папку
+Changing the runners folder ||| Смена папки раннеров
+Changing the cache folder ||| Смена папки кэша
+The cache will be kept in its own folder inside the one you chose: ||| Кэш будет храниться в отдельной папке внутри выбранной:
+Clearing the cache only ever removes that folder. ||| Очистка кэша удаляет только эту папку.
+Cache folder ||| Папка кэша
+There is nothing to reset: no runner, cache or SimpLoaderVI folders were found. ||| Сбрасывать нечего: папки раннеров, кэша или SimpLoaderVI не найдены.
+Cool Start permanently deletes these folders: ||| Cool Start безвозвратно удалит эти папки:
+Your game saves and mods are kept. Your settings and local loaders are saved again afterwards. ||| Сохранения и моды останутся. Настройки и локальные загрузчики будут сохранены заново.
+Start fresh? ||| Начать с чистого листа?
+Cool Start complete. Runners, caches and SimpLoaderVI's local files were reset. Saves and mods were kept. ||| Cool Start завершён. Раннеры, кэши и локальные файлы SimpLoaderVI сброшены. Сохранения и моды остались.
+Cool Start finished, but these folders were left alone because they are not safe to delete: ||| Cool Start завершён, но эти папки не тронуты, так как удалять их небезопасно:
+No runners are installed yet. Install one on the Runners page first. ||| Раннеры ещё не установлены. Сначала установите один на странице «Раннеры».
+SimpLoaderVI will not delete {0}: {1} ||| SimpLoaderVI не будет удалять {0}: {1}
+Not deleted ||| Не удалено
+Permanently delete {0}? ||| Безвозвратно удалить {0}?
+Failed to delete Darner cache: {0} ||| Не удалось удалить кэш Darner: {0}
+This runner's URL cannot be opened. ||| Адрес этого раннера нельзя открыть.
+The download was cancelled. ||| Загрузка отменена.
+Busy ||| Занято
+{0} is not available while another download, install or save operation is running. Wait for it to finish. ||| {0}: недоступно, пока идёт другая загрузка, установка или операция с сохранениями. Дождитесь завершения.
+{0} is not available while a game, loader, install, download or save operation is running. Stop or finish it first. ||| {0}: недоступно, пока работает игра, загрузчик, установка, загрузка или операция с сохранениями. Сначала остановите или дождитесь завершения.
+Installing a save ||| Установка сохранения
+Restoring previous saves ||| Восстановление прежних сохранений
+Installing FoxHound ||| Установка FoxHound
+Starting Darner ||| Запуск Darner
+Updating the source ||| Обновление исходного кода
+Installing or building ||| Установка или сборка
+Starting the game ||| Запуск игры
+A download, install or save operation is still running. Wait for it to finish, then exit. ||| Ещё идёт загрузка, установка или операция с сохранениями. Дождитесь завершения, затем выйдите.
+A game or loader is still running. Exit the launcher anyway? ||| Игра или загрузчик ещё работает. Всё равно выйти из лаунчера?
+Show / Hide ||| Показать / Скрыть
+No URL is set. ||| Адрес не задан.
+The URL cannot start with '-'. ||| Адрес не может начинаться с «-».
+The URL contains spaces, quotes or other characters a repository address does not have. ||| Адрес содержит пробелы, кавычки или другие символы, которых нет в адресе репозитория.
+Use an https:// address, for example https://github.com/owner/repository. ||| Используйте адрес https://, например https://github.com/owner/repository.
+Remove the user name or password from the URL. ||| Уберите из адреса имя пользователя или пароль.
+Remove the ?query or #part from the URL. ||| Уберите из адреса часть ?запрос или #фрагмент.
+The URL needs a web host name, such as github.com. ||| В адресе нужно имя веб-узла, например github.com.
+The URL needs the owner and the repository, for example https://github.com/owner/repository. ||| В адресе нужны владелец и репозиторий, например https://github.com/owner/repository.
+Background ||| Фон
+A picture behind the pages. It is dimmed so text stays readable. ||| Картинка за страницами. Она затемнена, чтобы текст оставался читаемым.
 """;
 }

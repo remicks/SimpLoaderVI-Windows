@@ -195,7 +195,27 @@ internal static class Program
             }
             finally { RunnerService.CustomCacheRoot = before; }
 
-            Console.WriteLine($"PASS: {_checks} storage checks (save import/restore transactions, ownership-checked deletion, link safety, folder validation).");
+            // ---- Settings file recovery (a fixture file, never the real config.json) ----
+            var configDir = Path.Combine(root, "config");
+            Directory.CreateDirectory(configDir);
+            var configFile = Path.Combine(configDir, "config.json");
+            File.WriteAllText(configFile, "{ \"ThemeMode\": \"Light\", \"LocalLoaders\": [");
+            var configs = new ConfigService(configFile);
+            var loaded = configs.Load();
+            var aside = Directory.GetFiles(configDir, "config.json.damaged-*");
+            Check(configs.LoadProblem != null && loaded.ThemeMode == "Dark", "A damaged settings file must give the defaults and a notice.");
+            Check(aside.Length == 1 && File.ReadAllText(aside[0]).Contains("\"Light\""), "A damaged settings file must be kept aside unchanged.");
+            File.WriteAllText(configFile, "{ \"ThemeMode\": null, \"LocalLoaders\": [ null, { \"Name\": \"x\", \"Arguments\": null, \"FilePath\": null } ], \"RunnerGpu\": null, \"InstalledVersions\": { \"a\": null, \"b\": \"1\" } }");
+            loaded = configs.Load();
+            Check(configs.LoadProblem == null && loaded.ThemeMode == "Dark" && loaded.RunnerGpu != null, "Null values must get their defaults.");
+            Check(loaded.LocalLoaders.Count == 1 && loaded.LocalLoaders[0].Arguments != null && loaded.LocalLoaders[0].FilePath == "" && loaded.LocalLoaders[0].Id.Length > 0,
+                "Null loader entries and fields must be dropped or defaulted.");
+            Check(loaded.InstalledVersions.Count == 1 && loaded.InstalledVersions["b"] == "1", "Null map values must be dropped.");
+            loaded.ThemeMode = "Light";
+            configs.Save(loaded);
+            Check(new ConfigService(configFile).Load().ThemeMode == "Light" && Directory.GetFiles(configDir, "*.tmp").Length == 0, "Settings did not round trip or left a temporary file.");
+
+            Console.WriteLine($"PASS: {_checks} storage checks (save import/restore transactions, ownership-checked deletion, link safety, folder validation, settings recovery).");
             return 0;
         }
         catch (Exception ex)

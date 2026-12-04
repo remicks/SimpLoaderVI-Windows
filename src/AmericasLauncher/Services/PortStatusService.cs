@@ -56,7 +56,7 @@ public sealed class PortStatusService
     private static HttpClient CreateClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd($"AmericasLauncher/{LauncherUpdateService.CurrentVersionString}");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd($"{ProductInfo.Name}/{LauncherUpdateService.CurrentVersionString}");
         return client;
     }
 

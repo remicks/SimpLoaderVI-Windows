@@ -101,7 +101,100 @@ internal static class Program
             ThemeService.Apply(new AppConfig { AccentName = "Graphite" });
             Check(app.Resources["BackdropBrush"] == Brushes.Transparent && !app.Resources.Contains("PrimaryGlowEffect"), "Other presets must keep the plain look.");
             Check(!ThemeCatalog.ValidHex("#123") && ThemeCatalog.ValidHex("#FF88CC"), "Custom accent validation failed.");
-            Console.WriteLine($"PASS: {checks} shell checks (theme contrast, isolated app identity, update guard, and native icon loading).");
+            Check(ThemeCatalog.NormalizePreset("Hot Pink") == "Pink & Blue" && ThemeCatalog.NormalizePreset("Nope") == ThemeCatalog.DefaultPreset, "Retired or unknown presets must map to a current one.");
+
+            // Background pictures: each loads, and page text over the dimmed picture stays readable in every palette and mode.
+            Check(ThemeCatalog.Backgrounds.Count == 12 && ThemeCatalog.NormalizeBackground("Nope") == ThemeCatalog.NoBackground, "Background list or fallback is wrong.");
+            foreach (var (name, _) in ThemeCatalog.Backgrounds)
+            {
+                var image = ThemeService.BackgroundImage(name) as System.Windows.Media.Imaging.BitmapSource;
+                Check(image is { PixelWidth: 1920, PixelHeight: 1080 }, "Background did not load at 1920x1080: " + name);
+                var small = new System.Windows.Media.Imaging.TransformedBitmap(image, new ScaleTransform(0.1, 0.1));
+                var pixels = new System.Windows.Media.Imaging.FormatConvertedBitmap(small, PixelFormats.Bgra32, null, 0);
+                var data = new byte[pixels.PixelWidth * pixels.PixelHeight * 4];
+                pixels.CopyPixels(data, pixels.PixelWidth * 4, 0);
+                var worst = double.MaxValue;
+                foreach (var mode in new[] { "Dark", "Light" })
+                foreach (var preset in ThemeCatalog.Presets)
+                {
+                    ThemeService.Apply(new AppConfig { ThemeMode = mode, AccentName = preset.Name, CustomAccent = "#E883BF", Background = name });
+                    var scrim = ((SolidColorBrush)app.Resources["BackgroundScrimBrush"]).Color;
+                    if (scrim.A == 0) worst = 0;
+                    double a = scrim.A / 255.0;
+                    foreach (var key in new[] { "TextBrush", "MutedBrush" })
+                    {
+                        var text = ColorOf(key);
+                        for (var i = 0; i < data.Length; i += 4)
+                        {
+                            string Mix(byte under, byte over) => ((int)Math.Round(over * a + under * (1 - a))).ToString("X2");
+                            var shown = "#" + Mix(data[i + 2], scrim.R) + Mix(data[i + 1], scrim.G) + Mix(data[i], scrim.B);
+                            worst = Math.Min(worst, ThemeCatalog.Contrast(text, shown));
+                        }
+                    }
+                }
+                Check(worst >= 4.5, $"Text over the {name} background drops to {worst:0.00}:1.");
+            }
+            ThemeService.Apply(new AppConfig());
+            Check(app.Resources["BackgroundImageBrush"] == Brushes.Transparent, "No background must be the default.");
+
+            // Custom runner addresses reach git as data: only plain https repository addresses are accepted.
+            foreach (var good in new[] { "https://github.com/owner/repo", "https://github.com/owner/repo.git", "https://git.example.org/group/sub/repo/" })
+                Check(RunnerService.ProblemWithGitUrl(good) == null, "A plain repository address was refused: " + good);
+            foreach (var bad in new[] { "", "-uhttps://github.com/a/b", "http://github.com/a/b", "git@github.com:a/b.git", "ssh://github.com/a/b",
+                         "file:///C:/repo/a", "https://user:pw@github.com/a/b", "https://github.com/a/b?x=1", "https://github.com/a/b#x",
+                         "https://localhost/a/b", "https://127.0.0.1/a/b", "https://github.com/a", "https://github.com/a/b c",
+                         "https://github.com/a/\"b", "https://github.com/a/b%20", "https://github.com/a\\b" })
+                Check(RunnerService.ProblemWithGitUrl(bad) != null, "An unsafe or incomplete repository address was accepted: " + bad);
+            Check(RunnerService.NormalizeGitUrl("https://GitHub.com/Owner/Repo.git/") == RunnerService.NormalizeGitUrl("https://github.com/owner/repo"),
+                "The same repository must compare equal with or without .git, case or a trailing slash.");
+
+            // Downloads: only https, and a refused download leaves nothing behind.
+            var downloadDir = Path.Combine(Path.GetTempPath(), "SimpLoaderVI-shellcheck-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(downloadDir);
+            try
+            {
+                var target = Path.Combine(downloadDir, "file.bin");
+                var refused = false;
+                try { DownloadService.DownloadToFileAsync("http://example.com/file.bin", target, 1024).GetAwaiter().GetResult(); }
+                catch (InvalidOperationException) { refused = true; }
+                Check(refused && Directory.GetFiles(downloadDir).Length == 0, "A plain http download must be refused without writing a file.");
+            }
+            finally { Directory.Delete(downloadDir, true); }
+            Check(DownloadService.Describe(3 * 1048576, 12 * 1048576) == "3 MB of 12 MB (25%)" && DownloadService.Describe(5 * 1048576, null) == "5 MB",
+                "Download progress text is wrong.");
+
+            // Translation tables: every line parses, keeps its placeholders, and no English key appears twice.
+            var placeholder = new System.Text.RegularExpressions.Regex(@"\{n?\d\}");
+            foreach (var field in typeof(Localizer).GetFields(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+                         .Where(f => f.IsLiteral && f.Name.EndsWith("Data")))
+            {
+                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var problems = new List<string>();
+                foreach (var raw in ((string)field.GetRawConstantValue()!).Split('\n'))
+                {
+                    var line = raw.TrimEnd('\r');
+                    if (line.Length == 0 || line[0] == '#') continue;
+                    var at = line.IndexOf(" ||| ", StringComparison.Ordinal);
+                    if (at <= 0 || line.Length <= at + 5) { problems.Add("unreadable line: " + line); continue; }
+                    var english = line[..at];
+                    var translated = line[(at + 5)..];
+                    if (!seen.Add(english)) problems.Add("duplicate entry: " + english);
+                    if (!placeholder.Matches(english).Select(m => m.Value).Order().SequenceEqual(placeholder.Matches(translated).Select(m => m.Value).Order()))
+                        problems.Add("placeholders differ: " + english);
+                }
+                Check(seen.Count > 400 && problems.Count == 0, $"{field.Name}: {seen.Count} entries; " + string.Join("; ", problems));
+            }
+            Localizer.SetLanguage(Localizer.Spanish);
+            Check(Localizer.T("Save and launch") == "Guardar y lanzar", "A new interface label is not translated.");
+            Check(Localizer.T("Could not save loader: disk full") == "No se pudo guardar el loader: disk full", "A message with a detail is not translated.");
+            Check(Localizer.T("Not saved. No URL is set.") == "No guardado. No hay ninguna URL.", "A nested message is not translated.");
+            Localizer.SetLanguage(Localizer.English);
+            Check(Localizer.T("Save and launch") == "Save and launch", "English must show the original text.");
+            var navLabel = new TextBlock { Text = "Saves" };
+            var labelWindow = new Window { Content = navLabel };
+            Localizer.Apply(labelWindow);
+            Check(navLabel.Text == "Saves", "English text that another language uses as a translation must stay as it is.");
+            Console.WriteLine($"PASS: {checks} shell checks (theme contrast, isolated app identity, update guard, icon loading, repository addresses, downloads, translation tables).");
         }
         finally { ThemeService.Dispose(); app.Shutdown(); }
     }

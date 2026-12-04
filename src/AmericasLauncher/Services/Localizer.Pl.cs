@@ -13,7 +13,7 @@ Close ||| Zamknij
 Github Page ||| Strona GitHub
 Home ||| Główna
 Launch ||| Uruchamianie
-Save ||| Zapisy
+Save ||| Zapisz
 Mods ||| Mody
 Port Status ||| Status portów
 Runners ||| Runnery
@@ -29,7 +29,6 @@ Runner Status ||| Status runnera
 Please select a runner ||| Wybierz runnera
 Runner Settings ||| Ustawienia runnera
 GPU: Off ||| GPU: wył.
-Console: OFF ||| Konsola: WYŁ
 Console: N/A ||| Konsola: nd.
 Choose your graphics card (AMD, Nvidia, or Off). When Off, recommended settings are disabled. ||| Wybierz kartę graficzną (AMD, Nvidia lub Wył.). Przy ustawieniu Wył. zalecane ustawienia są wyłączone.
 Click to cycle between Xbox Series X, Xbox Series S, and OFF for this runner. ||| Kliknij, aby przełączać między Xbox Series X, Xbox Series S i WYŁ dla tego runnera.
@@ -133,7 +132,6 @@ Loading releases... ||| Ładowanie wydań...
 Could not load the releases: {0} ||| Nie udało się załadować wydań: {0}
 No releases with a darner.exe were found. ||| Nie znaleziono wydań z plikiem darner.exe.
 {0}  (installed) ||| {0}  (zainstalowano)
-Check for updates ||| Sprawdź aktualizacje
 Checks whether the runner has a newer release. ||| Sprawdza, czy runner ma nowsze wydanie.
 2. Play ||| 2. Graj
 Play with Framegen ||| Graj z Framegen
@@ -142,7 +140,6 @@ Stop ||| Zatrzymaj
 3. DLSS settings ||| 3. Ustawienia DLSS
 The same settings as the game's F1 menu, saved to darner-settings.txt (only these are changed; the rest of the file stays as it is). Applies at the next start. ||| Te same ustawienia co w menu F1 gry, zapisywane w darner-settings.txt (zmieniane są tylko one; reszta pliku pozostaje bez zmian). Stosowane przy następnym uruchomieniu.
 To change these settings, install the Darner runner and run the game once. The settings file is created automatically when it runs. ||| Aby zmienić te ustawienia, zainstaluj runnera Darner i uruchom grę raz. Plik ustawień tworzy się automatycznie przy uruchomieniu.
-FRAME GENERATION ||| GENEROWANIE KLATEK
 FRAME GEN TYPE ||| TYP GENEROWANIA KLATEK
 FRAME RATE CAP ||| LIMIT KLATEK
 CONSOLE ||| KONSOLA
@@ -448,10 +445,8 @@ DISPLAY ||| EKRAN
 DLAA (native) ||| DLAA (natywny)
 Default ||| Domyślny
 Downloads foxhound-windows-x64.zip from the latest release and unpacks it. ||| Pobiera foxhound-windows-x64.zip z najnowszego wydania i rozpakowuje go.
-FRAME RATE ||| LICZBA KLATEK
 FSR 3 (older cards) ||| FSR 3 (starsze karty)
 Full (default) ||| Pełna (domyślnie)
-GAME EXE (game_scarlett_master.exe) ||| EXE GRY (game_scarlett_master.exe)
 Half ||| Połowiczna
 High ||| Wysoka
 Install ||| Zainstaluj
@@ -512,5 +507,211 @@ Works with the Victory based runners. ||| Działa z runnerami opartymi na Victor
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| Nie ma jeszcze folderu zapisów. Uruchom runner oparty na Victory raz; folder tworzy się automatycznie.
 Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Znajdowany automatycznie: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. Title ID jest inny na każdym komputerze, więc launcher szuka go za Ciebie. Folderu nie można tu zmienić.
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods. Launcher tworzy go, jeśli go brakuje. Folderu nie można tu zmienić.
+# ---- pages and messages added in 2.2.2
+Toggle navigation (Ctrl+B) ||| Pokaż lub ukryj nawigację (Ctrl+B)
+Cancel download ||| Anuluj pobieranie
+Stop the download that is running ||| Zatrzymuje trwające pobieranie
+Activity ||| Aktywność
+Toggle activity panel (Ctrl+J) ||| Pokaż lub ukryj panel aktywności (Ctrl+J)
+Hide activity ||| Ukryj aktywność
+Close activity ||| Zamknij aktywność
+Local loaders and runners ||| Lokalne loadery i runnery
+Local Loaders ||| Lokalne loadery
+Saves ||| Zapisy
+Sources ||| Źródła
+A launcher update is available ||| Dostępna jest aktualizacja launchera
+Based on Americas Launcher ||| Na podstawie Americas Launcher
+Add .bat, .cmd, or .exe files already on your PC. Only add files you trust; they run with your current permissions. ||| Dodaj pliki .bat, .cmd lub .exe, które już są na komputerze. Dodawaj tylko zaufane pliki: działają z Twoimi obecnymi uprawnieniami.
+Add Loader ||| Dodaj loader
+_Name ||| _Nazwa
+_Loader file ||| _Plik loadera
+_Working folder (optional) ||| _Folder roboczy (opcjonalnie)
+Leave blank to use the loader's folder. ||| Zostaw puste, aby użyć folderu loadera.
+_Arguments (one per line) ||| _Argumenty (jeden w wierszu)
+Enter each argument on its own line, without surrounding quotes. Spaces within a line stay together. Blank lines are ignored. Batch files accept plain values only: no quotes, %, !, ^, &, |, <, or >. ||| Wpisz każdy argument w osobnym wierszu, bez cudzysłowów. Spacje w wierszu zostają razem. Puste wiersze są pomijane. Pliki wsadowe przyjmują tylko proste wartości: bez cudzysłowów, %, !, ^, &, |, < ani >.
+Show console window (for console programs and scripts) ||| Pokaż okno konsoli (dla programów konsolowych i skryptów)
+Save changes before launching. Removing a loader only removes this saved entry; its files stay on disk. ||| Zapisz zmiany przed uruchomieniem. Usunięcie loadera usuwa tylko ten zapisany wpis; jego pliki zostają na dysku.
+No loaders yet. Choose Add Loader to get started. ||| Brak loaderów. Wybierz Dodaj loader, aby zacząć.
+Save Loader ||| Zapisz loader
+Save and launch ||| Zapisz i uruchom
+Saves any changes to this loader, then starts it. ||| Zapisuje zmiany tego loadera, a potem go uruchamia.
+Stop Loader ||| Zatrzymaj loader
+Remove Entry ||| Usuń wpis
+Remove loader entry ||| Usuń wpis loadera
+Edit settings or launch this saved loader. ||| Edytuj ustawienia lub uruchom ten zapisany loader.
+Discard the unsaved loader changes? ||| Odrzucić niezapisane zmiany loadera?
+Choose Add Loader to create an entry. ||| Wybierz Dodaj loader, aby utworzyć wpis.
+Browse to a loader, give it a name, then choose Save Loader. ||| Wskaż loader, nadaj mu nazwę i wybierz Zapisz loader.
+Choose a local loader ||| Wybierz lokalny loader
+Choose the loader's working folder ||| Wybierz folder roboczy loadera
+Loader saved. Ready to launch. ||| Loader zapisany. Gotowy do uruchomienia.
+Could not save loader: {0} ||| Nie można zapisać loadera: {0}
+Entry removed. No files were deleted. ||| Wpis usunięty. Żadne pliki nie zostały usunięte.
+Could not remove entry: {0} ||| Nie można usunąć wpisu: {0}
+Could not run loader: {0} ||| Nie można uruchomić loadera: {0}
+Stopping loader... ||| Zatrzymywanie loadera...
+Could not stop loader: {0} ||| Nie można zatrzymać loadera: {0}
+GPU: AMD ||| GPU: AMD
+GPU: Nvidia ||| GPU: Nvidia
+GPU: N/A ||| GPU: nie dotyczy
+Series X ||| Series X
+Console: Off ||| Konsola: wyłączona
+This runner has no graphics card setting. ||| Ten runner nie ma ustawienia karty graficznej.
+Your graphics card (AMD, Nvidia, or Off). When Off, recommended settings are not used. ||| Twoja karta graficzna (AMD, Nvidia lub wyłączona). Gdy wyłączona, zalecane ustawienia nie są używane.
+The console this runner reports: Series X, Series S (faster), or Off. ||| Konsola zgłaszana przez ten runner: Series X, Series S (szybsza) lub wyłączona.
+This runner has no console selection. ||| Ten runner nie ma wyboru konsoli.
+Install latest ||| Zainstaluj najnowszą
+Other versions… ||| Inne wersje…
+Other versions ||| Inne wersje
+Install latest downloads the newest leila.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| Zainstaluj najnowszą pobiera najnowszy leila.exe. Inne wersje pozwala wybrać starsze wydanie. Obie pytają, gdzie go zapisać.
+Downloads the newest leila.exe into the folder you choose. ||| Pobiera najnowszy leila.exe do wybranego folderu.
+Pick an earlier release of leila.exe. ||| Wybierz starsze wydanie leila.exe.
+No releases with a leila.exe were found. ||| Nie znaleziono wydań z plikiem leila.exe.
+Choose a release of leila.exe to download: ||| Wybierz wydanie leila.exe do pobrania:
+Choose the folder for leila.exe (Leila sets up its game folder on first start) ||| Wybierz folder dla leila.exe (Leila ustawia folder gry przy pierwszym uruchomieniu)
+Install latest downloads the newest darner.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| Zainstaluj najnowszą pobiera najnowszy darner.exe. Inne wersje pozwala wybrać starsze wydanie. Obie pytają, gdzie go zapisać.
+Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Play with Framegen starts it; its output is in the Activity panel. ||| Dawniej Nvidia - VIctory: teraz Darner, ale działa tak samo. Najlepszy z Nvidia. Instaluj pobiera najnowszy darner.exe z wydań Darnera na git.gtahub.st; Graj z Framegen go uruchamia; jego wyjście jest w panelu Aktywność.
+Show Darner's log ||| Pokaż dziennik Darnera
+Opens the Activity panel on Darner's output (Ctrl+J). ||| Otwiera panel Aktywność z wyjściem Darnera (Ctrl+J).
+Could not load the releases from the release page: {0} ||| Nie można wczytać wydań ze strony wydań: {0}
+No releases with a darner.exe were found on the release page. ||| Na stronie wydań nie znaleziono wydań z plikiem darner.exe.
+Delete darner.exe from {0}? ||| Usunąć darner.exe z {0}?
+Your game files and Darner's settings stay. Install it again from the Install menu. ||| Pliki gry i ustawienia Darnera zostają. Zainstaluj go ponownie z menu Instaluj.
+Saved. Darner is running: restart it to use them (its F1 menu may overwrite them meanwhile). ||| Zapisano. Darner działa: uruchom go ponownie, aby ich użyć (w międzyczasie jego menu F1 może je nadpisać).
+Install latest downloads the newest stable FoxHound. Other versions lets you pick any release, experimental ones included. ||| Zainstaluj najnowszą pobiera najnowszy stabilny FoxHound. Inne wersje pozwala wybrać dowolne wydanie, także eksperymentalne.
+Close FoxHound before installing another version. ||| Zamknij FoxHound przed instalacją innej wersji.
+Could not check for updates (offline?). ||| Nie można sprawdzić aktualizacji (brak połączenia?).
+Latest release: {0}. Click Install to download it. ||| Najnowsze wydanie: {0}. Kliknij Instaluj, aby je pobrać.
+A new release is available ({0} -> {1}). Click Install to update. ||| Dostępne jest nowe wydanie ({0} -> {1}). Kliknij Instaluj, aby zaktualizować.
+Could not start Foxhound.exe: {0} ||| Nie można uruchomić Foxhound.exe: {0}
+Saved in {0}. FoxHound reads them when it starts. Keys this page does not show are kept as they are. ||| Zapisano w {0}. FoxHound odczytuje je przy starcie. Klucze, których ta strona nie pokazuje, pozostają bez zmian.
+No FoxHound settings yet. Run Foxhound.exe once and choose its game folder; then these settings appear here. ||| Brak ustawień FoxHound. Uruchom raz Foxhound.exe i wybierz folder gry; potem ustawienia pojawią się tutaj.
+Could not read FoxHound's settings: {0} ||| Nie można odczytać ustawień FoxHound: {0}
+Saved. FoxHound is running: restart it to use them. ||| Zapisano. FoxHound działa: uruchom go ponownie, aby ich użyć.
+Fullscreen (borderless) ||| Pełny ekran (bez ramki)
+Borderless window ||| Okno bez ramki
+Window with a title bar ||| Okno z paskiem tytułu
+Detail on demand ||| Szczegóły na żądanie
+All detail loaded ||| Wszystkie szczegóły wczytane
+Above normal ||| Powyżej normalnego
+Profile {n0} ||| Profil {n0}
+Choose game folder ||| Wybierz folder gry
+Pick the folder with the game; its exe is found for you. ||| Wybierz folder z grą; jej plik exe zostanie znaleziony automatycznie.
+The game folder and game exe are not chosen yet. ||| Folder i plik exe gry nie są jeszcze wybrane.
+A clear path from setup to play ||| Prosta droga od konfiguracji do gry
+Download a runner, review its source, then build and launch. Build and game output appear in the Activity panel. ||| Pobierz runner, przejrzyj jego źródło, a potem zbuduj i uruchom. Wyjście kompilacji i gry pojawia się w panelu Aktywność.
+Add a local .bat, .cmd, or .exe loader ||| Dodaj lokalny loader .bat, .cmd lub .exe
+Welcome to SimpLoaderVI ||| Witaj w SimpLoaderVI
+Set up Quick Play once, then check for updates and play your own copy of the game. Runners, loaders, saves and mods each have their own page. SimpLoaderVI is free and always will be. ||| Skonfiguruj Szybką grę raz, a potem sprawdzaj aktualizacje i graj we własną kopię gry. Runnery, loadery, zapisy i mody mają własne strony. SimpLoaderVI jest darmowy i zawsze będzie.
+Your own loaders ||| Twoje własne loadery
+Add an existing .bat, .cmd, or .exe file. Save its arguments and working folder, then launch it whenever you need it. ||| Dodaj istniejący plik .bat, .cmd lub .exe. Zapisz jego argumenty i folder roboczy, a potem uruchamiaj go, kiedy chcesz.
+Open Local Loaders ||| Otwórz Lokalne loadery
+Set up once: pick a runner and its settings. After that it is just Check for updates, Build and Play. ||| Skonfiguruj raz: wybierz runner i jego ustawienia. Potem wystarczy Sprawdź aktualizacje, Zbuduj i Graj.
+Setup saved. Press Check for updates. ||| Konfiguracja zapisana. Naciśnij Sprawdź aktualizacje.
+Top 10 of The race, from ||| Top 10 z The race, z
+Opens portwatch-vi.xyz in your browser to report a test. ||| Otwiera portwatch-vi.xyz w przeglądarce, aby zgłosić test.
+Closest effort to playable ||| Najbliżej grywalności
+Frame rate ||| Liczba klatek
+Graphical fidelity ||| Wierność grafiki
+Memory use ||| Użycie pamięci
+View test report ||| Zobacz raport z testu
+Open this build's test report on portwatch-vi.xyz ||| Otwórz raport z testu tej kompilacji na portwatch-vi.xyz
+GitHub ↗ ||| GitHub ↗
+Open this project's repository ||| Otwórz repozytorium tego projektu
+Where each runner and tool comes from. Click one to open its repository in your browser. ||| Skąd pochodzi każdy runner i narzędzie. Kliknij, aby otworzyć jego repozytorium w przeglądarce.
+Darner saves folder ||| Folder zapisów Darnera
+Victory-based runners saves folder ||| Folder zapisów runnerów opartych na Victory
+Darner mods folder ||| Folder modów Darnera
+Victory-based runners mods folder ||| Folder modów runnerów opartych na Victory
+Auto Save ||| Auto Save
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. The saves you had before your first install are kept, so you can restore them. ||| Gotowe zapisy z folderu saves na github.com/isaac-btw/AmericasLauncher. Zainstaluj wybrany zapis umieszcza go w Darnerze, w runnerach opartych na Victory lub w obu. Zapisy sprzed pierwszej instalacji są zachowane, więc możesz je przywrócić.
+Install selected save ||| Zainstaluj wybrany zapis
+Restore previous saves ||| Przywróć poprzednie zapisy
+Puts back the saves you had before the last install. ||| Przywraca zapisy sprzed ostatniej instalacji.
+Loading saves... ||| Wczytywanie zapisów...
+No saves in the list yet. ||| Na liście nie ma jeszcze zapisów.
+Could not load the saves list: {0} ||| Nie można wczytać listy zapisów: {0}
+Choose a save in the list first. ||| Najpierw wybierz zapis z listy.
+Could not make the saves.old backup: {0} ||| Nie można utworzyć kopii saves.old: {0}
+Your current save was kept in a backup folder called saves.old, next to the saves folder, for: {0}. ||| Twój obecny zapis został zachowany w folderze kopii saves.old, obok folderu saves, dla: {0}.
+This backup stays the same from now on, however often you install. To bring your current save back, press Restore previous saves. ||| Ta kopia już się nie zmieni, niezależnie od liczby instalacji. Aby odzyskać obecny zapis, naciśnij Przywróć poprzednie zapisy.
+VIctory Based Runners ||| Runnery oparte na VIctory
+Install save ||| Zainstaluj zapis
+Choose at least one runner. ||| Wybierz co najmniej jeden runner.
+Install "{0}" into: ||| Zainstaluj „{0}” w:
+Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| Najpierw uruchom raz {0}, aby utworzyć folder zapisów (data\<TITLE_ID>\saves). Nic tam nie zainstalowano.
+Installing {0}... ||| Instalowanie {0}...
+Downloading ||| Pobieranie
+Installed {0} into {1}. ||| Zainstalowano {0} w {1}.
+There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Nie ma jeszcze kopii saves.old do przywrócenia. Kopia powstaje przy pierwszym naciśnięciu Instaluj.
+This brings back the saves you had before your first install, for: {0}. The current saves folder is deleted. Continue? ||| To przywraca zapisy sprzed pierwszej instalacji dla: {0}. Obecny folder zapisów zostanie usunięty. Kontynuować?
+Previous saves restored: {0}. ||| Przywrócono poprzednie zapisy: {0}.
+Restoring the previous saves failed: {0} ||| Nie udało się przywrócić poprzednich zapisów: {0}
+Appearance, game folder, runner settings and launch options, storage and cleanup. ||| Wygląd, folder gry, ustawienia i opcje uruchamiania runnerów, miejsce na dysku i czyszczenie.
+Appearance and tray ||| Wygląd i zasobnik
+Theme mode ||| Tryb motywu
+Accent palette ||| Paleta akcentów
+Custom accent ||| Własny akcent
+Interface font ||| Czcionka interfejsu
+Heading font ||| Czcionka nagłówków
+Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback. ||| Wybierz Własny w Palecie akcentów, aby użyć swojego koloru hex. Czcionki pochodzą z zainstalowanych w Windows, z Segoe UI jako zapasową.
+Minimize to the system tray ||| Minimalizuj do zasobnika systemowego
+Close to the system tray (use Exit to quit) ||| Zamykaj do zasobnika systemowego (użyj Zakończ, aby wyjść)
+Save appearance and tray settings ||| Zapisz ustawienia wyglądu i zasobnika
+Update automatically ||| Aktualizuj automatycznie
+What each runner's project recommends (pick your GPU on the Runners page) and your own extra arguments and variables for it. Yours win over the recommended ones. ||| Co zaleca projekt każdego runnera (wybierz GPU na stronie Runnery) oraz Twoje własne argumenty i zmienne. Twoje mają pierwszeństwo przed zalecanymi.
+Use the recommended settings ||| Używaj zalecanych ustawień
+Installed runners, the pipeline / shader cache and custom folders. Cool Start removes runners and caches; saves, mods and settings stay. ||| Zainstalowane runnery, pamięć podręczna potoków / shaderów i własne foldery. Cool Start usuwa runnery i pamięć podręczną; zapisy, mody i ustawienia zostają.
+Deletes the downloaded runners, the shader caches and SimpLoaderVI's own files. Your saves, mods and settings are kept. You see the exact folders before anything is deleted. ||| Usuwa pobrane runnery, pamięć podręczną shaderów i własne pliki SimpLoaderVI. Twoje zapisy, mody i ustawienia zostają. Przed usunięciem zobaczysz dokładne foldery.
+Pipeline / shared cache for Darner ||| Pamięć podręczna potoków / współdzielona dla Darnera
+Review before build ||| Przejrzyj przed kompilacją
+Enter a color in #RRGGBB format. ||| Wpisz kolor w formacie #RRGGBB.
+Appearance and tray settings saved. ||| Ustawienia wyglądu i zasobnika zapisane.
+Could not save settings: {0} ||| Nie można zapisać ustawień: {0}
+Not saved. {0} ||| Nie zapisano. {0}
+Cleared. This Custom Runner's buttons are disabled until a GitHub URL is set. ||| Wyczyszczono. Przyciski tego Custom Runnera są wyłączone, dopóki nie ustawisz adresu GitHub.
+That folder cannot be used: {0} ||| Tego folderu nie można użyć: {0}
+Choose a folder ||| Wybierz folder
+Changing the runners folder ||| Zmiana folderu runnerów
+Changing the cache folder ||| Zmiana folderu pamięci podręcznej
+The cache will be kept in its own folder inside the one you chose: ||| Pamięć podręczna będzie w osobnym folderze wewnątrz wybranego:
+Clearing the cache only ever removes that folder. ||| Czyszczenie pamięci podręcznej usuwa zawsze tylko ten folder.
+Cache folder ||| Folder pamięci podręcznej
+There is nothing to reset: no runner, cache or SimpLoaderVI folders were found. ||| Nie ma czego resetować: nie znaleziono folderów runnerów, pamięci podręcznej ani SimpLoaderVI.
+Cool Start permanently deletes these folders: ||| Cool Start trwale usuwa te foldery:
+Your game saves and mods are kept. Your settings and local loaders are saved again afterwards. ||| Twoje zapisy i mody zostają. Ustawienia i lokalne loadery są potem zapisywane ponownie.
+Start fresh? ||| Zacząć od nowa?
+Cool Start complete. Runners, caches and SimpLoaderVI's local files were reset. Saves and mods were kept. ||| Cool Start zakończony. Zresetowano runnery, pamięć podręczną i lokalne pliki SimpLoaderVI. Zapisy i mody zostały zachowane.
+Cool Start finished, but these folders were left alone because they are not safe to delete: ||| Cool Start zakończony, ale tych folderów nie ruszono, bo ich usunięcie nie jest bezpieczne:
+No runners are installed yet. Install one on the Runners page first. ||| Nie zainstalowano jeszcze żadnego runnera. Najpierw zainstaluj go na stronie Runnery.
+SimpLoaderVI will not delete {0}: {1} ||| SimpLoaderVI nie usunie {0}: {1}
+Not deleted ||| Nie usunięto
+Permanently delete {0}? ||| Trwale usunąć {0}?
+Failed to delete Darner cache: {0} ||| Nie udało się usunąć pamięci podręcznej Darnera: {0}
+This runner's URL cannot be opened. ||| Nie można otworzyć adresu tego runnera.
+The download was cancelled. ||| Pobieranie zostało anulowane.
+Busy ||| Zajęte
+{0} is not available while another download, install or save operation is running. Wait for it to finish. ||| {0} jest niedostępne, gdy trwa inne pobieranie, instalacja lub operacja na zapisach. Poczekaj, aż się skończy.
+{0} is not available while a game, loader, install, download or save operation is running. Stop or finish it first. ||| {0} jest niedostępne, gdy działa gra, loader, instalacja, pobieranie lub operacja na zapisach. Najpierw ją zatrzymaj lub dokończ.
+Installing a save ||| Instalacja zapisu
+Restoring previous saves ||| Przywracanie poprzednich zapisów
+Installing FoxHound ||| Instalacja FoxHound
+Starting Darner ||| Uruchamianie Darnera
+Updating the source ||| Aktualizacja źródła
+Installing or building ||| Instalacja lub kompilacja
+Starting the game ||| Uruchamianie gry
+A download, install or save operation is still running. Wait for it to finish, then exit. ||| Nadal trwa pobieranie, instalacja lub operacja na zapisach. Poczekaj, aż się skończy, i wtedy wyjdź.
+A game or loader is still running. Exit the launcher anyway? ||| Gra lub loader nadal działa. Mimo to zamknąć launcher?
+Show / Hide ||| Pokaż / Ukryj
+No URL is set. ||| Nie ustawiono adresu URL.
+The URL cannot start with '-'. ||| Adres URL nie może zaczynać się od „-”.
+The URL contains spaces, quotes or other characters a repository address does not have. ||| Adres URL zawiera spacje, cudzysłowy lub inne znaki, których nie ma adres repozytorium.
+Use an https:// address, for example https://github.com/owner/repository. ||| Użyj adresu https://, na przykład https://github.com/owner/repository.
+Remove the user name or password from the URL. ||| Usuń nazwę użytkownika lub hasło z adresu URL.
+Remove the ?query or #part from the URL. ||| Usuń część ?zapytanie lub #fragment z adresu URL.
+The URL needs a web host name, such as github.com. ||| Adres URL musi zawierać nazwę hosta, np. github.com.
+The URL needs the owner and the repository, for example https://github.com/owner/repository. ||| Adres URL musi zawierać właściciela i repozytorium, np. https://github.com/owner/repository.
+Background ||| Tło
+A picture behind the pages. It is dimmed so text stays readable. ||| Obraz za stronami. Jest przyciemniony, aby tekst pozostał czytelny.
 """;
 }

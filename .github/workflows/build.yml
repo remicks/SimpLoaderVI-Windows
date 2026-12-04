@@ -13,11 +13,14 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
+      # Actions are pinned to commits (the tag they had when pinned is in the comment).
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: 10.0.x
 
@@ -36,16 +39,23 @@ jobs:
         # Uses disposable fixtures under the runner's temp folder only.
         run: dotnet run --project tests/StorageChecks/StorageChecks.csproj -c Release
 
-      - name: Publish
-        run: >
-          dotnet publish src/AmericasLauncher/AmericasLauncher.csproj
-          -c Release -r win-x64 --self-contained true
-          -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true
-          -o publish
+      - name: Install installer compiler
+        shell: pwsh
+        run: |
+          choco install innosetup --version 6.7.1 --yes --no-progress --allow-downgrade
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compiler preparation failed.' }
+
+      # The same script the release uses, so every change is checked as it would ship (installer and portable zip).
+      - name: Package
+        shell: pwsh
+        run: ./scripts/Build-Release.ps1 -OutputDirectory build/ci
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: SimpLoaderVI-win-x64
-          path: publish/
+          if-no-files-found: error
+          path: |
+            build/ci/*.exe
+            build/ci/*.zip
+            build/ci/SHA256SUMS.txt

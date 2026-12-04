@@ -12,10 +12,16 @@ public partial class App : Application
         {
             ReportCrash(e.Exception);
             e.Handled = true;
+            // While files are being written (a save swap, an install) the launcher is not closed under it: the job
+            // finishes or puts things back first. It can be closed normally afterwards.
+            if (IsFileWorkActive?.Invoke() == true) return;
             Shutdown(1);
         };
         AppDomain.CurrentDomain.UnhandledException += (_, e) => ReportCrash(e.ExceptionObject as Exception);
     }
+
+    /// <summary>Set by the main window: true while a download, install or save operation is writing files.</summary>
+    public static Func<bool>? IsFileWorkActive { get; set; }
 
     protected override void OnStartup(StartupEventArgs e)
     {

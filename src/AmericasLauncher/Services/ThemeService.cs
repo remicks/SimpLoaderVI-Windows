@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using AmericasLauncher.Models;
 using Microsoft.Win32;
 
@@ -33,6 +34,7 @@ public static class ThemeService
     public static void Apply(AppConfig config)
     {
         _current = config;
+        config.AccentName = ThemeCatalog.NormalizePreset(config.AccentName);
         var app = Application.Current;
         bool systemDark = false;
         try
@@ -57,7 +59,11 @@ public static class ThemeService
         Set("AccentBrush", accent); Set("AccentTextBrush", ThemeCatalog.ReadableAccent(accent, palette.Surface)); Set("OnAccentBrush", ThemeCatalog.OnAccent(accent));
         Set("SecondaryAccentBrush", IsDark ? "#62B9FF" : "#1765A5");
         Set("SuccessBrush", IsDark ? "#64E6BA" : "#146C43"); Set("WarningBrush", IsDark ? "#FFD080" : "#865000"); Set("DangerBrush", IsDark ? "#FF8D9C" : "#B4233A");
+        // Tinted backgrounds for tips, banners and badges: the state colour over the surface, so text in the state colour stays readable.
+        Set("SuccessSurfaceBrush", IsDark ? "#2664E6BA" : "#1A146C43"); Set("WarningSurfaceBrush", IsDark ? "#26FFD080" : "#1A865000");
+        Set("DangerSurfaceBrush", IsDark ? "#2EFF8D9C" : "#1AB4233A");
         ApplyDecor(app, config.AccentName == ThemeCatalog.DefaultPreset, palette, accent);
+        ApplyBackground(app, config.Background, palette);
         var font = new FontFamily(config.UiFont is "Segoe UI" or "Segoe UI Variable Text" or "Aptos" or "Calibri" or "Tahoma" ? config.UiFont + ", Segoe UI" : "Segoe UI");
         app.Resources["UiFontFamily"] = font;
         var display = BundledHeadingFamily(ThemeCatalog.NormalizeHeadingFont(config.HeadingFont), font);
@@ -67,7 +73,7 @@ public static class ThemeService
         app.Resources["BrandFontStyle"] = display != null ? FontStyles.Normal : FontStyles.Italic;
         if (SystemParameters.HighContrast)
         {
-            foreach (var key in new[] { "WindowBrush", "SurfaceBrush", "RaisedBrush" }) app.Resources[key] = SystemColors.WindowBrush;
+            foreach (var key in new[] { "WindowBrush", "SurfaceBrush", "RaisedBrush", "SuccessSurfaceBrush", "WarningSurfaceBrush", "DangerSurfaceBrush" }) app.Resources[key] = SystemColors.WindowBrush;
             foreach (var key in new[] { "TextBrush", "MutedBrush", "BorderBrush", "SubtleBorderBrush", "AccentTextBrush", "SuccessBrush", "WarningBrush", "DangerBrush" }) app.Resources[key] = SystemColors.WindowTextBrush;
             foreach (var key in new[] { "AccentBrush", "SecondaryAccentBrush", "HoverBrush", "SelectionBrush", "SwitchOffBrush" }) app.Resources[key] = SystemColors.HighlightBrush;
             foreach (var key in new[] { "OnAccentBrush", "SelectedTextBrush", "SwitchThumbBrush" }) app.Resources[key] = SystemColors.HighlightTextBrush;
@@ -75,6 +81,8 @@ public static class ThemeService
             app.Resources["NavMarkerBrush"] = SystemColors.HighlightBrush;
             app.Resources["StripeBrush"] = SystemColors.HighlightBrush;
             app.Resources["BackdropBrush"] = Brushes.Transparent;
+            app.Resources["BackgroundImageBrush"] = Brushes.Transparent;
+            app.Resources["BackgroundScrimBrush"] = Brushes.Transparent;
             app.Resources.Remove("PrimaryGlowEffect");
         }
         if (!_listening)
@@ -156,6 +164,42 @@ public static class ThemeService
             app.Resources["PrimaryGlowEffect"] = glow;
         }
         else app.Resources.Remove("PrimaryGlowEffect");
+    }
+
+    private static readonly Dictionary<string, ImageSource> BackgroundCache = new();
+
+    /// <summary>The picture for a background name, decoded once (null for None or when it cannot be loaded).</summary>
+    public static ImageSource? BackgroundImage(string? name)
+    {
+        if (ThemeCatalog.BackgroundFile(ThemeCatalog.NormalizeBackground(name)) is not { } file) return null;
+        if (BackgroundCache.TryGetValue(file, out var cached)) return cached;
+        try
+        {
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.UriSource = new Uri(FontBase, "assets/backgrounds/" + file);
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.EndInit();
+            image.Freeze();
+            return BackgroundCache[file] = image;
+        }
+        catch { return null; }   // a missing picture just leaves the plain window
+    }
+
+    // The picture fills the page area (anchored to the bottom, where the horizon sits); over it a scrim in the window
+    // colour keeps text on the page as readable as on the plain window.
+    private static void ApplyBackground(Application app, string? name, ThemePalette palette)
+    {
+        if (BackgroundImage(name) is not { } image)
+        {
+            app.Resources["BackgroundImageBrush"] = Brushes.Transparent;
+            app.Resources["BackgroundScrimBrush"] = Brushes.Transparent;
+            return;
+        }
+        app.Resources["BackgroundImageBrush"] = Frozen(new ImageBrush(image) { Stretch = Stretch.UniformToFill, AlignmentY = AlignmentY.Bottom });
+        var scrim = C(palette.Window);
+        scrim.A = (byte)Math.Round(255 * ThemeCatalog.BackgroundScrim(IsDark));
+        app.Resources["BackgroundScrimBrush"] = Frozen(new SolidColorBrush(scrim));
     }
 
     private static void SystemChanged(object? sender, PropertyChangedEventArgs e)

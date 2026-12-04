@@ -10,6 +10,8 @@ public sealed class AppConfig
     public string UiFont { get; set; } = "Segoe UI";
     /// <summary>Font for page titles and the brand lettering: a bundled display font or "Interface font".</summary>
     public string HeadingFont { get; set; } = "Bowlby One";   // ThemeCatalog.DefaultHeadingFont
+    /// <summary>Window background picture by name (ThemeCatalog.Backgrounds), or "None".</summary>
+    public string Background { get; set; } = "None";
     public bool SidebarCollapsed { get; set; }
     public bool ActivityVisible { get; set; }
     public bool MinimizeToTray { get; set; }

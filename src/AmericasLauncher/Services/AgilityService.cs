@@ -98,16 +98,21 @@ public static class AgilityService
             var source = Path.Combine(WorkDir, "agility-exports.rs");
             await File.WriteAllTextAsync(source, ExportsSource, ct);
             log("[..] Windows 10: making the D3D12 Agility SDK exports for the runner");
+            // Written under a temporary name and moved into place: an interrupted rustc never leaves a
+            // half-written object that every later build would link.
+            var partial = obj + $".{Guid.NewGuid():N}.part";
             var code = await ProcessRunner.RunAsync(
                 "rustc",
-                "+stable-x86_64-pc-windows-msvc --edition 2021 --crate-type=lib --emit=obj " +
-                $"-C codegen-units=1 -C opt-level=1 -C panic=abort \"{source}\" -o \"{obj}\"",
+                ["+stable-x86_64-pc-windows-msvc", "--edition", "2021", "--crate-type=lib", "--emit=obj",
+                 "-C", "codegen-units=1", "-C", "opt-level=1", "-C", "panic=abort", source, "-o", partial],
                 WorkDir, log, ct);
-            if (code != 0 || !File.Exists(obj))
+            if (code != 0 || !File.Exists(partial))
             {
+                try { File.Delete(partial); } catch { /* nothing was written */ }
                 log("[!!] Could not make the Agility SDK exports: the runner is built without Windows 10 support.");
                 return null;
             }
+            File.Move(partial, obj, overwrite: true);
         }
 
         // One flag per field, split on 0x1F by cargo: a path with spaces stays one argument.
@@ -117,6 +122,15 @@ public static class AgilityService
             "-Clink-arg=/EXPORT:D3D12SDKPath,DATA");
         log("[ok] Windows 10: the runner is built with the D3D12 Agility SDK exports");
         return new Dictionary<string, string?> { ["CARGO_ENCODED_RUSTFLAGS"] = flags };
+    }
+
+    /// <summary>
+    /// Removes the cached exports object, so the next Windows 10 build makes it again (after a link failure that
+    /// was not the runner defining the symbols itself).
+    /// </summary>
+    public static void ForgetExportsObject()
+    {
+        try { File.Delete(Path.Combine(WorkDir, $"agility-exports-{SdkVersion}.obj")); } catch { /* not there or in use */ }
     }
 
     /// <summary>
@@ -223,7 +237,7 @@ public static class AgilityService
     {
         try
         {
-            return ReadExportedUInt32(File.ReadAllBytes(exePath), "D3D12SDKVersion");
+            return ReadExports(exePath).Version;
         }
         catch
         {
@@ -258,29 +272,6 @@ public static class AgilityService
         return false;
     }
 
-    /// <summary>
-    /// Copies the <c>D3D12\</c> runtime folder beside <paramref name="fromExe"/> to beside <paramref name="toExe"/> when the
-    /// target has none (a second copy of the runner, e.g. target\release next to target\diag). Nothing is
-    /// overwritten.
-    /// </summary>
-    public static void CopyRuntimeFolder(string fromExe, string toExe, Action<string> log)
-    {
-        try
-        {
-            var from = Path.Combine(Path.GetDirectoryName(fromExe)!, "D3D12");
-            var to = Path.Combine(Path.GetDirectoryName(toExe)!, "D3D12");
-            if (!File.Exists(Path.Combine(from, "D3D12Core.dll")) || File.Exists(Path.Combine(to, "D3D12Core.dll"))) return;
-            Directory.CreateDirectory(to);
-            foreach (var file in Directory.EnumerateFiles(from))
-                File.Copy(file, Path.Combine(to, Path.GetFileName(file)), overwrite: false);
-            log($"[ok] Windows 10: D3D12 runtime copied to {to}");
-        }
-        catch (Exception e)
-        {
-            log($"[!!] Could not copy the D3D12 runtime: {e.Message}");
-        }
-    }
-
     private static bool HashMatches(string path)
     {
         using var file = File.OpenRead(path);
@@ -296,12 +287,34 @@ public static class AgilityService
     {
         try
         {
-            return ExportNames(File.ReadAllBytes(exePath)).Contains("D3D12SDKVersion");
+            return ReadExports(exePath).Names.Contains("D3D12SDKVersion");
         }
         catch
         {
             return false;
         }
+    }
+
+    // The runner exe is read once per build, not once per question: the launch, the runner cards and the build all
+    // ask whether it has the exports. Keyed by path, size and last write time, so a rebuilt exe is read again.
+    private static readonly Dictionary<string, (long Size, DateTime Written, HashSet<string> Names, int? Version)> PeCache =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    private static (HashSet<string> Names, int? Version) ReadExports(string exePath)
+    {
+        var info = new FileInfo(exePath);
+        if (!info.Exists) throw new FileNotFoundException("The runner exe was not found.", exePath);
+        var key = info.FullName;
+        lock (PeCache)
+        {
+            if (PeCache.TryGetValue(key, out var hit) && hit.Size == info.Length && hit.Written == info.LastWriteTimeUtc)
+                return (hit.Names, hit.Version);
+        }
+        var image = File.ReadAllBytes(key);
+        var names = ExportNames(image);
+        var version = names.Contains("D3D12SDKVersion") ? ReadExportedUInt32(image, "D3D12SDKVersion") : null;
+        lock (PeCache) PeCache[key] = (info.Length, info.LastWriteTimeUtc, names, version);
+        return (names, version);
     }
 
     /// <summary>The 32-bit value stored at an exported data symbol of a PE32+ image, or null.</summary>

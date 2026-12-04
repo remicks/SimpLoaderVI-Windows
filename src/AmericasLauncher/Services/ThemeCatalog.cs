@@ -14,15 +14,37 @@ public static class ThemeCatalog
     /// </summary>
     public static readonly string[] HeadingFonts = [DefaultHeadingFont, "Rubik Mono One", "Bungee", SameAsInterfaceFont];
     public static string NormalizeHeadingFont(string? name) => HeadingFonts.Contains(name) ? name! : DefaultHeadingFont;
+
+    public const string NoBackground = "None";
+    /// <summary>
+    /// Window background pictures (assets/backgrounds, 1920x1080 JPEG resources). They sit under a scrim in the window
+    /// colour, so the pages stay readable in every palette; see THIRD-PARTY-NOTICES.md for where each one comes from.
+    /// </summary>
+    public static IReadOnlyList<(string Name, string File)> Backgrounds { get; } = Array.AsReadOnly(new[] {
+        ("Sunset Grid", "09-sunset-grid.jpg"), ("Neon Skyline", "10-neon-skyline.jpg"), ("Palm Coast", "11-palm-coast.jpg"),
+        ("Wireframe Mountains", "12-wireframe-mountains.jpg"), ("Neon Highway", "01-neon-grid-sunset.jpg"), ("Pink Clouds", "02-retro-cloudy-sunset.jpg"),
+        ("Island Dusk", "03-retro-sunrise-lake.jpg"), ("Low Sun", "04-sunset-3.jpg"), ("Night Drive", "05-retro-car-sunset.jpg"),
+        ("Tropical Beach", "06-tropical-beach.jpg"), ("Palm Silhouettes", "07-palms-purple.jpg"), ("Boulevard Palms", "08-evening-palms.jpg") });
+    public static IEnumerable<string> BackgroundNames => Backgrounds.Select(b => b.Name).Prepend(NoBackground);
+    public static string NormalizeBackground(string? name) => Backgrounds.Any(b => b.Name == name) ? name! : NoBackground;
+    public static string? BackgroundFile(string? name) => Backgrounds.FirstOrDefault(b => b.Name == name).File;
+    /// <summary>How much of the window colour covers a background picture: enough that body text keeps 4.5:1 everywhere.</summary>
+    public static double BackgroundScrim(bool dark) => dark ? 0.88 : 0.92;
     /// <summary>The default look: an 80s Miami night, hot pink and neon cyan over deep violet, with a sunset stripe.</summary>
     public const string DefaultPreset = "Vice Nights";
     public static IReadOnlyList<AccentPreset> Presets { get; } = Array.AsReadOnly(new[] {
-        new AccentPreset(DefaultPreset, "#D6127A"), new("Pink & Blue", "#F07DBB"), new("Custom", "#F07DBB"), new("Midnight Purple", "#D58AFF"), new("Electric Blue", "#629BFF"), new("Neon Cyan", "#45DDEB"), new("Emerald Green", "#64E6BA"),
-        new("Crimson Red", "#BE2B4E"), new("Sunset Orange", "#FFB66B"), new("Hot Pink", "#F07DBB"), new("Gold", "#EAC75F"),
+        new AccentPreset(DefaultPreset, "#D6127A"), new("Pink & Blue", "#F07DBB"), new("Midnight Purple", "#D58AFF"), new("Electric Blue", "#629BFF"), new("Neon Cyan", "#45DDEB"), new("Emerald Green", "#64E6BA"),
+        new("Crimson Red", "#BE2B4E"), new("Sunset Orange", "#FFB66B"), new("Gold", "#EAC75F"),
         new("Ocean Slate", "#4EA5C7"), new("Nordic Frost", "#88A9D8"), new("Forest Mist", "#57A68A"),
         new("Warm Sand", "#B58B50"), new("Rose Quartz", "#C982A2"), new("Graphite", "#8E99A8"),
         // v0.13.13 minimal palettes: low-saturation neutrals with one restrained accent.
-        new("Mono", "#71717A"), new("Ink & Paper", "#3F6FA8"), new("Sage", "#6E9179"), new("Clay", "#B07560"), new("Lilac Haze", "#8A80C0") });
+        new("Mono", "#71717A"), new("Ink & Paper", "#3F6FA8"), new("Sage", "#6E9179"), new("Clay", "#B07560"), new("Lilac Haze", "#8A80C0"),
+        // Last, so the list reads as presets first; it uses the colour typed below the list.
+        new("Custom", "#F07DBB") });
+
+    /// <summary>A saved preset name as it is today: "Hot Pink" was the same colour as "Pink & Blue" and was merged into it.</summary>
+    public static string NormalizePreset(string? name) =>
+        name == "Hot Pink" ? "Pink & Blue" : Presets.Any(p => p.Name == name) ? name! : DefaultPreset;
     public static ThemePalette Surfaces(string name, bool dark) => (name, dark) switch
     {
         (DefaultPreset, true) => new("#120822", "#1B0F2E", "#261643", "#FFF1FA", "#C9A7DC", "#7B4C99", "#321C55", "#3D1F5E", "#33204D", "#5C4478"),

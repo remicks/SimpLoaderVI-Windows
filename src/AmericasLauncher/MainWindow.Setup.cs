@@ -101,11 +101,11 @@ public partial class MainWindow
         var has = p != null;
         var nvidia = p != null && IsNvidiaProfile(p);
         OneClickInfoText.Text = has
-            ? $"Runner: {p!.Name}. Check Update, Build, then Play."
-            : "Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play.";
+            ? $"Runner: {p!.Name}. Check for updates, Build, then Play."
+            : "Set up once: pick a runner and its settings. After that it is just Check for updates, Build and Play.";
         OneClickSetupButton.Visibility = has ? Visibility.Collapsed : Visibility.Visible;
         OneClickCheckButton.Visibility = OneClickBuildButton.Visibility = OneClickPlayButton.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
-        OneClickCheckButton.Content = _oneClickUpdateReady ? "Update" : "Check Update";
+        OneClickCheckButton.Content = _oneClickUpdateReady ? "Update" : "Check for updates";
         OneClickBuildButton.IsEnabled = has && !nvidia;
         OneClickBuildButton.ToolTip = nvidia ? "Darner has nothing to build: Update downloads darner.exe." : null;
         OneClickChangeButton.IsEnabled = has;
@@ -113,7 +113,15 @@ public partial class MainWindow
         if (!has) OneClickStatusText.Text = "";
     }
 
-    private void OneClickGear_Click(object sender, RoutedEventArgs e) => OneClickMenu.IsOpen = !OneClickMenu.IsOpen;
+    private void OneClickGear_Click(object sender, RoutedEventArgs e) => OpenMenu(OneClickMenu, OneClickGearButton);
+
+    /// <summary>Opens a button's menu under it (keyboard: arrows move, Enter picks, Esc closes).</summary>
+    private static void OpenMenu(ContextMenu menu, FrameworkElement under)
+    {
+        menu.PlacementTarget = under;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        menu.IsOpen = true;
+    }
 
     private void OneClickDelete_Click(object sender, RoutedEventArgs e)
     {
@@ -188,6 +196,11 @@ public partial class MainWindow
         if (host.Content is not UIElement content) return;
         host.Content = null;
 
+        // Cancel puts back what was there before the pop-up: launch options save themselves while typing, so a copy is kept.
+        var optionsBefore = _launchStore.Get(profile.Id) is { } o
+            ? new RunnerLaunchOptions { Env = new Dictionary<string, string>(o.Env, StringComparer.OrdinalIgnoreCase), ExtraArgs = o.ExtraArgs }
+            : new RunnerLaunchOptions();
+
         var scroller = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = content };
         var save = new Button
         {
@@ -223,6 +236,7 @@ public partial class MainWindow
         };
         win.ShowDialog();
 
+        if (!saved) RevertRunnerSettings(profile, optionsBefore);
         if (saved && finishSetup)
         {
             _config.OneClickRunnerId = profile.Id;
@@ -230,7 +244,7 @@ public partial class MainWindow
             _oneClickUpdateReady = false;
             if (!IsNvidiaProfile(profile)) RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == profile.Id);
             UpdateOneClickState();
-            OneClickStatusText.Text = "Setup saved. Press Check Update.";
+            OneClickStatusText.Text = "Setup saved. Press Check for updates.";
         }
     }
 
@@ -240,8 +254,7 @@ public partial class MainWindow
         if (IsNvidiaProfile(profile))
         {
             // Locked until the game ran once (it creates the settings file): then there is nothing to save yet.
-            if (NvSettingsBody.IsEnabled) NvSaveSettings_Click(this, new RoutedEventArgs());
-            return true;
+            return !NvSettingsBody.IsEnabled || NvSaveSettings();
         }
         if (profile.IsCustom)
         {
@@ -251,11 +264,32 @@ public partial class MainWindow
                 LocBox.Show("Enter the GitHub URL of this Custom Runner first.", "Custom Runner", MessageBoxButton.OK, MessageBoxImage.Information);
                 return false;
             }
-            SaveCustomUrl(profile.Id);
-            return true;
+            return SaveCustomUrl(profile.Id);
         }
         FlushLaunchOptionsSave();
         return true;
+    }
+
+    /// <summary>Cancel in the settings pop-up: the edits made in it are undone.</summary>
+    private void RevertRunnerSettings(RunnerProfile profile, RunnerLaunchOptions optionsBefore)
+    {
+        if (IsNvidiaProfile(profile))
+        {
+            _nvDirty = false;
+            LoadNvidiaSettings();   // shows the file again
+        }
+        else if (profile.IsCustom)
+        {
+            var (box, _) = CustomUi(profile.Id);
+            if (box != null) box.Text = CustomUrl(profile.Id);
+        }
+        else
+        {
+            _launchOptionsSaveTimer?.Stop();
+            _launchStore.Set(profile.Id, optionsBefore);
+            if (_launchStore.Save() is { } problem) Log("[!] " + problem);
+            LoadLaunchOptionsEditor();
+        }
     }
 
     // Check Update / Update ------------------------------------------------------------------------------------
@@ -293,8 +327,7 @@ public partial class MainWindow
                 else
                 {
                     var latest = (await GetLatestNvidiaAsync()).Tag;
-                    if (latest.Length == 0) OneClickStatusText.Text = "Could not read the latest release.";
-                    else if (!string.Equals(latest, _config.NvidiaTag, StringComparison.OrdinalIgnoreCase))
+                    if (!string.Equals(latest, _config.NvidiaTag, StringComparison.OrdinalIgnoreCase))
                     { _oneClickUpdateReady = true; OneClickStatusText.Text = $"A new release is available ({latest}). Press Update."; }
                     else OneClickStatusText.Text = $"Up to date (release {latest}).";
                 }
@@ -337,6 +370,13 @@ public partial class MainWindow
     private void OneClickPlay_Click(object sender, RoutedEventArgs e)
     {
         if (OneClickProfile is not { } p) return;
+        // Not there yet: Play starts with the check (which then offers Update) instead of failing in the log.
+        var installed = IsNvidiaProfile(p) ? NvidiaInstalled : RunnerInstalled(p);
+        if (!installed)
+        {
+            OneClickCheck_Click(sender, e);
+            return;
+        }
         if (IsNvidiaProfile(p))
         {
             NvidiaNavButton.IsChecked = true;

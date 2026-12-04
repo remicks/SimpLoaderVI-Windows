@@ -54,9 +54,13 @@ public partial class MainWindow
     }
 
     /// <summary>Loads the list of save zips from the GitHub saves folder.</summary>
-    private async Task RefreshAutoSaveListAsync()
+    private DateTime _autoSaveListAt = DateTime.MinValue;
+
+    private async Task RefreshAutoSaveListAsync(bool force = false)
     {
         if (AutoSaveListBox == null) return;
+        // GitHub allows few anonymous API calls an hour: the list is asked for again only after five minutes.
+        if (!force && _autoSaveSaves.Count > 0 && DateTime.UtcNow - _autoSaveListAt < TimeSpan.FromMinutes(5)) return;
         AutoSaveInfoText.Text = "Loading saves...";
         try
         {
@@ -72,6 +76,7 @@ public partial class MainWindow
                 list.Add((Path.GetFileNameWithoutExtension(file), url));
             }
             _autoSaveSaves = list.OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            _autoSaveListAt = DateTime.UtcNow;
             AutoSaveInfoText.Text = _autoSaveSaves.Count == 0 ? "No saves in the list yet." : "";
         }
         catch (Exception ex)
@@ -135,7 +140,7 @@ public partial class MainWindow
             LocBox.Show(
                 "Your current save was kept in a backup folder called saves.old, next to the saves folder, for: " +
                 string.Join(", ", made) + ".\n\n" +
-                "This backup stays the same from now on, however often you install. To bring your current save back, press Re-Save.",
+                "This backup stays the same from now on, however often you install. To bring your current save back, press Restore previous saves.",
                 "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
@@ -183,12 +188,7 @@ public partial class MainWindow
         try
         {
             AutoSaveInfoText.Text = "Installing " + save.Name + "...";
-            using (var resp = await NvidiaHttp.GetAsync(save.Url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
-            {
-                resp.EnsureSuccessStatusCode();
-                await using var file = File.Create(zipPath);
-                await resp.Content.CopyToAsync(file);
-            }
+            await DownloadAsync(save.Url, zipPath, 512L * 1024 * 1024, s => AutoSaveInfoText.Text = Localizer.T("Downloading") + " " + save.Name + "... " + s);
             foreach (var label in targets)
             {
                 var saves = AutoSaveSavesFolder(label)!;
@@ -215,7 +215,7 @@ public partial class MainWindow
     private async void AutoSaveReSave_Click(object sender, RoutedEventArgs e)
     {
         if (_autoSaveBusy) return;
-        if (RefuseWhileStorageWorkActive("Re-Save")) return;
+        if (RefuseWhileStorageWorkActive("Restoring previous saves")) return;
         if (!AutoSaveHasBackup()) { UpdateAutoSaveButtons(); return; }
         var backups = new List<(string Label, string Saves, string Backup)>();
         foreach (var label in new[] { AutoSaveDarner, AutoSaveVictory })
@@ -228,12 +228,12 @@ public partial class MainWindow
         if (backups.Count == 0)
         {
             LocBox.Show("There is no saves.old backup to bring back yet. A backup is made the first time you press Install.",
-                "Re-Save", MessageBoxButton.OK, MessageBoxImage.Information);
+                "Restore previous saves", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         var names = string.Join(", ", backups.Select(b => b.Label));
-        if (LocBox.Show("Re-Save brings back the saves from before Install for: " + names + ". The current saves folder is deleted. Continue?",
-                "Re-Save", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        if (LocBox.Show("This brings back the saves you had before your first install, for: " + names + ". The current saves folder is deleted. Continue?",
+                "Restore previous saves", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
 
         _autoSaveBusy = true;
@@ -247,11 +247,11 @@ public partial class MainWindow
             });
             foreach (var b in backups) _config.AutoSaveInstalled.Remove(b.Label);
             _configService.Save(_config);
-            AutoSaveInfoText.Text = "Re-Saved: " + names + ".";
+            AutoSaveInfoText.Text = "Previous saves restored: " + names + ".";
         }
         catch (Exception ex)
         {
-            LocBox.Show("Re-Save failed: " + ex.Message, "Re-Save", MessageBoxButton.OK, MessageBoxImage.Error);
+            LocBox.Show("Restoring the previous saves failed: " + ex.Message, "Restore previous saves", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {

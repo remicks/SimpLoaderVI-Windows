@@ -16,26 +16,89 @@ public static class Paths
 public sealed class ConfigService
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
+    private readonly string _file;
+    private bool _saveBlocked;
 
+    public ConfigService() : this(Paths.ConfigFile) { }
+
+    /// <summary>For checks: a settings file somewhere other than the real one.</summary>
+    public ConfigService(string file) => _file = file;
+
+    /// <summary>What went wrong reading the settings, or null. Shown once at startup.</summary>
+    public string? LoadProblem { get; private set; }
+
+    /// <summary>
+    /// Reads the settings. Nothing here throws: a damaged file is copied aside (config.json.damaged-...) and the defaults
+    /// are used; a file that cannot be read at all is left alone and is not overwritten during this session.
+    /// Missing (null) values from a hand-edited file get their defaults.
+    /// </summary>
     public AppConfig Load()
     {
+        LoadProblem = null;
+        _saveBlocked = false;
+        if (!File.Exists(_file)) return new AppConfig();
+        string text;
+        try { text = File.ReadAllText(_file); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _saveBlocked = true;
+            LoadProblem = $"The settings file {_file} could not be read ({ex.Message}). Default settings are used and will not be saved over it this session.";
+            return new AppConfig();
+        }
         try
         {
-            if (File.Exists(Paths.ConfigFile))
-                return JsonSerializer.Deserialize<AppConfig>(File.ReadAllText(Paths.ConfigFile)) ?? new AppConfig();
+            return Normalize(JsonSerializer.Deserialize<AppConfig>(text) ?? new AppConfig());
         }
-        catch (JsonException) { /* corrupt file: fall back to defaults */ }
-        return new AppConfig();
+        catch (JsonException ex)
+        {
+            var aside = _file + ".damaged-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            try
+            {
+                File.Copy(_file, aside, overwrite: false);
+                LoadProblem = $"The settings file was damaged ({ex.Message}); it was kept as {aside} and the defaults are used.";
+            }
+            catch (Exception copyError) when (copyError is IOException or UnauthorizedAccessException)
+            {
+                _saveBlocked = true;
+                LoadProblem = $"The settings file is damaged and could not be copied aside ({copyError.Message}). Default settings are used and will not be saved over it this session.";
+            }
+            return new AppConfig();
+        }
+    }
+
+    /// <summary>Gives every null value from the file its default, and drops null entries, so no page has to expect them.</summary>
+    public static AppConfig Normalize(AppConfig config)
+    {
+        var defaults = new AppConfig();
+        foreach (var property in typeof(AppConfig).GetProperties().Where(p => p.CanRead && p.CanWrite))
+        {
+            var value = property.GetValue(config);
+            if (value == null) { property.SetValue(config, property.GetValue(defaults)); continue; }
+            if (value is System.Collections.IDictionary map)
+                foreach (var key in map.Keys.Cast<object>().Where(k => map[k] == null).ToList()) map.Remove(key);
+        }
+        config.LocalLoaders.RemoveAll(l => l == null);
+        foreach (var loader in config.LocalLoaders)
+        {
+            if (string.IsNullOrWhiteSpace(loader.Id)) loader.Id = Guid.NewGuid().ToString("N");
+            loader.Name ??= "";
+            loader.FilePath ??= "";
+            loader.WorkingDirectory ??= "";
+            loader.Arguments ??= new();
+            loader.Arguments.RemoveAll(a => a == null);
+        }
+        return config;
     }
 
     public void Save(AppConfig config)
     {
-        Directory.CreateDirectory(Paths.Root);
-        var temporary = Paths.ConfigFile + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        if (_saveBlocked) return;   // the unreadable original stays as it is (see Load)
+        Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
+        var temporary = _file + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
             File.WriteAllText(temporary, JsonSerializer.Serialize(config, Options));
-            File.Move(temporary, Paths.ConfigFile, overwrite: true);
+            File.Move(temporary, _file, overwrite: true);
         }
         finally
         {

@@ -9,8 +9,10 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>SimpLoaderVI</AssemblyName>
     <RootNamespace>AmericasLauncher</RootNamespace>
-    <Version>2.2.1</Version>
+    <Version>2.2.2</Version>
     <ApplicationIcon>assets\simp-loader-vi.ico</ApplicationIcon>
+    <!-- The app ships its own translations; framework resource folders for other languages are not needed. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>
@@ -26,6 +28,8 @@
     <Content Include="assets\fonts\OFL-*.txt" Link="licenses\%(Filename)%(Extension)">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <!-- Window background pictures: see THIRD-PARTY-NOTICES.md for sources and licences. -->
+    <Resource Include="assets\backgrounds\*.jpg" />
     <Resource Include="assets\simp-loader-vi.png" />
     <Resource Include="assets\simp-loader-vi.ico" />
     <EmbeddedResource Include="assets\simp-loader-vi.ico" LogicalName="SimpLoaderVI.Icon"/>

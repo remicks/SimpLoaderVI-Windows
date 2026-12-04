@@ -13,7 +13,7 @@ Close ||| Fechar
 Github Page ||| Página do GitHub
 Home ||| Início
 Launch ||| Iniciar
-Save ||| Saves
+Save ||| Salvar
 Mods ||| Mods
 Port Status ||| Status do port
 Runners ||| Runners
@@ -29,7 +29,6 @@ Runner Status ||| Status do runner
 Please select a runner ||| Selecione um runner
 Runner Settings ||| Configurações do runner
 GPU: Off ||| GPU: desat.
-Console: OFF ||| Console: NÃO
 Console: N/A ||| Console: n/d
 Choose your graphics card (AMD, Nvidia, or Off). When Off, recommended settings are disabled. ||| Escolha sua placa de vídeo (AMD, Nvidia ou desativada). Quando desativada, as configurações recomendadas ficam desativadas.
 Click to cycle between Xbox Series X, Xbox Series S, and OFF for this runner. ||| Clique para alternar entre Xbox Series X, Xbox Series S e NÃO para este runner.
@@ -129,7 +128,6 @@ Loading releases... ||| Carregando versões...
 Could not load the releases: {0} ||| Não foi possível carregar as versões: {0}
 No releases with a darner.exe were found. ||| Nenhuma versão com darner.exe foi encontrada.
 {0}  (installed) ||| {0}  (instalada)
-Check for updates ||| Verificar atualizações
 Checks whether the runner has a newer release. ||| Verifica se o runner tem uma versão mais recente.
 2. Play ||| 2. Jogar
 Play with Framegen ||| Jogar com Framegen
@@ -138,7 +136,6 @@ Stop ||| Parar
 3. DLSS settings ||| 3. Configurações de DLSS
 The same settings as the game's F1 menu, saved to darner-settings.txt (only these are changed; the rest of the file stays as it is). Applies at the next start. ||| As mesmas configurações do menu F1 do jogo, salvas em darner-settings.txt (só estas são alteradas; o resto do arquivo fica como está). Aplicam-se na próxima inicialização.
 To change these settings, install the Darner runner and run the game once. The settings file is created automatically when it runs. ||| Para alterar estas configurações, instale o runner Darner e execute o jogo uma vez. O arquivo de configurações é criado automaticamente ao executá-lo.
-FRAME GENERATION ||| GERAÇÃO DE QUADROS
 FRAME GEN TYPE ||| TIPO DE GERAÇÃO DE QUADROS
 FRAME RATE CAP ||| LIMITE DE FPS
 CONSOLE ||| CONSOLE
@@ -444,10 +441,8 @@ DISPLAY ||| TELA
 DLAA (native) ||| DLAA (nativo)
 Default ||| Padrão
 Downloads foxhound-windows-x64.zip from the latest release and unpacks it. ||| Baixa o foxhound-windows-x64.zip da versão mais recente e o descompacta.
-FRAME RATE ||| TAXA DE QUADROS
 FSR 3 (older cards) ||| FSR 3 (placas antigas)
 Full (default) ||| Completa (padrão)
-GAME EXE (game_scarlett_master.exe) ||| EXECUTÁVEL DO JOGO (game_scarlett_master.exe)
 Half ||| Metade
 High ||| Alta
 Install ||| Instalar
@@ -512,5 +507,211 @@ Works with the Victory based runners. ||| Funciona com os runners baseados em Vi
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| Ainda não há pasta de salvamentos. Execute um runner baseado em Victory uma vez; a pasta é criada automaticamente.
 Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Encontrada automaticamente: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. O title ID é diferente em cada computador, por isso o launcher o procura para você. A pasta não pode ser alterada aqui.
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods. O launcher a cria se estiver faltando. A pasta não pode ser alterada aqui.
+# ---- pages and messages added in 2.2.2
+Toggle navigation (Ctrl+B) ||| Mostrar ou ocultar a navegação (Ctrl+B)
+Cancel download ||| Cancelar download
+Stop the download that is running ||| Interrompe o download em andamento
+Activity ||| Atividade
+Toggle activity panel (Ctrl+J) ||| Mostrar ou ocultar o painel de atividade (Ctrl+J)
+Hide activity ||| Ocultar atividade
+Close activity ||| Fechar atividade
+Local loaders and runners ||| Loaders locais e runners
+Local Loaders ||| Loaders locais
+Saves ||| Saves
+Sources ||| Fontes
+A launcher update is available ||| Há uma atualização do launcher
+Based on Americas Launcher ||| Baseado no Americas Launcher
+Add .bat, .cmd, or .exe files already on your PC. Only add files you trust; they run with your current permissions. ||| Adicione arquivos .bat, .cmd ou .exe que já estão no seu PC. Adicione só arquivos confiáveis: eles rodam com suas permissões atuais.
+Add Loader ||| Adicionar loader
+_Name ||| _Nome
+_Loader file ||| _Arquivo do loader
+_Working folder (optional) ||| _Pasta de trabalho (opcional)
+Leave blank to use the loader's folder. ||| Deixe em branco para usar a pasta do loader.
+_Arguments (one per line) ||| _Argumentos (um por linha)
+Enter each argument on its own line, without surrounding quotes. Spaces within a line stay together. Blank lines are ignored. Batch files accept plain values only: no quotes, %, !, ^, &, |, <, or >. ||| Digite cada argumento em uma linha, sem aspas. Os espaços dentro de uma linha ficam juntos. Linhas em branco são ignoradas. Arquivos em lote aceitam só valores simples: sem aspas, %, !, ^, &, |, < ou >.
+Show console window (for console programs and scripts) ||| Mostrar a janela do console (para programas de console e scripts)
+Save changes before launching. Removing a loader only removes this saved entry; its files stay on disk. ||| Salve as alterações antes de iniciar. Remover um loader só remove esta entrada salva; os arquivos continuam no disco.
+No loaders yet. Choose Add Loader to get started. ||| Ainda não há loaders. Escolha Adicionar loader para começar.
+Save Loader ||| Salvar loader
+Save and launch ||| Salvar e iniciar
+Saves any changes to this loader, then starts it. ||| Salva as alterações deste loader e depois o inicia.
+Stop Loader ||| Parar loader
+Remove Entry ||| Remover entrada
+Remove loader entry ||| Remover a entrada do loader
+Edit settings or launch this saved loader. ||| Edite as configurações ou inicie este loader salvo.
+Discard the unsaved loader changes? ||| Descartar as alterações não salvas do loader?
+Choose Add Loader to create an entry. ||| Escolha Adicionar loader para criar uma entrada.
+Browse to a loader, give it a name, then choose Save Loader. ||| Procure um loader, dê um nome e escolha Salvar loader.
+Choose a local loader ||| Escolha um loader local
+Choose the loader's working folder ||| Escolha a pasta de trabalho do loader
+Loader saved. Ready to launch. ||| Loader salvo. Pronto para iniciar.
+Could not save loader: {0} ||| Não foi possível salvar o loader: {0}
+Entry removed. No files were deleted. ||| Entrada removida. Nenhum arquivo foi excluído.
+Could not remove entry: {0} ||| Não foi possível remover a entrada: {0}
+Could not run loader: {0} ||| Não foi possível executar o loader: {0}
+Stopping loader... ||| Parando o loader...
+Could not stop loader: {0} ||| Não foi possível parar o loader: {0}
+GPU: AMD ||| GPU: AMD
+GPU: Nvidia ||| GPU: Nvidia
+GPU: N/A ||| GPU: não se aplica
+Series X ||| Series X
+Console: Off ||| Console: desativado
+This runner has no graphics card setting. ||| Este runner não tem configuração de placa de vídeo.
+Your graphics card (AMD, Nvidia, or Off). When Off, recommended settings are not used. ||| Sua placa de vídeo (AMD, Nvidia ou desativado). Desativado, as configurações recomendadas não são usadas.
+The console this runner reports: Series X, Series S (faster), or Off. ||| O console que este runner informa: Series X, Series S (mais rápido) ou desativado.
+This runner has no console selection. ||| Este runner não tem seleção de console.
+Install latest ||| Instalar a mais recente
+Other versions… ||| Outras versões…
+Other versions ||| Outras versões
+Install latest downloads the newest leila.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| Instalar a mais recente baixa o leila.exe mais novo. Outras versões permite escolher uma versão anterior. As duas perguntam onde salvar.
+Downloads the newest leila.exe into the folder you choose. ||| Baixa o leila.exe mais novo na pasta que você escolher.
+Pick an earlier release of leila.exe. ||| Escolha uma versão anterior do leila.exe.
+No releases with a leila.exe were found. ||| Nenhuma versão com leila.exe foi encontrada.
+Choose a release of leila.exe to download: ||| Escolha a versão do leila.exe para baixar:
+Choose the folder for leila.exe (Leila sets up its game folder on first start) ||| Escolha a pasta do leila.exe (o Leila configura a pasta do jogo na primeira execução)
+Install latest downloads the newest darner.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| Instalar a mais recente baixa o darner.exe mais novo. Outras versões permite escolher uma versão anterior. As duas perguntam onde salvar.
+Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Play with Framegen starts it; its output is in the Activity panel. ||| Antes Nvidia - VIctory: agora se chama Darner, mas funciona igual. Melhor com Nvidia. Instalar baixa o darner.exe mais novo das versões do Darner em git.gtahub.st; Jogar com Framegen o inicia; a saída fica no painel Atividade.
+Show Darner's log ||| Mostrar o log do Darner
+Opens the Activity panel on Darner's output (Ctrl+J). ||| Abre o painel Atividade com a saída do Darner (Ctrl+J).
+Could not load the releases from the release page: {0} ||| Não foi possível carregar as versões da página de versões: {0}
+No releases with a darner.exe were found on the release page. ||| Nenhuma versão com darner.exe foi encontrada na página de versões.
+Delete darner.exe from {0}? ||| Excluir o darner.exe de {0}?
+Your game files and Darner's settings stay. Install it again from the Install menu. ||| Seus arquivos do jogo e as configurações do Darner ficam. Instale de novo pelo menu Instalar.
+Saved. Darner is running: restart it to use them (its F1 menu may overwrite them meanwhile). ||| Salvo. O Darner está rodando: reinicie-o para usá-las (enquanto isso, o menu F1 dele pode sobrescrevê-las).
+Install latest downloads the newest stable FoxHound. Other versions lets you pick any release, experimental ones included. ||| Instalar a mais recente baixa o FoxHound estável mais novo. Outras versões permite escolher qualquer versão, inclusive experimentais.
+Close FoxHound before installing another version. ||| Feche o FoxHound antes de instalar outra versão.
+Could not check for updates (offline?). ||| Não foi possível procurar atualizações (sem conexão?).
+Latest release: {0}. Click Install to download it. ||| Versão mais recente: {0}. Clique em Instalar para baixá-la.
+A new release is available ({0} -> {1}). Click Install to update. ||| Há uma versão nova ({0} -> {1}). Clique em Instalar para atualizar.
+Could not start Foxhound.exe: {0} ||| Não foi possível iniciar o Foxhound.exe: {0}
+Saved in {0}. FoxHound reads them when it starts. Keys this page does not show are kept as they are. ||| Salvo em {0}. O FoxHound lê ao iniciar. As chaves que esta página não mostra ficam como estão.
+No FoxHound settings yet. Run Foxhound.exe once and choose its game folder; then these settings appear here. ||| Ainda não há configurações do FoxHound. Execute o Foxhound.exe uma vez e escolha a pasta do jogo; depois as configurações aparecem aqui.
+Could not read FoxHound's settings: {0} ||| Não foi possível ler as configurações do FoxHound: {0}
+Saved. FoxHound is running: restart it to use them. ||| Salvo. O FoxHound está rodando: reinicie-o para usá-las.
+Fullscreen (borderless) ||| Tela cheia (sem bordas)
+Borderless window ||| Janela sem bordas
+Window with a title bar ||| Janela com barra de título
+Detail on demand ||| Detalhes sob demanda
+All detail loaded ||| Todos os detalhes carregados
+Above normal ||| Acima do normal
+Profile {n0} ||| Perfil {n0}
+Choose game folder ||| Escolher pasta do jogo
+Pick the folder with the game; its exe is found for you. ||| Escolha a pasta do jogo; o exe é encontrado automaticamente.
+The game folder and game exe are not chosen yet. ||| A pasta e o exe do jogo ainda não foram escolhidos.
+A clear path from setup to play ||| Um caminho claro da configuração ao jogo
+Download a runner, review its source, then build and launch. Build and game output appear in the Activity panel. ||| Baixe um runner, revise o código, depois compile e inicie. A saída da compilação e do jogo aparece no painel Atividade.
+Add a local .bat, .cmd, or .exe loader ||| Adicione um loader local .bat, .cmd ou .exe
+Welcome to SimpLoaderVI ||| Bem-vindo ao SimpLoaderVI
+Set up Quick Play once, then check for updates and play your own copy of the game. Runners, loaders, saves and mods each have their own page. SimpLoaderVI is free and always will be. ||| Configure o Jogo rápido uma vez; depois procure atualizações e jogue sua própria cópia do jogo. Runners, loaders, saves e mods têm cada um a sua página. O SimpLoaderVI é gratuito e sempre será.
+Your own loaders ||| Seus próprios loaders
+Add an existing .bat, .cmd, or .exe file. Save its arguments and working folder, then launch it whenever you need it. ||| Adicione um arquivo .bat, .cmd ou .exe existente. Salve os argumentos e a pasta de trabalho e inicie quando precisar.
+Open Local Loaders ||| Abrir Loaders locais
+Set up once: pick a runner and its settings. After that it is just Check for updates, Build and Play. ||| Configure uma vez: escolha um runner e as configurações dele. Depois é só Procurar atualizações, Compilar e Jogar.
+Setup saved. Press Check for updates. ||| Configuração salva. Clique em Procurar atualizações.
+Top 10 of The race, from ||| Top 10 do The race, de
+Opens portwatch-vi.xyz in your browser to report a test. ||| Abre o portwatch-vi.xyz no navegador para relatar um teste.
+Closest effort to playable ||| O esforço mais próximo do jogável
+Frame rate ||| Taxa de quadros
+Graphical fidelity ||| Fidelidade gráfica
+Memory use ||| Uso de memória
+View test report ||| Ver relatório de teste
+Open this build's test report on portwatch-vi.xyz ||| Abrir o relatório de teste desta compilação no portwatch-vi.xyz
+GitHub ↗ ||| GitHub ↗
+Open this project's repository ||| Abrir o repositório deste projeto
+Where each runner and tool comes from. Click one to open its repository in your browser. ||| De onde vem cada runner e ferramenta. Clique em um para abrir o repositório no navegador.
+Darner saves folder ||| Pasta de saves do Darner
+Victory-based runners saves folder ||| Pasta de saves dos runners baseados no Victory
+Darner mods folder ||| Pasta de mods do Darner
+Victory-based runners mods folder ||| Pasta de mods dos runners baseados no Victory
+Auto Save ||| Auto Save
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. The saves you had before your first install are kept, so you can restore them. ||| Saves prontos da pasta saves de github.com/isaac-btw/AmericasLauncher. Instalar save selecionado coloca o escolhido no Darner, nos runners baseados no Victory ou em ambos. Os saves que você tinha antes da primeira instalação são guardados para você poder restaurá-los.
+Install selected save ||| Instalar save selecionado
+Restore previous saves ||| Restaurar saves anteriores
+Puts back the saves you had before the last install. ||| Devolve os saves que você tinha antes da última instalação.
+Loading saves... ||| Carregando saves...
+No saves in the list yet. ||| Ainda não há saves na lista.
+Could not load the saves list: {0} ||| Não foi possível carregar a lista de saves: {0}
+Choose a save in the list first. ||| Primeiro escolha um save da lista.
+Could not make the saves.old backup: {0} ||| Não foi possível criar o backup saves.old: {0}
+Your current save was kept in a backup folder called saves.old, next to the saves folder, for: {0}. ||| Seu save atual foi guardado em uma pasta de backup chamada saves.old, ao lado da pasta saves, para: {0}.
+This backup stays the same from now on, however often you install. To bring your current save back, press Restore previous saves. ||| Este backup não muda mais, não importa quantas vezes você instale. Para recuperar seu save atual, clique em Restaurar saves anteriores.
+VIctory Based Runners ||| Runners baseados no VIctory
+Install save ||| Instalar save
+Choose at least one runner. ||| Escolha pelo menos um runner.
+Install "{0}" into: ||| Instalar "{0}" em:
+Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| Inicie {0} uma vez antes, para criar a pasta de saves (data\<TITLE_ID>\saves). Nada foi instalado lá.
+Installing {0}... ||| Instalando {0}...
+Downloading ||| Baixando
+Installed {0} into {1}. ||| {0} instalado em {1}.
+There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Ainda não há backup saves.old para recuperar. O backup é criado na primeira vez que você clica em Instalar.
+This brings back the saves you had before your first install, for: {0}. The current saves folder is deleted. Continue? ||| Isto traz de volta os saves de antes da sua primeira instalação, para: {0}. A pasta de saves atual é excluída. Continuar?
+Previous saves restored: {0}. ||| Saves anteriores restaurados: {0}.
+Restoring the previous saves failed: {0} ||| Falha ao restaurar os saves anteriores: {0}
+Appearance, game folder, runner settings and launch options, storage and cleanup. ||| Aparência, pasta do jogo, configurações e opções de inicialização dos runners, armazenamento e limpeza.
+Appearance and tray ||| Aparência e bandeja
+Theme mode ||| Modo do tema
+Accent palette ||| Paleta de destaque
+Custom accent ||| Destaque personalizado
+Interface font ||| Fonte da interface
+Heading font ||| Fonte dos títulos
+Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback. ||| Escolha Personalizado em Paleta de destaque para usar sua cor hex. As fontes usam as instaladas no Windows, com Segoe UI como reserva.
+Minimize to the system tray ||| Minimizar para a bandeja do sistema
+Close to the system tray (use Exit to quit) ||| Fechar para a bandeja do sistema (use Sair para encerrar)
+Save appearance and tray settings ||| Salvar aparência e bandeja
+Update automatically ||| Atualizar automaticamente
+What each runner's project recommends (pick your GPU on the Runners page) and your own extra arguments and variables for it. Yours win over the recommended ones. ||| O que o projeto de cada runner recomenda (escolha sua GPU na página Runners) e seus próprios argumentos e variáveis extras. Os seus têm prioridade sobre os recomendados.
+Use the recommended settings ||| Usar as configurações recomendadas
+Installed runners, the pipeline / shader cache and custom folders. Cool Start removes runners and caches; saves, mods and settings stay. ||| Runners instalados, cache de pipelines / shaders e pastas personalizadas. O Cool Start remove runners e caches; saves, mods e configurações ficam.
+Deletes the downloaded runners, the shader caches and SimpLoaderVI's own files. Your saves, mods and settings are kept. You see the exact folders before anything is deleted. ||| Exclui os runners baixados, os caches de shaders e os arquivos próprios do SimpLoaderVI. Seus saves, mods e configurações são mantidos. Você vê as pastas exatas antes de qualquer exclusão.
+Pipeline / shared cache for Darner ||| Cache de pipelines / compartilhado do Darner
+Review before build ||| Revisar antes de compilar
+Enter a color in #RRGGBB format. ||| Digite uma cor no formato #RRGGBB.
+Appearance and tray settings saved. ||| Configurações de aparência e bandeja salvas.
+Could not save settings: {0} ||| Não foi possível salvar as configurações: {0}
+Not saved. {0} ||| Não salvo. {0}
+Cleared. This Custom Runner's buttons are disabled until a GitHub URL is set. ||| Limpo. Os botões deste Custom Runner ficam desativados até que uma URL do GitHub seja definida.
+That folder cannot be used: {0} ||| Essa pasta não pode ser usada: {0}
+Choose a folder ||| Escolha uma pasta
+Changing the runners folder ||| Alterar a pasta dos runners
+Changing the cache folder ||| Alterar a pasta de cache
+The cache will be kept in its own folder inside the one you chose: ||| O cache ficará em uma pasta própria dentro da que você escolheu:
+Clearing the cache only ever removes that folder. ||| Limpar o cache só remove essa pasta.
+Cache folder ||| Pasta de cache
+There is nothing to reset: no runner, cache or SimpLoaderVI folders were found. ||| Não há nada para redefinir: nenhuma pasta de runner, cache ou SimpLoaderVI foi encontrada.
+Cool Start permanently deletes these folders: ||| O Cool Start exclui permanentemente estas pastas:
+Your game saves and mods are kept. Your settings and local loaders are saved again afterwards. ||| Seus saves e mods são mantidos. Suas configurações e loaders locais são salvos de novo depois.
+Start fresh? ||| Começar do zero?
+Cool Start complete. Runners, caches and SimpLoaderVI's local files were reset. Saves and mods were kept. ||| Cool Start concluído. Runners, caches e arquivos locais do SimpLoaderVI foram redefinidos. Saves e mods foram mantidos.
+Cool Start finished, but these folders were left alone because they are not safe to delete: ||| O Cool Start terminou, mas estas pastas não foram mexidas porque não é seguro excluí-las:
+No runners are installed yet. Install one on the Runners page first. ||| Ainda não há runners instalados. Instale um primeiro na página Runners.
+SimpLoaderVI will not delete {0}: {1} ||| O SimpLoaderVI não vai excluir {0}: {1}
+Not deleted ||| Não excluído
+Permanently delete {0}? ||| Excluir permanentemente {0}?
+Failed to delete Darner cache: {0} ||| Falha ao excluir o cache do Darner: {0}
+This runner's URL cannot be opened. ||| Não é possível abrir a URL deste runner.
+The download was cancelled. ||| O download foi cancelado.
+Busy ||| Ocupado
+{0} is not available while another download, install or save operation is running. Wait for it to finish. ||| {0} não está disponível enquanto outro download, instalação ou operação de saves está em andamento. Aguarde terminar.
+{0} is not available while a game, loader, install, download or save operation is running. Stop or finish it first. ||| {0} não está disponível enquanto um jogo, loader, instalação, download ou operação de saves está em andamento. Pare ou deixe terminar primeiro.
+Installing a save ||| Instalar um save
+Restoring previous saves ||| Restaurar saves anteriores
+Installing FoxHound ||| Instalar o FoxHound
+Starting Darner ||| Iniciar o Darner
+Updating the source ||| Atualizar o código
+Installing or building ||| Instalar ou compilar
+Starting the game ||| Iniciar o jogo
+A download, install or save operation is still running. Wait for it to finish, then exit. ||| Ainda há um download, instalação ou operação de saves em andamento. Aguarde terminar e depois saia.
+A game or loader is still running. Exit the launcher anyway? ||| Um jogo ou loader ainda está rodando. Sair do launcher mesmo assim?
+Show / Hide ||| Mostrar / Ocultar
+No URL is set. ||| Nenhuma URL definida.
+The URL cannot start with '-'. ||| A URL não pode começar com '-'.
+The URL contains spaces, quotes or other characters a repository address does not have. ||| A URL contém espaços, aspas ou outros caracteres que um endereço de repositório não tem.
+Use an https:// address, for example https://github.com/owner/repository. ||| Use um endereço https://, por exemplo https://github.com/owner/repository.
+Remove the user name or password from the URL. ||| Remova o nome de usuário ou a senha da URL.
+Remove the ?query or #part from the URL. ||| Remova a parte ?consulta ou #fragmento da URL.
+The URL needs a web host name, such as github.com. ||| A URL precisa de um nome de host web, como github.com.
+The URL needs the owner and the repository, for example https://github.com/owner/repository. ||| A URL precisa do dono e do repositório, por exemplo https://github.com/owner/repository.
+Background ||| Plano de fundo
+A picture behind the pages. It is dimmed so text stays readable. ||| Uma imagem atrás das páginas. Ela é escurecida para o texto continuar legível.
 """;
 }

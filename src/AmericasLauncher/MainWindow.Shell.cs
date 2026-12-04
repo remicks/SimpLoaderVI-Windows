@@ -22,14 +22,22 @@ public partial class MainWindow
         AppearanceModeBox.ItemsSource = ThemeCatalog.Modes;
         AppearanceModeBox.SelectedItem = ThemeCatalog.Modes.Contains(_config.ThemeMode) ? _config.ThemeMode : "Dark";
         AppearanceAccentBox.ItemsSource = ThemeCatalog.Presets.Select(p => p.Name).ToArray();
-        AppearanceAccentBox.SelectedItem = ThemeCatalog.Presets.Any(p => p.Name == _config.AccentName) ? _config.AccentName : ThemeCatalog.DefaultPreset;
+        AppearanceAccentBox.SelectedItem = ThemeCatalog.NormalizePreset(_config.AccentName);
         AppearanceHexBox.Text = _config.CustomAccent;
+        // Typing a colour means "use my colour": the preset switches to Custom so Save applies it.
+        AppearanceHexBox.TextChanged += (_, _) =>
+        {
+            if (AppearanceHexBox.IsKeyboardFocusWithin && ThemeCatalog.ValidHex(AppearanceHexBox.Text))
+                AppearanceAccentBox.SelectedItem = "Custom";
+        };
         AppearanceFontBox.ItemsSource = new[] { "Segoe UI", "Segoe UI Variable Text", "Aptos", "Calibri", "Tahoma" };
         AppearanceFontBox.SelectedItem = _config.UiFont;
         AppearanceHeadingFontBox.ItemsSource = ThemeCatalog.HeadingFonts;
         AppearanceHeadingFontBox.SelectedItem = ThemeCatalog.NormalizeHeadingFont(_config.HeadingFont);
         AppearanceHeadingFontBox.SelectionChanged += (_, _) => UpdateHeadingFontHint();
         UpdateHeadingFontHint();
+        AppearanceBackgroundBox.ItemsSource = ThemeCatalog.BackgroundNames.ToList();
+        AppearanceBackgroundBox.SelectedItem = ThemeCatalog.NormalizeBackground(_config.Background);
         MinimizeToTrayCheck.IsChecked = _config.MinimizeToTray;
         CloseToTrayCheck.IsChecked = _config.CloseToTray;
         foreach (var item in SidebarNavigation.Children.OfType<RadioButton>()) _navigationMargins[item] = item.Margin;
@@ -38,18 +46,54 @@ public partial class MainWindow
         StateChanged += (_, _) => { if (_config.MinimizeToTray && WindowState == WindowState.Minimized && _trayIcon != null) Hide(); };
         Closing += (_, e) =>
         {
-            if (_config.CloseToTray && !_exitRequested && _trayIcon != null && !e.Cancel)
+            if (e.Cancel) return;
+            if (_config.CloseToTray && !_exitRequested && _trayIcon != null)
             {
                 e.Cancel = true;
                 Hide();
+                return;
             }
+            // A real exit (not hiding to the tray): only then are unsaved edits and running work asked about.
+            if (!CanExitNow()) e.Cancel = true;
         };
         Loaded += (_, _) => InitializeTray();
+        App.IsFileWorkActive = () => FileWorkActive;
         Closed += (_, _) => { _trayIcon?.Dispose(); _trayMenu?.Dispose(); _trayImage?.Dispose(); ThemeService.Dispose(); };
         InputBindings.Add(new KeyBinding(new ShellCommand(() => ToggleSidebar_Click(this, new RoutedEventArgs())), new KeyGesture(Key.B, ModifierKeys.Control)));
         InputBindings.Add(new KeyBinding(new ShellCommand(() => ToggleActivity_Click(this, new RoutedEventArgs())), new KeyGesture(Key.J, ModifierKeys.Control)));
-        AutoUpdateToggle.IsEnabled = ProductInfo.UpdateRepository != null;
-        AutoUpdateToggle.ToolTip = "Automatic launcher updates are unavailable until this app has its own release repository.";
+        // Launcher updates need a release repository (ProductInfo.UpdateRepository), which is not set yet: until then the
+        // update controls are hidden instead of showing buttons that cannot work.
+        if (ProductInfo.UpdateRepository == null)
+        {
+            CheckLauncherUpdateButton.Visibility = Visibility.Collapsed;
+            AutoUpdateToggle.Visibility = Visibility.Collapsed;
+            LauncherUpdateStatusText.Text = $"SimpLoaderVI v{LauncherUpdateService.CurrentVersionString}. New versions are shared as release downloads.";
+            System.Windows.Controls.Grid.SetColumn(LauncherUpdateStatusText, 0);
+            System.Windows.Controls.Grid.SetColumnSpan(LauncherUpdateStatusText, 3);
+            LauncherUpdateStatusText.Margin = new Thickness(0);
+        }
+    }
+
+    /// <summary>
+    /// Whether the launcher may close now. Never while files are being written (a half-replaced save or runner
+    /// folder must not be left behind); asks first when a game or loader is running or a loader has unsaved edits.
+    /// </summary>
+    private bool CanExitNow()
+    {
+        if (!IsVisible) { Show(); Activate(); }   // closing from the tray: the questions need the window
+        if (FileWorkActive)
+        {
+            LocBox.Show(this, "A download, install or save operation is still running. Wait for it to finish, then exit.",
+                ProductInfo.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+            return false;
+        }
+        if (_launchCts != null || _nvidiaRunning || _localLoaderProcess != null)
+        {
+            var answer = LocBox.Show(this, "A game or loader is still running. Exit the launcher anyway?",
+                ProductInfo.Name, MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (answer != MessageBoxResult.Yes) return false;
+        }
+        return CanDiscardLocalLoaderEdits();
     }
 
     private void UpdateShellLayout()
@@ -93,6 +137,8 @@ public partial class MainWindow
         SaveShellState();
     }
     private void OpenLocalLoaders_Click(object sender, RoutedEventArgs e) => LocalLoadersNavButton.IsChecked = true;
+    private void ShowDarnerLog_Click(object sender, RoutedEventArgs e) => ShowActivity(1);
+
     private void ShowActivity(int tab = 0)
     {
         _config.ActivityVisible = true;
@@ -108,7 +154,7 @@ public partial class MainWindow
             AppearanceHexBox.Focus();
             return;
         }
-        var before = (_config.ThemeMode, _config.AccentName, _config.CustomAccent, _config.UiFont, _config.HeadingFont, _config.MinimizeToTray, _config.CloseToTray);
+        var before = (_config.ThemeMode, _config.AccentName, _config.CustomAccent, _config.UiFont, _config.HeadingFont, _config.Background, _config.MinimizeToTray, _config.CloseToTray);
         try
         {
             _config.ThemeMode = AppearanceModeBox.SelectedItem as string ?? "Dark";
@@ -116,6 +162,7 @@ public partial class MainWindow
             if (ThemeCatalog.ValidHex(AppearanceHexBox.Text)) _config.CustomAccent = ThemeCatalog.NormalizeHex(AppearanceHexBox.Text);
             _config.UiFont = AppearanceFontBox.SelectedItem as string ?? "Segoe UI";
             _config.HeadingFont = ThemeCatalog.NormalizeHeadingFont(AppearanceHeadingFontBox.SelectedItem as string);
+            _config.Background = ThemeCatalog.NormalizeBackground(AppearanceBackgroundBox.SelectedItem as string);
             _config.MinimizeToTray = MinimizeToTrayCheck.IsChecked == true;
             _config.CloseToTray = CloseToTrayCheck.IsChecked == true;
             _configService.Save(_config);
@@ -124,7 +171,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            (_config.ThemeMode, _config.AccentName, _config.CustomAccent, _config.UiFont, _config.HeadingFont, _config.MinimizeToTray, _config.CloseToTray) = before;
+            (_config.ThemeMode, _config.AccentName, _config.CustomAccent, _config.UiFont, _config.HeadingFont, _config.Background, _config.MinimizeToTray, _config.CloseToTray) = before;
             ThemeSettingsStatus.Text = "Could not save settings: " + ex.Message;
         }
     }
@@ -138,6 +185,14 @@ public partial class MainWindow
         HeadingFontHint.Visibility = missing ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    // The tray menu is a Windows Forms menu, outside the window: its labels are translated here on a language change.
+    private readonly List<(Forms.ToolStripItem Item, string English)> _trayLabels = new();
+
+    private void TranslateTrayMenu()
+    {
+        foreach (var (item, english) in _trayLabels) item.Text = Localizer.T(english);
+    }
+
     private void InitializeTray()
     {
         if (_trayIcon != null) return;
@@ -148,12 +203,18 @@ public partial class MainWindow
             using var icon = new Icon(stream);
             _trayImage = (Icon)icon.Clone();
             var menu = _trayMenu = new Forms.ContextMenuStrip();
-            void Add(string label, Action action) => menu.Items.Add(label, null, (_, _) => Dispatcher.BeginInvoke(action));
+            void Add(string label, Action action)
+            {
+                var item = menu.Items.Add(Localizer.T(label), null, (_, _) => Dispatcher.BeginInvoke(action));
+                _trayLabels.Add((item, label));
+            }
             Add("Show / Hide", () => { if (IsVisible && WindowState != WindowState.Minimized) Hide(); else RestoreFromTray(); });
             Add("Local Loaders", () => { RestoreFromTray(); LocalLoadersNavButton.IsChecked = true; });
             Add("Activity", () => { RestoreFromTray(); ShowActivity(); });
             menu.Items.Add(new Forms.ToolStripSeparator());
-            Add("Check for updates", () => { RestoreFromTray(); SettingsNavButton.IsChecked = true; CheckLauncherUpdate_Click(this, new RoutedEventArgs()); });
+            // No release repository yet: there is nothing to check, so the menu does not offer it.
+            if (ProductInfo.UpdateRepository != null)
+                Add("Check for updates", () => { RestoreFromTray(); SettingsNavButton.IsChecked = true; CheckLauncherUpdate_Click(this, new RoutedEventArgs()); });
             Add("Exit", () => { _exitRequested = true; Close(); if (IsLoaded) _exitRequested = false; });
             _trayIcon = new Forms.NotifyIcon { Icon = _trayImage, Text = ProductInfo.Name, ContextMenuStrip = menu, Visible = true };
             _trayIcon.DoubleClick += (_, _) => Dispatcher.BeginInvoke(RestoreFromTray);

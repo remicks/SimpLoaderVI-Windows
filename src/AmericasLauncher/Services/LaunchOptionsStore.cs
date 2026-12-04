@@ -110,11 +110,12 @@ public sealed class LaunchOptionsStore
                 break;
         }
 
-        var temp = path + ".tmp";
+        // A unique name: two windows (or a crash leftover) never write into the same temporary file.
+        var temp = path + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            using (var stream = File.Create(temp))
+            using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
             {
                 writer.WriteStartObject();

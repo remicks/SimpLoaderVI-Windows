@@ -73,7 +73,7 @@ try
         var restored = JsonSerializer.Deserialize<AppConfig>(JsonSerializer.Serialize(new AppConfig { LocalLoaders = new() { loader } }))!;
         Check(restored.LocalLoaders.Single().FilePath == scriptPath && restored.LocalLoaders.Single().Arguments.Single() == "plain", "Saved loader did not round trip.");
     }
-    foreach (var path in new[] { "relative.exe", @"C:relative.exe", @"\\server\share\loader.exe", @"\\?\C:\loader.exe", Path.Combine(root, "missing.exe") })
+    foreach (var path in new[] { "relative.exe", @"C:relative.exe", @"\\server\share\loader.exe", @"\\?\C:\loader.exe", "//server/share/loader.exe", @"/\server\share\loader.exe", @"\\.\C:\loader.exe", @"\\?\UNC\server\share\loader.exe", Path.Combine(root, "missing.exe") })
         Reject(new LocalLoader { Name = "Invalid path", FilePath = path }, "Invalid path accepted: " + path);
     var unsupported = Path.Combine(root, "loader.ps1");
     File.WriteAllText(unsupported, "# not executable");

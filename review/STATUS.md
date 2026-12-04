@@ -9,13 +9,15 @@
 - **P0 fixes (2026-12-04):** ownership-checked cleanup and transactional save import/restore via `Services/SafeStorage.cs`; storage operations are refused while a game, loader, install or save job is active. Details in `REVIEW_AND_ROADMAP.md`.
 - **Default look is now Vice Nights:** an 80s Miami night theme (deep violet surfaces, hot-pink accent with glow, neon-cyan nav marker, sunset title stripe, cyan-to-pink brand lettering, horizon glow). Dark and light variants pass the contrast checks. Existing configs keep their saved preset. Release notes now use theme brushes (they were unreadable in light mode).
 - **Heading fonts:** Settings > Appearance > Heading font offers Bowlby One (default), Rubik Mono One, Bungee, or the interface font, for page titles and the brand lettering. The fonts are bundled from Google Fonts under the SIL OFL 1.1 with their licenses (THIRD-PARTY-NOTICES.md). The sidebar brand shrinks to fit wide fonts. All three were rendered in isolation; saved configs with an unknown heading font fall back to Bowlby One.
-- 56 loader checks, 168 shell checks and 52 storage checks passed (storage checks use disposable fixtures under %TEMP%, including real junctions). The source and final Windows x64 framework-dependent package build successfully.
+- **Hardening pass after 2.2.1 (uncommitted at time of writing):** all downloads go through `DownloadService` (https only, size limit, stall timeout, Cancel download, unique `.part` files, SHA-256 when known); FoxHound installs into a staging folder and is swapped in; custom runner URLs are validated and git gets argument lists; download/install/save work and running games are guarded in each handler and on exit; a damaged `config.json` is copied aside and null values are defaulted; every interface string is in all eight translation tables; theme brushes replace fixed colours.
+- **2.2.2:** 12 selectable window backgrounds (Settings > Appearance > Background; sources in THIRD-PARTY-NOTICES.md) under a scrim that ShellChecks proves keeps text at 4.5:1 or better in every palette and mode.
+- 60 loader checks, 224 shell checks and 58 storage checks passed (storage checks use disposable fixtures under %TEMP%, including real junctions and a fixture settings file). The source builds with 0 warnings.
 - Main pages and Keybinds XAML were rendered in isolation. Full interactive app/tray, real game behavior, multi-monitor DPI, and real Windows high-contrast switching remain unverified.
 
 ## Start here next
 
-1. Address the P1 items: configuration recovery, operation coordination, verified/staged runner downloads (FoxHound still deletes its install before extracting), explicit save-title selection, and runner-kind/offline state.
-2. Interactively confirm the new Cool Start/cache/save dialogs and the Vice Nights look in the running app (only isolated renders were checked).
+1. Remaining review items: explicit save-title selection and timestamped backups, one operation coordinator instead of separate busy flags, runner-kind/offline state, a single-instance guard, refusing `git reset --hard` on an edited source, game-log rotation, and a policy for Darner/FoxHound releases that publish no digest.
+2. Interactively confirm the new dialogs, Cancel download, the exit prompts, context menus and keyboard focus in the running app (only isolated renders and fixture checks were done).
 3. Complete interactive Windows validation, then work through the ranked feature roadmap only when the user authorizes implementation.
 
 Keep native process/IO tests confined to disposable fixtures. Do not run destructive checks against actual saves/mods/cache roots. Build outputs and rendered evidence are ignored; regenerate them locally when needed.

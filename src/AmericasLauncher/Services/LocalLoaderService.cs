@@ -62,9 +62,19 @@ public static class LocalLoaderService
 
     private static string LocalPath(string value)
     {
-        // Do not accept network paths, device paths, or drive-relative paths.
-        if (string.IsNullOrWhiteSpace(value) || value.StartsWith(@"\\") || !Path.IsPathFullyQualified(value))
+        // Do not accept network paths, device paths, or drive-relative paths. "//server/share" is a network path
+        // too, so the check is made on the expanded path as well as on what was typed.
+        if (string.IsNullOrWhiteSpace(value) || IsNetworkOrDevice(value) || !Path.IsPathFullyQualified(value))
             throw new ArgumentException("Choose an absolute local file or folder path.");
-        return Path.GetFullPath(value);
+        var full = Path.GetFullPath(value);
+        if (IsNetworkOrDevice(full) || full.Length < 3 || full[1] != ':' || !char.IsAsciiLetter(full[0]))
+            throw new ArgumentException("Choose an absolute local file or folder path.");
+        return full;
+    }
+
+    private static bool IsNetworkOrDevice(string path)
+    {
+        var p = path.TrimStart();
+        return p.Length >= 2 && (p[0] == '\\' || p[0] == '/') && (p[1] == '\\' || p[1] == '/');
     }
 }
