@@ -198,7 +198,7 @@ public partial class MainWindow
         if (_trayIcon != null) return;
         try
         {
-            using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("SimpLoaderVI.Icon")
+            using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("SimpLoaderVI.TrayIcon")
                 ?? throw new InvalidOperationException("The tray icon resource is missing.");
             using var icon = new Icon(stream);
             _trayImage = (Icon)icon.Clone();

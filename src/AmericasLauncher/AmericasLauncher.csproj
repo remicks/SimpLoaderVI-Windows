@@ -9,7 +9,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>SimpLoaderVI</AssemblyName>
     <RootNamespace>AmericasLauncher</RootNamespace>
-    <Version>2.2.2</Version>
+    <Version>2.2.3</Version>
     <ApplicationIcon>assets\simp-loader-vi.ico</ApplicationIcon>
     <!-- The app ships its own translations; framework resource folders for other languages are not needed. -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
@@ -33,6 +33,8 @@
     <Resource Include="assets\simp-loader-vi.png" />
     <Resource Include="assets\simp-loader-vi.ico" />
     <EmbeddedResource Include="assets\simp-loader-vi.ico" LogicalName="SimpLoaderVI.Icon"/>
+    <Resource Include="assets\simp-loader-vi-puppy.png" />
+    <EmbeddedResource Include="assets\simp-loader-vi-tray.ico" LogicalName="SimpLoaderVI.TrayIcon" />
   </ItemGroup>
 
 </Project>
