@@ -1442,9 +1442,9 @@ public partial class MainWindow : Window
         HomeView.Visibility = HomeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (HomeNavButton.IsChecked == true) { LoadReleaseNotes(); UpdateOneClickState(); }
         SaveView.Visibility = SaveNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (SaveNavButton.IsChecked == true) { RefreshSavePage(); RefreshVictorySavePage(); _ = RefreshAutoSaveListAsync(); }
+        if (SaveNavButton.IsChecked == true) { RefreshSavePage(); _ = RefreshAutoSaveListAsync(); }
         ModsView.Visibility = ModsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); }
+        if (ModsNavButton.IsChecked == true) RefreshModsPage();
         LaunchView.Visibility = LaunchNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         NvidiaView.Visibility = NvidiaNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (NvidiaNavButton.IsChecked == true) { UpdateNvidiaState(); LoadNvidiaSettings(); }

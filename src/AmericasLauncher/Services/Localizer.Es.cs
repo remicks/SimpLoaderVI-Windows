@@ -1184,5 +1184,29 @@ Choose the backup to bring back. Your current saves are backed up first, so you 
 Keep or stop keeping ||| Conservar o dejar de conservar
 The original backup is always kept. ||| La copia original se conserva siempre.
 {0} of release {1} is not the same file as when it was downloaded before, so it was not installed. The release may have been replaced: check its releases page. ||| {0} de la versión {1} no es el mismo archivo que cuando se descargó antes, así que no se instaló. Puede que la versión se haya reemplazado: revisa su página de versiones.
+Saves folder ||| Carpeta de partidas
+Copy saves ||| Copiar partidas
+COPY SAVES TO ANOTHER RUNNER ||| COPIAR PARTIDAS A OTRO RUNNER
+Whose saves this card shows: Darner, the Victory-based runners (they share one saves folder) or ReVIctory. ||| De quién son las partidas que muestra esta tarjeta: Darner, los runners basados en Victory (comparten una carpeta de partidas) o ReVIctory.
+Whose mods this card shows: Darner, the Victory-based runners (they share one mods folder) or ReVIctory. ||| De quién son los mods que muestra esta tarjeta: Darner, los runners basados en Victory (comparten una carpeta de mods) o ReVIctory.
+The runner that gets a copy of these saves, so your progress carries over. ||| El runner que recibe una copia de estas partidas, para que tu progreso pase a él.
+Copies the saves shown above into the chosen runner. Its own saves are backed up first, so you can restore them. These saves are not changed. ||| Copia las partidas de arriba en el runner elegido. Antes se hace una copia de seguridad de sus propias partidas, así que puedes restaurarlas. Estas partidas no cambian.
+Copies the mod files you choose (.dll and the like) into this runner's mods folder. ||| Copia los archivos de mods que elijas (.dll y similares) en la carpeta de mods de este runner.
+Copies a mod's folder into this runner's mods folder. ||| Copia la carpeta de un mod en la carpeta de mods de este runner.
+Deletes every mod of this runner, the ones turned off too. The mods folder itself stays. ||| Elimina todos los mods de este runner, también los desactivados. La carpeta de mods se queda.
+Untick a mod to turn it off: it moves to the mods.disabled folder beside the mods folder, so the runner does not load it. Tick it to turn it back on. Or drop mod files and folders onto this card to add them; the originals stay where they are. ||| Desmarca un mod para desactivarlo: pasa a la carpeta mods.disabled junto a la carpeta de mods, así el runner no lo carga. Márcalo para volver a activarlo. También puedes soltar archivos y carpetas de mods en esta tarjeta para añadirlos; los originales se quedan donde están.
+{0} has no saves to copy yet. ||| {0} todavía no tiene partidas que copiar.
+the {0} save profile of ReVIctory ||| el perfil de partidas {0} de ReVIctory
+Copy the saves of {0} into {1}? ||| ¿Copiar las partidas de {0} en {1}?
+Copied the saves of {0} into {1}. The saves that were there are backed up. ||| Se copiaron las partidas de {0} en {1}. Las partidas que había tienen copia de seguridad.
+Copying the saves failed: ||| No se pudieron copiar las partidas:
+There is already a mod called {0} in {1}. Remove one of them first. ||| Ya hay un mod llamado {0} en {1}. Quita uno de los dos primero.
+On: the runner loads it. Untick to turn it off. ||| Activado: el runner lo carga. Desmárcalo para desactivarlo.
+Off: kept in mods.disabled. Tick to turn it on. ||| Desactivado: se guarda en mods.disabled. Márcalo para activarlo.
+Mods: {0} on, {1} off. ||| Mods: {0} activados, {1} desactivados.
+The first {0} are listed. ||| Se muestran los primeros {0}.
+The mod could not be moved: ||| No se pudo mover el mod:
+Permanently delete every mod of {0}, the ones turned off too? It cannot be undone. ||| ¿Eliminar para siempre todos los mods de {0}, también los desactivados? No se puede deshacer.
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so the Saves card can load one again as a runner's default save. ||| Partidas listas de la carpeta saves de github.com/isaac-btw/AmericasLauncher. Instalar partida seleccionada pone la elegida en Darner, los runners basados en Victory o ReVIctory (como un perfil de partidas propio). Tus partidas actuales se respaldan antes de cada instalación (se conservan las 5 más recientes), así que puedes elegir una para restaurar. Las partidas instaladas se conservan, así que la tarjeta de partidas puede volver a cargar una como partida predeterminada de un runner.
 """;
 }

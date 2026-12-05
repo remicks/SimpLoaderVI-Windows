@@ -1184,5 +1184,29 @@ Choose the backup to bring back. Your current saves are backed up first, so you 
 Keep or stop keeping ||| Сохранить или перестать сохранять
 The original backup is always kept. ||| Исходная копия сохраняется всегда.
 {0} of release {1} is not the same file as when it was downloaded before, so it was not installed. The release may have been replaced: check its releases page. ||| {0} из выпуска {1} — не тот же файл, что был загружен раньше, поэтому он не установлен. Возможно, выпуск заменили: проверьте его страницу выпусков.
+Saves folder ||| Папка сохранений
+Copy saves ||| Копировать сохранения
+COPY SAVES TO ANOTHER RUNNER ||| КОПИРОВАТЬ СОХРАНЕНИЯ В ДРУГОЙ РАННЕР
+Whose saves this card shows: Darner, the Victory-based runners (they share one saves folder) or ReVIctory. ||| Чьи сохранения показывает эта карточка: Darner, раннеры на базе Victory (у них одна папка сохранений) или ReVIctory.
+Whose mods this card shows: Darner, the Victory-based runners (they share one mods folder) or ReVIctory. ||| Чьи моды показывает эта карточка: Darner, раннеры на базе Victory (у них одна папка модов) или ReVIctory.
+The runner that gets a copy of these saves, so your progress carries over. ||| Раннер, который получит копию этих сохранений, чтобы перенести прогресс.
+Copies the saves shown above into the chosen runner. Its own saves are backed up first, so you can restore them. These saves are not changed. ||| Копирует показанные выше сохранения в выбранный раннер. Сначала создаётся копия его собственных сохранений, так что их можно восстановить. Эти сохранения не меняются.
+Copies the mod files you choose (.dll and the like) into this runner's mods folder. ||| Копирует выбранные файлы модов (.dll и подобные) в папку модов этого раннера.
+Copies a mod's folder into this runner's mods folder. ||| Копирует папку мода в папку модов этого раннера.
+Deletes every mod of this runner, the ones turned off too. The mods folder itself stays. ||| Удаляет все моды этого раннера, в том числе выключенные. Сама папка модов остаётся.
+Untick a mod to turn it off: it moves to the mods.disabled folder beside the mods folder, so the runner does not load it. Tick it to turn it back on. Or drop mod files and folders onto this card to add them; the originals stay where they are. ||| Снимите флажок, чтобы выключить мод: он переместится в папку mods.disabled рядом с папкой модов, и раннер не будет его загружать. Поставьте флажок, чтобы снова включить. Также можно перетащить файлы и папки модов на эту карточку, чтобы добавить их; оригиналы остаются на месте.
+{0} has no saves to copy yet. ||| У {0} пока нет сохранений для копирования.
+the {0} save profile of ReVIctory ||| профиль сохранений {0} в ReVIctory
+Copy the saves of {0} into {1}? ||| Скопировать сохранения {0} в {1}?
+Copied the saves of {0} into {1}. The saves that were there are backed up. ||| Сохранения {0} скопированы в {1}. Для прежних сохранений создана резервная копия.
+Copying the saves failed: ||| Не удалось скопировать сохранения:
+There is already a mod called {0} in {1}. Remove one of them first. ||| В {1} уже есть мод с именем {0}. Сначала удалите один из них.
+On: the runner loads it. Untick to turn it off. ||| Вкл.: раннер загружает его. Снимите флажок, чтобы выключить.
+Off: kept in mods.disabled. Tick to turn it on. ||| Выкл.: хранится в mods.disabled. Поставьте флажок, чтобы включить.
+Mods: {0} on, {1} off. ||| Моды: {0} вкл., {1} выкл.
+The first {0} are listed. ||| Показаны первые {0}.
+The mod could not be moved: ||| Не удалось переместить мод:
+Permanently delete every mod of {0}, the ones turned off too? It cannot be undone. ||| Удалить навсегда все моды {0}, в том числе выключенные? Это нельзя отменить.
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so the Saves card can load one again as a runner's default save. ||| Готовые сохранения из папки saves в github.com/isaac-btw/AmericasLauncher. «Установить выбранное» помещает его в Darner, раннеры на базе Victory или ReVIctory (как отдельный профиль сохранений). Текущие сохранения копируются перед каждой установкой (хранятся 5 последних), так что можно выбрать одно для восстановления. Установленные сохранения хранятся, поэтому карточка сохранений может снова загрузить одно как сохранение раннера по умолчанию.
 """;
 }

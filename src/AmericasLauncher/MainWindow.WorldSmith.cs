@@ -163,7 +163,6 @@ public partial class MainWindow
         _wsBusy = false;
         RefreshWorldSmithPanel();
         RefreshModsPage();
-        RefreshVictoryModsPage();
         if (errors.Count > 0)
             LocBox.Show("Could not delete everything: " + string.Join("; ", errors), "World Smith Trainer VI", MessageBoxButton.OK, MessageBoxImage.Error);
     }
@@ -256,7 +255,6 @@ public partial class MainWindow
         }
         RefreshWorldSmithPanel();
         RefreshModsPage();
-        RefreshVictoryModsPage();
         if (errors.Count > 0)
             LocBox.Show("Could not install World Smith Trainer VI: " + string.Join("; ", errors), "World Smith Trainer VI", MessageBoxButton.OK, MessageBoxImage.Error);
     }

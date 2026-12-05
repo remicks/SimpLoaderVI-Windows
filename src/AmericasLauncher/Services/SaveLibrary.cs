@@ -112,6 +112,35 @@ public static class SaveLibrary
     public static string ProfileSaves(string titleFolder, string profile) =>
         IsValidProfileName(profile) ? Path.Combine(titleFolder, ProfilesFolder, profile) : Path.Combine(titleFolder, SaveBackups.SavesFolderName);
 
+    /// <summary>
+    /// Copies one saves folder into another (a different runner's), so progress carries over: the copy is made beside the
+    /// target first and then swapped in through <see cref="SafeStorage.SwapDirectory"/>. Links are not followed. The caller
+    /// backs the target up first. The source is only read.
+    /// </summary>
+    public static void CopySaves(string source, string target)
+    {
+        source = SafeStorage.Normalize(source);
+        target = SafeStorage.Normalize(target);
+        var cmp = StringComparison.OrdinalIgnoreCase;
+        if (string.Equals(source, target, cmp) || source.StartsWith(target + Path.DirectorySeparatorChar, cmp) || target.StartsWith(source + Path.DirectorySeparatorChar, cmp))
+            throw new InvalidOperationException("The saves cannot be copied onto themselves.");
+        if (SafeStorage.HasReparsePoint(source) || SafeStorage.HasReparsePoint(target))
+            throw new InvalidOperationException("Refusing to copy through a linked saves folder.");
+        if (!SaveBackups.HasFiles(source)) throw new InvalidDataException("There are no saves to copy in " + source);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        var staging = target + ".copy-" + Guid.NewGuid().ToString("N")[..8];
+        try
+        {
+            SafeStorage.CopyTreeTo(source, staging);
+            if (!SaveBackups.HasFiles(staging)) throw new IOException("The copy of the saves is empty, so nothing was changed.");
+            SafeStorage.SwapDirectory(staging, target);
+        }
+        finally
+        {
+            if (Directory.Exists(staging)) SafeStorage.DeleteTreeNoFollow(staging);
+        }
+    }
+
     /// <summary>The profiles of a title folder that ReVIctory lists (valid names only), sorted.</summary>
     public static List<string> Profiles(string titleFolder)
     {

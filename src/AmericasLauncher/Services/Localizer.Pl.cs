@@ -1184,5 +1184,29 @@ Choose the backup to bring back. Your current saves are backed up first, so you 
 Keep or stop keeping ||| Zachowaj lub przestań zachowywać
 The original backup is always kept. ||| Kopia oryginalna jest zawsze zachowywana.
 {0} of release {1} is not the same file as when it was downloaded before, so it was not installed. The release may have been replaced: check its releases page. ||| {0} z wydania {1} to nie ten sam plik co przy wcześniejszym pobraniu, więc nie został zainstalowany. Wydanie mogło zostać podmienione: sprawdź jego stronę wydań.
+Saves folder ||| Folder zapisów
+Copy saves ||| Kopiuj zapisy
+COPY SAVES TO ANOTHER RUNNER ||| KOPIUJ ZAPISY DO INNEGO RUNNERA
+Whose saves this card shows: Darner, the Victory-based runners (they share one saves folder) or ReVIctory. ||| Czyje zapisy pokazuje ta karta: Darner, runnery oparte na Victory (mają wspólny folder zapisów) albo ReVIctory.
+Whose mods this card shows: Darner, the Victory-based runners (they share one mods folder) or ReVIctory. ||| Czyje mody pokazuje ta karta: Darner, runnery oparte na Victory (mają wspólny folder modów) albo ReVIctory.
+The runner that gets a copy of these saves, so your progress carries over. ||| Runner, który dostanie kopię tych zapisów, aby twój postęp został przeniesiony.
+Copies the saves shown above into the chosen runner. Its own saves are backed up first, so you can restore them. These saves are not changed. ||| Kopiuje powyższe zapisy do wybranego runnera. Najpierw tworzona jest kopia jego własnych zapisów, więc możesz je przywrócić. Te zapisy się nie zmieniają.
+Copies the mod files you choose (.dll and the like) into this runner's mods folder. ||| Kopiuje wybrane pliki modów (.dll i podobne) do folderu modów tego runnera.
+Copies a mod's folder into this runner's mods folder. ||| Kopiuje folder moda do folderu modów tego runnera.
+Deletes every mod of this runner, the ones turned off too. The mods folder itself stays. ||| Usuwa wszystkie mody tego runnera, także wyłączone. Sam folder modów zostaje.
+Untick a mod to turn it off: it moves to the mods.disabled folder beside the mods folder, so the runner does not load it. Tick it to turn it back on. Or drop mod files and folders onto this card to add them; the originals stay where they are. ||| Odznacz mod, aby go wyłączyć: trafia do folderu mods.disabled obok folderu modów, więc runner go nie wczytuje. Zaznacz go, aby znów go włączyć. Możesz też upuścić pliki i foldery modów na tę kartę, aby je dodać; oryginały zostają na miejscu.
+{0} has no saves to copy yet. ||| {0} nie ma jeszcze zapisów do skopiowania.
+the {0} save profile of ReVIctory ||| profil zapisów {0} w ReVIctory
+Copy the saves of {0} into {1}? ||| Skopiować zapisy z {0} do {1}?
+Copied the saves of {0} into {1}. The saves that were there are backed up. ||| Skopiowano zapisy z {0} do {1}. Zapisy, które tam były, mają kopię zapasową.
+Copying the saves failed: ||| Kopiowanie zapisów nie powiodło się:
+There is already a mod called {0} in {1}. Remove one of them first. ||| W {1} jest już mod o nazwie {0}. Najpierw usuń jeden z nich.
+On: the runner loads it. Untick to turn it off. ||| Wł.: runner go wczytuje. Odznacz, aby wyłączyć.
+Off: kept in mods.disabled. Tick to turn it on. ||| Wył.: przechowywany w mods.disabled. Zaznacz, aby włączyć.
+Mods: {0} on, {1} off. ||| Mody: {0} wł., {1} wył.
+The first {0} are listed. ||| Wyświetlono pierwsze {0}.
+The mod could not be moved: ||| Nie udało się przenieść moda:
+Permanently delete every mod of {0}, the ones turned off too? It cannot be undone. ||| Trwale usunąć wszystkie mody {0}, także wyłączone? Tego nie można cofnąć.
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so the Saves card can load one again as a runner's default save. ||| Gotowe zapisy z folderu saves w github.com/isaac-btw/AmericasLauncher. Zainstaluj wybrany zapis umieszcza go w Darner, runnerach opartych na Victory albo w ReVIctory (jako osobny profil zapisów). Obecne zapisy są kopiowane przed każdą instalacją (zostaje 5 najnowszych), więc możesz wybrać jeden do przywrócenia. Zainstalowane zapisy są przechowywane, więc karta zapisów może ponownie wczytać jeden jako domyślny dla runnera.
 """;
 }

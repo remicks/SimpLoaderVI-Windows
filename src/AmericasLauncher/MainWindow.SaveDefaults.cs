@@ -37,12 +37,8 @@ public partial class MainWindow
         WriteTextAtomic(path, string.Join("\n", SetKeyValues(lines, new[] { ("save_profile", profile, "") })) + "\n");
     }
 
-    private ComboBox DefaultSaveBox(string label) => label switch
-    {
-        AutoSaveDarner => SaveDefaultBox,
-        AutoSaveReVIctory => SaveReviDefaultBox,
-        _ => SaveVicDefaultBox
-    };
+    /// <summary>The Default save list of the Saves card (it shows one runner at a time).</summary>
+    private ComboBox DefaultSaveBox(string label) => SaveDefaultBox;
 
     /// <summary>The save a runner loads now: "" for the user's own saves, else the installed save's (or profile's) name.</summary>
     private string CurrentDefaultSave(string label) =>
@@ -114,7 +110,6 @@ public partial class MainWindow
             UpdateAutoSaveButtons();
             RebuildAutoSaveList();
             RefreshSavePage();
-            RefreshVictorySavePage();
         }
     }
 
@@ -210,40 +205,5 @@ public partial class MainWindow
     {
         if (errors.Count > 0)
             LocBox.Show("Some old backups could not be removed:\n" + string.Join("\n", errors), "Auto Save", MessageBoxButton.OK, MessageBoxImage.Warning);
-    }
-
-    // ---- ReVIctory saves card ----
-
-    private string? _reviSavesFolder;
-
-    private void RefreshReVIctorySaveCard()
-    {
-        if (SaveReviPathBox == null) return;
-        var title = SaveTitleFor(AutoSaveReVIctory);
-        UpdateTitleChooser(AutoSaveReVIctory, SaveReviTitleButton);
-        FillDefaultSaveBox(AutoSaveReVIctory);
-        _reviSavesFolder = title == null ? null : SaveLibrary.ProfileSaves(Path.GetDirectoryName(title.SavesPath)!, ReVIctoryActiveProfile());
-        SaveReviOpenButton.IsEnabled = _reviSavesFolder != null && Directory.Exists(_reviSavesFolder);
-        if (title == null)
-        {
-            SaveReviPathBox.Text = Path.Combine(ReVIctoryHome(), "data", "<TITLE_ID>", "saves");
-            SaveReviInfoText.Text = Localizer.T("No save folder yet. Run ReVIctory once; the folder is created automatically.");
-            SaveReviInfoText.Visibility = Visibility.Visible;
-            return;
-        }
-        SaveReviPathBox.Text = _reviSavesFolder;
-        ShowTitleNote(AutoSaveReVIctory, SaveReviInfoText);
-    }
-
-    private void SaveReviTitle_Click(object sender, RoutedEventArgs e)
-    {
-        if (ChooseSaveTitle(AutoSaveReVIctory, "ReVIctory") != null) RefreshReVIctorySaveCard();
-    }
-
-    private void SaveReviRefresh_Click(object sender, RoutedEventArgs e) => RefreshReVIctorySaveCard();
-
-    private void SaveReviOpen_Click(object sender, RoutedEventArgs e)
-    {
-        if (_reviSavesFolder != null && Directory.Exists(_reviSavesFolder)) OpenFolder(_reviSavesFolder);
     }
 }
