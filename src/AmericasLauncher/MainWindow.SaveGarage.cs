@@ -587,7 +587,6 @@ public partial class MainWindow
             UpdateAutoSaveButtons();
             RefreshSaveGarageCard();
             RefreshSavePage();
-            RefreshVictorySavePage();
         }
     }
 }

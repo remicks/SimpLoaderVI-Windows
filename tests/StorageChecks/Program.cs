@@ -264,6 +264,55 @@ internal static class Program
             Check(File.ReadAllText(Path.Combine(fixtureMods, "vicex.dll")) == "new-dll" && File.Exists(Path.Combine(fixtureMods, "vicex", "config.ini"))
                   && !Directory.EnumerateDirectories(fixtureMods, ".vicex-*").Any(), "A ViceX reinstall must swap in place and leave no old or staging folder.");
 
+            // Mods on and off: moved between mods and mods.disabled beside it, never over another item, never outside a game home.
+            var toggleMods = Path.Combine(gameHome, "toggle-mods");
+            Directory.CreateDirectory(Path.Combine(toggleMods, "FolderMod"));
+            File.WriteAllText(Path.Combine(toggleMods, "FolderMod", "inner.dll"), "inner");
+            File.WriteAllText(Path.Combine(toggleMods, "a.dll"), "a");
+            var disabled = AmericasLauncher.MainWindow.DisabledModsFolder(toggleMods);
+            Check(disabled == SafeStorage.Normalize(toggleMods) + ".disabled", "Turned-off mods must be kept beside the mods folder, not inside it.");
+            AmericasLauncher.MainWindow.SetModEnabled(toggleMods, "a.dll", false, homes);
+            AmericasLauncher.MainWindow.SetModEnabled(toggleMods, "FolderMod", false, homes);
+            Check(!File.Exists(Path.Combine(toggleMods, "a.dll")) && File.ReadAllText(Path.Combine(disabled, "a.dll")) == "a"
+                  && File.ReadAllText(Path.Combine(disabled, "FolderMod", "inner.dll")) == "inner", "Turning a mod off must move it, whole, to mods.disabled.");
+            var listed = AmericasLauncher.MainWindow.ListMods(toggleMods);
+            Check(listed.Count == 2 && listed.All(m => !m.Enabled) && listed.Single(m => m.Name == "FolderMod").IsFolder, "Turned-off mods must be listed as off.");
+            AmericasLauncher.MainWindow.SetModEnabled(toggleMods, "a.dll", true, homes);
+            Check(File.ReadAllText(Path.Combine(toggleMods, "a.dll")) == "a" && AmericasLauncher.MainWindow.ListMods(toggleMods).Count(m => m.Enabled) == 1,
+                "Turning a mod on must move it back.");
+            File.WriteAllText(Path.Combine(disabled, "a.dll"), "other copy");
+            Throws<IOException>(() => AmericasLauncher.MainWindow.SetModEnabled(toggleMods, "a.dll", false, homes), "A mod must not be moved over one of the same name.");
+            Check(File.ReadAllText(Path.Combine(toggleMods, "a.dll")) == "a" && File.ReadAllText(Path.Combine(disabled, "a.dll")) == "other copy", "A refused move must change nothing.");
+            Throws<InvalidOperationException>(() => AmericasLauncher.MainWindow.SetModEnabled(toggleMods, "..\\keep.dll", false, homes), "A name with a path must be refused.");
+            Throws<FileNotFoundException>(() => AmericasLauncher.MainWindow.SetModEnabled(toggleMods, "missing.dll", false, homes), "A missing mod must be reported.");
+            var outsideMods = Path.Combine(root, "outside-mods");
+            Directory.CreateDirectory(outsideMods);
+            File.WriteAllText(Path.Combine(outsideMods, "x.dll"), "x");
+            Throws<InvalidOperationException>(() => AmericasLauncher.MainWindow.SetModEnabled(outsideMods, "x.dll", false, homes), "Mods outside a game home must not be moved.");
+            Check(File.Exists(Path.Combine(outsideMods, "x.dll")) && !Directory.Exists(AmericasLauncher.MainWindow.DisabledModsFolder(outsideMods)), "A refused folder must stay as it was.");
+
+            // Copying saves between runners: the target is replaced by a full copy, the source stays, links are not followed.
+            var copyFrom = Path.Combine(gameHome, "data", "TITLE_FROM", "saves");
+            var copyTo = Path.Combine(gameHome, "other-runner", "data", "TITLE_TO", "saves");
+            Directory.CreateDirectory(Path.Combine(copyFrom, "slot1"));
+            File.WriteAllText(Path.Combine(copyFrom, "slot1", "game.sav"), "progress");
+            Directory.CreateDirectory(copyTo);
+            File.WriteAllText(Path.Combine(copyTo, "old.sav"), "old");
+            SaveLibrary.CopySaves(copyFrom, copyTo);
+            Check(File.ReadAllText(Path.Combine(copyTo, "slot1", "game.sav")) == "progress" && !File.Exists(Path.Combine(copyTo, "old.sav"))
+                  && File.ReadAllText(Path.Combine(copyFrom, "slot1", "game.sav")) == "progress", "Copying saves must replace the target with the source and keep the source.");
+            Check(!Directory.EnumerateDirectories(Path.GetDirectoryName(copyTo)!).Any(p => p.Contains(".copy-") || p.Contains(".old-") || p.Contains(".tmp-")),
+                "Copying saves must leave no staging folders.");
+            var newTarget = Path.Combine(gameHome, "third", "data", "T", "saves");
+            SaveLibrary.CopySaves(copyFrom, newTarget);
+            Check(File.ReadAllText(Path.Combine(newTarget, "slot1", "game.sav")) == "progress", "Saves must also be copied into a runner that has none yet.");
+            Throws<InvalidOperationException>(() => SaveLibrary.CopySaves(copyFrom, copyFrom), "Saves must not be copied onto themselves.");
+            Throws<InvalidOperationException>(() => SaveLibrary.CopySaves(copyFrom, Path.Combine(copyFrom, "slot1")), "Saves must not be copied into themselves.");
+            var emptySaves = Path.Combine(gameHome, "empty-runner", "saves");
+            Directory.CreateDirectory(emptySaves);
+            Throws<InvalidDataException>(() => SaveLibrary.CopySaves(emptySaves, copyTo), "An empty saves folder must not be copied over real saves.");
+            Check(File.ReadAllText(Path.Combine(copyTo, "slot1", "game.sav")) == "progress", "A refused copy must leave the target alone.");
+
             // World Smith: the new dll replaces the old one in one step, with no temporary copy left.
             var wsNew = Path.Combine(root, "worldsmith-new.dll");
             File.WriteAllText(wsNew, "ws-new");

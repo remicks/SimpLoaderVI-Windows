@@ -327,7 +327,6 @@ public partial class MainWindow
             UpdateAutoSaveButtons();
             RebuildAutoSaveList();
             RefreshSavePage();
-            RefreshVictorySavePage();
         }
     }
 
@@ -407,7 +406,6 @@ public partial class MainWindow
             UpdateAutoSaveButtons();
             RebuildAutoSaveList();
             RefreshSavePage();
-            RefreshVictorySavePage();
         }
     }
 

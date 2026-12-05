@@ -1360,83 +1360,44 @@
                         <TextBlock Text="All Victory-based runners support this page." FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,6,0,12" />
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                             <StackPanel>
-                                <TextBlock Text="Darner saves folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                <TextBlock Text="Found automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
-                                <TextBox x:Name="SavePathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" />
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="240" /></Grid.ColumnDefinitions>
+                                    <TextBlock Text="Saves folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="RUNNER" Style="{StaticResource SettingLabel}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <ComboBox x:Name="SaveRunnerBox" Grid.Column="2" Style="{StaticResource ModernComboBox}" AutomationProperties.Name="Runner" ToolTip="Whose saves this card shows: Darner, the Victory-based runners (they share one saves folder) or ReVIctory." SelectionChanged="SaveRunnerBox_SelectionChanged" />
+                                </Grid>
+                                <TextBlock x:Name="SaveFolderHint" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                                <TextBox x:Name="SavePathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" AutomationProperties.Name="Saves folder" />
                                 <WrapPanel Margin="0,0,0,8">
                                     <Button x:Name="SaveOpenButton" Style="{StaticResource PrimaryActionButton}" Content="Open save folder" Margin="0,0,10,0" Click="SaveOpen_Click" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Margin="0,0,10,0" Click="SaveRefresh_Click" />
                                     <Button x:Name="SaveTitleButton" Style="{StaticResource SecondaryButton}" Content="Choose title" Visibility="Collapsed" ToolTip="More than one title folder was found. Choose which one the launcher uses." Click="SaveTitle_Click" />
                                 </WrapPanel>
-                                <TextBlock Text="DEFAULT SAVE" Style="{StaticResource SettingLabel}" Margin="0,4,0,0" ToolTip="The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first." />
+                                <TextBlock Text="DEFAULT SAVE" Style="{StaticResource SettingLabel}" Margin="0,4,0,0" />
                                 <Grid Margin="0,6,0,8" HorizontalAlignment="Left">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="360" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <ComboBox x:Name="SaveDefaultBox" Style="{StaticResource ModernComboBox}" ToolTip="The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first." />
-                                    <Button Grid.Column="1" Tag="Darner" Style="{StaticResource SecondaryButton}" Content="Load save" Margin="10,0,0,0" VerticalAlignment="Center" Click="SaveDefaultLoad_Click" ToolTip="The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first." />
+                                    <ComboBox x:Name="SaveDefaultBox" Style="{StaticResource ModernComboBox}" AutomationProperties.Name="Default save" />
+                                    <Button x:Name="SaveDefaultLoadButton" Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Load save" Margin="10,0,0,0" VerticalAlignment="Center" Click="SaveDefaultLoad_Click" />
+                                </Grid>
+                                <TextBlock Text="COPY SAVES TO ANOTHER RUNNER" Style="{StaticResource SettingLabel}" Margin="0,4,0,0" />
+                                <Grid Margin="0,6,0,8" HorizontalAlignment="Left">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="360" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="SaveCopyTargetBox" Style="{StaticResource ModernComboBox}" AutomationProperties.Name="Copy saves to" ToolTip="The runner that gets a copy of these saves, so your progress carries over." />
+                                    <Button x:Name="SaveCopyButton" Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Copy saves" Margin="10,0,0,0" VerticalAlignment="Center" Click="SaveCopy_Click" ToolTip="Copies the saves shown above into the chosen runner. Its own saves are backed up first, so you can restore them. These saves are not changed." />
                                 </Grid>
                                 <TextBlock Text="SAVE GARAGE (EXPERIMENTAL)" Style="{StaticResource SettingLabel}" Margin="0,4,0,0" />
                                 <WrapPanel Margin="0,6,0,8">
-                                    <Button Tag="Darner" Style="{StaticResource SecondaryButton}" Content="Edit in Save Garage" Margin="0,0,10,0" Click="SaveGarageEdit_Click" ToolTip="Experimental. Hands these saves to Save Garage, lets you choose one, and opens it in the editor in your browser. Your saves are not changed." />
-                                    <Button Tag="Darner" Style="{StaticResource SecondaryButton}" Content="Load edited save" Click="SaveGarageLoad_Click" ToolTip="Experimental. Takes the save you edited and saved in Save Garage back into this runner. Your current saves are backed up first." />
+                                    <Button x:Name="SaveGarageEditButton" Style="{StaticResource SecondaryButton}" Content="Edit in Save Garage" Margin="0,0,10,0" Click="SaveGarageEdit_Click" ToolTip="Experimental. Hands these saves to Save Garage, lets you choose one, and opens it in the editor in your browser. Your saves are not changed." />
+                                    <Button x:Name="SaveGarageLoadButton" Style="{StaticResource SecondaryButton}" Content="Load edited save" Click="SaveGarageLoad_Click" ToolTip="Experimental. Takes the save you edited and saved in Save Garage back into this runner. Your current saves are backed up first." />
                                 </WrapPanel>
                                 <TextBlock x:Name="SaveInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
-                            </StackPanel>
-                        </Border>
-
-                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16">
-                            <StackPanel>
-                                <TextBlock Text="Victory-based runners saves folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                <TextBlock Text="Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
-                                <TextBox x:Name="SaveVicPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" />
-                                <WrapPanel Margin="0,0,0,8">
-                                    <Button x:Name="SaveVicOpenButton" Style="{StaticResource PrimaryActionButton}" Content="Open save folder" Margin="0,0,10,0" Click="SaveVicOpen_Click" />
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Margin="0,0,10,0" Click="SaveVicRefresh_Click" />
-                                    <Button x:Name="SaveVicTitleButton" Style="{StaticResource SecondaryButton}" Content="Choose title" Visibility="Collapsed" ToolTip="More than one title folder was found. Choose which one the launcher uses." Click="SaveVicTitle_Click" />
-                                </WrapPanel>
-                                <TextBlock Text="DEFAULT SAVE" Style="{StaticResource SettingLabel}" Margin="0,4,0,0" ToolTip="The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first." />
-                                <Grid Margin="0,6,0,8" HorizontalAlignment="Left">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="360" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <ComboBox x:Name="SaveVicDefaultBox" Style="{StaticResource ModernComboBox}" ToolTip="The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first." />
-                                    <Button Grid.Column="1" Tag="VIctory" Style="{StaticResource SecondaryButton}" Content="Load save" Margin="10,0,0,0" VerticalAlignment="Center" Click="SaveDefaultLoad_Click" ToolTip="The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first." />
-                                </Grid>
-                                <TextBlock Text="SAVE GARAGE (EXPERIMENTAL)" Style="{StaticResource SettingLabel}" Margin="0,4,0,0" />
-                                <WrapPanel Margin="0,6,0,8">
-                                    <Button Tag="VIctory" Style="{StaticResource SecondaryButton}" Content="Edit in Save Garage" Margin="0,0,10,0" Click="SaveGarageEdit_Click" ToolTip="Experimental. Hands these saves to Save Garage, lets you choose one, and opens it in the editor in your browser. Your saves are not changed." />
-                                    <Button Tag="VIctory" Style="{StaticResource SecondaryButton}" Content="Load edited save" Click="SaveGarageLoad_Click" ToolTip="Experimental. Takes the save you edited and saved in Save Garage back into this runner. Your current saves are backed up first." />
-                                </WrapPanel>
-                                <TextBlock x:Name="SaveVicInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
-                            </StackPanel>
-                        </Border>
-
-                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,16">
-                            <StackPanel>
-                                <TextBlock Text="ReVIctory saves folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                <TextBlock Text="Found automatically: %LOCALAPPDATA%\revictory\data\&lt;TITLE_ID&gt;\saves, or save-profiles\&lt;NAME&gt; for the save profile ReVIctory starts with. If there is more than one title, you can choose which one to use." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
-                                <TextBox x:Name="SaveReviPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" />
-                                <WrapPanel Margin="0,0,0,8">
-                                    <Button x:Name="SaveReviOpenButton" Style="{StaticResource PrimaryActionButton}" Content="Open save folder" Margin="0,0,10,0" Click="SaveReviOpen_Click" />
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Margin="0,0,10,0" Click="SaveReviRefresh_Click" />
-                                    <Button x:Name="SaveReviTitleButton" Style="{StaticResource SecondaryButton}" Content="Choose title" Visibility="Collapsed" ToolTip="More than one title folder was found. Choose which one the launcher uses." Click="SaveReviTitle_Click" />
-                                </WrapPanel>
-                                <TextBlock Text="DEFAULT SAVE" Style="{StaticResource SettingLabel}" Margin="0,4,0,0" ToolTip="The save profile ReVIctory starts with: Default (your own saves), a profile made in ReVIctory, or a save installed with Auto Save (it becomes a profile). Nothing is overwritten." />
-                                <Grid Margin="0,6,0,8" HorizontalAlignment="Left">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="360" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <ComboBox x:Name="SaveReviDefaultBox" Style="{StaticResource ModernComboBox}" ToolTip="The save profile ReVIctory starts with: Default (your own saves), a profile made in ReVIctory, or a save installed with Auto Save (it becomes a profile). Nothing is overwritten." />
-                                    <Button Grid.Column="1" Tag="ReVIctory" Style="{StaticResource SecondaryButton}" Content="Load save" Margin="10,0,0,0" VerticalAlignment="Center" Click="SaveDefaultLoad_Click" ToolTip="The save profile ReVIctory starts with: Default (your own saves), a profile made in ReVIctory, or a save installed with Auto Save (it becomes a profile). Nothing is overwritten." />
-                                </Grid>
-                                <TextBlock Text="SAVE GARAGE (EXPERIMENTAL)" Style="{StaticResource SettingLabel}" Margin="0,4,0,0" />
-                                <WrapPanel Margin="0,6,0,8">
-                                    <Button Tag="ReVIctory" Style="{StaticResource SecondaryButton}" Content="Edit in Save Garage" Margin="0,0,10,0" Click="SaveGarageEdit_Click" ToolTip="Experimental. Hands these saves to Save Garage, lets you choose one, and opens it in the editor in your browser. Your saves are not changed." />
-                                    <Button Tag="ReVIctory" Style="{StaticResource SecondaryButton}" Content="Load edited save" Click="SaveGarageLoad_Click" ToolTip="Experimental. Takes the save you edited and saved in Save Garage back into this runner. Your current saves are backed up first." />
-                                </WrapPanel>
-                                <TextBlock x:Name="SaveReviInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
                             </StackPanel>
                         </Border>
                     </StackPanel><Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16" VerticalAlignment="Stretch">
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Top">
                                     <TextBlock Text="Auto Save" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                    <TextBlock Text="Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so each saves card can load one again as its default save." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                                    <TextBlock Text="Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so the Saves card can load one again as a runner's default save." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
                                     <WrapPanel Margin="0,0,0,8">
                                         <Button x:Name="AutoSaveInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install selected save" Margin="0,0,10,0" Click="AutoSaveInstall_Click" />
                                         <Button x:Name="AutoSaveReSaveButton" Style="{StaticResource SecondaryButton}" Content="Restore previous saves" IsEnabled="False" ToolTip="Choose a backup of your saves to bring back." Click="AutoSaveReSave_Click" />
@@ -1507,60 +1468,25 @@
                         </Border>
                         <Border x:Name="ModsCard" AllowDrop="True" PreviewDragEnter="ModsCard_PreviewDragEnter" PreviewDragOver="ModsCard_PreviewDragOver" PreviewDragLeave="ModsCard_PreviewDragLeave" PreviewDrop="ModsCard_PreviewDrop" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                             <StackPanel>
-                                <TextBlock Text="Darner mods folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                <TextBlock Text="%LOCALAPPDATA%\darner\mods. The launcher creates it if it is missing. The runner loads every .dll in it at the next start. The folder cannot be changed here." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
-                                <TextBox x:Name="ModsPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" />
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="240" /></Grid.ColumnDefinitions>
+                                    <TextBlock Text="Mods folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="RUNNER" Style="{StaticResource SettingLabel}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <ComboBox x:Name="ModsRunnerBox" Grid.Column="2" Style="{StaticResource ModernComboBox}" AutomationProperties.Name="Runner" ToolTip="Whose mods this card shows: Darner, the Victory-based runners (they share one mods folder) or ReVIctory." SelectionChanged="ModsRunnerBox_SelectionChanged" />
+                                </Grid>
+                                <TextBlock x:Name="ModsFolderHint" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                                <TextBox x:Name="ModsPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" AutomationProperties.Name="Mods folder" />
                                 <WrapPanel Margin="0,0,0,12">
-                                    <Button Style="{StaticResource PrimaryActionButton}" Content="Add mods..." Margin="0,0,10,0" Click="ModsAddFiles_Click" ToolTip="Copies the mod files you choose (.dll and the like) into Darner's mods folder." />
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Add folder..." Margin="0,0,10,0" Click="ModsAddFolder_Click" ToolTip="Copies a mod's folder into Darner's mods folder." />
+                                    <Button Style="{StaticResource PrimaryActionButton}" Content="Add mods..." Margin="0,0,10,0" Click="ModsAddFiles_Click" ToolTip="Copies the mod files you choose (.dll and the like) into this runner's mods folder." />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Add folder..." Margin="0,0,10,0" Click="ModsAddFolder_Click" ToolTip="Copies a mod's folder into this runner's mods folder." />
                                     <Button x:Name="ModsOpenButton" Style="{StaticResource SecondaryButton}" Content="Open mods folder" Margin="0,0,10,0" Click="ModsOpen_Click" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Margin="0,0,10,0" Click="ModsRefresh_Click" />
-                                    <Button Style="{StaticResource DangerButton}" Content="Clear all mods" Click="ModsClear_Click" ToolTip="Deletes everything inside Darner's mods folder. The folder itself stays." />
+                                    <Button Style="{StaticResource DangerButton}" Content="Clear all mods" Click="ModsClear_Click" ToolTip="Deletes every mod of this runner, the ones turned off too. The mods folder itself stays." />
                                 </WrapPanel>
-                                <TextBlock Text="Or drop mod files and folders onto this card. They are copied; the originals stay where they are." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                <TextBlock Text="Untick a mod to turn it off: it moves to the mods.disabled folder beside the mods folder, so the runner does not load it. Tick it to turn it back on. Or drop mod files and folders onto this card to add them; the originals stay where they are." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
                                 <TextBlock x:Name="ModsInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
                                 <Border Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4">
-                                    <TextBox x:Name="ModsListBox" IsReadOnly="True" Height="110" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}" FontSize="13" VerticalContentAlignment="Top" Padding="2,0" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
-                                </Border>
-                            </StackPanel>
-                        </Border>
-
-                        <Border x:Name="ModsVicCard" AllowDrop="True" PreviewDragEnter="ModsCard_PreviewDragEnter" PreviewDragOver="ModsCard_PreviewDragOver" PreviewDragLeave="ModsCard_PreviewDragLeave" PreviewDrop="ModsCard_PreviewDrop" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16">
-                            <StackPanel>
-                                <TextBlock Text="Victory-based runners mods folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                <TextBlock Text="%LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
-                                <TextBox x:Name="ModsVicPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" />
-                                <WrapPanel Margin="0,0,0,12">
-                                    <Button Style="{StaticResource PrimaryActionButton}" Content="Add mods..." Margin="0,0,10,0" Click="ModsVicAddFiles_Click" ToolTip="Copies the mod files you choose (.dll and the like) into the Victory-based runners' mods folder." />
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Add folder..." Margin="0,0,10,0" Click="ModsVicAddFolder_Click" ToolTip="Copies a mod's folder into the Victory-based runners' mods folder." />
-                                    <Button x:Name="ModsVicOpenButton" Style="{StaticResource SecondaryButton}" Content="Open mods folder" Margin="0,0,10,0" Click="ModsVicOpen_Click" />
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Margin="0,0,10,0" Click="ModsVicRefresh_Click" />
-                                    <Button Style="{StaticResource DangerButton}" Content="Clear all mods" Click="ModsVicClear_Click" ToolTip="Deletes everything inside the Victory-based runners' mods folder. The folder itself stays." />
-                                </WrapPanel>
-                                <TextBlock Text="Or drop mod files and folders onto this card. They are copied; the originals stay where they are." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
-                                <TextBlock x:Name="ModsVicInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
-                                <Border Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4">
-                                    <TextBox x:Name="ModsVicListBox" IsReadOnly="True" Height="110" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}" FontSize="13" VerticalContentAlignment="Top" Padding="2,0" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
-                                </Border>
-                            </StackPanel>
-                        </Border>
-
-                        <Border x:Name="ModsReviCard" AllowDrop="True" PreviewDragEnter="ModsCard_PreviewDragEnter" PreviewDragOver="ModsCard_PreviewDragOver" PreviewDragLeave="ModsCard_PreviewDragLeave" PreviewDrop="ModsCard_PreviewDrop" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">
-                            <StackPanel>
-                                <TextBlock Text="ReVIctory mods folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                <TextBlock Text="%LOCALAPPDATA%\revictory\mods. The launcher creates it if it is missing. The folder cannot be changed here." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
-                                <TextBox x:Name="ModsReviPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" />
-                                <WrapPanel Margin="0,0,0,12">
-                                    <Button Style="{StaticResource PrimaryActionButton}" Content="Add mods..." Margin="0,0,10,0" Click="ModsReviAddFiles_Click" ToolTip="Copies the mod files you choose (.dll and the like) into ReVIctory's mods folder." />
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Add folder..." Margin="0,0,10,0" Click="ModsReviAddFolder_Click" ToolTip="Copies a mod's folder into ReVIctory's mods folder." />
-                                    <Button x:Name="ModsReviOpenButton" Style="{StaticResource SecondaryButton}" Content="Open mods folder" Margin="0,0,10,0" Click="ModsReviOpen_Click" />
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Margin="0,0,10,0" Click="ModsVicRefresh_Click" />
-                                    <Button Style="{StaticResource DangerButton}" Content="Clear all mods" Click="ModsReviClear_Click" ToolTip="Deletes everything inside ReVIctory's mods folder. The folder itself stays." />
-                                </WrapPanel>
-                                <TextBlock Text="Or drop mod files and folders onto this card. They are copied; the originals stay where they are." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
-                                <TextBlock x:Name="ModsReviInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
-                                <Border Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4">
-                                    <TextBox x:Name="ModsReviListBox" IsReadOnly="True" Height="110" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}" FontSize="13" VerticalContentAlignment="Top" Padding="2,0" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
+                                    <ListBox x:Name="ModsListBox" Height="220" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}" FontSize="13" AutomationProperties.Name="Mods" ScrollViewer.HorizontalScrollBarVisibility="Auto" />
                                 </Border>
                             </StackPanel>
                         </Border>

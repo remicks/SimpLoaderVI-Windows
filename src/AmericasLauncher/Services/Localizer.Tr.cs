@@ -1174,5 +1174,29 @@ Choose the backup to bring back. Your current saves are backed up first, so you 
 Keep or stop keeping ||| Sakla veya saklamayı bırak
 The original backup is always kept. ||| Orijinal yedek her zaman saklanır.
 {0} of release {1} is not the same file as when it was downloaded before, so it was not installed. The release may have been replaced: check its releases page. ||| {1} sürümündeki {0}, daha önce indirilen dosyayla aynı değil, bu yüzden kurulmadı. Sürüm değiştirilmiş olabilir: sürümler sayfasını kontrol edin.
+Saves folder ||| Kayıt klasörü
+Copy saves ||| Kayıtları kopyala
+COPY SAVES TO ANOTHER RUNNER ||| KAYITLARI BAŞKA BİR RUNNER'A KOPYALA
+Whose saves this card shows: Darner, the Victory-based runners (they share one saves folder) or ReVIctory. ||| Bu kartın gösterdiği kayıtlar: Darner, Victory tabanlı runner'lar (tek bir kayıt klasörünü paylaşırlar) veya ReVIctory.
+Whose mods this card shows: Darner, the Victory-based runners (they share one mods folder) or ReVIctory. ||| Bu kartın gösterdiği modlar: Darner, Victory tabanlı runner'lar (tek bir mod klasörünü paylaşırlar) veya ReVIctory.
+The runner that gets a copy of these saves, so your progress carries over. ||| Bu kayıtların bir kopyasını alacak runner; böylece ilerlemeniz ona taşınır.
+Copies the saves shown above into the chosen runner. Its own saves are backed up first, so you can restore them. These saves are not changed. ||| Yukarıdaki kayıtları seçilen runner'a kopyalar. Önce onun kendi kayıtları yedeklenir, böylece geri yükleyebilirsiniz. Bu kayıtlar değişmez.
+Copies the mod files you choose (.dll and the like) into this runner's mods folder. ||| Seçtiğiniz mod dosyalarını (.dll ve benzerleri) bu runner'ın mod klasörüne kopyalar.
+Copies a mod's folder into this runner's mods folder. ||| Bir modun klasörünü bu runner'ın mod klasörüne kopyalar.
+Deletes every mod of this runner, the ones turned off too. The mods folder itself stays. ||| Bu runner'ın tüm modlarını, kapalı olanlar dahil siler. Mod klasörünün kendisi kalır.
+Untick a mod to turn it off: it moves to the mods.disabled folder beside the mods folder, so the runner does not load it. Tick it to turn it back on. Or drop mod files and folders onto this card to add them; the originals stay where they are. ||| Bir modu kapatmak için işaretini kaldırın: mod klasörünün yanındaki mods.disabled klasörüne taşınır, böylece runner onu yüklemez. Yeniden açmak için işaretleyin. Ayrıca eklemek için mod dosyalarını ve klasörlerini bu karta bırakabilirsiniz; orijinaller yerinde kalır.
+{0} has no saves to copy yet. ||| {0} henüz kopyalanacak kayda sahip değil.
+the {0} save profile of ReVIctory ||| ReVIctory'nin {0} kayıt profili
+Copy the saves of {0} into {1}? ||| {0} kayıtları {1} içine kopyalansın mı?
+Copied the saves of {0} into {1}. The saves that were there are backed up. ||| {0} kayıtları {1} içine kopyalandı. Oradaki kayıtlar yedeklendi.
+Copying the saves failed: ||| Kayıtlar kopyalanamadı:
+There is already a mod called {0} in {1}. Remove one of them first. ||| {1} içinde zaten {0} adlı bir mod var. Önce birini kaldırın.
+On: the runner loads it. Untick to turn it off. ||| Açık: runner onu yükler. Kapatmak için işaretini kaldırın.
+Off: kept in mods.disabled. Tick to turn it on. ||| Kapalı: mods.disabled içinde saklanır. Açmak için işaretleyin.
+Mods: {0} on, {1} off. ||| Modlar: {0} açık, {1} kapalı.
+The first {0} are listed. ||| İlk {0} tanesi listelenir.
+The mod could not be moved: ||| Mod taşınamadı:
+Permanently delete every mod of {0}, the ones turned off too? It cannot be undone. ||| {0} için tüm modlar, kapalı olanlar dahil, kalıcı olarak silinsin mi? Bu geri alınamaz.
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so the Saves card can load one again as a runner's default save. ||| github.com/isaac-btw/AmericasLauncher saves klasöründen hazır kayıtlar. Seçili kaydı yükle, seçileni Darner'a, Victory tabanlı runner'lara veya ReVIctory'ye (kendi kayıt profili olarak) koyar. Mevcut kayıtlarınız her yüklemeden önce yedeklenir (en yeni 5'i saklanır), böylece geri yüklemek için birini seçebilirsiniz. Yüklenen kayıtlar saklanır, böylece kayıt kartı birini yeniden bir runner'ın varsayılan kaydı olarak yükleyebilir.
 """;
 }

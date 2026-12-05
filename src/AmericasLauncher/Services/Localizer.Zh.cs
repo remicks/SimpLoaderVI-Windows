@@ -1219,5 +1219,29 @@ Choose the backup to bring back. Your current saves are backed up first, so you 
 Keep or stop keeping ||| 保留或取消保留
 The original backup is always kept. ||| 原始备份始终保留。
 {0} of release {1} is not the same file as when it was downloaded before, so it was not installed. The release may have been replaced: check its releases page. ||| 版本 {1} 的 {0} 与之前下载的文件不同，因此未安装。该版本可能已被替换：请查看其发布页面。
+Saves folder ||| 存档文件夹
+Copy saves ||| 复制存档
+COPY SAVES TO ANOTHER RUNNER ||| 将存档复制到另一个运行器
+Whose saves this card shows: Darner, the Victory-based runners (they share one saves folder) or ReVIctory. ||| 此卡片显示谁的存档：Darner、基于 Victory 的运行器（它们共用一个存档文件夹）或 ReVIctory。
+Whose mods this card shows: Darner, the Victory-based runners (they share one mods folder) or ReVIctory. ||| 此卡片显示谁的模组：Darner、基于 Victory 的运行器（它们共用一个模组文件夹）或 ReVIctory。
+The runner that gets a copy of these saves, so your progress carries over. ||| 接收这些存档副本的运行器，这样你的进度会被带过去。
+Copies the saves shown above into the chosen runner. Its own saves are backed up first, so you can restore them. These saves are not changed. ||| 将上方的存档复制到所选运行器。会先备份它自己的存档，因此可以恢复。这些存档不会改变。
+Copies the mod files you choose (.dll and the like) into this runner's mods folder. ||| 将你选择的模组文件（.dll 等）复制到此运行器的模组文件夹。
+Copies a mod's folder into this runner's mods folder. ||| 将模组的文件夹复制到此运行器的模组文件夹。
+Deletes every mod of this runner, the ones turned off too. The mods folder itself stays. ||| 删除此运行器的所有模组，包括已关闭的。模组文件夹本身保留。
+Untick a mod to turn it off: it moves to the mods.disabled folder beside the mods folder, so the runner does not load it. Tick it to turn it back on. Or drop mod files and folders onto this card to add them; the originals stay where they are. ||| 取消勾选模组即可将其关闭：它会移到模组文件夹旁的 mods.disabled 文件夹，运行器不会加载它。重新勾选即可再次开启。也可以将模组文件和文件夹拖到此卡片上来添加；原文件保留在原处。
+{0} has no saves to copy yet. ||| {0} 还没有可复制的存档。
+the {0} save profile of ReVIctory ||| ReVIctory 的 {0} 存档配置文件
+Copy the saves of {0} into {1}? ||| 将 {0} 的存档复制到 {1}？
+Copied the saves of {0} into {1}. The saves that were there are backed up. ||| 已将 {0} 的存档复制到 {1}。原有存档已备份。
+Copying the saves failed: ||| 复制存档失败：
+There is already a mod called {0} in {1}. Remove one of them first. ||| {1} 中已有名为 {0} 的模组。请先删除其中一个。
+On: the runner loads it. Untick to turn it off. ||| 开启：运行器会加载它。取消勾选即可关闭。
+Off: kept in mods.disabled. Tick to turn it on. ||| 关闭：保存在 mods.disabled 中。勾选即可开启。
+Mods: {0} on, {1} off. ||| 模组：{0} 个开启，{1} 个关闭。
+The first {0} are listed. ||| 仅列出前 {0} 个。
+The mod could not be moved: ||| 无法移动该模组：
+Permanently delete every mod of {0}, the ones turned off too? It cannot be undone. ||| 永久删除 {0} 的所有模组（包括已关闭的）？此操作无法撤销。
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so the Saves card can load one again as a runner's default save. ||| 来自 github.com/isaac-btw/AmericasLauncher 的 saves 文件夹的现成存档。“安装所选存档”会把它放入 Darner、基于 Victory 的运行器或 ReVIctory（作为独立的存档配置文件）。每次安装前都会备份你当前的存档（保留最新 5 个），你可以选择其中一个恢复。已安装的存档会保留，因此存档卡片可以再次把它加载为某个运行器的默认存档。
 """;
 }

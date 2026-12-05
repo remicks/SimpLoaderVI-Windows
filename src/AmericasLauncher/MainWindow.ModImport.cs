@@ -136,12 +136,8 @@ public partial class MainWindow
         _ => VictoryBasedHome()
     }, "mods");
 
-    private void ModsAddFiles_Click(object sender, RoutedEventArgs e) => PickModFiles(WorldSmithKeyDarner);
-    private void ModsVicAddFiles_Click(object sender, RoutedEventArgs e) => PickModFiles(WorldSmithKeyVictory);
-    private void ModsReviAddFiles_Click(object sender, RoutedEventArgs e) => PickModFiles(WorldSmithKeyReVIctory);
-    private void ModsAddFolder_Click(object sender, RoutedEventArgs e) => PickModFolders(WorldSmithKeyDarner);
-    private void ModsVicAddFolder_Click(object sender, RoutedEventArgs e) => PickModFolders(WorldSmithKeyVictory);
-    private void ModsReviAddFolder_Click(object sender, RoutedEventArgs e) => PickModFolders(WorldSmithKeyReVIctory);
+    private void ModsAddFiles_Click(object sender, RoutedEventArgs e) => PickModFiles(_modsRunner);
+    private void ModsAddFolder_Click(object sender, RoutedEventArgs e) => PickModFolders(_modsRunner);
 
     private void PickModFiles(string runner)
     {
@@ -184,7 +180,7 @@ public partial class MainWindow
         ModsCard_PreviewDragLeave(sender, e);
         e.Handled = true;
         if (!IsFileDrop(e) || e.Data.GetData(DataFormats.FileDrop) is not string[] paths || paths.Length == 0) return;
-        _ = ImportModsFromUiAsync(ReferenceEquals(sender, ModsVicCard) ? WorldSmithKeyVictory : ReferenceEquals(sender, ModsReviCard) ? WorldSmithKeyReVIctory : WorldSmithKeyDarner, paths);
+        _ = ImportModsFromUiAsync(_modsRunner, paths);
     }
 
     /// <summary>Checks the folder, asks before replacing, copies off the window's thread, then shows what happened.</summary>
@@ -216,7 +212,7 @@ public partial class MainWindow
         try { result = await Task.Run(() => ImportMods(mods, paths, replace)); }
         finally { _modsImportBusy = false; }
 
-        if (runnerKey == WorldSmithKeyDarner) RefreshModsPage(); else RefreshVictoryModsPage();
+        RefreshModsPage();
         var lines = new List<string>();
         if (result.Added.Count > 0) lines.Add(string.Format(Localizer.T("Added to {0}:"), runner) + " " + string.Join(", ", result.Added));
         if (result.Skipped.Count > 0) lines.Add(Localizer.T("Kept as they were:") + " " + string.Join(", ", result.Skipped));
