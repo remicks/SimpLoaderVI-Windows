@@ -38,26 +38,34 @@ public partial class MainWindow
         UpdateHeadingFontHint();
         AppearanceBackgroundBox.ItemsSource = ThemeCatalog.BackgroundNames.ToList();
         AppearanceBackgroundBox.SelectedItem = ThemeCatalog.NormalizeBackground(_config.Background);
-        MinimizeToTrayCheck.IsChecked = _config.MinimizeToTray;
-        CloseToTrayCheck.IsChecked = _config.CloseToTray;
+        LoadWindowSettings();
+        ShowInTaskbar = _config.ShowInTaskbar;
         foreach (var item in SidebarNavigation.Children.OfType<RadioButton>()) _navigationMargins[item] = item.Margin;
         UpdateShellLayout();
         SizeChanged += (_, _) => UpdateShellLayout();
-        StateChanged += (_, _) => { if (_config.MinimizeToTray && WindowState == WindowState.Minimized && _trayIcon != null) Hide(); };
+        // Without a taskbar button a minimized window would have nowhere to go, so it goes to the tray.
+        StateChanged += (_, _) =>
+        {
+            if (WindowState == WindowState.Minimized && _trayIcon != null && (_config.MinimizeToTray || !ShowInTaskbar)) HideToTray();
+        };
+        // Signing out or shutting down: close without questions (Windows would wait on a dialog nobody sees).
+        if (Application.Current != null) Application.Current.SessionEnding += (_, _) => { _exitRequested = true; RememberBounds(); SaveShellState(); };
         Closing += (_, e) =>
         {
             if (e.Cancel) return;
             if (_config.CloseToTray && !_exitRequested && _trayIcon != null)
             {
                 e.Cancel = true;
-                Hide();
+                HideToTray();
                 return;
             }
             // A real exit (not hiding to the tray): only then are unsaved edits and running work asked about. The tray's
             // Exit asks before it calls Close (RequestExit), because a closing window cannot be shown again.
-            if (!_exitRequested && !CanExitNow(windowClosing: true)) e.Cancel = true;
+            if (!_exitRequested && !CanExitNow(windowClosing: true)) { e.Cancel = true; return; }
+            RememberBounds();
+            SaveShellState();
         };
-        Loaded += (_, _) => InitializeTray();
+        Loaded += (_, _) => { InitializeTray(); FinishTrayStart(); };
         App.IsFileWorkActive = () => FileWorkActive;
         Closed += (_, _) => { _trayIcon?.Dispose(); _trayMenu?.Dispose(); _trayImage?.Dispose(); ThemeService.Dispose(); };
         InputBindings.Add(new KeyBinding(new ShellCommand(() => ToggleSidebar_Click(this, new RoutedEventArgs())), new KeyGesture(Key.B, ModifierKeys.Control)));
@@ -97,7 +105,14 @@ public partial class MainWindow
                 ProductInfo.Name, MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (answer != MessageBoxResult.Yes) return false;
         }
-        return CanDiscardLocalLoaderEdits();
+        if (!CanDiscardLocalLoaderEdits()) return false;
+        // Ask before exiting (Settings): only when nothing above already asked.
+        if (_config.ConfirmExit && !gameRunning && !HasLocalLoaderEdits())
+        {
+            if (!IsVisible && !windowClosing) RestoreFromTray();
+            return LocBox.Show(this, "Exit SimpLoaderVI?", ProductInfo.Name, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+        }
+        return true;
     }
 
     private void UpdateShellLayout()
@@ -161,7 +176,7 @@ public partial class MainWindow
             AppearanceHexBox.Focus();
             return;
         }
-        var before = (_config.ThemeMode, _config.AccentName, _config.CustomAccent, _config.UiFont, _config.HeadingFont, _config.Background, _config.MinimizeToTray, _config.CloseToTray);
+        var before = (_config.ThemeMode, _config.AccentName, _config.CustomAccent, _config.UiFont, _config.HeadingFont, _config.Background);
         try
         {
             _config.ThemeMode = AppearanceModeBox.SelectedItem as string ?? "Dark";
@@ -170,15 +185,13 @@ public partial class MainWindow
             _config.UiFont = AppearanceFontBox.SelectedItem as string ?? "Segoe UI";
             _config.HeadingFont = ThemeCatalog.NormalizeHeadingFont(AppearanceHeadingFontBox.SelectedItem as string);
             _config.Background = ThemeCatalog.NormalizeBackground(AppearanceBackgroundBox.SelectedItem as string);
-            _config.MinimizeToTray = MinimizeToTrayCheck.IsChecked == true;
-            _config.CloseToTray = CloseToTrayCheck.IsChecked == true;
             _configService.Save(_config);
             ThemeService.Apply(_config);
-            ThemeSettingsStatus.Text = "Appearance and tray settings saved.";
+            ThemeSettingsStatus.Text = "Appearance saved.";
         }
         catch (Exception ex)
         {
-            (_config.ThemeMode, _config.AccentName, _config.CustomAccent, _config.UiFont, _config.HeadingFont, _config.Background, _config.MinimizeToTray, _config.CloseToTray) = before;
+            (_config.ThemeMode, _config.AccentName, _config.CustomAccent, _config.UiFont, _config.HeadingFont, _config.Background) = before;
             ThemeSettingsStatus.Text = "Could not save settings: " + ex.Message;
         }
     }
@@ -215,7 +228,7 @@ public partial class MainWindow
                 var item = menu.Items.Add(Localizer.T(label), null, (_, _) => Dispatcher.BeginInvoke(action));
                 _trayLabels.Add((item, label));
             }
-            Add("Show / Hide", () => { if (IsVisible && WindowState != WindowState.Minimized) Hide(); else RestoreFromTray(); });
+            Add("Show / Hide", TrayIconClicked);
             Add("Local Loaders", () => { RestoreFromTray(); LocalLoadersNavButton.IsChecked = true; });
             Add("Activity", () => { RestoreFromTray(); ShowActivity(); });
             menu.Items.Add(new Forms.ToolStripSeparator());
@@ -224,7 +237,8 @@ public partial class MainWindow
                 Add("Check for updates", () => { RestoreFromTray(); SettingsNavButton.IsChecked = true; CheckLauncherUpdate_Click(this, new RoutedEventArgs()); });
             Add("Exit", RequestExit);
             _trayIcon = new Forms.NotifyIcon { Icon = _trayImage, Text = ProductInfo.Name, ContextMenuStrip = menu, Visible = true };
-            _trayIcon.DoubleClick += (_, _) => Dispatcher.BeginInvoke(RestoreFromTray);
+            // One left click opens or hides the window (a double click counts once: Windows sends one click for it).
+            _trayIcon.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) Dispatcher.BeginInvoke(TrayIconClicked); };
         }
         catch (Exception ex)
         {

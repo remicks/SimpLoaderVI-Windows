@@ -2,7 +2,7 @@
   #error Inno Setup 6.7 or later is required
 #endif
 #ifndef AppVersion
-  #define AppVersion "2.2.6"
+  #define AppVersion "2.2.7"
 #endif
 #ifndef PayloadDir
   #error PayloadDir must point to the verified self-contained publish directory
@@ -57,6 +57,10 @@ Source: "..\src\AmericasLauncher\assets\simp-loader-vi.png"; Flags: dontcopy
 [Icons]
 Name: "{userdesktop}\SimpLoaderVI"; Filename: "{app}\SimpLoaderVI.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 Name: "{userprograms}\SimpLoaderVI"; Filename: "{app}\SimpLoaderVI.exe"; WorkingDir: "{app}"; Tasks: startmenu
+
+[Registry]
+; "Start SimpLoaderVI with Windows" (Settings) writes this value; uninstalling removes it. Nothing is written at install.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "SimpLoaderVI"; Flags: uninsdeletevalue dontcreatekey
 
 [Run]
 Filename: "{app}\SimpLoaderVI.exe"; Description: "Open SimpLoaderVI"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent unchecked

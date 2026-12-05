@@ -906,5 +906,37 @@ Victory-based runners ||| Victory tabanlı runner'lar
 Install worldsmith.dll into: ||| worldsmith.dll'yi şuraya yükle:
 Downloading worldsmith.dll... ||| worldsmith.dll indiriliyor...
 Could not install World Smith Trainer VI: ||| World Smith Trainer VI yüklenemedi:
+Appearance ||| Görünüm
+Save appearance ||| Görünümü kaydet
+Appearance saved. ||| Görünüm kaydedildi.
+Startup, window and tray ||| Başlangıç, pencere ve tepsi
+Startup ||| Başlangıç
+Start SimpLoaderVI with Windows ||| SimpLoaderVI'yi Windows ile başlat
+Starts when you sign in to Windows (this Windows account only). ||| Windows'ta oturum açtığınızda başlar (yalnızca bu Windows hesabı).
+Start minimized to the tray ||| Tepsiye küçültülmüş başlat
+When Windows starts SimpLoaderVI, it opens only as the tray icon. Click the icon to open it. ||| Windows SimpLoaderVI'yi başlattığında yalnızca tepsi simgesi olarak açılır. Açmak için simgeye tıklayın.
+Windows starts a SimpLoaderVI from another folder. Turn the switch off and on to use this copy. ||| Windows başka bir klasördeki SimpLoaderVI'yi başlatıyor. Bu kopyayı kullanmak için anahtarı kapatıp açın.
+Window and tray ||| Pencere ve tepsi
+Minimize to the tray ||| Tepsiye küçült
+Minimizing hides the window; click the tray icon to open it again. ||| Küçültmek pencereyi gizler; yeniden açmak için tepsi simgesine tıklayın.
+Close to the tray (use Exit to quit) ||| Tepsiye kapat (çıkmak için Çıkış'ı kullanın)
+The window's close button hides it. Right-click the tray icon and choose Exit to quit. ||| Pencerenin kapatma düğmesi onu gizler. Çıkmak için tepsi simgesine sağ tıklayıp Çıkış'ı seçin.
+Show SimpLoaderVI on the taskbar ||| SimpLoaderVI'yi görev çubuğunda göster
+When off, only the tray icon shows, and minimizing always goes to the tray. ||| Kapalıyken yalnızca tepsi simgesi görünür ve küçültme her zaman tepsiye gider.
+Ask before exiting ||| Çıkmadan önce sor
+SimpLoaderVI always asks when a game, loader or download is still running. ||| SimpLoaderVI, bir oyun, loader veya indirme hâlâ sürüyorsa her zaman sorar.
+Remember window size and position ||| Pencere boyutunu ve konumunu hatırla
+Opens where you left it, on a screen that is still connected. ||| Bıraktığınız yerde, hâlâ bağlı bir ekranda açılır.
+Show tray notifications ||| Tepsi bildirimlerini göster
+A reminder the first time the window hides to the tray, and a note when an update is found while it is hidden. ||| Pencere ilk kez tepsiye gizlendiğinde bir hatırlatma ve gizliyken güncelleme bulunduğunda bir not.
+Only one SimpLoaderVI runs at a time: opening it again brings the running one to the front. One click on the tray icon opens or hides it. ||| Aynı anda yalnızca bir SimpLoaderVI çalışır: yeniden açmak çalışanı öne getirir. Tepsi simgesine tek tıklama onu açar veya gizler.
+Exit SimpLoaderVI? ||| SimpLoaderVI'den çıkılsın mı?
+SimpLoaderVI is still running in the tray. Click its icon to open it, or right-click it for Exit. ||| SimpLoaderVI hâlâ tepside çalışıyor. Açmak için simgesine tıklayın ya da Çıkış için sağ tıklayın.
+Could not change starting with Windows: ||| Windows ile başlatma değiştirilemedi:
+Saved. ||| Kaydedildi.
+SimpLoaderVI starts with Windows, in the tray. ||| SimpLoaderVI Windows ile tepside başlar.
+SimpLoaderVI starts with Windows. ||| SimpLoaderVI Windows ile başlar.
+SimpLoaderVI does not start with Windows. ||| SimpLoaderVI Windows ile başlamaz.
+SimpLoaderVI {0} is available. Open Settings to update. ||| SimpLoaderVI {0} kullanılabilir. Güncellemek için Ayarlar'ı açın.
 """;
 }

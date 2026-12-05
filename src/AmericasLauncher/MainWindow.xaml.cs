@@ -2049,6 +2049,7 @@ public partial class MainWindow : Window
                 _configService.Save(_config);
                 if (!res.IsUpdateAvailable) return;
                 ShowUpdateResult(res);
+                if (!IsVisible) Notify(ProductInfo.Name, string.Format(Localizer.T("SimpLoaderVI {0} is available. Open Settings to update."), res.LatestVersion));
                 // Update automatically ON: installed right away, no click needed, unless something is running or writing
                 // files, or this is a development build (it never installs over its own build output).
                 if (!_config.AutoUpdate || !CanInstall(res)) return;

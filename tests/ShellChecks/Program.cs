@@ -80,6 +80,42 @@ internal static class Program
             var restored = JsonSerializer.Deserialize<AppConfig>(JsonSerializer.Serialize(preferences))!;
             Check(restored.SidebarCollapsed && restored.CloseToTray && restored.ThemeMode == "Light", "Appearance/tray preferences did not round trip.");
             Check(!new AppConfig().CloseToTray && !new AppConfig().MinimizeToTray, "Tray-only closing/minimizing must be opt-in.");
+            // Start with Windows, single instance, remembered window place.
+            var startCmd = WindowsStartup.Command(@"C:\Apps\SimpLoaderVI\SimpLoaderVI.exe", inTray: true);
+            Check(startCmd == @"""C:\Apps\SimpLoaderVI\SimpLoaderVI.exe"" --startup --tray","The Run command must quote the exe and add --startup --tray.");
+            Check(WindowsStartup.Command(@"C:\Apps\SimpLoaderVI\SimpLoaderVI.exe", inTray: false).EndsWith("--startup", StringComparison.Ordinal), "Without the tray option only --startup is added.");
+            foreach (var bad in new[] { "SimpLoaderVI.exe", @"\\server\share\SimpLoaderVI.exe", @"C:\Apps\Other.exe", @"C:\Apps\Simp""x\SimpLoaderVI.exe", "" })
+            {
+                var refused = false;
+                try { WindowsStartup.Command(bad, true); } catch (ArgumentException) { refused = true; }
+                Check(refused, "Start with Windows must refuse: " + bad);
+            }
+            Check(WindowsStartup.StartInTray(new[] { "--startup", "--tray" }) && !WindowsStartup.StartInTray(new[] { "--tray" }) && !WindowsStartup.StartInTray(Array.Empty<string>()),
+                "Only a Windows start that asked for it may open in the tray.");
+            Check(new AppConfig().ShowInTaskbar && new AppConfig().RememberWindow && !new AppConfig().ConfirmExit && new AppConfig().TrayNotifications,
+                "Window defaults: taskbar button, remembered place and notifications on; exit confirmation off.");
+            var screens = new[] { new System.Windows.Rect(0, 0, 1920, 1040) };
+            Check(AmericasLauncher.MainWindow.IsOnScreen(new System.Windows.Rect(100, 100, 1200, 800), screens), "A window on the screen must be restored there.");
+            Check(!AmericasLauncher.MainWindow.IsOnScreen(new System.Windows.Rect(2500, 100, 1200, 800), screens), "A window on a disconnected monitor must not be restored there.");
+            Check(!AmericasLauncher.MainWindow.IsOnScreen(new System.Windows.Rect(1880, 100, 1200, 800), screens), "A window with only a sliver on screen must not be restored there.");
+            var instanceName = "SimpLoaderVI.Checks." + Guid.NewGuid().ToString("N");
+            using (var first = new SingleInstance(TimeSpan.Zero, instanceName))
+            {
+                using var shown = new System.Threading.ManualResetEventSlim();
+                first.Listen(shown.Set);
+                var secondOwner = true;
+                var signalled = false;
+                var other = new System.Threading.Thread(() =>
+                {
+                    using var second = new SingleInstance(TimeSpan.Zero, instanceName);
+                    secondOwner = second.IsOwner;
+                    signalled = SingleInstance.SignalOwner(instanceName);
+                });
+                other.Start(); other.Join();
+                Check(first.IsOwner && !secondOwner, "Only the first copy may own the instance.");
+                Check(signalled && shown.Wait(TimeSpan.FromSeconds(5)), "A second copy must make the first one show its window.");
+            }
+            using (var again = new SingleInstance(TimeSpan.Zero, instanceName)) Check(again.IsOwner, "After the first copy exits, a new copy must own the instance.");
             Check(new AppConfig().AccentName == ThemeCatalog.DefaultPreset && ThemeCatalog.Presets[0].Name == ThemeCatalog.DefaultPreset, "Vice Nights must be the default look.");
             foreach (var mode in new[] { "Dark", "Light" })
             {

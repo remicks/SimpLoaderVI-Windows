@@ -916,5 +916,37 @@ Victory-based runners ||| Runner basati su Victory
 Install worldsmith.dll into: ||| Installa worldsmith.dll in:
 Downloading worldsmith.dll... ||| Download di worldsmith.dll...
 Could not install World Smith Trainer VI: ||| Impossibile installare World Smith Trainer VI:
+Appearance ||| Aspetto
+Save appearance ||| Salva aspetto
+Appearance saved. ||| Aspetto salvato.
+Startup, window and tray ||| Avvio, finestra e area di notifica
+Startup ||| Avvio
+Start SimpLoaderVI with Windows ||| Avvia SimpLoaderVI con Windows
+Starts when you sign in to Windows (this Windows account only). ||| Si avvia quando accedi a Windows (solo questo account Windows).
+Start minimized to the tray ||| Avvia ridotto nell'area di notifica
+When Windows starts SimpLoaderVI, it opens only as the tray icon. Click the icon to open it. ||| Quando Windows avvia SimpLoaderVI, si apre solo come icona nell'area di notifica. Fai clic sull'icona per aprirlo.
+Windows starts a SimpLoaderVI from another folder. Turn the switch off and on to use this copy. ||| Windows avvia un SimpLoaderVI da un'altra cartella. Disattiva e riattiva l'interruttore per usare questa copia.
+Window and tray ||| Finestra e area di notifica
+Minimize to the tray ||| Riduci nell'area di notifica
+Minimizing hides the window; click the tray icon to open it again. ||| Ridurre nasconde la finestra; fai clic sull'icona nell'area di notifica per riaprirla.
+Close to the tray (use Exit to quit) ||| Chiudi nell'area di notifica (usa Esci per uscire)
+The window's close button hides it. Right-click the tray icon and choose Exit to quit. ||| Il pulsante di chiusura nasconde la finestra. Fai clic destro sull'icona nell'area di notifica e scegli Esci per uscire.
+Show SimpLoaderVI on the taskbar ||| Mostra SimpLoaderVI sulla barra delle applicazioni
+When off, only the tray icon shows, and minimizing always goes to the tray. ||| Se disattivato, si vede solo l'icona nell'area di notifica e ridurre manda sempre lì.
+Ask before exiting ||| Chiedi prima di uscire
+SimpLoaderVI always asks when a game, loader or download is still running. ||| SimpLoaderVI chiede sempre quando un gioco, un loader o un download è ancora in corso.
+Remember window size and position ||| Ricorda dimensioni e posizione della finestra
+Opens where you left it, on a screen that is still connected. ||| Si apre dove l'hai lasciata, su uno schermo ancora collegato.
+Show tray notifications ||| Mostra le notifiche dell'area di notifica
+A reminder the first time the window hides to the tray, and a note when an update is found while it is hidden. ||| Un promemoria la prima volta che la finestra si nasconde nell'area di notifica e un avviso quando viene trovato un aggiornamento mentre è nascosta.
+Only one SimpLoaderVI runs at a time: opening it again brings the running one to the front. One click on the tray icon opens or hides it. ||| Funziona un solo SimpLoaderVI alla volta: riaprirlo porta in primo piano quello già aperto. Un clic sull'icona nell'area di notifica lo apre o lo nasconde.
+Exit SimpLoaderVI? ||| Uscire da SimpLoaderVI?
+SimpLoaderVI is still running in the tray. Click its icon to open it, or right-click it for Exit. ||| SimpLoaderVI è ancora in esecuzione nell'area di notifica. Fai clic sulla sua icona per aprirlo, o clic destro per Esci.
+Could not change starting with Windows: ||| Impossibile modificare l'avvio con Windows:
+Saved. ||| Salvato.
+SimpLoaderVI starts with Windows, in the tray. ||| SimpLoaderVI si avvia con Windows, nell'area di notifica.
+SimpLoaderVI starts with Windows. ||| SimpLoaderVI si avvia con Windows.
+SimpLoaderVI does not start with Windows. ||| SimpLoaderVI non si avvia con Windows.
+SimpLoaderVI {0} is available. Open Settings to update. ||| SimpLoaderVI {0} è disponibile. Apri Impostazioni per aggiornare.
 """;
 }

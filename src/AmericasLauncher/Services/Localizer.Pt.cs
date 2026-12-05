@@ -916,5 +916,37 @@ Victory-based runners ||| Runners baseados no Victory
 Install worldsmith.dll into: ||| Instalar o worldsmith.dll em:
 Downloading worldsmith.dll... ||| Baixando o worldsmith.dll...
 Could not install World Smith Trainer VI: ||| Não foi possível instalar o World Smith Trainer VI:
+Appearance ||| Aparência
+Save appearance ||| Salvar aparência
+Appearance saved. ||| Aparência salva.
+Startup, window and tray ||| Inicialização, janela e bandeja
+Startup ||| Inicialização
+Start SimpLoaderVI with Windows ||| Iniciar o SimpLoaderVI com o Windows
+Starts when you sign in to Windows (this Windows account only). ||| Inicia quando você entra no Windows (só nesta conta do Windows).
+Start minimized to the tray ||| Iniciar minimizado na bandeja
+When Windows starts SimpLoaderVI, it opens only as the tray icon. Click the icon to open it. ||| Quando o Windows inicia o SimpLoaderVI, ele abre só como ícone na bandeja. Clique no ícone para abri-lo.
+Windows starts a SimpLoaderVI from another folder. Turn the switch off and on to use this copy. ||| O Windows inicia um SimpLoaderVI de outra pasta. Desligue e ligue a chave para usar esta cópia.
+Window and tray ||| Janela e bandeja
+Minimize to the tray ||| Minimizar para a bandeja
+Minimizing hides the window; click the tray icon to open it again. ||| Minimizar esconde a janela; clique no ícone da bandeja para abri-la de novo.
+Close to the tray (use Exit to quit) ||| Fechar para a bandeja (use Sair para encerrar)
+The window's close button hides it. Right-click the tray icon and choose Exit to quit. ||| O botão de fechar esconde a janela. Clique com o botão direito no ícone da bandeja e escolha Sair para encerrar.
+Show SimpLoaderVI on the taskbar ||| Mostrar o SimpLoaderVI na barra de tarefas
+When off, only the tray icon shows, and minimizing always goes to the tray. ||| Desligado, só o ícone da bandeja aparece e minimizar sempre vai para a bandeja.
+Ask before exiting ||| Perguntar antes de sair
+SimpLoaderVI always asks when a game, loader or download is still running. ||| O SimpLoaderVI sempre pergunta quando um jogo, loader ou download ainda está em andamento.
+Remember window size and position ||| Lembrar tamanho e posição da janela
+Opens where you left it, on a screen that is still connected. ||| Abre onde você a deixou, numa tela que ainda esteja conectada.
+Show tray notifications ||| Mostrar notificações da bandeja
+A reminder the first time the window hides to the tray, and a note when an update is found while it is hidden. ||| Um lembrete na primeira vez que a janela vai para a bandeja, e um aviso quando uma atualização é encontrada enquanto ela está escondida.
+Only one SimpLoaderVI runs at a time: opening it again brings the running one to the front. One click on the tray icon opens or hides it. ||| Só um SimpLoaderVI roda por vez: abri-lo de novo traz o que já está aberto para a frente. Um clique no ícone da bandeja abre ou esconde.
+Exit SimpLoaderVI? ||| Sair do SimpLoaderVI?
+SimpLoaderVI is still running in the tray. Click its icon to open it, or right-click it for Exit. ||| O SimpLoaderVI continua rodando na bandeja. Clique no ícone para abri-lo, ou com o botão direito para Sair.
+Could not change starting with Windows: ||| Não foi possível alterar a inicialização com o Windows:
+Saved. ||| Salvo.
+SimpLoaderVI starts with Windows, in the tray. ||| O SimpLoaderVI inicia com o Windows, na bandeja.
+SimpLoaderVI starts with Windows. ||| O SimpLoaderVI inicia com o Windows.
+SimpLoaderVI does not start with Windows. ||| O SimpLoaderVI não inicia com o Windows.
+SimpLoaderVI {0} is available. Open Settings to update. ||| O SimpLoaderVI {0} está disponível. Abra Configurações para atualizar.
 """;
 }

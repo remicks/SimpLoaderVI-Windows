@@ -23,11 +23,37 @@ public partial class App : Application
     /// <summary>Set by the main window: true while a download, install or save operation is writing files.</summary>
     public static Func<bool>? IsFileWorkActive { get; set; }
 
+    private Services.SingleInstance? _instance;
+
     protected override void OnStartup(StartupEventArgs e)
     {
         // Started by the self-updater: wait for the old version to exit, then delete the files it left behind.
         Services.LauncherUpdateService.FinishUpdate(e.Args);
         base.OnStartup(e);
+
+        // One copy per Windows sign-in. After a self-update the old copy may still be closing, so wait for it a while;
+        // otherwise a second copy shows the running one (unless Windows started it at sign-in) and exits.
+        var afterUpdate = e.Args.Contains(Services.LauncherUpdateService.WaitPidArg) || e.Args.Contains(Services.LauncherUpdateService.AfterUpdateArg);
+        _instance = new Services.SingleInstance(TimeSpan.FromSeconds(afterUpdate ? 20 : 0));
+        if (!_instance.IsOwner)
+        {
+            if (!Services.WindowsStartup.IsStartupLaunch(e.Args)) Services.SingleInstance.SignalOwner();
+            _instance.Dispose();
+            _instance = null;
+            Shutdown(0);
+            return;
+        }
+
+        var window = new MainWindow();
+        MainWindow = window;
+        _instance.Listen(() => Dispatcher.BeginInvoke(window.ShowFromOtherInstance));
+        window.Open(startInTray: Services.WindowsStartup.StartInTray(e.Args));
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _instance?.Dispose();
+        base.OnExit(e);
     }
 
     private static void ReportCrash(Exception? ex)

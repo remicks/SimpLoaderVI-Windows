@@ -916,5 +916,37 @@ Victory-based runners ||| Раннеры на базе Victory
 Install worldsmith.dll into: ||| Установить worldsmith.dll в:
 Downloading worldsmith.dll... ||| Загрузка worldsmith.dll...
 Could not install World Smith Trainer VI: ||| Не удалось установить World Smith Trainer VI:
+Appearance ||| Оформление
+Save appearance ||| Сохранить оформление
+Appearance saved. ||| Оформление сохранено.
+Startup, window and tray ||| Запуск, окно и трей
+Startup ||| Запуск
+Start SimpLoaderVI with Windows ||| Запускать SimpLoaderVI вместе с Windows
+Starts when you sign in to Windows (this Windows account only). ||| Запускается при входе в Windows (только для этой учётной записи Windows).
+Start minimized to the tray ||| Запускать свёрнутым в трей
+When Windows starts SimpLoaderVI, it opens only as the tray icon. Click the icon to open it. ||| Когда Windows запускает SimpLoaderVI, он открывается только значком в трее. Нажмите на значок, чтобы открыть его.
+Windows starts a SimpLoaderVI from another folder. Turn the switch off and on to use this copy. ||| Windows запускает SimpLoaderVI из другой папки. Выключите и снова включите переключатель, чтобы использовать эту копию.
+Window and tray ||| Окно и трей
+Minimize to the tray ||| Сворачивать в трей
+Minimizing hides the window; click the tray icon to open it again. ||| Сворачивание скрывает окно; нажмите на значок в трее, чтобы открыть его снова.
+Close to the tray (use Exit to quit) ||| Закрывать в трей (для выхода — «Выход»)
+The window's close button hides it. Right-click the tray icon and choose Exit to quit. ||| Кнопка закрытия скрывает окно. Чтобы выйти, щёлкните правой кнопкой по значку в трее и выберите «Выход».
+Show SimpLoaderVI on the taskbar ||| Показывать SimpLoaderVI на панели задач
+When off, only the tray icon shows, and minimizing always goes to the tray. ||| Если выключено, виден только значок в трее, а сворачивание всегда уводит в трей.
+Ask before exiting ||| Спрашивать перед выходом
+SimpLoaderVI always asks when a game, loader or download is still running. ||| SimpLoaderVI всегда спрашивает, если игра, загрузчик или загрузка ещё работают.
+Remember window size and position ||| Запоминать размер и положение окна
+Opens where you left it, on a screen that is still connected. ||| Открывается там, где вы его оставили, на всё ещё подключённом экране.
+Show tray notifications ||| Показывать уведомления в трее
+A reminder the first time the window hides to the tray, and a note when an update is found while it is hidden. ||| Напоминание при первом скрытии окна в трей и уведомление, если найдено обновление, пока окно скрыто.
+Only one SimpLoaderVI runs at a time: opening it again brings the running one to the front. One click on the tray icon opens or hides it. ||| Одновременно работает только один SimpLoaderVI: повторный запуск выводит уже открытый на передний план. Один щелчок по значку в трее открывает или скрывает его.
+Exit SimpLoaderVI? ||| Выйти из SimpLoaderVI?
+SimpLoaderVI is still running in the tray. Click its icon to open it, or right-click it for Exit. ||| SimpLoaderVI всё ещё работает в трее. Нажмите на его значок, чтобы открыть, или щёлкните правой кнопкой для выхода.
+Could not change starting with Windows: ||| Не удалось изменить запуск вместе с Windows:
+Saved. ||| Сохранено.
+SimpLoaderVI starts with Windows, in the tray. ||| SimpLoaderVI запускается вместе с Windows, в трее.
+SimpLoaderVI starts with Windows. ||| SimpLoaderVI запускается вместе с Windows.
+SimpLoaderVI does not start with Windows. ||| SimpLoaderVI не запускается вместе с Windows.
+SimpLoaderVI {0} is available. Open Settings to update. ||| Доступен SimpLoaderVI {0}. Откройте настройки, чтобы обновить.
 """;
 }
