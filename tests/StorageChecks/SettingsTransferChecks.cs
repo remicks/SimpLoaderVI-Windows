@@ -19,7 +19,7 @@ internal static class SettingsTransferChecks
         // ---- Export: settings and loaders in, what belongs to this PC out ----
         var source = new AppConfig
         {
-            ThemeMode = "Light", Language = "fr", AccentName = "Custom", CustomAccent = "#123456", MinimizeToTray = true,
+            ThemeMode = "Light", Language = "fr", TrayRunnerId = "tool:revictory", AccentName = "Custom", CustomAccent = "#123456", MinimizeToTray = true,
             GameFolder = gameHere, NvidiaFolder = Path.Combine(root, "not-on-the-other-pc"),
             WindowLeft = 4321, NvidiaTag = "v9", KnownDownloads = { ["darner|v9"] = new string('A', 64) }, SaveTitle = { ["Darner"] = "TITLE" },
             LocalLoaders =
@@ -52,8 +52,9 @@ internal static class SettingsTransferChecks
         };
         var result = SettingsTransfer.Import(zip, current);
         var merged = result.Config;
-        check(merged.ThemeMode == "Light" && merged.Language == "fr" && merged.CustomAccent == "#123456" && merged.MinimizeToTray,
-            "An import must take over the exported settings.");
+        check(merged.ThemeMode == "Light" && merged.Language == "fr" && merged.CustomAccent == "#123456" && merged.MinimizeToTray
+              && merged.TrayRunnerId == "tool:revictory",
+            "An import must take over the exported settings, the tray launch choice too.");
         check(merged.GameFolder == gameHere && merged.NvidiaFolder == keptFolder && result.SkippedPaths.SequenceEqual(new[] { source.NvidiaFolder }),
             "A folder that exists here must be taken over; one that does not must leave this PC's folder alone and be reported.");
         check(merged.WindowLeft == 77 && merged.NvidiaTag == "v1" && merged.SaveTitle["Darner"] == "MINE",

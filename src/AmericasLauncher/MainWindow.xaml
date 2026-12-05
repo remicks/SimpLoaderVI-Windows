@@ -1522,6 +1522,10 @@
                                     <CheckBox x:Name="RememberWindowCheck" Style="{StaticResource SettingSwitch}" Width="380" Margin="0,0,20,6" Content="Remember window size and position" ToolTip="Opens where you left it, on a screen that is still connected." Checked="WindowSetting_Changed" Unchecked="WindowSetting_Changed" />
                                     <CheckBox x:Name="TrayNotificationsCheck" Style="{StaticResource SettingSwitch}" Width="380" Margin="0,0,20,6" Content="Show tray notifications" ToolTip="A reminder the first time the window hides to the tray, and a note when an update is found while it is hidden." Checked="WindowSetting_Changed" Unchecked="WindowSetting_Changed" />
                                 </WrapPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,8">
+                                    <TextBlock Text="Launch from the tray menu" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextBrush}" Margin="0,0,12,0" />
+                                    <ComboBox x:Name="TrayLaunchBox" Width="300" Style="{StaticResource ModernComboBox}" AutomationProperties.Name="Launch from the tray menu" ToolTip="Adds Launch and the runner's name to the tray icon's right-click menu, so you can start it without opening the window." SelectionChanged="TrayLaunchBox_SelectionChanged" />
+                                </StackPanel>
                                 <TextBlock Text="Only one SimpLoaderVI runs at a time: opening it again brings the running one to the front. One click on the tray icon opens or hides it." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0" />
                                 <TextBlock x:Name="WindowSettingsStatus" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0" />
                             </StackPanel>

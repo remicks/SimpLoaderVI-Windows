@@ -58,6 +58,9 @@ public sealed class AppConfig
     /// <summary>Home > Quick Play: the runner of the finished setup ("" = no setup).</summary>
     public string OneClickRunnerId { get; set; } = "";
 
+    /// <summary>The runner the tray icon's right-click menu can launch ("" = none): a runner id, or tool:revictory / tool:foxhound.</summary>
+    public string TrayRunnerId { get; set; } = "";
+
     public string GameFolder { get; set; } = "";
     public string GameExe { get; set; } = "";
     public string SelectedRunnerId { get; set; } = "nvidia";   // Darner, the default runner (it has its own page)

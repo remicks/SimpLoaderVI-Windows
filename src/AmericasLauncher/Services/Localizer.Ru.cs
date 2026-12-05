@@ -1225,5 +1225,11 @@ Loaders in the file: {0}. ||| Загрузчиков в файле: {0}.
 {0} of them point to a program that is not on this PC; fix them on the Loaders page. ||| {0} из них указывают на программу, которой нет на этом ПК; исправьте их на странице загрузчиков.
 These folders are not on this PC, so the ones set here stay: ||| Этих папок нет на этом ПК, поэтому остаются заданные здесь:
 Settings imported. Close and start SimpLoaderVI again to use them all. ||| Настройки импортированы. Закройте и снова запустите SimpLoaderVI, чтобы применить их все.
+Launch from the tray menu ||| Запуск из меню в трее
+Adds Launch and the runner's name to the tray icon's right-click menu, so you can start it without opening the window. ||| Добавляет «Запустить» и имя раннера в меню правой кнопки значка в трее, чтобы запускать его, не открывая окно.
+The tray menu launches nothing. ||| Меню в трее ничего не запускает.
+Right-click the tray icon and choose Launch {0}. ||| Щёлкните правой кнопкой по значку в трее и выберите «Запустить {0}».
+Launch {0} ||| Запустить {0}
+{0} is not installed yet: install it here, then the tray menu can launch it. ||| {0} ещё не установлен: установите его здесь, и тогда меню в трее сможет его запускать.
 """;
 }

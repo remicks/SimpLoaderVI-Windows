@@ -1225,5 +1225,11 @@ Loaders in the file: {0}. ||| Loader nel file: {0}.
 {0} of them point to a program that is not on this PC; fix them on the Loaders page. ||| {0} puntano a un programma che non è su questo PC; correggili nella pagina Loader.
 These folders are not on this PC, so the ones set here stay: ||| Queste cartelle non sono su questo PC, quindi restano quelle impostate qui:
 Settings imported. Close and start SimpLoaderVI again to use them all. ||| Impostazioni importate. Chiudi e riavvia SimpLoaderVI per usarle tutte.
+Launch from the tray menu ||| Avvia dal menu dell'area di notifica
+Adds Launch and the runner's name to the tray icon's right-click menu, so you can start it without opening the window. ||| Aggiunge Avvia e il nome del runner al menu del clic destro dell'icona, così puoi avviarlo senza aprire la finestra.
+The tray menu launches nothing. ||| Il menu dell'area di notifica non avvia nulla.
+Right-click the tray icon and choose Launch {0}. ||| Fai clic destro sull'icona e scegli Avvia {0}.
+Launch {0} ||| Avvia {0}
+{0} is not installed yet: install it here, then the tray menu can launch it. ||| {0} non è ancora installato: installalo qui, poi il menu dell'area di notifica potrà avviarlo.
 """;
 }
