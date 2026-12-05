@@ -1160,5 +1160,29 @@ ASPECT RATIO (Series X 1440p picture) ||| СООТНОШЕНИЕ СТОРОН (�
 Change folder ||| Сменить папку
 Pick the folder where darner.exe is (the folder with the game's exe). Nothing is downloaded. ||| Выберите папку, где лежит darner.exe (папка с exe игры). Ничего не скачивается.
 No darner.exe is in that folder yet. Click Install to download it there. ||| В этой папке пока нет darner.exe. Нажмите «Установить», чтобы скачать его туда.
+A file did not unpack completely: ||| Файл распакован не полностью:
+Installing {0} ||| Установка {0}
+Updating {0} ||| Обновление {0}
+kept ||| сохранена
+That backup is kept: it is never removed automatically. ||| Эта копия сохранена: она никогда не удаляется автоматически.
+That backup is no longer kept: it is removed when it gets old, like the others. ||| Эта копия больше не сохраняется: она будет удалена, когда устареет, как и остальные.
+The update from SimpLoaderVI v{0} to v{1} did not finish, so some files are from each version. Put v{0} back now and restart? ||| Обновление SimpLoaderVI с v{0} до v{1} не завершилось, поэтому часть файлов от одной версии, часть от другой. Вернуть v{0} сейчас и перезапустить?
+The zip has a suspicious compression ratio: ||| У zip-архива подозрительная степень сжатия:
+The zip has no vicex.dll. ||| В zip-архиве нет vicex.dll.
+The zip has too many entries. ||| В zip-архиве слишком много записей.
+The zip holds a link: ||| В zip-архиве есть ссылка:
+The zip is too large once unpacked. ||| После распаковки zip-архив слишком большой.
+Unsafe path in the zip: ||| Небезопасный путь в zip-архиве:
+Restore failed: ||| Не удалось восстановить:
+{0} finished. ||| {0}: готово.
+{0} did not finish. Open SimpLoaderVI to see why. ||| {0}: не завершено. Откройте SimpLoaderVI, чтобы узнать причину.
+Copy support info ||| Копировать сведения для поддержки
+Copies versions and what is installed for a bug report. No names, folders or saves are included. ||| Копирует версии и список установленного для отчёта об ошибке. Имена, папки и сохранения не включаются.
+Support info copied. Paste it into your bug report. ||| Сведения для поддержки скопированы. Вставьте их в отчёт об ошибке.
+The clipboard is busy. Try again. ||| Буфер обмена занят. Попробуйте ещё раз.
+Choose the backup to bring back. Your current saves are backed up first, so you can undo this. Keep or stop keeping marks a backup so it is never removed automatically. ||| Выберите копию для восстановления. Сначала создаётся копия текущих сохранений, так что это можно отменить. «Сохранить или перестать сохранять» отмечает копию, чтобы она никогда не удалялась автоматически.
+Keep or stop keeping ||| Сохранить или перестать сохранять
+The original backup is always kept. ||| Исходная копия сохраняется всегда.
+{0} of release {1} is not the same file as when it was downloaded before, so it was not installed. The release may have been replaced: check its releases page. ||| {0} из выпуска {1} — не тот же файл, что был загружен раньше, поэтому он не установлен. Возможно, выпуск заменили: проверьте его страницу выпусков.
 """;
 }

@@ -56,7 +56,7 @@ public partial class MainWindow
         var list = new List<(string Tag, string Label, string Url)>();
         using var resp = await NvidiaHttp.GetAsync($"https://api.github.com/repos/{LeilaRepo}/releases?per_page=30");
         resp.EnsureSuccessStatusCode();
-        using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+        using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.ReadApiTextAsync(resp.Content));
         foreach (var rel in doc.RootElement.EnumerateArray())
         {
             if (rel.TryGetProperty("draft", out var draft) && draft.ValueKind == System.Text.Json.JsonValueKind.True) continue;

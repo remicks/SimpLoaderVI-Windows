@@ -1150,5 +1150,29 @@ ASPECT RATIO (Series X 1440p picture) ||| EN BOY ORANI (Series X 1440p görünt�
 Change folder ||| Klasörü değiştir
 Pick the folder where darner.exe is (the folder with the game's exe). Nothing is downloaded. ||| darner.exe'nin bulunduğu klasörü seçin (oyunun exe dosyasının olduğu klasör). Hiçbir şey indirilmez.
 No darner.exe is in that folder yet. Click Install to download it there. ||| O klasörde henüz darner.exe yok. Oraya indirmek için Yükle'ye tıklayın.
+A file did not unpack completely: ||| Bir dosya tamamen açılamadı:
+Installing {0} ||| {0} kuruluyor
+Updating {0} ||| {0} güncelleniyor
+kept ||| saklanıyor
+That backup is kept: it is never removed automatically. ||| Bu yedek saklanıyor: asla otomatik olarak silinmez.
+That backup is no longer kept: it is removed when it gets old, like the others. ||| Bu yedek artık saklanmıyor: diğerleri gibi eskidiğinde silinir.
+The update from SimpLoaderVI v{0} to v{1} did not finish, so some files are from each version. Put v{0} back now and restart? ||| SimpLoaderVI v{0} sürümünden v{1} sürümüne güncelleme tamamlanmadı, bu yüzden dosyaların bir kısmı her iki sürümden. v{0} şimdi geri yüklenip yeniden başlatılsın mı?
+The zip has a suspicious compression ratio: ||| Zip dosyasının sıkıştırma oranı şüpheli:
+The zip has no vicex.dll. ||| Zip dosyasında vicex.dll yok.
+The zip has too many entries. ||| Zip dosyasında çok fazla öğe var.
+The zip holds a link: ||| Zip dosyası bir bağlantı içeriyor:
+The zip is too large once unpacked. ||| Zip dosyası açıldığında çok büyük.
+Unsafe path in the zip: ||| Zip dosyasında güvenli olmayan yol:
+Restore failed: ||| Geri yükleme başarısız oldu:
+{0} finished. ||| {0} tamamlandı.
+{0} did not finish. Open SimpLoaderVI to see why. ||| {0} tamamlanmadı. Nedenini görmek için SimpLoaderVI'yı açın.
+Copy support info ||| Destek bilgisini kopyala
+Copies versions and what is installed for a bug report. No names, folders or saves are included. ||| Hata bildirimi için sürümleri ve kurulu olanları kopyalar. Ad, klasör veya kayıt içermez.
+Support info copied. Paste it into your bug report. ||| Destek bilgisi kopyalandı. Hata bildiriminize yapıştırın.
+The clipboard is busy. Try again. ||| Pano meşgul. Yeniden deneyin.
+Choose the backup to bring back. Your current saves are backed up first, so you can undo this. Keep or stop keeping marks a backup so it is never removed automatically. ||| Geri getirilecek yedeği seçin. Önce mevcut kayıtlarınız yedeklenir, böylece bunu geri alabilirsiniz. Sakla veya saklamayı bırak, bir yedeği asla otomatik olarak silinmeyecek şekilde işaretler.
+Keep or stop keeping ||| Sakla veya saklamayı bırak
+The original backup is always kept. ||| Orijinal yedek her zaman saklanır.
+{0} of release {1} is not the same file as when it was downloaded before, so it was not installed. The release may have been replaced: check its releases page. ||| {1} sürümündeki {0}, daha önce indirilen dosyayla aynı değil, bu yüzden kurulmadı. Sürüm değiştirilmiş olabilir: sürümler sayfasını kontrol edin.
 """;
 }

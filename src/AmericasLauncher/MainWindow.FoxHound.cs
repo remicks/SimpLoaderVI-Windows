@@ -53,7 +53,7 @@ public partial class MainWindow
     {
         using var resp = await NvidiaHttp.GetAsync($"{FoxHoundSite}/api/v1/repos/{FoxHoundRepo}/releases/latest");
         resp.EnsureSuccessStatusCode();
-        using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+        using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.ReadApiTextAsync(resp.Content));
         var root = doc.RootElement;
         var tag = JsonText(root, "tag_name");
         var url = "";
@@ -70,7 +70,7 @@ public partial class MainWindow
         var list = new List<(string Tag, string Url, bool Prerelease)>();
         using var resp = await NvidiaHttp.GetAsync($"{FoxHoundSite}/api/v1/repos/{FoxHoundRepo}/releases?limit=30");
         resp.EnsureSuccessStatusCode();
-        using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+        using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.ReadApiTextAsync(resp.Content));
         foreach (var rel in doc.RootElement.EnumerateArray())
         {
             if (rel.TryGetProperty("draft", out var draft) && draft.ValueKind == System.Text.Json.JsonValueKind.True) continue;
@@ -177,7 +177,10 @@ public partial class MainWindow
             if (!IsFoxHoundDownload(url))
                 throw new InvalidOperationException("the download address is not a FoxHound release on git.gtahub.st: " + url);
 
-            await DownloadAsync(url, part, 1L << 30, s => FoxHoundStatusText.Text = Localizer.T("Downloading FoxHound...") + " " + s);
+            var expected = KnownDownloadSha(KnownFoxHound, tag);
+            try { await DownloadAsync(url, part, 1L << 30, s => FoxHoundStatusText.Text = Localizer.T("Downloading FoxHound...") + " " + s, expected); }
+            catch (InvalidDataException ex) when (expected != null && ex.Message.Contains("SHA-256", StringComparison.Ordinal)) { throw ChangedReleaseError(FoxHoundZipName, tag); }
+            await RememberDownloadAsync(KnownFoxHound, tag, part);
 
             // Unpacked into a new folder first and swapped in only when Foxhound.exe is there: a bad zip or a failed
             // unpack leaves the installed copy as it was. Its settings are not in this folder (%LOCALAPPDATA%\foxhound).
@@ -189,10 +192,12 @@ public partial class MainWindow
             _config.FoxHoundTag = tag;
             _configService.Save(_config);
             _foxNote = null;
+            NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "FoxHound"), true);
         }
         catch (Exception ex)
         {
             _foxNote = Localizer.T("Install failed: ") + ex.Message;
+            NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "FoxHound"), false);
         }
         finally
         {
@@ -213,22 +218,7 @@ public partial class MainWindow
     private static string UnpackFoxHound(string zipPath, string staging)
     {
         const long maxBytes = 2L * 1024 * 1024 * 1024;
-        Directory.CreateDirectory(staging);
-        var root = Path.GetFullPath(staging) + Path.DirectorySeparatorChar;
-        using (var zip = ZipFile.OpenRead(zipPath))
-        {
-            if (zip.Entries.Count > 20000) throw new InvalidDataException("The FoxHound zip has too many files.");
-            if (zip.Entries.Sum(e => e.Length) > maxBytes) throw new InvalidDataException("The FoxHound zip is too large once unpacked.");
-            foreach (var entry in zip.Entries)
-            {
-                var target = Path.GetFullPath(Path.Combine(staging, entry.FullName.Replace('/', Path.DirectorySeparatorChar)));
-                if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException("Unsafe path in the FoxHound zip: " + entry.FullName);
-                if (entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\')) { Directory.CreateDirectory(target); continue; }
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                entry.ExtractToFile(target, overwrite: true);
-            }
-        }
+        SafeStorage.ExtractZip(zipPath, staging, 20000, maxBytes, name => name, overwrite: true);
         if (File.Exists(Path.Combine(staging, "Foxhound.exe"))) return staging;
         var inner = Directory.GetDirectories(staging).FirstOrDefault(d => File.Exists(Path.Combine(d, "Foxhound.exe")));
         return inner ?? throw new InvalidDataException("Foxhound.exe was not found in the zip.");

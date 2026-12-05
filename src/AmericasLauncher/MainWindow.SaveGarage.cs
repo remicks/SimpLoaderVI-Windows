@@ -60,7 +60,7 @@ public partial class MainWindow
     {
         using var resp = await NvidiaHttp.GetAsync(SaveGarage.LatestReleaseApi);
         resp.EnsureSuccessStatusCode();
-        using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+        using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.ReadApiTextAsync(resp.Content));
         var release = doc.RootElement;
         var version = SaveGarage.VersionFromTag(JsonText(release, "tag_name"))
             ?? throw new InvalidDataException(Localizer.T("the newest release has no plain version number."));
@@ -331,7 +331,7 @@ public partial class MainWindow
 
     private static async Task<string> SaveGarageAnswerAsync(HttpResponseMessage resp)
     {
-        var body = await resp.Content.ReadAsStringAsync();
+        var body = await DownloadService.ReadApiTextAsync(resp.Content);
         if (!resp.IsSuccessStatusCode)
             throw new SaveGarageRefusal(SaveGarage.ErrorCode(body), SaveGarage.ErrorText(body) is { Length: > 0 } t ? t : "HTTP " + (int)resp.StatusCode);
         return body;

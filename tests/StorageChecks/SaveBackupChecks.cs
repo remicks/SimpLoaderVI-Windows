@@ -111,6 +111,26 @@ internal static class SaveBackupChecks
         check(SaveBackups.Restore(recovered[0].Path, swapSaves, DateTime.Now) == null && File.ReadAllText(Path.Combine(swapSaves, "game.sav")) == "moved aside",
             "Saves left aside by an interrupted swap must be restorable.");
 
+        // ---- Kept (pinned) backups ----
+        var savesK = Path.Combine(data, "TITLE_K", "saves");
+        Write(Path.Combine(savesK, "game.sav"), "K");
+        var p0 = new DateTime(2026, 12, 3, 9, 0, 0);
+        for (var i = 0; i < 3; i++) SaveBackups.Create(savesK, p0.AddHours(i));
+        var toKeep = SaveBackups.List(savesK).Last(b => !b.IsOriginal);
+        var keptPath = SaveBackups.SetPinned(toKeep, true);
+        check(Path.GetFileName(keptPath) == "saves.keep-20261203-090000" && !Directory.Exists(toKeep.Path), "Keeping a backup must rename it to saves.keep-.");
+        var kept = SaveBackups.List(savesK).SingleOrDefault(b => b.IsPinned);
+        check(kept != null && kept.CreatedLocal == p0, "A kept backup must still be listed, with its time.");
+        check(SaveBackups.Prune(savesK, 0, homes: homes).Count == 0 && SaveBackups.List(savesK).Count == 1 && Directory.Exists(keptPath),
+            "Pruning must never remove a kept backup.");
+        var unkept = SaveBackups.SetPinned(kept!, false);
+        check(Path.GetFileName(unkept) == "saves.bak-20261203-090000" && !SaveBackups.List(savesK).Single().IsPinned, "Stop keeping must give the normal name back.");
+        SaveBackups.Prune(savesK, 0, homes: homes);
+        check(SaveBackups.List(savesK).Count == 0, "A backup that is no longer kept must be pruned like the others.");
+        var originalA = SaveBackups.List(savesA).FirstOrDefault(b => b.IsOriginal);
+        if (originalA != null)
+            throws(() => SaveBackups.SetPinned(originalA, true), typeof(InvalidOperationException), "The original backup must not be renamed.");
+
         SafeStorage.DeleteGameData(home, homes);
         check(!Directory.Exists(home), "The backup fixture must be cleaned up.");
     }

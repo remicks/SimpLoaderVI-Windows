@@ -1160,5 +1160,29 @@ ASPECT RATIO (Series X 1440p picture) ||| FORMAT D'IMAGE (image 1440p Series X)
 Change folder ||| Changer de dossier
 Pick the folder where darner.exe is (the folder with the game's exe). Nothing is downloaded. ||| Choisissez le dossier où se trouve darner.exe (le dossier avec l'exe du jeu). Rien n'est téléchargé.
 No darner.exe is in that folder yet. Click Install to download it there. ||| Il n'y a pas encore de darner.exe dans ce dossier. Cliquez sur Installer pour l'y télécharger.
+A file did not unpack completely: ||| Un fichier n'a pas été entièrement décompressé :
+Installing {0} ||| Installation de {0}
+Updating {0} ||| Mise à jour de {0}
+kept ||| conservée
+That backup is kept: it is never removed automatically. ||| Cette sauvegarde est conservée : elle n'est jamais supprimée automatiquement.
+That backup is no longer kept: it is removed when it gets old, like the others. ||| Cette sauvegarde n'est plus conservée : elle sera supprimée quand elle sera ancienne, comme les autres.
+The update from SimpLoaderVI v{0} to v{1} did not finish, so some files are from each version. Put v{0} back now and restart? ||| La mise à jour de SimpLoaderVI v{0} vers v{1} ne s'est pas terminée : certains fichiers sont de chaque version. Remettre v{0} maintenant et redémarrer ?
+The zip has a suspicious compression ratio: ||| Le zip a un taux de compression suspect :
+The zip has no vicex.dll. ||| Le zip ne contient pas vicex.dll.
+The zip has too many entries. ||| Le zip contient trop d'entrées.
+The zip holds a link: ||| Le zip contient un lien :
+The zip is too large once unpacked. ||| Le zip est trop volumineux une fois décompressé.
+Unsafe path in the zip: ||| Chemin dangereux dans le zip :
+Restore failed: ||| La restauration a échoué :
+{0} finished. ||| {0} est terminé.
+{0} did not finish. Open SimpLoaderVI to see why. ||| {0} ne s'est pas terminé. Ouvrez SimpLoaderVI pour savoir pourquoi.
+Copy support info ||| Copier les infos d'assistance
+Copies versions and what is installed for a bug report. No names, folders or saves are included. ||| Copie les versions et ce qui est installé pour un rapport de bug. Aucun nom, dossier ni sauvegarde n'est inclus.
+Support info copied. Paste it into your bug report. ||| Infos d'assistance copiées. Collez-les dans votre rapport de bug.
+The clipboard is busy. Try again. ||| Le presse-papiers est occupé. Réessayez.
+Choose the backup to bring back. Your current saves are backed up first, so you can undo this. Keep or stop keeping marks a backup so it is never removed automatically. ||| Choisissez la sauvegarde à remettre. Vos sauvegardes actuelles sont d'abord sauvegardées, vous pouvez donc annuler. Conserver ou ne plus conserver marque une sauvegarde pour qu'elle ne soit jamais supprimée automatiquement.
+Keep or stop keeping ||| Conserver ou ne plus conserver
+The original backup is always kept. ||| La sauvegarde d'origine est toujours conservée.
+{0} of release {1} is not the same file as when it was downloaded before, so it was not installed. The release may have been replaced: check its releases page. ||| {0} de la version {1} n'est pas le même fichier que lors du téléchargement précédent, il n'a donc pas été installé. La version a peut-être été remplacée : consultez sa page des versions.
 """;
 }

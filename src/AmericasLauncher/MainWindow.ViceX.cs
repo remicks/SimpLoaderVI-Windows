@@ -85,7 +85,7 @@ public partial class MainWindow
         {
             using var resp = await NvidiaHttp.GetAsync($"{ViceXSite}/api/v1/repos/{ViceXRepo}/releases/latest");
             resp.EnsureSuccessStatusCode();
-            using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+            using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.ReadApiTextAsync(resp.Content));
             var tag = JsonText(doc.RootElement, "tag_name");
             var url = ViceXAssetUrl(doc.RootElement);
             if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException(Localizer.T("the newest release has no ViceX zip."));
@@ -184,6 +184,55 @@ public partial class MainWindow
     /// Unpacks vicex.dll and the vicex folder of the zip into a new staging folder inside <paramref name="mods"/>, checks
     /// every path and the size limits, then replaces the old vicex.dll and vicex folder with them.
     /// </summary>
+    /// <summary>
+    /// Swap: the old vicex.dll and vicex folder are moved aside first, the staged ones moved in, and only then is the old
+    /// copy deleted. If anything fails (a locked file), the new files go back to staging and the old ones are put back,
+    /// so ViceX is never left half removed.
+    /// </summary>
+    private static void SwapViceX(string mods, string staging, IReadOnlyList<string>? homes)
+    {
+        var dll = Path.Combine(mods, "vicex.dll");
+        var folder = Path.Combine(mods, "vicex");
+        foreach (var existing in new[] { dll, folder })
+            if ((File.Exists(existing) || Directory.Exists(existing)) && SafeStorage.ProblemWithGameDataDelete(existing, homes) is { } problem)
+                throw new InvalidOperationException(problem);
+
+        var aside = Path.Combine(mods, ".vicex-old-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(aside);
+        bool dllAside = false, folderAside = false, dllIn = false, folderIn = false, done = false;
+        try
+        {
+            if (File.Exists(dll)) { File.Move(dll, Path.Combine(aside, "vicex.dll")); dllAside = true; }
+            if (Directory.Exists(folder)) { Directory.Move(folder, Path.Combine(aside, "vicex")); folderAside = true; }
+            File.Move(Path.Combine(staging, "vicex.dll"), dll);
+            dllIn = true;
+            if (Directory.Exists(Path.Combine(staging, "vicex")))
+            {
+                Directory.Move(Path.Combine(staging, "vicex"), folder);
+                folderIn = true;
+            }
+            done = true;
+        }
+        catch
+        {
+            // Back as it was: the new files return to staging (removed with it), the old ones to their places.
+            try { if (folderIn) Directory.Move(folder, Path.Combine(staging, "vicex")); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            try { if (dllIn) File.Move(dll, Path.Combine(staging, "vicex.dll")); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            try { if (folderAside && !Directory.Exists(folder)) Directory.Move(Path.Combine(aside, "vicex"), folder); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            try { if (dllAside && !File.Exists(dll)) File.Move(Path.Combine(aside, "vicex.dll"), dll); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            throw;
+        }
+        finally
+        {
+            // After a rollback the aside folder is empty (or keeps what could not be put back, which is better than losing it).
+            try
+            {
+                if (done || !Directory.EnumerateFileSystemEntries(aside).Any()) SafeStorage.DeleteGameData(aside, homes);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { /* a leftover .vicex-old folder only */ }
+        }
+    }
+
     public static void ViceXInstallInto(string mods, string zipPath, IReadOnlyList<string>? homes = null)
     {
         Directory.CreateDirectory(mods);
@@ -191,37 +240,12 @@ public partial class MainWindow
         Directory.CreateDirectory(staging);
         try
         {
-            var root = SafeStorage.Normalize(staging) + Path.DirectorySeparatorChar;
-            using (var zip = ZipFile.OpenRead(zipPath))
-            {
-                if (zip.Entries.Count > ViceXMaxEntries) throw new InvalidDataException(Localizer.T("The zip has too many entries."));
-                long total = 0;
-                var hasDll = false;
-                foreach (var entry in zip.Entries)
-                {
-                    var name = entry.FullName.Replace('\\', '/');
-                    var isDll = string.Equals(name, "vicex.dll", StringComparison.OrdinalIgnoreCase);
-                    var isFolder = name.StartsWith("vicex/", StringComparison.OrdinalIgnoreCase);
-                    if (!isDll && !isFolder) continue;   // only vicex.dll and the vicex folder; INSTALL.txt and the like stay out
-                    var target = Path.GetFullPath(Path.Combine(staging, name.Replace('/', Path.DirectorySeparatorChar)));
-                    if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidDataException(Localizer.T("Unsafe path in the zip:") + " " + entry.FullName);
-                    if (name.EndsWith('/')) { Directory.CreateDirectory(target); continue; }
-                    total += entry.Length;
-                    if (total > ViceXMaxUnpackedBytes) throw new InvalidDataException(Localizer.T("The zip unpacks to more than 2 GB."));
-                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                    entry.ExtractToFile(target, overwrite: false);
-                    hasDll |= isDll;
-                }
-                if (!hasDll) throw new InvalidDataException(Localizer.T("The zip has no vicex.dll."));
-            }
+            // Only vicex.dll and the vicex folder; INSTALL.txt and the like stay out.
+            SafeStorage.ExtractZip(zipPath, staging, ViceXMaxEntries, ViceXMaxUnpackedBytes, name =>
+                string.Equals(name, "vicex.dll", StringComparison.OrdinalIgnoreCase) || name.StartsWith("vicex/", StringComparison.OrdinalIgnoreCase) ? name : null);
+            if (!File.Exists(Path.Combine(staging, "vicex.dll"))) throw new InvalidDataException(Localizer.T("The zip has no vicex.dll."));
 
-            // Swap: the old ViceX goes, the staged one moves in.
-            SafeStorage.DeleteGameData(Path.Combine(mods, "vicex.dll"), homes);
-            SafeStorage.DeleteGameData(Path.Combine(mods, "vicex"), homes);
-            File.Move(Path.Combine(staging, "vicex.dll"), Path.Combine(mods, "vicex.dll"));
-            if (Directory.Exists(Path.Combine(staging, "vicex")))
-                Directory.Move(Path.Combine(staging, "vicex"), Path.Combine(mods, "vicex"));
+            SwapViceX(mods, staging, homes);
         }
         finally
         {

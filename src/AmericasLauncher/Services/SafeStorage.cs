@@ -243,6 +243,52 @@ public static class SafeStorage
         info.Delete(recursive: false);
     }
 
+    /// <summary>
+    /// The one zip unpacker. Each entry's name (with / separators) goes through <paramref name="map"/>, which returns the
+    /// path to unpack it to inside <paramref name="destination"/>, null to leave it out, or throws to refuse the archive.
+    /// Refused: more than <paramref name="maxEntries"/> entries, more than <paramref name="maxBytes"/> unpacked, links,
+    /// names that leave the destination, zip-bomb compression ratios, and files that do not unpack to their stated size.
+    /// Returns the number of files unpacked. The caller removes the destination when this throws.
+    /// </summary>
+    public static int ExtractZip(string zipPath, string destination, int maxEntries, long maxBytes, Func<string, string?> map, bool overwrite = false)
+    {
+        Directory.CreateDirectory(destination);
+        var root = Path.GetFullPath(destination).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        using var zip = ZipFile.OpenRead(zipPath);
+        if (zip.Entries.Count > maxEntries) throw new InvalidDataException(Localizer.T("The zip has too many entries."));
+        long total = 0;
+        var files = 0;
+        foreach (var entry in zip.Entries)
+        {
+            var name = entry.FullName.Replace('\\', '/');
+            var relative = map(name);
+            if (string.IsNullOrEmpty(relative)) continue;
+            // Unix links are kept in the upper bits of the external attributes (S_IFLNK); a zip made on Windows has none.
+            if (((entry.ExternalAttributes >> 16) & 0xF000) == 0xA000)
+                throw new InvalidDataException(Localizer.T("The zip holds a link:") + " " + entry.FullName);
+            if (relative.StartsWith('/') || relative.Split('/').Any(p => p is ".." || p.Contains(':')))
+                throw new InvalidDataException(Localizer.T("Unsafe path in the zip:") + " " + entry.FullName);
+            var target = Path.GetFullPath(Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar)));
+            if (!target.StartsWith(root, PathCompare))
+                throw new InvalidDataException(Localizer.T("Unsafe path in the zip:") + " " + entry.FullName);
+            if (relative.EndsWith('/'))
+            {
+                Directory.CreateDirectory(target);
+                continue;
+            }
+            total += entry.Length;
+            if (total > maxBytes) throw new InvalidDataException(Localizer.T("The zip is too large once unpacked."));
+            if (entry.CompressedLength > 0 && entry.Length > 1024 * 1024 && entry.Length / (double)entry.CompressedLength > MaxCompressionRatio)
+                throw new InvalidDataException(Localizer.T("The zip has a suspicious compression ratio:") + " " + entry.FullName);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            entry.ExtractToFile(target, overwrite);
+            if (new FileInfo(target).Length != entry.Length)
+                throw new InvalidDataException(Localizer.T("A file did not unpack completely:") + " " + entry.FullName);
+            files++;
+        }
+        return files;
+    }
+
     private static string UniqueSibling(string path, string tag) =>
         Normalize(path) + "." + tag + "-" + Guid.NewGuid().ToString("N")[..8];
 
@@ -257,36 +303,9 @@ public static class SafeStorage
         Directory.CreateDirectory(staging);
         try
         {
-            var root = staging + Path.DirectorySeparatorChar;
-            using var zip = ZipFile.OpenRead(zipPath);
-            if (zip.Entries.Count > MaxSaveEntries) throw new InvalidDataException("The save archive has too many entries.");
-            long total = 0;
-            var files = 0;
-            foreach (var entry in zip.Entries)
-            {
-                // Some zips were made on Windows and use backslashes.
-                var name = entry.FullName.Replace('\\', '/');
-                if (!name.StartsWith("saves/", PathCompare)) continue;
-                var relative = name["saves/".Length..];
-                if (relative.Length == 0) continue;
-                var target = Path.GetFullPath(Path.Combine(staging, relative.Replace('/', Path.DirectorySeparatorChar)));
-                if (!target.StartsWith(root, PathCompare))
-                    throw new InvalidDataException("Unsafe path in the save: " + entry.FullName);
-                if (name.EndsWith('/'))
-                {
-                    Directory.CreateDirectory(target);
-                    continue;
-                }
-                total += entry.Length;
-                if (total > MaxSaveBytes) throw new InvalidDataException("The save archive is too large once unpacked.");
-                if (entry.CompressedLength > 0 && entry.Length / (double)entry.CompressedLength > MaxCompressionRatio && entry.Length > 1024 * 1024)
-                    throw new InvalidDataException("The save archive has a suspicious compression ratio: " + entry.FullName);
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                entry.ExtractToFile(target, overwrite: true);
-                if (new FileInfo(target).Length != entry.Length)
-                    throw new InvalidDataException("A save file did not unpack completely: " + entry.FullName);
-                files++;
-            }
+            // Only the "saves/" folder is taken (some zips were made on Windows and use backslashes: the unpacker evens them out).
+            var files = ExtractZip(zipPath, staging, MaxSaveEntries, MaxSaveBytes,
+                name => name.StartsWith("saves/", PathCompare) ? name["saves/".Length..] : null, overwrite: true);
             if (files == 0)
                 throw new InvalidDataException("The archive has no files in a \"saves\" folder, so nothing was installed and your current saves were kept.");
             return staging;

@@ -128,34 +128,15 @@ public static partial class SaveGarage
         Directory.CreateDirectory(staging);
         try
         {
-            var root = staging + Path.DirectorySeparatorChar;
-            using var zip = ZipFile.OpenRead(zipPath);
-            if (zip.Entries.Count > MaxPackageEntries) throw new InvalidDataException("The package has too many files.");
-            long total = 0;
             const string prefix = PackageFolder + "/";
-            foreach (var entry in zip.Entries)
+            SafeStorage.ExtractZip(zipPath, staging, MaxPackageEntries, MaxUnpackedBytes, name =>
             {
-                var name = entry.FullName.Replace('\\', '/');
-                if (!name.StartsWith(prefix, StringComparison.Ordinal)) throw new InvalidDataException("The package has a file outside its SaveGarage folder: " + entry.FullName);
+                if (!name.StartsWith(prefix, StringComparison.Ordinal)) throw new InvalidDataException("The package has a file outside its SaveGarage folder: " + name);
                 var relative = name[prefix.Length..];
-                if (relative.Length == 0) continue;
-                if (relative.Split('/').Any(p => p is "." or ".." || p.Contains(':') || IsDeviceName(p)) || relative.StartsWith('/'))
-                    throw new InvalidDataException("Unsafe name in the package: " + entry.FullName);
-                // Unix links are kept in the upper bits of the external attributes (S_IFLNK); a zip from Windows has none.
-                if (((entry.ExternalAttributes >> 16) & 0xF000) == 0xA000) throw new InvalidDataException("The package holds a link: " + entry.FullName);
-                var target = Path.GetFullPath(Path.Combine(staging, relative.Replace('/', Path.DirectorySeparatorChar)));
-                if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Unsafe name in the package: " + entry.FullName);
-                if (name.EndsWith('/'))
-                {
-                    Directory.CreateDirectory(target);
-                    continue;
-                }
-                total += entry.Length;
-                if (total > MaxUnpackedBytes) throw new InvalidDataException("The package is too large once unpacked.");
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                entry.ExtractToFile(target, overwrite: false);
-                if (new FileInfo(target).Length != entry.Length) throw new InvalidDataException("A file did not unpack completely: " + entry.FullName);
-            }
+                if (relative.Split('/').Any(p => p is "." || IsDeviceName(p)))
+                    throw new InvalidDataException("Unsafe name in the package: " + name);
+                return relative;
+            });
             var found = InstalledVersion(staging);
             if (found == null) throw new InvalidDataException("The package is not Save Garage for Windows (its Python, engine or build.json is missing).");
             if (found != version) throw new InvalidDataException($"The package says it is version {found}, not {version}.");

@@ -108,6 +108,7 @@ public partial class MainWindow : Window
 
 
         Loaded += (_, _) => { LoadReleaseNotes(); UpdateOneClickState(); Localizer.ApplyAll(); };   // the launcher opens on Home
+        Loaded += (_, _) => OfferRestoreAfterInterruptedUpdate();
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
         Loaded += async (_, _) => await CheckAllRunnersHealthAsync();
@@ -680,7 +681,7 @@ public partial class MainWindow : Window
     {
         using var resp = await NvidiaHttp.GetAsync($"{NvidiaSite}/api/v1/repos/{NvidiaRepo}/{path}");
         resp.EnsureSuccessStatusCode();
-        using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+        using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.ReadApiTextAsync(resp.Content));
         return doc.RootElement.Clone();
     }
 
@@ -859,18 +860,24 @@ public partial class MainWindow : Window
                 // Install old: only the darner.exe file of the chosen release (never a zip).
                 exeUrl = downloadUrl ?? $"{NvidiaSite}/{NvidiaRepo}/releases/download/{tag}/darner.exe";
             }
-            await DownloadAsync(exeUrl, target, 1L << 30, s => NvidiaStatusText.Text = Localizer.T("Downloading darner.exe...") + " " + s);
+            var expected = KnownDownloadSha(KnownDarner, tag);
+            try { await DownloadAsync(exeUrl, target, 1L << 30, s => NvidiaStatusText.Text = Localizer.T("Downloading darner.exe...") + " " + s, expected); }
+            catch (InvalidDataException ex) when (expected != null && ex.Message.Contains("SHA-256", StringComparison.Ordinal)) { throw ChangedReleaseError("darner.exe", tag); }
+            var sha = await RememberDownloadAsync(KnownDarner, tag, target);
+            NvidiaLog($"SHA-256: {sha}" + (expected != null ? " (the same file as the earlier download of this release)" : tag.Length > 0 ? " (remembered for this release)" : ""));
 
             _config.NvidiaFolder = folder;
             _config.NvidiaTag = tag;
             _configService.Save(_config);
             NvidiaLog($"Downloaded: {target}" + (tag.Length > 0 ? $" (release {tag})" : ""));
+            NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "Darner"), true);
         }
         catch (Exception ex)
         {
             try { if (File.Exists(part)) File.Delete(part); } catch { /* ignore */ }
             NvidiaLog("Install failed: " + ex.Message);
             NvidiaStatusText.Text = "Install failed: " + ex.Message;
+            NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "Darner"), false);
         }
         finally
         {
@@ -2052,6 +2059,35 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// A portable update that was cut off (power loss, the process ended) leaves old and new files mixed. At the next start
+    /// the user is offered to put the previous version back from the update's backup.
+    /// </summary>
+    private void OfferRestoreAfterInterruptedUpdate()
+    {
+        if (LauncherUpdateService.InterruptedUpdate is not { } interrupted) return;
+        LauncherUpdateService.LogProblem($"the update from {interrupted.From} to {interrupted.To} did not finish");
+        if (LocBox.Show(string.Format(Localizer.T("The update from SimpLoaderVI v{0} to v{1} did not finish, so some files are from each version. Put v{0} back now and restart?"),
+                    interrupted.From, interrupted.To),
+                "Restore previous version", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        {
+            RefreshLauncherVersionState();
+            return;
+        }
+        try
+        {
+            LauncherUpdateService.RestorePreviousAndRestart();
+            _exitRequested = true;
+            Application.Current.Shutdown();
+        }
+        catch (Exception ex)
+        {
+            LauncherUpdateService.LogProblem("restore after an interrupted update failed: " + ex);
+            LocBox.Show(Localizer.T("Restore failed:") + " " + ex.Message, "Restore previous version", MessageBoxButton.OK, MessageBoxImage.Error);
+            RefreshLauncherVersionState();
+        }
+    }
+
     private void RestorePreviousVersion_Click(object sender, RoutedEventArgs e)
     {
         var previous = LauncherUpdateService.PreviousVersion;
@@ -2334,9 +2370,12 @@ public partial class MainWindow : Window
         if (!ReferenceEquals(_launchCts, cts)) return;   // already ended
         _launchCts = null;
         _launchProfile = null;
+        var finished = _runningProcess;
         _runningProcess = null;
         SetLogInputSender(null);
         cts.Dispose();
+        // The process has exited (or never started) by now: its exit code was already logged, so its handle can go.
+        try { finished?.Dispose(); } catch (InvalidOperationException) { }
         SetLaunchUi(false);
     }
 
@@ -2512,6 +2551,7 @@ public partial class MainWindow : Window
             _config.SelectedRunnerId = profile.Id;
             _configService.Save(_config);
             if (!ok) Log("Source update did not finish. Check the messages above.");
+            NotifyJobDone(string.Format(Localizer.T("Updating {0}"), profile.Name), ok);
 
             await RefreshVersionAsync();
             await CheckAllRunnersHealthAsync();
@@ -2550,6 +2590,7 @@ public partial class MainWindow : Window
             {
                 Log("Setup did not finish. Check the messages above.");
             }
+            NotifyJobDone(string.Format(Localizer.T("Installing {0}"), profile.Name), ok);
 
             await RefreshVersionAsync();
             await CheckAllRunnersHealthAsync();   // recolours the cards (yellow -> green after an update)

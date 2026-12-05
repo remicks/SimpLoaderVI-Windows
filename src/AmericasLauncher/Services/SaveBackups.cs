@@ -15,6 +15,8 @@ public static class SaveBackups
 {
     public const string SavesFolderName = "saves";
     public const string BackupPrefix = "saves.bak-";
+    /// <summary>A kept (pinned) backup: saves.keep-yyyyMMdd-HHmmss. It is listed like the others and never pruned.</summary>
+    public const string PinnedPrefix = "saves.keep-";
     public const string OriginalBackupName = "saves.old";
     public const string StampFormat = "yyyyMMdd-HHmmss";
     public const int DefaultKeep = 5;
@@ -23,7 +25,7 @@ public static class SaveBackups
     public sealed record SaveTitle(string TitleId, string SavesPath, DateTime LastWriteUtc);
 
     /// <summary>One backup beside a saves folder. <see cref="CreatedLocal"/> comes from the name, or the folder time for saves.old.</summary>
-    public sealed record SaveBackup(string Path, string SavesPath, DateTime CreatedLocal, bool IsOriginal);
+    public sealed record SaveBackup(string Path, string SavesPath, DateTime CreatedLocal, bool IsOriginal, bool IsPinned = false);
 
     /// <summary>Every data\&lt;TITLE_ID&gt;\saves folder in <paramref name="data"/>, the most recently written first.</summary>
     public static List<SaveTitle> FindTitles(string data)
@@ -62,12 +64,36 @@ public static class SaveBackups
                     list.Add(new SaveBackup(dir, saves, Directory.GetLastWriteTime(dir), IsOriginal: true));
                 else if (TryParseStamp(name, out var created))
                     list.Add(new SaveBackup(dir, saves, created, IsOriginal: false));
+                else if (name.StartsWith(PinnedPrefix, StringComparison.OrdinalIgnoreCase)
+                         && TryParseStamp(BackupPrefix + name[PinnedPrefix.Length..], out var kept))
+                    list.Add(new SaveBackup(dir, saves, kept, IsOriginal: false, IsPinned: true));
                 else if (IsInterruptedSwap(name) && HasFiles(dir))
                     list.Add(new SaveBackup(dir, saves, Directory.GetLastWriteTime(dir), IsOriginal: false));
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* an unreadable folder lists no backups */ }
         return list.OrderByDescending(b => b.CreatedLocal).ThenBy(b => b.Path, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>
+    /// Keeps a timestamped backup for good (saves.bak-X becomes saves.keep-X) or lets it be pruned again. Only the folder
+    /// name changes; its files are not touched. Returns the backup's new path.
+    /// </summary>
+    public static string SetPinned(SaveBackup backup, bool pinned)
+    {
+        if (backup.IsOriginal) throw new InvalidOperationException("The original saves.old backup is always kept.");
+        var path = SafeStorage.Normalize(backup.Path);
+        var name = System.IO.Path.GetFileName(path);
+        if (backup.IsPinned == pinned) return path;
+        var newName = pinned
+            ? (name.StartsWith(BackupPrefix, StringComparison.OrdinalIgnoreCase) ? PinnedPrefix + name[BackupPrefix.Length..] : null)
+            : (name.StartsWith(PinnedPrefix, StringComparison.OrdinalIgnoreCase) ? BackupPrefix + name[PinnedPrefix.Length..] : null);
+        if (newName == null) throw new InvalidOperationException("Only timestamped backups can be kept: " + name);
+        if (SafeStorage.HasReparsePoint(path)) throw new InvalidOperationException("Refusing to rename a linked folder: " + path);
+        var target = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path)!, newName);
+        if (Directory.Exists(target) || File.Exists(target)) throw new IOException("A backup with that name already exists: " + target);
+        Directory.Move(path, target);
+        return target;
     }
 
     /// <summary>Reads the time from a backup folder name: saves.bak-yyyyMMdd-HHmmss, optionally followed by -N.</summary>
@@ -152,7 +178,7 @@ public static class SaveBackups
     {
         var errors = new List<string>();
         var old = List(saves)
-            .Where(b => !b.IsOriginal)
+            .Where(b => !b.IsOriginal && !b.IsPinned)
             .Skip(Math.Max(0, keep))
             .Where(b => keepAlso == null || !string.Equals(SafeStorage.Normalize(b.Path), SafeStorage.Normalize(keepAlso), StringComparison.OrdinalIgnoreCase));
         foreach (var b in old)

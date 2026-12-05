@@ -30,6 +30,24 @@ public partial class MainWindow
     private string? _wsLatestSha256;
     private bool _wsBusy;
 
+    /// <summary>Puts <paramref name="newDll"/> in place of mods\worldsmith.dll: copied beside it first, then swapped in one step.</summary>
+    public static void ReplaceWorldSmithDll(string mods, string newDll, IReadOnlyList<string>? homes = null)
+    {
+        Directory.CreateDirectory(mods);
+        var target = Path.Combine(mods, WorldSmithFile);
+        if (SafeStorage.ProblemWithGameDataDelete(target, homes) is { } problem) throw new InvalidOperationException(problem);
+        var staged = target + ".new-" + Guid.NewGuid().ToString("N")[..8];
+        try
+        {
+            File.Copy(newDll, staged, overwrite: false);
+            File.Move(staged, target, overwrite: true);
+        }
+        finally
+        {
+            try { if (File.Exists(staged)) File.Delete(staged); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
     private static string WorldSmithRunnerName(string key) =>
         Localizer.T(key switch { WorldSmithKeyDarner => "Darner", WorldSmithKeyReVIctory => "ReVIctory", _ => "Victory-based runners" });
 
@@ -75,7 +93,7 @@ public partial class MainWindow
         {
             using var resp = await NvidiaHttp.GetAsync(WorldSmithApi);
             resp.EnsureSuccessStatusCode();
-            using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+            using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.ReadApiTextAsync(resp.Content));
             var release = doc.RootElement;
             var tag = JsonText(release, "tag_name");
             string url = "";
@@ -217,15 +235,10 @@ public partial class MainWindow
             {
                 try
                 {
-                    // Update: the old worldsmith.dll goes (only that file, never through a link), then the new one is placed.
+                    // Update: the new worldsmith.dll is copied in under a temporary name first, then replaces the old one in a
+                    // single step, so a failed copy never leaves the runner without it. Never through a link.
                     var mods = WorldSmithModsFolder(key);
-                    await Task.Run(() =>
-                    {
-                        Directory.CreateDirectory(mods);
-                        var target = Path.Combine(mods, WorldSmithFile);
-                        SafeStorage.DeleteGameData(target);
-                        File.Copy(tempPath, target, overwrite: false);
-                    });
+                    await Task.Run(() => ReplaceWorldSmithDll(mods, tempPath));
                     _config.WorldSmithInstalled[key] = tag;
                 }
                 catch (Exception ex) { errors.Add(WorldSmithRunnerName(key) + ": " + ex.Message); }

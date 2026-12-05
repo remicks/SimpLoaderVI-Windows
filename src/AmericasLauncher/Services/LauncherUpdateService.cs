@@ -141,7 +141,7 @@ public sealed class LauncherUpdateService
         if (resp.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
             throw new IOException("GitHub is limiting update checks right now. Try again later.");
         resp.EnsureSuccessStatusCode();
-        var json = System.Text.Encoding.UTF8.GetString(await ReadBoundedAsync(resp.Content, 4L * 1024 * 1024, ct));
+        var json = System.Text.Encoding.UTF8.GetString(await DownloadService.ReadBoundedAsync(resp.Content, 4L * 1024 * 1024, ct));
         return ParseRelease(json, Version.Parse(CurrentVersionString), InstallKind, ProductInfo.UpdateRepository);
     }
 
@@ -241,20 +241,6 @@ public sealed class LauncherUpdateService
         throw new IOException("The update download redirected too often.");
     }
 
-    private static async Task<byte[]> ReadBoundedAsync(HttpContent content, long maximum, CancellationToken ct)
-    {
-        await using var input = await content.ReadAsStreamAsync(ct);
-        using var bytes = new MemoryStream();
-        var buffer = new byte[16384];
-        int count;
-        while ((count = await input.ReadAsync(buffer, ct)) > 0)
-        {
-            if (bytes.Length + count > maximum) throw new IOException("The update information is larger than expected.");
-            bytes.Write(buffer, 0, count);
-        }
-        return bytes.ToArray();
-    }
-
     /// <summary>Downloads the package into <paramref name="work"/> and verifies it. Returns its path.</summary>
     private static async Task<string> DownloadVerifiedAsync(LauncherUpdateResult release, string work, Action<string> onStatus, CancellationToken ct)
     {
@@ -264,7 +250,7 @@ public sealed class LauncherUpdateService
         onStatus("Checking the release checksums...");
         string sums;
         using (var resp = await OpenAssetAsync(new Uri(release.ChecksumsUrl), ct))
-            sums = System.Text.Encoding.UTF8.GetString(await ReadBoundedAsync(resp.Content, 65536, ct));
+            sums = System.Text.Encoding.UTF8.GetString(await DownloadService.ReadBoundedAsync(resp.Content, 65536, ct));
         var expected = ExpectedHash(sums, release.AssetName) ?? throw new InvalidDataException("The release checksums do not list " + release.AssetName + ".");
         if (release.Sha256 != null && release.Sha256 != expected)
             throw new InvalidDataException("The release checksums do not agree with GitHub's digest for " + release.AssetName + ".");
@@ -386,7 +372,19 @@ public sealed class LauncherUpdateService
         {
             if (InstallKind != UpdateInstallKind.Portable) return null;
             var journal = PortableUpdate.ReadJournal(InstallDir);
-            return journal != null && journal.ToVersion == CurrentVersionString && journal.FromVersion.Length > 0 ? journal.FromVersion : null;
+            return journal != null && journal.FromVersion.Length > 0 && (journal.ToVersion == CurrentVersionString || PortableUpdate.IsInterrupted(journal))
+                ? journal.FromVersion : null;
+        }
+    }
+
+    /// <summary>The (from, to) versions of a portable update that was interrupted halfway, or null.</summary>
+    public static (string From, string To)? InterruptedUpdate
+    {
+        get
+        {
+            if (InstallKind != UpdateInstallKind.Portable) return null;
+            var journal = PortableUpdate.ReadJournal(InstallDir);
+            return PortableUpdate.IsInterrupted(journal) ? (journal!.FromVersion, journal.ToVersion) : null;
         }
     }
 
@@ -496,7 +494,15 @@ public static class PortableUpdate
         public string ToVersion { get; set; } = "";
         public List<string> Replaced { get; set; } = [];
         public List<string> Added { get; set; } = [];
+        /// <summary>
+        /// True once every file is in place, false while the update is running (so false after it was interrupted, e.g.
+        /// by a power cut). Null in journals written before 2.2.13, which only ever finished or rolled back.
+        /// </summary>
+        public bool? Completed { get; set; }
     }
+
+    /// <summary>True when the journal belongs to an update that was interrupted before all of its files were in place.</summary>
+    public static bool IsInterrupted(Journal? journal) => journal is { Completed: false } && journal.FromVersion.Length > 0;
 
     /// <summary>Refuses development output, folders without the exe, and folders the current user cannot write.</summary>
     public static void EnsureInstallable(string appDir)
@@ -557,19 +563,7 @@ public static class PortableUpdate
     {
         var prefix = InspectPackage(zipPath);
         if (Directory.Exists(destination)) throw new IOException("The unpack folder already exists: " + destination);
-        Directory.CreateDirectory(destination);
-        var root = Path.GetFullPath(destination) + Path.DirectorySeparatorChar;
-        using var zip = ZipFile.OpenRead(zipPath);
-        foreach (var e in zip.Entries)
-        {
-            var name = e.FullName.Replace('\\', '/');
-            var target = Path.GetFullPath(Path.Combine(root, name));
-            if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Unsafe update archive path: " + e.FullName);
-            if (name.EndsWith('/')) { Directory.CreateDirectory(target); continue; }
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            e.ExtractToFile(target, false);
-            if (new FileInfo(target).Length != e.Length) throw new InvalidDataException("An update file did not unpack completely: " + e.FullName);
-        }
+        SafeStorage.ExtractZip(zipPath, destination, MaxEntries, MaxUnpackedBytes, name => name);
         return prefix.Length == 0 ? Path.GetFullPath(destination) : Path.GetFullPath(Path.Combine(destination, prefix.TrimEnd('/')));
     }
 
@@ -608,10 +602,13 @@ public static class PortableUpdate
         extractedDir = Path.GetFullPath(extractedDir);
         var backup = Path.Combine(appDir, BackupFolderName);
         var trash = Path.Combine(appDir, TrashFolderName);
+        // An unfinished earlier update keeps the only copy of the files it replaced: it must be restored first, never retired.
+        if (IsInterrupted(ReadJournal(appDir)))
+            throw new InvalidOperationException("An earlier update did not finish. Use Restore previous version first.");
         // Retire the previous backup. Its files may have belonged to a process that has exited since, so move rather than delete.
         if (Directory.Exists(backup)) MoveDirectory(backup, Path.Combine(trash, "old-backup-" + Guid.NewGuid().ToString("N")));
         Directory.CreateDirectory(backup);
-        var journal = new Journal { FromVersion = fromVersion, ToVersion = toVersion };
+        var journal = new Journal { FromVersion = fromVersion, ToVersion = toVersion, Completed = false };
         var journalPath = Path.Combine(backup, JournalName);
         void Save() => File.WriteAllText(journalPath, JsonSerializer.Serialize(journal));
         Save();
@@ -630,6 +627,8 @@ public static class PortableUpdate
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 File.Copy(Path.Combine(extractedDir, relative), target, false);
             }
+            journal.Completed = true;
+            Save();
         }
         catch
         {

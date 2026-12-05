@@ -1195,5 +1195,29 @@ ASPECT RATIO (Series X 1440p picture) ||| 宽高比（Series X 1440p 画面）
 Change folder ||| 更改文件夹
 Pick the folder where darner.exe is (the folder with the game's exe). Nothing is downloaded. ||| 选择 darner.exe 所在的文件夹（包含游戏 exe 的文件夹）。不会下载任何内容。
 No darner.exe is in that folder yet. Click Install to download it there. ||| 该文件夹中还没有 darner.exe。点击“安装”将其下载到那里。
+A file did not unpack completely: ||| 有文件未完整解压：
+Installing {0} ||| 正在安装 {0}
+Updating {0} ||| 正在更新 {0}
+kept ||| 已保留
+That backup is kept: it is never removed automatically. ||| 该备份已保留：永远不会被自动删除。
+That backup is no longer kept: it is removed when it gets old, like the others. ||| 该备份不再保留：和其他备份一样，过旧时会被删除。
+The update from SimpLoaderVI v{0} to v{1} did not finish, so some files are from each version. Put v{0} back now and restart? ||| SimpLoaderVI 从 v{0} 到 v{1} 的更新未完成，部分文件来自两个不同版本。现在恢复 v{0} 并重新启动吗？
+The zip has a suspicious compression ratio: ||| 该 zip 的压缩率可疑：
+The zip has no vicex.dll. ||| 该 zip 中没有 vicex.dll。
+The zip has too many entries. ||| 该 zip 的条目过多。
+The zip holds a link: ||| 该 zip 包含链接：
+The zip is too large once unpacked. ||| 该 zip 解压后过大。
+Unsafe path in the zip: ||| zip 中有不安全的路径：
+Restore failed: ||| 恢复失败：
+{0} finished. ||| {0}已完成。
+{0} did not finish. Open SimpLoaderVI to see why. ||| {0}未完成。打开 SimpLoaderVI 查看原因。
+Copy support info ||| 复制支持信息
+Copies versions and what is installed for a bug report. No names, folders or saves are included. ||| 复制版本和已安装内容，用于错误报告。不包含名称、文件夹或存档。
+Support info copied. Paste it into your bug report. ||| 支持信息已复制。请粘贴到你的错误报告中。
+The clipboard is busy. Try again. ||| 剪贴板正忙。请重试。
+Choose the backup to bring back. Your current saves are backed up first, so you can undo this. Keep or stop keeping marks a backup so it is never removed automatically. ||| 选择要恢复的备份。会先备份你当前的存档，因此可以撤销。“保留或取消保留”可标记一个备份，使其永远不会被自动删除。
+Keep or stop keeping ||| 保留或取消保留
+The original backup is always kept. ||| 原始备份始终保留。
+{0} of release {1} is not the same file as when it was downloaded before, so it was not installed. The release may have been replaced: check its releases page. ||| 版本 {1} 的 {0} 与之前下载的文件不同，因此未安装。该版本可能已被替换：请查看其发布页面。
 """;
 }
