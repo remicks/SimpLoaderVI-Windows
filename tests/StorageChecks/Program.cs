@@ -195,6 +195,17 @@ internal static class Program
             }
             finally { RunnerService.CustomCacheRoot = before; }
 
+            // ---- Update Source keeps a source folder that is not a git download (upstream issue 245) ----
+            var handBuild = Path.Combine(root, "source-hand-build");
+            Check(RunnerService.MayReplaceSourceFolder(handBuild), "A missing source folder may be cloned into.");
+            Directory.CreateDirectory(handBuild);
+            Check(RunnerService.MayReplaceSourceFolder(handBuild), "An empty leftover of a failed clone may be replaced.");
+            File.WriteAllText(Path.Combine(handBuild, "victory.exe"), "hand-placed build");
+            Check(!RunnerService.MayReplaceSourceFolder(handBuild) && File.Exists(Path.Combine(handBuild, "victory.exe")),
+                "A source folder with files but no .git must never be deleted by Update Source.");
+            Directory.CreateDirectory(Path.Combine(root, "source-only-folders", "sub"));
+            Check(!RunnerService.MayReplaceSourceFolder(Path.Combine(root, "source-only-folders")), "A folder holding only folders is not empty either.");
+
             // ---- Settings file recovery (a fixture file, never the real config.json) ----
             var configDir = Path.Combine(root, "config");
             Directory.CreateDirectory(configDir);

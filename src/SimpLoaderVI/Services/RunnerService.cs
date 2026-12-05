@@ -269,6 +269,14 @@ public sealed class RunnerService
 
     public static bool HasSource(RunnerProfile p) => Directory.Exists(Path.Combine(SourceDir(p), ".git"));
 
+    /// <summary>
+    /// True when a source folder without .git may be removed before cloning: only when it is empty (what a failed
+    /// clone leaves). A folder with files in it, such as a build copied there by hand, is never deleted
+    /// (upstream issue 245).
+    /// </summary>
+    public static bool MayReplaceSourceFolder(string dir) =>
+        !Directory.Exists(dir) || !Directory.EnumerateFileSystemEntries(dir).Any();
+
     /// <summary>Short git revision of the downloaded source, or "" if there is none.</summary>
     public async Task<string> GetSourceVersionAsync(RunnerProfile p, CancellationToken ct = default)
     {
@@ -345,9 +353,15 @@ public sealed class RunnerService
         else
         {
             log(reviewStep ? "=== Downloading source (nothing is built) ===" : "=== Downloading source ===");
+            if (!MayReplaceSourceFolder(dir))
+            {
+                log($"[!!] {dir} has files in it but is not a git download, so nothing was changed. " +
+                    "Move those files somewhere else (or delete the folder yourself), then click Update Source again.");
+                return false;
+            }
             try
             {
-                // A leftover from a failed clone: removed only inside the sources folder, never through a link.
+                // An empty leftover from a failed clone: removed only inside the sources folder, never through a link.
                 if (Directory.Exists(dir)) SafeStorage.DeleteOwnedDirectory(dir, SourcesRoot);
             }
             catch (Exception ex)
