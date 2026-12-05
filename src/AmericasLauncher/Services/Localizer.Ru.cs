@@ -972,5 +972,106 @@ There is nothing to delete yet. Install it first. ||| Пока нечего уд
 ReVIctory's folder {0} cannot be deleted from here: {1} ||| Папку ReVIctory {0} нельзя удалить отсюда: {1}
 This permanently deletes victory.exe and the whole folder {0}, including its settings, cache and saves. It cannot be undone. Continue? ||| Это навсегда удалит victory.exe и всю папку {0}, включая настройки, кэш и сохранения. Отменить нельзя. Продолжить?
 Could not delete everything about ReVIctory: ||| Не удалось удалить всё, что связано с ReVIctory:
+The settings of ReVIctory's own launcher window, saved to launcher.txt and overlay.txt in %LOCALAPPDATA%\revictory (only these are changed; the rest of each file stays as it is). Victory Loader uses them at its next start; Launch With Arguments does not. ||| Настройки собственного окна ReVIctory; сохраняются в launcher.txt и overlay.txt в %LOCALAPPDATA%\revictory (меняются только они, остальное в файлах не трогается). Victory Loader применяет их при следующем запуске; Launch With Arguments — нет.
+To change these settings, install ReVIctory and start it once with Victory Loader. Its settings file is created then. ||| Чтобы изменить эти настройки, установите ReVIctory и запустите его один раз через Victory Loader. Тогда будет создан файл настроек.
+Open launcher.txt ||| Открыть launcher.txt
+The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first. ||| Сохранение, которое загружает этот раннер: ваши собственные сохранения или установленные через Auto Save. «Загрузить сохранение» помещает его в папку сохранений; ваши сохранения остаются, а текущие сначала копируются.
+Load save ||| Загрузить сохранение
+ReVIctory saves folder ||| Папка сохранений ReVIctory
+Found automatically: %LOCALAPPDATA%\revictory\data\<TITLE_ID>\saves, or save-profiles\<NAME> for the save profile ReVIctory starts with. If there is more than one title, you can choose which one to use. ||| Находится автоматически: %LOCALAPPDATA%\revictory\data\<TITLE_ID>\saves или save-profiles\<NAME> для профиля сохранений, с которым запускается ReVIctory. Если тайтлов несколько, можно выбрать нужный.
+The save profile ReVIctory starts with: Default (your own saves), a profile made in ReVIctory, or a save installed with Auto Save (it becomes a profile). Nothing is overwritten. ||| Профиль сохранений, с которым запускается ReVIctory: Default (ваши собственные сохранения), профиль, созданный в ReVIctory, или сохранение из Auto Save (оно становится профилем). Ничего не перезаписывается.
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so each saves card can load one again as its default save. ||| Готовые сохранения из папки saves в github.com/isaac-btw/AmericasLauncher. «Установить выбранное» помещает его в Darner, раннеры на базе Victory или ReVIctory (как отдельный профиль сохранений). Текущие сохранения копируются перед каждой установкой (хранятся 5 последних), так что можно выбрать одно для восстановления. Установленные сохранения хранятся, поэтому каждая карточка сохранений может снова загрузить одно как сохранение по умолчанию.
+For Darner, the Victory-based runners and ReVIctory. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched. ||| Для Darner, раннеров на базе Victory и ReVIctory. «Установить» и «Обновить» кладут worldsmith.dll в выбранные папки модов; другие моды не затрагиваются.
+ReVIctory mods folder ||| Папка модов ReVIctory
+%LOCALAPPDATA%\revictory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\revictory\mods. Лаунчер создаёт её, если её нет. Папку здесь изменить нельзя.
+Copies the mod files you choose (.dll and the like) into ReVIctory's mods folder. ||| Копирует выбранные файлы модов (.dll и подобные) в папку модов ReVIctory.
+Copies a mod's folder into ReVIctory's mods folder. ||| Копирует папку мода в папку модов ReVIctory.
+Deletes everything inside ReVIctory's mods folder. The folder itself stays. ||| Удаляет всё содержимое папки модов ReVIctory. Сама папка остаётся.
+Becomes a save profile of its own in ReVIctory, used at its next start. ReVIctory's own saves stay as they are. ||| Становится отдельным профилем сохранений в ReVIctory и используется при следующем запуске. Сохранения ReVIctory остаются как есть.
+ReVIctory already has a save profile named {0}. Replace it with this save? It is backed up first. No uses it as it is. ||| В ReVIctory уже есть профиль сохранений {0}. Заменить его этим сохранением? Сначала он будет скопирован. «Нет» — использовать как есть.
+Settings saved to ||| Настройки сохранены в
+launcher.txt does not exist yet. Start ReVIctory once with Victory Loader: it creates the file. ||| launcher.txt ещё не существует. Запустите ReVIctory один раз через Victory Loader: он создаст файл.
+installed save ||| установленное сохранение
+Start {0} once first, so its saves folder is created. ||| Сначала запустите {0} один раз, чтобы создалась папка сохранений.
+Loading the save failed: ||| Не удалось загрузить сохранение:
+No copy of your own saves was kept, so there is nothing to bring back. Restore previous saves lists every backup. ||| Копия ваших собственных сохранений не сохранялась, поэтому возвращать нечего. «Восстановить прежние сохранения» показывает все копии.
+Bring your own saves back into {0}? ||| Вернуть ваши собственные сохранения в {0}?
+The saves there now are backed up first, so you can restore them later. ||| Текущие сохранения сначала копируются, так что их можно будет восстановить.
+This save is no longer kept. Install it again from the Auto Save list. ||| Это сохранение больше не хранится. Установите его снова из списка Auto Save.
+Load "{0}" into {1}? ||| Загрузить «{0}» в {1}?
+Your own saves are kept, so you can bring them back here. The saves there now are backed up first. ||| Ваши собственные сохранения сохраняются, и их можно вернуть здесь. Текущие сохранения сначала копируются.
+ReVIctory starts with the {0} save profile next time. If its window is open, close it first. ||| В следующий раз ReVIctory запустится с профилем сохранений {0}. Если его окно открыто, сначала закройте его.
+No save folder yet. Run ReVIctory once; the folder is created automatically. ||| Папки сохранений пока нет. Запустите ReVIctory один раз; папка создастся автоматически.
+{0} already loads this save. ||| {0} уже загружает это сохранение.
+Default (your own saves) ||| Default (ваши собственные сохранения)
+Your own saves ||| Ваши собственные сохранения
+{0} now loads {1}. ||| {0} теперь загружает {1}.
+{0} loads your own saves again. ||| {0} снова загружает ваши собственные сохранения.
+Saved. ReVIctory is running: close it, then start it again with Victory Loader. ||| Сохранено. ReVIctory запущен: закройте его и запустите снова через Victory Loader.
+Saved. Victory Loader uses them at its next start. ||| Сохранено. Victory Loader применит их при следующем запуске.
+Default save ||| Сохранение по умолчанию
+Loading a save ||| Загрузка сохранения
+Output resolution ||| Выходное разрешение
+The size of the picture the game makes. Native uses your main monitor's size. ||| Размер картинки, которую выдаёт игра. «Родное» берёт размер основного монитора.
+Frame cap ||| Ограничение кадров
+The highest frame rate the game runs at. ||| Максимальная частота кадров игры.
+Series S mode ||| Режим Series S
+Runs the game as an Xbox Series S: 1920×1080 at most and lighter settings. For cards with 8 GB of memory or less. ||| Запускает игру как Xbox Series S: не выше 1920×1080 и облегчённые настройки. Для видеокарт с 8 ГБ памяти или меньше.
+Ultrawide (Hor+) ||| Сверхширокий (Hor+)
+Shows more at the sides on a wide screen instead of stretching the picture. ||| На широком экране показывает больше по бокам, а не растягивает картинку.
+Runs the game in a window without borders that fills the screen. ||| Запускает игру в окне без рамки на весь экран.
+Builds the ray tracing the game uses. Slower and needs more card memory. ||| Строит трассировку лучей, которую использует игра. Медленнее и требует больше видеопамяти.
+PC quality ||| Качество для ПК
+Lighter shadows, fog, water and detail than the console's, for a higher frame rate. ||| Тени, туман, вода и детализация легче, чем на консоли, ради большей частоты кадров.
+Upscaler ||| Апскейлер
+AMD FSR upscaling. Off keeps the game's own upscaler. ||| Апскейлинг AMD FSR. «Выкл.» оставляет апскейлер самой игры.
+FSR version ||| Версия FSR
+FSR 4 looks better on cards that offer it. FSR 3.1 works on more cards. ||| FSR 4 выглядит лучше на картах, которые его поддерживают. FSR 3.1 работает на большем числе карт.
+FSR frame generation ||| Генерация кадров FSR
+Adds generated frames between the game's own for a smoother picture. ||| Добавляет сгенерированные кадры между кадрами игры для более плавной картинки.
+Use FSR 3.1 frame generation ||| Использовать генерацию кадров FSR 3.1
+Frame generation by FSR 3.1 even where FSR 4's is offered. ||| Генерация кадров FSR 3.1, даже где доступна FSR 4.
+NVIDIA DLSS upscaling in place of FSR. NVIDIA cards only. ||| Апскейлинг NVIDIA DLSS вместо FSR. Только для карт NVIDIA.
+DLSS frame generation ||| Генерация кадров DLSS
+NVIDIA DLSS frame generation. Off uses AMD FSR frame generation. NVIDIA cards only. ||| Генерация кадров NVIDIA DLSS. «Выкл.» использует генерацию AMD FSR. Только для карт NVIDIA.
+NVIDIA compatibility mode ||| Режим совместимости NVIDIA
+Settings that NVIDIA cards need. ReVIctory turns this on by itself when it finds an NVIDIA card. ||| Настройки, нужные картам NVIDIA. ReVIctory включает это сам, если находит карту NVIDIA.
+Worker threads ||| Рабочие потоки
+How many CPU threads the game's work is spread over. Auto fits your CPU. ||| На сколько потоков ЦП делится работа игры. «Авто» подстраивается под ваш процессор.
+In-place memory ||| Память на месте
+Keeps game memory in place instead of copying it. Windows + buffers is faster but can crash on some cards. ||| Держит память игры на месте, а не копирует её. «Окна + буферы» быстрее, но на некоторых картах может падать.
+GPU (exact name) ||| GPU (точное название)
+Which graphics card runs the game, on a PC with more than one. Empty lets Windows pick. ||| Какая видеокарта запускает игру на ПК с несколькими. Пусто — выбирает Windows.
+Fast path ||| Быстрый путь
+ReVIctory's faster ways of sending work to the card. ||| Более быстрые способы ReVIctory отправлять работу на видеокарту.
+Faster streaming ||| Ускоренная подгрузка
+Loads the world's textures sooner. ||| Загружает текстуры мира раньше.
+Soft pages ||| Мягкие страницы
+Lets the game's memory grow as it needs it. ||| Позволяет памяти игры расти по мере надобности.
+GPU optimizations ||| Оптимизации GPU
+Faster shaders and fewer waits on the card. ||| Более быстрые шейдеры и меньше ожиданий на видеокарте.
+Other ||| Прочее
+Button prompts ||| Подсказки кнопок
+Which buttons the game shows in its hints. ||| Какие кнопки игра показывает в подсказках.
+Extra settings ||| Дополнительные настройки
+NAME=value settings with ; between them. They go over all the others. For testing. ||| Настройки ИМЯ=значение через ;. Перекрывают все остальные. Для тестов.
+Skip intro movie ||| Пропускать вступительный ролик
+Skips the game's startup movie. Cutscenes still play. ||| Пропускает стартовый ролик игры. Катсцены по-прежнему воспроизводятся.
+Prepare before each start ||| Подготовка перед каждым запуском
+Translates shaders and warms the game's pipelines before every start. Slower to start, fewer stutters. ||| Переводит шейдеры и прогревает конвейеры игры перед каждым запуском. Дольше запуск, меньше подтормаживаний.
+Write a log ||| Вести журнал
+Writes the play log in the logs folder. ||| Записывает журнал игры в папку logs.
+3840×2160 (4K, default) ||| 3840×2160 (4K, по умолчанию)
+Native (monitor) ||| Родное (монитор)
+Uncapped ||| Без ограничения
+Game's own upscaler ||| Апскейлер игры
+Quality (1440p to 4K) ||| Качество (1440p в 4K)
+Balanced (1270p to 4K) ||| Баланс (1270p в 4K)
+Performance (1080p to 4K) ||| Производительность (1080p в 4K)
+Ultra Performance (720p to 4K) ||| Ультрапроизводительность (720p в 4K)
+Native (100% native AA) ||| Родное (100% родное AA)
+Windows + buffers ||| Окна + буферы
+Xbox (default) ||| Xbox (по умолчанию)
+Off (FSR) ||| Выкл. (FSR)
 """;
 }

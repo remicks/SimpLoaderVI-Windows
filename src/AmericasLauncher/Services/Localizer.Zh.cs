@@ -1008,5 +1008,106 @@ There is nothing to delete yet. Install it first. ||| 还没有可删除的内�
 ReVIctory's folder {0} cannot be deleted from here: {1} ||| 无法在此删除 ReVIctory 的文件夹 {0}：{1}
 This permanently deletes victory.exe and the whole folder {0}, including its settings, cache and saves. It cannot be undone. Continue? ||| 这将永久删除 victory.exe 以及整个文件夹 {0}，包括其设置、缓存和存档。无法撤销。是否继续？
 Could not delete everything about ReVIctory: ||| 无法删除 ReVIctory 的全部内容：
+The settings of ReVIctory's own launcher window, saved to launcher.txt and overlay.txt in %LOCALAPPDATA%\revictory (only these are changed; the rest of each file stays as it is). Victory Loader uses them at its next start; Launch With Arguments does not. ||| ReVIctory 自身启动器窗口的设置，保存到 %LOCALAPPDATA%\revictory 中的 launcher.txt 和 overlay.txt（只修改这些项，文件其余内容保持不变）。Victory Loader 会在下次启动时使用它们；Launch With Arguments 不会。
+To change these settings, install ReVIctory and start it once with Victory Loader. Its settings file is created then. ||| 要修改这些设置，请安装 ReVIctory 并用 Victory Loader 启动一次。设置文件会在那时创建。
+Open launcher.txt ||| 打开 launcher.txt
+The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first. ||| 此运行器加载的存档：你自己的存档，或用 Auto Save 安装的存档。“加载存档”会把它放入存档文件夹；你自己的存档会保留，当前存档会先备份。
+Load save ||| 加载存档
+ReVIctory saves folder ||| ReVIctory 存档文件夹
+Found automatically: %LOCALAPPDATA%\revictory\data\<TITLE_ID>\saves, or save-profiles\<NAME> for the save profile ReVIctory starts with. If there is more than one title, you can choose which one to use. ||| 自动查找：%LOCALAPPDATA%\revictory\data\<TITLE_ID>\saves，或 ReVIctory 启动时使用的存档配置文件 save-profiles\<NAME>。如果有多个标题，可以选择使用哪一个。
+The save profile ReVIctory starts with: Default (your own saves), a profile made in ReVIctory, or a save installed with Auto Save (it becomes a profile). Nothing is overwritten. ||| ReVIctory 启动时使用的存档配置文件：Default（你自己的存档）、在 ReVIctory 中创建的配置文件，或用 Auto Save 安装的存档（会成为一个配置文件）。不会覆盖任何内容。
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so each saves card can load one again as its default save. ||| 来自 github.com/isaac-btw/AmericasLauncher 的 saves 文件夹的现成存档。“安装所选存档”会把它放入 Darner、基于 Victory 的运行器或 ReVIctory（作为独立的存档配置文件）。每次安装前都会备份你当前的存档（保留最新 5 个），你可以选择其中一个恢复。已安装的存档会保留，因此每张存档卡片都可以再次把它加载为默认存档。
+For Darner, the Victory-based runners and ReVIctory. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched. ||| 适用于 Darner、基于 Victory 的运行器和 ReVIctory。“安装”和“更新”会把 worldsmith.dll 放入你选择的 mods 文件夹；其他模组不受影响。
+ReVIctory mods folder ||| ReVIctory mods 文件夹
+%LOCALAPPDATA%\revictory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\revictory\mods。如果不存在，启动器会创建它。此处无法更改该文件夹。
+Copies the mod files you choose (.dll and the like) into ReVIctory's mods folder. ||| 把你选择的模组文件（.dll 等）复制到 ReVIctory 的 mods 文件夹。
+Copies a mod's folder into ReVIctory's mods folder. ||| 把模组的文件夹复制到 ReVIctory 的 mods 文件夹。
+Deletes everything inside ReVIctory's mods folder. The folder itself stays. ||| 删除 ReVIctory 的 mods 文件夹中的所有内容。文件夹本身保留。
+Becomes a save profile of its own in ReVIctory, used at its next start. ReVIctory's own saves stay as they are. ||| 会成为 ReVIctory 中一个独立的存档配置文件，在下次启动时使用。ReVIctory 自己的存档保持不变。
+ReVIctory already has a save profile named {0}. Replace it with this save? It is backed up first. No uses it as it is. ||| ReVIctory 已有名为 {0} 的存档配置文件。要用此存档替换它吗？会先备份。选“否”则按原样使用。
+Settings saved to ||| 设置已保存到
+launcher.txt does not exist yet. Start ReVIctory once with Victory Loader: it creates the file. ||| launcher.txt 还不存在。用 Victory Loader 启动一次 ReVIctory：它会创建该文件。
+installed save ||| 已安装的存档
+Start {0} once first, so its saves folder is created. ||| 请先启动一次 {0}，以便创建其存档文件夹。
+Loading the save failed: ||| 加载存档失败：
+No copy of your own saves was kept, so there is nothing to bring back. Restore previous saves lists every backup. ||| 没有保留你自己存档的副本，因此没有可恢复的内容。“恢复以前的存档”会列出所有备份。
+Bring your own saves back into {0}? ||| 要把你自己的存档放回 {0} 吗？
+The saves there now are backed up first, so you can restore them later. ||| 当前的存档会先备份，以后可以恢复。
+This save is no longer kept. Install it again from the Auto Save list. ||| 此存档已不再保留。请从 Auto Save 列表重新安装。
+Load "{0}" into {1}? ||| 要把“{0}”加载到 {1} 吗？
+Your own saves are kept, so you can bring them back here. The saves there now are backed up first. ||| 你自己的存档会保留，可以在这里恢复。当前的存档会先备份。
+ReVIctory starts with the {0} save profile next time. If its window is open, close it first. ||| ReVIctory 下次会以 {0} 存档配置文件启动。如果它的窗口已打开，请先关闭。
+No save folder yet. Run ReVIctory once; the folder is created automatically. ||| 还没有存档文件夹。运行一次 ReVIctory，文件夹会自动创建。
+{0} already loads this save. ||| {0} 已经在加载此存档。
+Default (your own saves) ||| Default（你自己的存档）
+Your own saves ||| 你自己的存档
+{0} now loads {1}. ||| {0} 现在加载 {1}。
+{0} loads your own saves again. ||| {0} 重新加载你自己的存档。
+Saved. ReVIctory is running: close it, then start it again with Victory Loader. ||| 已保存。ReVIctory 正在运行：请关闭它，然后用 Victory Loader 重新启动。
+Saved. Victory Loader uses them at its next start. ||| 已保存。Victory Loader 会在下次启动时使用它们。
+Default save ||| 默认存档
+Loading a save ||| 加载存档
+Output resolution ||| 输出分辨率
+The size of the picture the game makes. Native uses your main monitor's size. ||| 游戏输出画面的尺寸。“原生”使用主显示器的尺寸。
+Frame cap ||| 帧率上限
+The highest frame rate the game runs at. ||| 游戏运行的最高帧率。
+Series S mode ||| Series S 模式
+Runs the game as an Xbox Series S: 1920×1080 at most and lighter settings. For cards with 8 GB of memory or less. ||| 以 Xbox Series S 方式运行游戏：最高 1920×1080，设置更轻。适用于显存 8 GB 或更少的显卡。
+Ultrawide (Hor+) ||| 超宽屏（Hor+）
+Shows more at the sides on a wide screen instead of stretching the picture. ||| 在宽屏上显示两侧更多内容，而不是拉伸画面。
+Runs the game in a window without borders that fills the screen. ||| 在填满屏幕的无边框窗口中运行游戏。
+Builds the ray tracing the game uses. Slower and needs more card memory. ||| 构建游戏使用的光线追踪。更慢，需要更多显存。
+PC quality ||| PC 画质
+Lighter shadows, fog, water and detail than the console's, for a higher frame rate. ||| 阴影、雾、水面和细节比主机版更轻，以获得更高帧率。
+Upscaler ||| 超分辨率
+AMD FSR upscaling. Off keeps the game's own upscaler. ||| AMD FSR 超分辨率。关闭则保留游戏自带的超分辨率。
+FSR version ||| FSR 版本
+FSR 4 looks better on cards that offer it. FSR 3.1 works on more cards. ||| FSR 4 在支持它的显卡上效果更好。FSR 3.1 可在更多显卡上运行。
+FSR frame generation ||| FSR 帧生成
+Adds generated frames between the game's own for a smoother picture. ||| 在游戏自身帧之间插入生成的帧，使画面更流畅。
+Use FSR 3.1 frame generation ||| 使用 FSR 3.1 帧生成
+Frame generation by FSR 3.1 even where FSR 4's is offered. ||| 即使提供 FSR 4 的帧生成，也使用 FSR 3.1 的帧生成。
+NVIDIA DLSS upscaling in place of FSR. NVIDIA cards only. ||| 用 NVIDIA DLSS 超分辨率代替 FSR。仅限 NVIDIA 显卡。
+DLSS frame generation ||| DLSS 帧生成
+NVIDIA DLSS frame generation. Off uses AMD FSR frame generation. NVIDIA cards only. ||| NVIDIA DLSS 帧生成。关闭则使用 AMD FSR 帧生成。仅限 NVIDIA 显卡。
+NVIDIA compatibility mode ||| NVIDIA 兼容模式
+Settings that NVIDIA cards need. ReVIctory turns this on by itself when it finds an NVIDIA card. ||| NVIDIA 显卡需要的设置。ReVIctory 检测到 NVIDIA 显卡时会自动开启。
+Worker threads ||| 工作线程
+How many CPU threads the game's work is spread over. Auto fits your CPU. ||| 游戏工作分配到多少个 CPU 线程。自动会适配你的 CPU。
+In-place memory ||| 就地内存
+Keeps game memory in place instead of copying it. Windows + buffers is faster but can crash on some cards. ||| 将游戏内存保留在原处而不是复制。“窗口 + 缓冲区”更快，但在某些显卡上可能崩溃。
+GPU (exact name) ||| GPU（准确名称）
+Which graphics card runs the game, on a PC with more than one. Empty lets Windows pick. ||| 在有多块显卡的电脑上由哪块显卡运行游戏。留空则由 Windows 选择。
+Fast path ||| 快速路径
+ReVIctory's faster ways of sending work to the card. ||| ReVIctory 向显卡发送工作的更快方式。
+Faster streaming ||| 更快的流式加载
+Loads the world's textures sooner. ||| 更早加载世界纹理。
+Soft pages ||| 软分页
+Lets the game's memory grow as it needs it. ||| 让游戏内存按需增长。
+GPU optimizations ||| GPU 优化
+Faster shaders and fewer waits on the card. ||| 更快的着色器，显卡等待更少。
+Other ||| 其他
+Button prompts ||| 按键提示
+Which buttons the game shows in its hints. ||| 游戏提示中显示哪种按键。
+Extra settings ||| 额外设置
+NAME=value settings with ; between them. They go over all the others. For testing. ||| 以 ; 分隔的 名称=值 设置。会覆盖其他所有设置。用于测试。
+Skip intro movie ||| 跳过开场视频
+Skips the game's startup movie. Cutscenes still play. ||| 跳过游戏的启动视频。过场动画照常播放。
+Prepare before each start ||| 每次启动前预处理
+Translates shaders and warms the game's pipelines before every start. Slower to start, fewer stutters. ||| 每次启动前翻译着色器并预热游戏管线。启动更慢，卡顿更少。
+Write a log ||| 写入日志
+Writes the play log in the logs folder. ||| 在 logs 文件夹中写入游戏日志。
+3840×2160 (4K, default) ||| 3840×2160（4K，默认）
+Native (monitor) ||| 原生（显示器）
+Uncapped ||| 不限
+Game's own upscaler ||| 游戏自带的超分辨率
+Quality (1440p to 4K) ||| 质量（1440p 到 4K）
+Balanced (1270p to 4K) ||| 平衡（1270p 到 4K）
+Performance (1080p to 4K) ||| 性能（1080p 到 4K）
+Ultra Performance (720p to 4K) ||| 超级性能（720p 到 4K）
+Native (100% native AA) ||| 原生（100% 原生抗锯齿）
+Windows + buffers ||| 窗口 + 缓冲区
+Xbox (default) ||| Xbox（默认）
+Off (FSR) ||| 关闭（FSR）
 """;
 }

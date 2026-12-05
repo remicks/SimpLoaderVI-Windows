@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -85,6 +86,7 @@ public partial class MainWindow
     private void RefreshSavePage()
     {
         if (SavePathBox == null) return;
+        FillDefaultSaveBox(AutoSaveDarner);
         _savesFolder = SaveTitleFor(AutoSaveDarner)?.SavesPath;
         SaveOpenButton.IsEnabled = _savesFolder != null;
         UpdateTitleChooser(AutoSaveDarner, SaveTitleButton);
@@ -153,6 +155,8 @@ public partial class MainWindow
     private void RefreshVictorySavePage()
     {
         if (SaveVicPathBox == null) return;
+        RefreshReVIctorySaveCard();
+        FillDefaultSaveBox(AutoSaveVictory);
         var data = Path.Combine(VictoryBasedHome(), "data");
         _vicSavesFolder = SaveTitleFor(AutoSaveVictory)?.SavesPath;
         SaveVicOpenButton.IsEnabled = _vicSavesFolder != null;
@@ -182,28 +186,34 @@ public partial class MainWindow
 
     private string? _vicModsFolder;
 
-    // async: a mods folder with many files is listed off the window's thread.
-    private async void RefreshVictoryModsPage()
+    /// <summary>The Victory-based runners' mods card, and ReVIctory's beside it.</summary>
+    private void RefreshVictoryModsPage()
     {
         if (ModsVicPathBox == null) return;
         _vicModsFolder = Path.Combine(VictoryBasedHome(), "mods");
-        try { Directory.CreateDirectory(_vicModsFolder); }
+        RefreshModsCard(_vicModsFolder, ModsVicPathBox, ModsVicOpenButton, ModsVicInfoText, ModsVicListBox);
+        RefreshModsCard(Path.Combine(ReVIctoryHome(), "mods"), ModsReviPathBox, ModsReviOpenButton, ModsReviInfoText, ModsReviListBox);
+    }
+
+    // async: a mods folder with many files is listed off the window's thread.
+    private async void RefreshModsCard(string folder, TextBox pathBox, Button openButton, TextBlock infoText, TextBox listBox)
+    {
+        try { Directory.CreateDirectory(folder); }
         catch (Exception ex)
         {
-            ModsVicOpenButton.IsEnabled = false;
-            ModsVicPathBox.Text = _vicModsFolder;
-            ModsVicInfoText.Text = "The mods folder could not be created: " + ex.Message;
-            ModsVicListBox.Text = "";
+            openButton.IsEnabled = false;
+            pathBox.Text = folder;
+            infoText.Text = Localizer.T("The mods folder could not be created:") + " " + ex.Message;
+            listBox.Text = "";
             return;
         }
-        ModsVicOpenButton.IsEnabled = true;
-        ModsVicPathBox.Text = _vicModsFolder;
-        var folder = _vicModsFolder;
-        ModsVicInfoText.Text = Localizer.T("Loading...");
+        openButton.IsEnabled = true;
+        pathBox.Text = folder;
+        infoText.Text = Localizer.T("Loading...");
         var (text, count) = await Task.Run(() => (FileListText(folder, out var c, filesOnly: false, topLevelOnly: true), c));
-        if (!string.Equals(folder, _vicModsFolder, StringComparison.OrdinalIgnoreCase)) return;   // refreshed again meanwhile
-        ModsVicInfoText.Text = count == 0 ? "No mods are installed." : $"Installed in the mods folder: {count}";
-        ModsVicListBox.Text = count == 0 ? "No mods are installed." : text;
+        if (!string.Equals(folder, pathBox.Text, StringComparison.OrdinalIgnoreCase)) return;   // refreshed again meanwhile
+        infoText.Text = count == 0 ? Localizer.T("No mods are installed.") : string.Format(Localizer.T("Installed in the mods folder: {0}"), count);
+        listBox.Text = count == 0 ? Localizer.T("No mods are installed.") : text;
     }
 
     private void ModsVicRefresh_Click(object sender, RoutedEventArgs e) => RefreshVictoryModsPage();
@@ -270,5 +280,22 @@ public partial class MainWindow
     private void ModsVicOpen_Click(object sender, RoutedEventArgs e)
     {
         if (_vicModsFolder != null && Directory.Exists(_vicModsFolder)) OpenFolder(_vicModsFolder);
+    }
+
+    private void ModsReviOpen_Click(object sender, RoutedEventArgs e)
+    {
+        var folder = Path.Combine(ReVIctoryHome(), "mods");
+        if (Directory.Exists(folder)) OpenFolder(folder);
+    }
+
+    private async void ModsReviClear_Click(object sender, RoutedEventArgs e)
+    {
+        if (await ClearModsFolderAsync(Path.Combine(ReVIctoryHome(), "mods"), "ReVIctory"))
+        {
+            _config.WorldSmithInstalled.Remove(WorldSmithKeyReVIctory);
+            _configService.Save(_config);
+        }
+        RefreshWorldSmithPanel();
+        RefreshVictoryModsPage();
     }
 }

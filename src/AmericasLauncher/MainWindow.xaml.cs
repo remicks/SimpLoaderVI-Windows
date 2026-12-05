@@ -43,6 +43,7 @@ public partial class MainWindow : Window
         Width = Math.Min(1360, SystemParameters.WorkArea.Width);
         Height = Math.Min(860, SystemParameters.WorkArea.Height);
         BuildNvOtherSettings();
+        BuildReVIctorySettings();
 
         // The version always comes from the assembly (csproj / release tag), never from hard-coded text.
         var version = LauncherUpdateService.CurrentVersionString;
@@ -1407,7 +1408,7 @@ public partial class MainWindow : Window
         FoxHoundView.Visibility = FoxHoundNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (FoxHoundNavButton.IsChecked == true) { UpdateFoxHoundState(); LoadFoxSettings(); }
         ReVIctoryView.Visibility = ReVIctoryNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (ReVIctoryNavButton.IsChecked == true) UpdateReVIctoryState();
+        if (ReVIctoryNavButton.IsChecked == true) { UpdateReVIctoryState(); LoadReVIctorySettings(); }
         PortStatusView.Visibility = PortStatusNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         RunnersView.Visibility = RunnersNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = SettingsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;

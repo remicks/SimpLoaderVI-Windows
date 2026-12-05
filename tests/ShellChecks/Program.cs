@@ -81,6 +81,16 @@ internal static class Program
             Check(restored.SidebarCollapsed && restored.CloseToTray && restored.ThemeMode == "Light", "Appearance/tray preferences did not round trip.");
             Check(!new AppConfig().CloseToTray && !new AppConfig().MinimizeToTray, "Tray-only closing/minimizing must be opt-in.");
             // Start with Windows, single instance, remembered window place.
+            // ReVIctory's settings: one control per key, only its two files, and the defaults its launcher uses for a missing key.
+            var revi = ReVIctorySettings.All;
+            Check(revi.Select(d => d.Key).Distinct().Count() == revi.Length, "Each ReVIctory setting must appear once.");
+            Check(revi.All(d => d.File is ReVIctorySettings.LauncherFile or ReVIctorySettings.OverlayFile) && revi.All(d => d.Values.Length > 0), "ReVIctory settings must live in launcher.txt or overlay.txt.");
+            Check(!revi.Any(d => d.Key is "exe" or "save_profile"), "The game exe and the save profile are set elsewhere, not on the settings card.");
+            var reviDefaults = revi.ToDictionary(d => d.Key, d => d.Default);
+            Check(reviDefaults["pc_quality"] == "1" && reviDefaults["fast"] == "1" && reviDefaults["log"] == "1" && reviDefaults["inplace"] == "1"
+                && reviDefaults["threads"] == "auto" && reviDefaults["fsr_profile"] == "off" && reviDefaults["fsr_version"] == "4"
+                && reviDefaults["frame_interval_ms"] == "33.333" && reviDefaults["dlss"] == "0", "ReVIctory setting defaults must match its launcher's.");
+
             var startCmd = WindowsStartup.Command(@"C:\Apps\SimpLoaderVI\SimpLoaderVI.exe", inTray: true);
             Check(startCmd == @"""C:\Apps\SimpLoaderVI\SimpLoaderVI.exe"" --startup --tray","The Run command must quote the exe and add --startup --tray.");
             Check(WindowsStartup.Command(@"C:\Apps\SimpLoaderVI\SimpLoaderVI.exe", inTray: false).EndsWith("--startup", StringComparison.Ordinal), "Without the tray option only --startup is added.");

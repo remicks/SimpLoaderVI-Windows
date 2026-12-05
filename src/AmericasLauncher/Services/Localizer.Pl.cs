@@ -972,5 +972,106 @@ There is nothing to delete yet. Install it first. ||| Nie ma jeszcze nic do usun
 ReVIctory's folder {0} cannot be deleted from here: {1} ||| Folderu ReVIctory {0} nie można usunąć stąd: {1}
 This permanently deletes victory.exe and the whole folder {0}, including its settings, cache and saves. It cannot be undone. Continue? ||| To trwale usuwa victory.exe i cały folder {0}, w tym ustawienia, pamięć podręczną i zapisy. Nie można tego cofnąć. Kontynuować?
 Could not delete everything about ReVIctory: ||| Nie udało się usunąć wszystkiego z ReVIctory:
+The settings of ReVIctory's own launcher window, saved to launcher.txt and overlay.txt in %LOCALAPPDATA%\revictory (only these are changed; the rest of each file stays as it is). Victory Loader uses them at its next start; Launch With Arguments does not. ||| Ustawienia okna ReVIctory, zapisywane w launcher.txt i overlay.txt w %LOCALAPPDATA%\revictory (zmieniane są tylko one; reszta każdego pliku zostaje bez zmian). Victory Loader używa ich przy następnym uruchomieniu; Launch With Arguments nie.
+To change these settings, install ReVIctory and start it once with Victory Loader. Its settings file is created then. ||| Aby zmienić te ustawienia, zainstaluj ReVIctory i uruchom go raz przez Victory Loader. Wtedy powstanie plik ustawień.
+Open launcher.txt ||| Otwórz launcher.txt
+The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first. ||| Zapis, który wczytuje ten runner: Twoje własne zapisy albo zapis zainstalowany przez Auto Save. Wczytaj zapis umieszcza go w folderze zapisów; Twoje zapisy zostają zachowane, a obecne najpierw kopiowane.
+Load save ||| Wczytaj zapis
+ReVIctory saves folder ||| Folder zapisów ReVIctory
+Found automatically: %LOCALAPPDATA%\revictory\data\<TITLE_ID>\saves, or save-profiles\<NAME> for the save profile ReVIctory starts with. If there is more than one title, you can choose which one to use. ||| Znajdowany automatycznie: %LOCALAPPDATA%\revictory\data\<TITLE_ID>\saves albo save-profiles\<NAME> dla profilu zapisów, z którym startuje ReVIctory. Jeśli tytułów jest więcej, możesz wybrać, którego użyć.
+The save profile ReVIctory starts with: Default (your own saves), a profile made in ReVIctory, or a save installed with Auto Save (it becomes a profile). Nothing is overwritten. ||| Profil zapisów, z którym startuje ReVIctory: Default (Twoje własne zapisy), profil utworzony w ReVIctory albo zapis zainstalowany przez Auto Save (staje się profilem). Nic nie zostaje nadpisane.
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so each saves card can load one again as its default save. ||| Gotowe zapisy z folderu saves w github.com/isaac-btw/AmericasLauncher. Zainstaluj wybrany zapis umieszcza go w Darner, runnerach opartych na Victory albo w ReVIctory (jako osobny profil zapisów). Obecne zapisy są kopiowane przed każdą instalacją (zostaje 5 najnowszych), więc możesz wybrać jeden do przywrócenia. Zainstalowane zapisy są przechowywane, więc każda karta zapisów może ponownie wczytać jeden jako domyślny.
+For Darner, the Victory-based runners and ReVIctory. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched. ||| Dla Darner, runnerów opartych na Victory i ReVIctory. Zainstaluj i Aktualizuj umieszczają worldsmith.dll w wybranych folderach modów; inne mody pozostają nietknięte.
+ReVIctory mods folder ||| Folder modów ReVIctory
+%LOCALAPPDATA%\revictory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\revictory\mods. Launcher tworzy go, jeśli go brakuje. Folderu nie można tu zmienić.
+Copies the mod files you choose (.dll and the like) into ReVIctory's mods folder. ||| Kopiuje wybrane pliki modów (.dll i podobne) do folderu modów ReVIctory.
+Copies a mod's folder into ReVIctory's mods folder. ||| Kopiuje folder moda do folderu modów ReVIctory.
+Deletes everything inside ReVIctory's mods folder. The folder itself stays. ||| Usuwa całą zawartość folderu modów ReVIctory. Sam folder zostaje.
+Becomes a save profile of its own in ReVIctory, used at its next start. ReVIctory's own saves stay as they are. ||| Staje się osobnym profilem zapisów w ReVIctory, używanym przy następnym uruchomieniu. Zapisy ReVIctory pozostają bez zmian.
+ReVIctory already has a save profile named {0}. Replace it with this save? It is backed up first. No uses it as it is. ||| ReVIctory ma już profil zapisów o nazwie {0}. Zastąpić go tym zapisem? Najpierw zostanie skopiowany. Nie używa go bez zmian.
+Settings saved to ||| Ustawienia zapisane w
+launcher.txt does not exist yet. Start ReVIctory once with Victory Loader: it creates the file. ||| launcher.txt jeszcze nie istnieje. Uruchom ReVIctory raz przez Victory Loader: utworzy plik.
+installed save ||| zainstalowany zapis
+Start {0} once first, so its saves folder is created. ||| Najpierw uruchom raz {0}, aby powstał jego folder zapisów.
+Loading the save failed: ||| Wczytanie zapisu nie powiodło się:
+No copy of your own saves was kept, so there is nothing to bring back. Restore previous saves lists every backup. ||| Nie zachowano kopii Twoich własnych zapisów, więc nie ma czego przywrócić. Przywróć poprzednie zapisy pokazuje wszystkie kopie.
+Bring your own saves back into {0}? ||| Przywrócić Twoje własne zapisy do {0}?
+The saves there now are backed up first, so you can restore them later. ||| Obecne zapisy zostaną najpierw skopiowane, więc możesz je później przywrócić.
+This save is no longer kept. Install it again from the Auto Save list. ||| Ten zapis nie jest już przechowywany. Zainstaluj go ponownie z listy Auto Save.
+Load "{0}" into {1}? ||| Wczytać „{0}” do {1}?
+Your own saves are kept, so you can bring them back here. The saves there now are backed up first. ||| Twoje własne zapisy są zachowane, więc możesz je tu przywrócić. Obecne zapisy zostaną najpierw skopiowane.
+ReVIctory starts with the {0} save profile next time. If its window is open, close it first. ||| Następnym razem ReVIctory wystartuje z profilem zapisów {0}. Jeśli jego okno jest otwarte, najpierw je zamknij.
+No save folder yet. Run ReVIctory once; the folder is created automatically. ||| Nie ma jeszcze folderu zapisów. Uruchom raz ReVIctory; folder zostanie utworzony automatycznie.
+{0} already loads this save. ||| {0} już wczytuje ten zapis.
+Default (your own saves) ||| Default (Twoje własne zapisy)
+Your own saves ||| Twoje własne zapisy
+{0} now loads {1}. ||| {0} wczytuje teraz {1}.
+{0} loads your own saves again. ||| {0} znów wczytuje Twoje własne zapisy.
+Saved. ReVIctory is running: close it, then start it again with Victory Loader. ||| Zapisano. ReVIctory działa: zamknij go, a potem uruchom ponownie przez Victory Loader.
+Saved. Victory Loader uses them at its next start. ||| Zapisano. Victory Loader użyje ich przy następnym uruchomieniu.
+Default save ||| Domyślny zapis
+Loading a save ||| Wczytywanie zapisu
+Output resolution ||| Rozdzielczość wyjściowa
+The size of the picture the game makes. Native uses your main monitor's size. ||| Rozmiar obrazu tworzonego przez grę. Natywna używa rozmiaru głównego monitora.
+Frame cap ||| Limit klatek
+The highest frame rate the game runs at. ||| Najwyższa liczba klatek, z jaką działa gra.
+Series S mode ||| Tryb Series S
+Runs the game as an Xbox Series S: 1920×1080 at most and lighter settings. For cards with 8 GB of memory or less. ||| Uruchamia grę jak Xbox Series S: najwyżej 1920×1080 i lżejsze ustawienia. Dla kart z 8 GB pamięci lub mniej.
+Ultrawide (Hor+) ||| Ultrawide (Hor+)
+Shows more at the sides on a wide screen instead of stretching the picture. ||| Na szerokim ekranie pokazuje więcej po bokach zamiast rozciągać obraz.
+Runs the game in a window without borders that fills the screen. ||| Uruchamia grę w oknie bez ramek wypełniającym ekran.
+Builds the ray tracing the game uses. Slower and needs more card memory. ||| Buduje ray tracing używany przez grę. Wolniejsze i wymaga więcej pamięci karty.
+PC quality ||| Jakość PC
+Lighter shadows, fog, water and detail than the console's, for a higher frame rate. ||| Lżejsze cienie, mgła, woda i szczegóły niż na konsoli, dla większej liczby klatek.
+Upscaler ||| Skaler
+AMD FSR upscaling. Off keeps the game's own upscaler. ||| Skalowanie AMD FSR. Wyłączone zostawia skaler gry.
+FSR version ||| Wersja FSR
+FSR 4 looks better on cards that offer it. FSR 3.1 works on more cards. ||| FSR 4 wygląda lepiej na kartach, które go oferują. FSR 3.1 działa na większej liczbie kart.
+FSR frame generation ||| Generowanie klatek FSR
+Adds generated frames between the game's own for a smoother picture. ||| Dodaje wygenerowane klatki między klatkami gry, dla płynniejszego obrazu.
+Use FSR 3.1 frame generation ||| Używaj generowania klatek FSR 3.1
+Frame generation by FSR 3.1 even where FSR 4's is offered. ||| Generowanie klatek przez FSR 3.1, nawet gdy dostępne jest FSR 4.
+NVIDIA DLSS upscaling in place of FSR. NVIDIA cards only. ||| Skalowanie NVIDIA DLSS zamiast FSR. Tylko karty NVIDIA.
+DLSS frame generation ||| Generowanie klatek DLSS
+NVIDIA DLSS frame generation. Off uses AMD FSR frame generation. NVIDIA cards only. ||| Generowanie klatek NVIDIA DLSS. Wyłączone używa AMD FSR. Tylko karty NVIDIA.
+NVIDIA compatibility mode ||| Tryb zgodności NVIDIA
+Settings that NVIDIA cards need. ReVIctory turns this on by itself when it finds an NVIDIA card. ||| Ustawienia potrzebne kartom NVIDIA. ReVIctory włącza to sam, gdy wykryje kartę NVIDIA.
+Worker threads ||| Wątki robocze
+How many CPU threads the game's work is spread over. Auto fits your CPU. ||| Na ile wątków CPU dzielona jest praca gry. Auto dopasowuje się do procesora.
+In-place memory ||| Pamięć w miejscu
+Keeps game memory in place instead of copying it. Windows + buffers is faster but can crash on some cards. ||| Trzyma pamięć gry w miejscu zamiast ją kopiować. Okna + bufory jest szybsze, ale na niektórych kartach może się wywracać.
+GPU (exact name) ||| GPU (dokładna nazwa)
+Which graphics card runs the game, on a PC with more than one. Empty lets Windows pick. ||| Która karta graficzna uruchamia grę na PC z więcej niż jedną. Puste pozwala wybrać Windowsowi.
+Fast path ||| Szybka ścieżka
+ReVIctory's faster ways of sending work to the card. ||| Szybsze sposoby ReVIctory na wysyłanie pracy do karty.
+Faster streaming ||| Szybsze strumieniowanie
+Loads the world's textures sooner. ||| Wczytuje tekstury świata wcześniej.
+Soft pages ||| Miękkie strony
+Lets the game's memory grow as it needs it. ||| Pozwala pamięci gry rosnąć w miarę potrzeb.
+GPU optimizations ||| Optymalizacje GPU
+Faster shaders and fewer waits on the card. ||| Szybsze shadery i mniej oczekiwania na karcie.
+Other ||| Inne
+Button prompts ||| Podpowiedzi przycisków
+Which buttons the game shows in its hints. ||| Jakie przyciski gra pokazuje w podpowiedziach.
+Extra settings ||| Dodatkowe ustawienia
+NAME=value settings with ; between them. They go over all the others. For testing. ||| Ustawienia NAZWA=wartość oddzielone ;. Mają pierwszeństwo przed wszystkimi innymi. Do testów.
+Skip intro movie ||| Pomiń film wprowadzający
+Skips the game's startup movie. Cutscenes still play. ||| Pomija film startowy gry. Przerywniki nadal są odtwarzane.
+Prepare before each start ||| Przygotuj przed każdym uruchomieniem
+Translates shaders and warms the game's pipelines before every start. Slower to start, fewer stutters. ||| Tłumaczy shadery i rozgrzewa potoki gry przed każdym uruchomieniem. Wolniejszy start, mniej przycięć.
+Write a log ||| Zapisuj dziennik
+Writes the play log in the logs folder. ||| Zapisuje dziennik gry w folderze logs.
+3840×2160 (4K, default) ||| 3840×2160 (4K, domyślnie)
+Native (monitor) ||| Natywna (monitor)
+Uncapped ||| Bez limitu
+Game's own upscaler ||| Skaler gry
+Quality (1440p to 4K) ||| Jakość (1440p do 4K)
+Balanced (1270p to 4K) ||| Zrównoważony (1270p do 4K)
+Performance (1080p to 4K) ||| Wydajność (1080p do 4K)
+Ultra Performance (720p to 4K) ||| Ultra wydajność (720p do 4K)
+Native (100% native AA) ||| Natywna (100% natywny AA)
+Windows + buffers ||| Okna + bufory
+Xbox (default) ||| Xbox (domyślnie)
+Off (FSR) ||| Wyłączone (FSR)
 """;
 }
