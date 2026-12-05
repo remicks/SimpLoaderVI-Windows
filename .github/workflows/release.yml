@@ -40,7 +40,7 @@ jobs:
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Restore dependencies
-        run: dotnet restore src/AmericasLauncher/AmericasLauncher.csproj
+        run: dotnet restore src/SimpLoaderVI/SimpLoaderVI.csproj
 
       - name: Check local loaders
         run: dotnet run --project tests/LocalLoaderChecks/LocalLoaderChecks.csproj -c Release

@@ -1,10 +1,10 @@
 # Builds the Bowlby One "VI" icons with the Vice Nights cyan-to-pink gradient, each size drawn from the font outlines.
-# Writes src/AmericasLauncher/assets/simp-loader-vi-tray.png (1024 px master), simp-loader-vi-tray.ico (tray, 8 sizes)
+# Writes src/SimpLoaderVI/assets/simp-loader-vi-tray.png (1024 px master), simp-loader-vi-tray.ico (tray, 8 sizes)
 # and simp-loader-vi.ico (window, taskbar, exe and installer; 11 sizes, with the 40/72/96 px frames that 125-200 %
 # display scaling picks, so the taskbar never shows a stretched frame).
 param([string]$ProjectRoot = (Split-Path -Parent $PSScriptRoot))
 $ErrorActionPreference = 'Stop'
-$OutputDirectory = Join-Path $ProjectRoot 'src\AmericasLauncher\assets'
+$OutputDirectory = Join-Path $ProjectRoot 'src\SimpLoaderVI\assets'
 Add-Type -AssemblyName PresentationCore,WindowsBase
 $fontPath = Join-Path $OutputDirectory 'fonts\BowlbyOne-Regular.ttf'
 $face = [Windows.Media.GlyphTypeface]::new([Uri]$fontPath)

@@ -1,6 +1,6 @@
 using System.IO;
 using System.IO.Compression;
-using AmericasLauncher.Services;
+using SimpLoaderVI.Services;
 
 // The launcher updater's offline parts: release parsing, trusted addresses, checksums, package inspection and the
 // portable in-place swap with rollback. Disposable fixtures under the given root only; no network.

@@ -1,6 +1,6 @@
 using System.IO;
 using System.IO.Compression;
-using AmericasLauncher.Services;
+using SimpLoaderVI.Services;
 
 // Save Garage's package unpacking, removal and the saves handed to and taken from it, on disposable fixtures under the
 // given root only. Nothing here starts Save Garage or touches real game data.
@@ -112,8 +112,8 @@ internal static class SaveGarageChecks
         try
         {
             RunnerService.CustomRunnersRoot = Path.Combine(root, "runners");
-            var custom = new AmericasLauncher.Models.RunnerProfile { Id = "custom1", Exe = "target\\release\\victory.exe" };
-            var other = new AmericasLauncher.Models.RunnerProfile { Id = "sandbar", Exe = "target\\release\\victory.exe" };
+            var custom = new SimpLoaderVI.Models.RunnerProfile { Id = "custom1", Exe = "target\\release\\victory.exe" };
+            var other = new SimpLoaderVI.Models.RunnerProfile { Id = "sandbar", Exe = "target\\release\\victory.exe" };
             var release = Path.Combine(RunnerService.SourceDir(custom), "target", "release");
             check(RunnerService.ExePath(custom).EndsWith("victory.exe", StringComparison.Ordinal), "Nothing built: the expected victory.exe is reported.");
             Write(Path.Combine(release, "darner.exe"), "MZ");

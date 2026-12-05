@@ -1,17 +1,17 @@
 # Building SimpLoaderVI on Windows
 
-SimpLoaderVI targets .NET 10 with WPF and the Windows Forms tray component. The project filename and namespace retain AmericasLauncher for source compatibility; the executable, application identity, and settings root are SimpLoaderVI. This repository retains the upstream license/source notices and original documentation.
+SimpLoaderVI targets .NET 10 with WPF and the Windows Forms tray component. The project (`src/SimpLoaderVI/SimpLoaderVI.csproj`), namespace, executable, application identity, and settings root are SimpLoaderVI. This repository retains the upstream license/source notices and original documentation.
 
 ## Build
 
 On Windows with the .NET 10 SDK:
 
 ```powershell
-dotnet build src/AmericasLauncher/AmericasLauncher.csproj -c Release
+dotnet build src/SimpLoaderVI/SimpLoaderVI.csproj -c Release
 dotnet run --project tests/LocalLoaderChecks/LocalLoaderChecks.csproj -c Release
 dotnet run --project tests/ShellChecks/ShellChecks.csproj -c Release
 dotnet run --project tests/StorageChecks/StorageChecks.csproj -c Release
-dotnet publish src/AmericasLauncher/AmericasLauncher.csproj -c Release -r win-x64 --self-contained false -o build/SimpLoaderVI-win-x64
+dotnet publish src/SimpLoaderVI/SimpLoaderVI.csproj -c Release -r win-x64 --self-contained false -o build/SimpLoaderVI-win-x64
 ```
 
 The framework-dependent output is `build/SimpLoaderVI-win-x64/SimpLoaderVI.exe`. Keep the full output directory together, including `SimpLoaderVI.dll`, the runtime/dependency JSON files, and `Data/runners.json`. It requires the .NET 10 Desktop Runtime. Local publication creates files; it does not install the app, create a release/tag, or publish a website. Build output is ignored by Git.

@@ -1,5 +1,5 @@
 using System.IO;
-using AmericasLauncher.Services;
+using SimpLoaderVI.Services;
 
 // Installed saves, own saves, ReVIctory save profiles and key=value settings files, on disposable fixtures under the
 // given root only.
@@ -62,14 +62,14 @@ internal static class SaveLibraryChecks
 
         // ---- key=value settings files (launcher.txt, overlay.txt) ----
         var lines = new[] { "exe=D:\\Game\\game.exe", "dlss=0", "# note", "save_profile=" };
-        var updated = AmericasLauncher.MainWindow.SetKeyValues(lines, new[] { ("dlss", "1", "0"), ("save_profile", "Run 2", ""), ("borderless", "0", "0"), ("extra", "A=1\nB=2", "") });
+        var updated = SimpLoaderVI.MainWindow.SetKeyValues(lines, new[] { ("dlss", "1", "0"), ("save_profile", "Run 2", ""), ("borderless", "0", "0"), ("extra", "A=1\nB=2", "") });
         check(updated.SequenceEqual(new[] { "exe=D:\\Game\\game.exe", "dlss=1", "# note", "save_profile=Run 2", "extra=A=1 B=2" }),
             "Settings must change in place, add only non-default missing keys, keep other lines and never split a value over lines.");
         var file = Path.Combine(root, "launcher.txt");
         File.WriteAllLines(file, updated);
-        var read = AmericasLauncher.MainWindow.ReadKeyValueFile(file);
+        var read = SimpLoaderVI.MainWindow.ReadKeyValueFile(file);
         check(read["save_profile"] == "Run 2" && read["extra"] == "A=1 B=2" && !read.ContainsKey("# note"), "The settings file must read back.");
-        check(AmericasLauncher.MainWindow.ReadKeyValueFile(Path.Combine(root, "missing.txt")).Count == 0, "A missing settings file must read as empty.");
+        check(SimpLoaderVI.MainWindow.ReadKeyValueFile(Path.Combine(root, "missing.txt")).Count == 0, "A missing settings file must read as empty.");
     }
 
     private static void Write(string path, string text)

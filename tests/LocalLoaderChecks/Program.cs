@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
-using AmericasLauncher.Models;
-using AmericasLauncher.Services;
+using SimpLoaderVI.Models;
+using SimpLoaderVI.Services;
 
 if (args.FirstOrDefault() == "--echo")
 {

@@ -4,11 +4,11 @@ This project is derived from isaac-btw/AmericasLauncher. The upstream root LICEN
 
 ThemeStyles.xaml and ThemeCatalog.cs were adapted from the user's RustyLlama working copy, which shares the RMPCS control/theme system and carries a GNU GPL v3 root LICENSE. No fonts or company logos from those applications were copied. Windows fonts are referenced by family name with a Segoe UI fallback.
 
-The pink-and-blue puppy icon was generated for this project at the user's direction and revised to use more realistic video-game-style features and Bowlby One-style lettering. The icon lettering is generated raster artwork; the application separately bundles the actual Bowlby One font for its UI. The full-resolution PNG is in src/AmericasLauncher/assets/simp-loader-vi.png and is used as the installer art.
+The pink-and-blue puppy icon was generated for this project at the user's direction and revised to use more realistic video-game-style features and Bowlby One-style lettering. The icon lettering is generated raster artwork; the application separately bundles the actual Bowlby One font for its UI. The full-resolution PNG is in src/SimpLoaderVI/assets/simp-loader-vi.png and is used as the installer art.
 
-Inside the app, the title bar and sidebar show src/AmericasLauncher/assets/simp-loader-vi-puppy.png, a 512x512 copy of the same puppy without lettering, cut from a 1254x1254 master made for this project at the user's direction. That master is kept as art/simp-loader-vi-puppy-hd.png; scripts/Build-Puppy-Background.ps1 draws it on a Vice Nights sky with a horizon grid for the "Sad Puppy" window background (src/AmericasLauncher/assets/backgrounds/13-sad-puppy.jpg).
+Inside the app, the title bar and sidebar show src/SimpLoaderVI/assets/simp-loader-vi-puppy.png, a 512x512 copy of the same puppy without lettering, cut from a 1254x1254 master made for this project at the user's direction. That master is kept as art/simp-loader-vi-puppy-hd.png; scripts/Build-Puppy-Background.ps1 draws it on a Vice Nights sky with a horizon grid for the "Sad Puppy" window background (src/SimpLoaderVI/assets/backgrounds/13-sad-puppy.jpg).
 
-The notification-area (tray) icon is a plain "VI" drawn from the real Bowlby One glyph outlines (SIL OFL 1.1, see Bundled fonts) with a cyan #4FF0F5 to pink #FF4FAE gradient and a #120822 outline. scripts/Build-Tray-Icon.ps1 renders it from the bundled font into src/AmericasLauncher/assets/simp-loader-vi-tray.png (1024 px), simp-loader-vi-tray.ico (16 to 256 px, eight sizes) and simp-loader-vi.ico (the same plus 40, 72 and 96 px). simp-loader-vi.ico is the window, taskbar, executable and installer icon.
+The notification-area (tray) icon is a plain "VI" drawn from the real Bowlby One glyph outlines (SIL OFL 1.1, see Bundled fonts) with a cyan #4FF0F5 to pink #FF4FAE gradient and a #120822 outline. scripts/Build-Tray-Icon.ps1 renders it from the bundled font into src/SimpLoaderVI/assets/simp-loader-vi-tray.png (1024 px), simp-loader-vi-tray.ico (16 to 256 px, eight sizes) and simp-loader-vi.ico (the same plus 40, 72 and 96 px). simp-loader-vi.ico is the window, taskbar, executable and installer icon.
 
 SimpLoaderVI is licensed under the GNU General Public License version 3 only (GPL-3.0-only); see LICENSE. Upstream AmericasLauncher replaced its GPL v2 LICENSE with GPL v3 on 2026-12-02 and states GPL-3.0-only in its README; its source files still carried GPL-2.0-only headers. SimpLoaderVI was derived after that change, and its source headers were updated to GPL-3.0-only on 2026-12-05 to match.
 
@@ -18,7 +18,7 @@ SimpLoaderVI is licensed under the GNU General Public License version 3 only (GP
 
 ## Bundled fonts
 
-The heading fonts are bundled unmodified from the [Google Fonts repository](https://github.com/google/fonts) under the SIL Open Font License, Version 1.1. Each license, with its copyright and Reserved Font Names, is in `src/AmericasLauncher/assets/fonts/OFL-*.txt` and is copied to `licenses/` beside the executable.
+The heading fonts are bundled unmodified from the [Google Fonts repository](https://github.com/google/fonts) under the SIL Open Font License, Version 1.1. Each license, with its copyright and Reserved Font Names, is in `src/SimpLoaderVI/assets/fonts/OFL-*.txt` and is copied to `licenses/` beside the executable.
 
 | Font | Copyright | License file |
 |---|---|---|
@@ -28,7 +28,7 @@ The heading fonts are bundled unmodified from the [Google Fonts repository](http
 
 ## Background pictures
 
-The window backgrounds (Settings > Appearance > Background) are in `src/AmericasLauncher/assets/backgrounds`. Each was cropped and resized to 1920x1080; the four marked "graded" were also recoloured with a violet-to-pink gradient map to match the Vice Nights palette.
+The window backgrounds (Settings > Appearance > Background) are in `src/SimpLoaderVI/assets/backgrounds`. Each was cropped and resized to 1920x1080; the four marked "graded" were also recoloured with a violet-to-pink gradient map to match the Vice Nights palette.
 
 | File | Source | Licence |
 |---|---|---|

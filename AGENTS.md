@@ -2,7 +2,7 @@
 
 ## Project and priorities
 
-- This is a Windows-only .NET 10 WPF app with Windows Forms used for the notification-area icon. The product/executable is **SimpLoaderVI**. The source folder, project filename, and namespace still use AmericasLauncher; do not rename them as incidental cleanup.
+- This is a Windows-only .NET 10 WPF app with Windows Forms used for the notification-area icon. The product/executable is **SimpLoaderVI**. The source folder (`src/SimpLoaderVI`), project file (`SimpLoaderVI.csproj`) and namespace (`SimpLoaderVI`) all use the product name; upstream is still referred to as AmericasLauncher (isaac-btw/AmericasLauncher).
 - Prioritize security, preservation of user data, stability, and measured performance. Read `review/REVIEW_AND_ROADMAP.md` before changing cleanup, saves, installation, configuration, or process management.
 - Keep application settings separate in `%LOCALAPPDATA%\SimpLoaderVI`. Preserve upstream source/license notices. The app is GPL-3.0-only: new source files start with `// SPDX-License-Identifier: GPL-3.0-only`, and code from other projects must be GPL-3.0-compatible. The UI and artwork must not include Degenerates Inc. branding.
 - This is source collaboration in a public repository, not an authorization to publish releases, deploy, alter real installations, change repository visibility, or grant another service access. Existing explicit user authorization still applies within its scope.
@@ -40,7 +40,7 @@
 Run appropriate checks on Windows using the .NET 10 SDK:
 
 ```powershell
-dotnet build src/AmericasLauncher/AmericasLauncher.csproj -c Release
+dotnet build src/SimpLoaderVI/SimpLoaderVI.csproj -c Release
 dotnet run --project tests/LocalLoaderChecks/LocalLoaderChecks.csproj -c Release
 dotnet run --project tests/ShellChecks/ShellChecks.csproj -c Release
 dotnet run --project tests/StorageChecks/StorageChecks.csproj -c Release

@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
-using AmericasLauncher.Services;
+using SimpLoaderVI.Services;
 
 // Ownership-checked cleanup and transactional save replacement, exercised only on disposable fixtures under %TEMP%.
 // Nothing here touches real saves, mods, caches or runner folders.
@@ -245,7 +245,7 @@ internal static class Program
             File.WriteAllText(Path.Combine(fixtureMods, "vicex.dll"), "old-dll");
             Directory.CreateDirectory(Path.Combine(fixtureMods, "vicex"));
             File.WriteAllText(Path.Combine(fixtureMods, "vicex", "old.ini"), "old");
-            AmericasLauncher.MainWindow.ViceXInstallInto(fixtureMods, vicexZip, homes);
+            SimpLoaderVI.MainWindow.ViceXInstallInto(fixtureMods, vicexZip, homes);
             Check(File.ReadAllText(Path.Combine(fixtureMods, "vicex.dll")) == "new-dll" && File.Exists(Path.Combine(fixtureMods, "vicex", "config.ini"))
                   && !File.Exists(Path.Combine(fixtureMods, "vicex", "old.ini")), "ViceX update must replace vicex.dll and the vicex folder.");
             Check(!File.Exists(Path.Combine(fixtureMods, "INSTALL.txt")) && !File.Exists(Path.Combine(fixtureMods, "other.dll")), "Only vicex.dll and the vicex folder may be unpacked.");
@@ -253,14 +253,14 @@ internal static class Program
             Check(!Directory.EnumerateDirectories(fixtureMods, ".vicex-new-*").Any(), "ViceX install must not leave its staging folder.");
             var evilZip = Path.Combine(root, "vicex-evil.zip");
             WriteZip(evilZip, ("vicex.dll", "evil"), ("vicex/../../escaped.txt", "x"));
-            Throws<InvalidDataException>(() => AmericasLauncher.MainWindow.ViceXInstallInto(fixtureMods, evilZip, homes), "A ViceX zip that escapes the mods folder must be refused.");
+            Throws<InvalidDataException>(() => SimpLoaderVI.MainWindow.ViceXInstallInto(fixtureMods, evilZip, homes), "A ViceX zip that escapes the mods folder must be refused.");
             Check(File.ReadAllText(Path.Combine(fixtureMods, "vicex.dll")) == "new-dll" && !File.Exists(Path.Combine(gameHome, "escaped.txt"))
                   && !Directory.EnumerateDirectories(fixtureMods, ".vicex-new-*").Any(), "A refused ViceX zip must leave the installed one and no staging folder.");
             var noDllZip = Path.Combine(root, "vicex-nodll.zip");
             WriteZip(noDllZip, ("vicex/config.ini", "cfg"));
-            Throws<InvalidDataException>(() => AmericasLauncher.MainWindow.ViceXInstallInto(fixtureMods, noDllZip, homes), "A ViceX zip without vicex.dll must be refused.");
+            Throws<InvalidDataException>(() => SimpLoaderVI.MainWindow.ViceXInstallInto(fixtureMods, noDllZip, homes), "A ViceX zip without vicex.dll must be refused.");
             Check(File.ReadAllText(Path.Combine(fixtureMods, "vicex.dll")) == "new-dll", "A ViceX zip without vicex.dll must leave the installed one.");
-            AmericasLauncher.MainWindow.ViceXInstallInto(fixtureMods, vicexZip, homes);
+            SimpLoaderVI.MainWindow.ViceXInstallInto(fixtureMods, vicexZip, homes);
             Check(File.ReadAllText(Path.Combine(fixtureMods, "vicex.dll")) == "new-dll" && File.Exists(Path.Combine(fixtureMods, "vicex", "config.ini"))
                   && !Directory.EnumerateDirectories(fixtureMods, ".vicex-*").Any(), "A ViceX reinstall must swap in place and leave no old or staging folder.");
 
@@ -269,27 +269,27 @@ internal static class Program
             Directory.CreateDirectory(Path.Combine(toggleMods, "FolderMod"));
             File.WriteAllText(Path.Combine(toggleMods, "FolderMod", "inner.dll"), "inner");
             File.WriteAllText(Path.Combine(toggleMods, "a.dll"), "a");
-            var disabled = AmericasLauncher.MainWindow.DisabledModsFolder(toggleMods);
+            var disabled = SimpLoaderVI.MainWindow.DisabledModsFolder(toggleMods);
             Check(disabled == SafeStorage.Normalize(toggleMods) + ".disabled", "Turned-off mods must be kept beside the mods folder, not inside it.");
-            AmericasLauncher.MainWindow.SetModEnabled(toggleMods, "a.dll", false, homes);
-            AmericasLauncher.MainWindow.SetModEnabled(toggleMods, "FolderMod", false, homes);
+            SimpLoaderVI.MainWindow.SetModEnabled(toggleMods, "a.dll", false, homes);
+            SimpLoaderVI.MainWindow.SetModEnabled(toggleMods, "FolderMod", false, homes);
             Check(!File.Exists(Path.Combine(toggleMods, "a.dll")) && File.ReadAllText(Path.Combine(disabled, "a.dll")) == "a"
                   && File.ReadAllText(Path.Combine(disabled, "FolderMod", "inner.dll")) == "inner", "Turning a mod off must move it, whole, to mods.disabled.");
-            var listed = AmericasLauncher.MainWindow.ListMods(toggleMods);
+            var listed = SimpLoaderVI.MainWindow.ListMods(toggleMods);
             Check(listed.Count == 2 && listed.All(m => !m.Enabled) && listed.Single(m => m.Name == "FolderMod").IsFolder, "Turned-off mods must be listed as off.");
-            AmericasLauncher.MainWindow.SetModEnabled(toggleMods, "a.dll", true, homes);
-            Check(File.ReadAllText(Path.Combine(toggleMods, "a.dll")) == "a" && AmericasLauncher.MainWindow.ListMods(toggleMods).Count(m => m.Enabled) == 1,
+            SimpLoaderVI.MainWindow.SetModEnabled(toggleMods, "a.dll", true, homes);
+            Check(File.ReadAllText(Path.Combine(toggleMods, "a.dll")) == "a" && SimpLoaderVI.MainWindow.ListMods(toggleMods).Count(m => m.Enabled) == 1,
                 "Turning a mod on must move it back.");
             File.WriteAllText(Path.Combine(disabled, "a.dll"), "other copy");
-            Throws<IOException>(() => AmericasLauncher.MainWindow.SetModEnabled(toggleMods, "a.dll", false, homes), "A mod must not be moved over one of the same name.");
+            Throws<IOException>(() => SimpLoaderVI.MainWindow.SetModEnabled(toggleMods, "a.dll", false, homes), "A mod must not be moved over one of the same name.");
             Check(File.ReadAllText(Path.Combine(toggleMods, "a.dll")) == "a" && File.ReadAllText(Path.Combine(disabled, "a.dll")) == "other copy", "A refused move must change nothing.");
-            Throws<InvalidOperationException>(() => AmericasLauncher.MainWindow.SetModEnabled(toggleMods, "..\\keep.dll", false, homes), "A name with a path must be refused.");
-            Throws<FileNotFoundException>(() => AmericasLauncher.MainWindow.SetModEnabled(toggleMods, "missing.dll", false, homes), "A missing mod must be reported.");
+            Throws<InvalidOperationException>(() => SimpLoaderVI.MainWindow.SetModEnabled(toggleMods, "..\\keep.dll", false, homes), "A name with a path must be refused.");
+            Throws<FileNotFoundException>(() => SimpLoaderVI.MainWindow.SetModEnabled(toggleMods, "missing.dll", false, homes), "A missing mod must be reported.");
             var outsideMods = Path.Combine(root, "outside-mods");
             Directory.CreateDirectory(outsideMods);
             File.WriteAllText(Path.Combine(outsideMods, "x.dll"), "x");
-            Throws<InvalidOperationException>(() => AmericasLauncher.MainWindow.SetModEnabled(outsideMods, "x.dll", false, homes), "Mods outside a game home must not be moved.");
-            Check(File.Exists(Path.Combine(outsideMods, "x.dll")) && !Directory.Exists(AmericasLauncher.MainWindow.DisabledModsFolder(outsideMods)), "A refused folder must stay as it was.");
+            Throws<InvalidOperationException>(() => SimpLoaderVI.MainWindow.SetModEnabled(outsideMods, "x.dll", false, homes), "Mods outside a game home must not be moved.");
+            Check(File.Exists(Path.Combine(outsideMods, "x.dll")) && !Directory.Exists(SimpLoaderVI.MainWindow.DisabledModsFolder(outsideMods)), "A refused folder must stay as it was.");
 
             // Copying saves between runners: the target is replaced by a full copy, the source stays, links are not followed.
             var copyFrom = Path.Combine(gameHome, "data", "TITLE_FROM", "saves");
@@ -317,10 +317,10 @@ internal static class Program
             var wsNew = Path.Combine(root, "worldsmith-new.dll");
             File.WriteAllText(wsNew, "ws-new");
             File.WriteAllText(Path.Combine(fixtureMods, "worldsmith.dll"), "ws-old");
-            AmericasLauncher.MainWindow.ReplaceWorldSmithDll(fixtureMods, wsNew, homes);
+            SimpLoaderVI.MainWindow.ReplaceWorldSmithDll(fixtureMods, wsNew, homes);
             Check(File.ReadAllText(Path.Combine(fixtureMods, "worldsmith.dll")) == "ws-new" && File.Exists(wsNew)
                   && !Directory.EnumerateFiles(fixtureMods, "worldsmith.dll.new-*").Any(), "World Smith must be replaced in place with no leftover copy.");
-            Throws<InvalidOperationException>(() => AmericasLauncher.MainWindow.ReplaceWorldSmithDll(Path.Combine(root, "not-a-game", "mods"), wsNew, homes),
+            Throws<InvalidOperationException>(() => SimpLoaderVI.MainWindow.ReplaceWorldSmithDll(Path.Combine(root, "not-a-game", "mods"), wsNew, homes),
                 "World Smith must not be replaced outside a game home.");
 
             // The shared unzip: limits, zip bombs, links and names that leave the folder are refused.
@@ -355,14 +355,14 @@ internal static class Program
             var gameLog = Path.Combine(logs, "game.log");
             for (var run = 1; run <= 4; run++)
             {
-                Check(AmericasLauncher.Services.LaunchService.RotateLogs(gameLog, 2), "Log rotation must succeed when the log is free.");
+                Check(SimpLoaderVI.Services.LaunchService.RotateLogs(gameLog, 2), "Log rotation must succeed when the log is free.");
                 File.WriteAllText(gameLog, "run" + run);
             }
             Check(File.ReadAllText(gameLog) == "run4" && File.ReadAllText(Path.Combine(logs, "game.1.log")) == "run3"
                   && File.ReadAllText(Path.Combine(logs, "game.2.log")) == "run2" && !File.Exists(Path.Combine(logs, "game.3.log")),
                 "Only the last runs must be kept, newest as game.1.log.");
             using (new FileStream(gameLog, FileMode.Open, FileAccess.Read, FileShare.Read))
-                Check(!AmericasLauncher.Services.LaunchService.RotateLogs(gameLog, 2) && File.ReadAllText(Path.Combine(logs, "game.1.log")) == "run3",
+                Check(!SimpLoaderVI.Services.LaunchService.RotateLogs(gameLog, 2) && File.ReadAllText(Path.Combine(logs, "game.1.log")) == "run3",
                     "A log in use must not be rotated.");
 
             // Remembered downloads: SHA-256 of a file, and the key per release.
@@ -372,8 +372,8 @@ internal static class Program
             Check(abcSha == "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD" && DownloadService.IsSha256(abcSha)
                   && !DownloadService.IsSha256("abc") && !DownloadService.IsSha256(null) && !DownloadService.IsSha256(new string('g', 64)),
                 "A file's SHA-256 must be right, and only 64 hex characters count as one.");
-            Check(AmericasLauncher.MainWindow.KnownDownloadKey(AmericasLauncher.MainWindow.KnownDarner, "v1.2") == "darner|v1.2"
-                  && AmericasLauncher.MainWindow.KnownDownloadKey(AmericasLauncher.MainWindow.KnownFoxHound, "v1.2") != "darner|v1.2",
+            Check(SimpLoaderVI.MainWindow.KnownDownloadKey(SimpLoaderVI.MainWindow.KnownDarner, "v1.2") == "darner|v1.2"
+                  && SimpLoaderVI.MainWindow.KnownDownloadKey(SimpLoaderVI.MainWindow.KnownFoxHound, "v1.2") != "darner|v1.2",
                 "Each tool and release must have its own remembered download.");
 
             // Own mods (Add mods... / drag and drop): copies files and folders in, originals stay, links are not followed,
@@ -383,25 +383,25 @@ internal static class Program
             File.WriteAllText(Path.Combine(importSrc, "coolmod", "assets", "tex.bin"), "tex");
             File.WriteAllText(Path.Combine(importSrc, "my.dll"), "mine");
             File.WriteAllText(Path.Combine(importSrc, "keep.dll"), "replacement");
-            var conflicts = AmericasLauncher.MainWindow.ModImportConflicts(fixtureMods, new[] { Path.Combine(importSrc, "my.dll"), Path.Combine(importSrc, "keep.dll") });
+            var conflicts = SimpLoaderVI.MainWindow.ModImportConflicts(fixtureMods, new[] { Path.Combine(importSrc, "my.dll"), Path.Combine(importSrc, "keep.dll") });
             Check(conflicts.Count == 1 && conflicts[0] == "keep.dll", "Only names already in the mods folder are conflicts.");
-            var imported = AmericasLauncher.MainWindow.ImportMods(fixtureMods,
+            var imported = SimpLoaderVI.MainWindow.ImportMods(fixtureMods,
                 new[] { Path.Combine(importSrc, "my.dll"), Path.Combine(importSrc, "coolmod"), Path.Combine(importSrc, "keep.dll") }, replaceExisting: false, homes);
             Check(imported.Errors.Count == 0 && imported.Added.Count == 2 && imported.Skipped.SequenceEqual(new[] { "keep.dll" }), "Import must add new mods and skip existing ones when not replacing.");
             Check(File.ReadAllText(Path.Combine(fixtureMods, "my.dll")) == "mine" && File.ReadAllText(Path.Combine(fixtureMods, "coolmod", "assets", "tex.bin")) == "tex"
                   && File.ReadAllText(Path.Combine(fixtureMods, "keep.dll")) == "keep", "Import must copy files and folders and keep the existing mod.");
             Check(File.Exists(Path.Combine(importSrc, "my.dll")) && File.Exists(Path.Combine(importSrc, "coolmod", "assets", "tex.bin")), "Import must copy, not move, the originals.");
-            imported = AmericasLauncher.MainWindow.ImportMods(fixtureMods, new[] { Path.Combine(importSrc, "keep.dll") }, replaceExisting: true, homes);
+            imported = SimpLoaderVI.MainWindow.ImportMods(fixtureMods, new[] { Path.Combine(importSrc, "keep.dll") }, replaceExisting: true, homes);
             Check(imported.Added.Count == 1 && File.ReadAllText(Path.Combine(fixtureMods, "keep.dll")) == "replacement", "Import must replace an existing mod when asked.");
-            imported = AmericasLauncher.MainWindow.ImportMods(fixtureMods, new[] { Path.Combine(fixtureMods, "my.dll"), gameHome }, replaceExisting: true, homes);
+            imported = SimpLoaderVI.MainWindow.ImportMods(fixtureMods, new[] { Path.Combine(fixtureMods, "my.dll"), gameHome }, replaceExisting: true, homes);
             Check(imported.Added.Count == 0 && imported.Errors.Count == 2 && File.Exists(Path.Combine(fixtureMods, "my.dll")), "Import must refuse the mods folder's own items and its parents.");
-            imported = AmericasLauncher.MainWindow.ImportMods(Path.Combine(outsideHome, "mods"), new[] { Path.Combine(importSrc, "my.dll") }, replaceExisting: true, homes);
+            imported = SimpLoaderVI.MainWindow.ImportMods(Path.Combine(outsideHome, "mods"), new[] { Path.Combine(importSrc, "my.dll") }, replaceExisting: true, homes);
             Check(imported.Added.Count == 0 && imported.Errors.Count == 1 && !Directory.Exists(Path.Combine(outsideHome, "mods")), "Import must refuse a mods folder outside the game homes.");
-            imported = AmericasLauncher.MainWindow.ImportMods(fixtureMods, new[] { Path.Combine(importSrc, "missing.dll") }, replaceExisting: true, homes);
+            imported = SimpLoaderVI.MainWindow.ImportMods(fixtureMods, new[] { Path.Combine(importSrc, "missing.dll") }, replaceExisting: true, homes);
             Check(imported.Errors.Count == 1, "Import must report a missing source.");
             if (MakeJunction(Path.Combine(importSrc, "coolmod", "escape"), outsideHome) && MakeJunction(Path.Combine(importSrc, "linkedmod"), outsideHome))
             {
-                imported = AmericasLauncher.MainWindow.ImportMods(fixtureMods, new[] { Path.Combine(importSrc, "coolmod"), Path.Combine(importSrc, "linkedmod") }, replaceExisting: true, homes);
+                imported = SimpLoaderVI.MainWindow.ImportMods(fixtureMods, new[] { Path.Combine(importSrc, "coolmod"), Path.Combine(importSrc, "linkedmod") }, replaceExisting: true, homes);
                 Check(imported.Added.SequenceEqual(new[] { "coolmod" }) && imported.Errors.Count == 1 && !Directory.Exists(Path.Combine(fixtureMods, "linkedmod")),
                     "Import must refuse a linked folder.");
                 Check(!Directory.Exists(Path.Combine(fixtureMods, "coolmod", "escape")) && File.Exists(Path.Combine(fixtureMods, "coolmod", "assets", "tex.bin")),

@@ -1,11 +1,11 @@
 # Builds the "Sad Puppy" window background (Settings > Appearance > Background): the text-free HD puppy
 # (art/simp-loader-vi-puppy-hd.png) on a Vice Nights night sky with pink and cyan glows and a faint horizon grid.
-# Writes src/AmericasLauncher/assets/backgrounds/13-sad-puppy.jpg at 1920x1080, like the other backgrounds.
+# Writes src/SimpLoaderVI/assets/backgrounds/13-sad-puppy.jpg at 1920x1080, like the other backgrounds.
 param([string]$ProjectRoot = (Split-Path -Parent $PSScriptRoot))
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationCore,WindowsBase
 $source = Join-Path $ProjectRoot 'art\simp-loader-vi-puppy-hd.png'
-$output = Join-Path $ProjectRoot 'src\AmericasLauncher\assets\backgrounds\13-sad-puppy.jpg'
+$output = Join-Path $ProjectRoot 'src\SimpLoaderVI\assets\backgrounds\13-sad-puppy.jpg'
 function Color([string]$hex, [byte]$alpha = 255) { $c = [Windows.Media.ColorConverter]::ConvertFromString($hex); $c.A = $alpha; $c }
 function Glow([string]$hex, [byte]$alpha) {
     $brush = [Windows.Media.RadialGradientBrush]::new()
