@@ -30,7 +30,7 @@ Keep native process/IO tests confined to disposable fixtures. Do not run destruc
 
 Read `../AGENTS.md` and `../CONTRIBUTING.md`. Use separate branches/worktrees for simultaneous assistant work and preserve unrelated changes. The initial local checkpoint is commit `8dcc19e`.
 
-Private source repository: [remicks/SimpLoaderVI-Windows](https://github.com/remicks/SimpLoaderVI-Windows). Repository identity and private visibility were verified. The user authorized syncing main, preserving the new puppy icon, and committing/pushing/publishing installer and portable formats on 2026-12-04. Repository visibility stays private and the app's update source remains disabled.
+Public source repository: [remicks/SimpLoaderVI-Windows](https://github.com/remicks/SimpLoaderVI-Windows) (the user made it public on 2026-12-04). The user authorized syncing main, preserving the new puppy icon, and committing/pushing/publishing installer and portable formats on 2026-12-04. The app's update source remains disabled.
 
 ## Installer and portable packaging (2.2.1)
 

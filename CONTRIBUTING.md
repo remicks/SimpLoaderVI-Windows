@@ -1,6 +1,6 @@
 # Working with multiple assistants
 
-Use this private repository as the shared source of truth. Start with `AGENTS.md` and `review/STATUS.md`. Give each assistant one focused task and a separate branch/worktree. Pull the latest changes before starting; compare recent commits before editing a file another assistant may own.
+Use this repository as the shared source of truth. Start with `AGENTS.md` and `review/STATUS.md`. Give each assistant one focused task and a separate branch/worktree. Pull the latest changes before starting; compare recent commits before editing a file another assistant may own.
 
 ## Good first tasks
 
@@ -30,4 +30,4 @@ Build and run tests on Windows with the .NET 10 SDK, following `BUILD.md`. Code 
 
 Connect each assistant using the provider's normal GitHub authorization and grant only the repository access it needs. Do not paste account tokens into prompts, issues, source files, or logs. No collaborators or third-party integrations are automatically granted access by this upload.
 
-The repository is private. Keep that visibility unless the user requests a change. Source hosting and local packaging do not authorize a public release, deployment, application installation, or automatic update rollout.
+The repository is public (the user changed its visibility on 2026-12-04). Do not change its visibility unless the user asks. Never commit anything that should not be public. Source hosting and local packaging do not authorize a public release, deployment, application installation, or automatic update rollout.

@@ -26,7 +26,7 @@ On Windows with .NET 10 SDK and Inno Setup 6.7 or newer, run `./scripts/Build-Re
 
 Use **Settings > Appearance and tray** to choose theme/accent/font and optional minimize/close-to-tray behavior, then save those settings. **Ctrl+B** toggles navigation; **Ctrl+J** toggles activity. The window, taskbar, executable, installer and tray icons are a Bowlby One "VI" (`simp-loader-vi.ico` and `simp-loader-vi-tray.ico`); `scripts/Build-Tray-Icon.ps1` rebuilds both, and the 1024 px PNG, from the bundled font. The title bar and sidebar show the text-free `simp-loader-vi-puppy.png`, and the installer art uses the lettered `simp-loader-vi.png`. `scripts/Build-Puppy-Background.ps1` rebuilds the Sad Puppy background from `art/simp-loader-vi-puppy-hd.png`.
 
-Settings live in `%LOCALAPPDATA%\SimpLoaderVI`. The app does not import another launcher's settings automatically. Launcher self-update remains disabled until an appropriate SimpLoaderVI release source/distribution design is configured. A private GitHub source repository alone does not enable anonymous self-update.
+Settings live in `%LOCALAPPDATA%\SimpLoaderVI`. The app does not import another launcher's settings automatically. Launcher self-update remains disabled until an appropriate SimpLoaderVI release source/distribution design is configured. The public GitHub source repository alone does not enable self-update.
 
 ## Current development limits
 

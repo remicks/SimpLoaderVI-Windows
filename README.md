@@ -1,6 +1,6 @@
 # SimpLoaderVI
 
-[Private source repository](https://github.com/remicks/SimpLoaderVI-Windows) · [Assistant instructions](AGENTS.md) · [Collaboration guide](CONTRIBUTING.md)
+[Source repository](https://github.com/remicks/SimpLoaderVI-Windows) · [Assistant instructions](AGENTS.md) · [Collaboration guide](CONTRIBUTING.md)
 
 A .NET 10 Windows launcher for existing local loaders and supported compatibility runners.
 
