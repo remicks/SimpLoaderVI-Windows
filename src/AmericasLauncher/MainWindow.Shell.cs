@@ -65,7 +65,13 @@ public partial class MainWindow
             RememberBounds();
             SaveShellState();
         };
-        Loaded += (_, _) => { InitializeTray(); FinishTrayStart(); };
+        Loaded += (_, _) =>
+        {
+            InitializeTray();
+            FinishTrayStart();
+            // Activity was open last time: make room for it the same way as when it is opened.
+            if (_config.ActivityVisible && !_startingInTray) { GrowForActivity(); UpdateShellLayout(); }
+        };
         App.IsFileWorkActive = () => FileWorkActive;
         Closed += (_, _) => { _trayIcon?.Dispose(); _trayMenu?.Dispose(); _trayImage?.Dispose(); ThemeService.Dispose(); };
         InputBindings.Add(new KeyBinding(new ShellCommand(() => ToggleSidebar_Click(this, new RoutedEventArgs())), new KeyGesture(Key.B, ModifierKeys.Control)));
@@ -130,7 +136,8 @@ public partial class MainWindow
                     label.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
         }
         ActivityPanel.Visibility = _config.ActivityVisible ? Visibility.Visible : Visibility.Collapsed;
-        var docked = ActualWidth >= 1400;
+        // Docked as a column of its own when the window is wide, or was widened to make room for it.
+        var docked = ActualWidth >= 1400 || _activityGrownBy > 0;
         ActivityColumn.Width = new GridLength(_config.ActivityVisible && docked ? 380 : 0);
         Grid.SetColumn(ActivityPanel, docked ? 2 : 1);
         ActivityPanel.Width = docked ? double.NaN : Math.Min(380, Math.Max(280, ActualWidth - (collapsed ? 100 : 248)));
@@ -151,9 +158,54 @@ public partial class MainWindow
     }
     private void ToggleActivity_Click(object sender, RoutedEventArgs e)
     {
-        _config.ActivityVisible = !_config.ActivityVisible;
-        UpdateShellLayout();
+        SetActivityVisible(!_config.ActivityVisible);
         SaveShellState();
+    }
+
+    private const double ActivityWidth = 380;
+    private double _activityGrownBy;      // how much opening the Activity panel widened the window (0: it did not)
+    private double _activityMovedBy;      // how far left it had to move for that, at a screen's right edge
+
+    /// <summary>
+    /// Opens or closes the Activity panel. A normal window narrower than 1400 grows to the right by the panel's width
+    /// (moving left only as far as the screen's edge needs, as far as the screen allows), so the panel sits beside
+    /// the page instead of covering it; closing gives the space back.
+    /// </summary>
+    private void SetActivityVisible(bool visible)
+    {
+        if (visible != _config.ActivityVisible)
+        {
+            _config.ActivityVisible = visible;
+            if (visible) GrowForActivity();
+            else ShrinkAfterActivity();
+        }
+        UpdateShellLayout();
+    }
+
+    private void GrowForActivity()
+    {
+        if (!IsLoaded || WindowState != WindowState.Normal || _activityGrownBy > 0 || ActualWidth >= 1400) return;
+        var handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+        var area = ScreenArea(System.Windows.Forms.Screen.FromHandle(handle).WorkingArea);
+        var width = Math.Min(ActualWidth + ActivityWidth, area.Width);
+        var grow = width - ActualWidth;
+        if (grow < ActivityWidth * 0.75) return;   // no room on this screen: the panel overlays as before
+        var moveBy = Math.Max(0, Left + width - area.Right);
+        _activityMovedBy = Math.Min(moveBy, Left - area.Left);
+        Left -= _activityMovedBy;
+        _activityGrownBy = grow;
+        Width = width;
+    }
+
+    private void ShrinkAfterActivity()
+    {
+        if (_activityGrownBy <= 0) return;
+        if (WindowState == WindowState.Normal)
+        {
+            Width = Math.Max(MinWidth, ActualWidth - _activityGrownBy);
+            Left += _activityMovedBy;
+        }
+        _activityGrownBy = _activityMovedBy = 0;
     }
     private void OpenLocalLoaders_Click(object sender, RoutedEventArgs e) => LocalLoadersNavButton.IsChecked = true;
     private void GoDarner_Click(object sender, RoutedEventArgs e) => NvidiaNavButton.IsChecked = true;
@@ -163,9 +215,8 @@ public partial class MainWindow
 
     private void ShowActivity(int tab = 0)
     {
-        _config.ActivityVisible = true;
         ActivityTabs.SelectedIndex = tab;
-        UpdateShellLayout();
+        SetActivityVisible(true);
     }
 
     private void SaveAppearance_Click(object sender, RoutedEventArgs e)

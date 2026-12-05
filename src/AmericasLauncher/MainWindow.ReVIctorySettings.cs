@@ -47,6 +47,11 @@ public partial class MainWindow
             box.Checked += Changed;
             box.Unchecked += Changed;
             _reviSetControls[def.Key] = box;
+            if (def.Key == "series_s")
+            {
+                box.Checked += (_, _) => UpdateReviOutputLabels();
+                box.Unchecked += (_, _) => UpdateReviOutputLabels();
+            }
             return box;
         }
         var panel = new StackPanel { Style = (Style)FindResource("SettingCell") };
@@ -140,7 +145,43 @@ public partial class MainWindow
             }
         }
         finally { _reviSetLoading = false; }
+        UpdateReviOutputLabels();
         ReviSettingsStatus.Text = Localizer.T("Loaded from") + " " + ReVIctoryHome();
+    }
+
+    /// <summary>
+    /// Series S mode outputs 1920×1080 at most, as ReVIctory's own window shows it: the default, the monitor's size and
+    /// every size above 1920×1080 are relabelled so the list says what a start really gets.
+    /// </summary>
+    private void UpdateReviOutputLabels()
+    {
+        if (!_reviSetControls.TryGetValue("output", out var c) || c is not ComboBox combo) return;
+        var seriesS = _reviSetControls.TryGetValue("series_s", out var s) && s is CheckBox { IsChecked: true };
+        var def = ReVIctorySettings.All.First(d => d.Key == "output");
+        var monitor = System.Windows.Forms.Screen.PrimaryScreen?.Bounds.Size ?? new System.Drawing.Size(3840, 2160);
+        foreach (var item in combo.Items.OfType<ComboBoxItem>())
+        {
+            var value = item.Tag as string ?? "";
+            var label = Localizer.T(def.Values.First(v => v.Value == value).Label);
+            item.Content = SeriesSOutputLabel(seriesS, value, label, monitor.Width, monitor.Height);
+        }
+        combo.ToolTip = Localizer.T(def.Hint) + (seriesS ? " " + Localizer.T("Series S mode outputs 1920×1080 at most.") : "");
+    }
+
+    /// <summary>The output list's label for <paramref name="value"/> (ReVIctory's series_s_output_label).</summary>
+    public static string SeriesSOutputLabel(bool seriesS, string value, string label, int monitorWidth, int monitorHeight)
+    {
+        if (!seriesS) return label;
+        if (value.Length == 0) return Localizer.T("1920×1080 (Series S, default)");
+        var (w, h) = value == "native" ? (monitorWidth, monitorHeight) : ParseSize(value);
+        if (w <= 1920 && h <= 1080) return label;
+        return string.Format(Localizer.T("{0} (1920×1080 on Series S)"), value == "native" ? Localizer.T("Native") : $"{w}×{h}");
+    }
+
+    private static (int W, int H) ParseSize(string value)
+    {
+        var parts = value.Split('x');
+        return parts.Length == 2 && int.TryParse(parts[0], out var w) && int.TryParse(parts[1], out var h) ? (w, h) : (0, 0);
     }
 
     private void ReviSettingsExpander_Expanded(object sender, RoutedEventArgs e) => LoadReVIctorySettings();

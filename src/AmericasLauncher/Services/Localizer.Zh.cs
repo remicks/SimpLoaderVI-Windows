@@ -1109,5 +1109,9 @@ Native (100% native AA) ||| 原生（100% 原生抗锯齿）
 Windows + buffers ||| 窗口 + 缓冲区
 Xbox (default) ||| Xbox（默认）
 Off (FSR) ||| 关闭（FSR）
+Series S mode outputs 1920×1080 at most. ||| Series S 模式最高输出 1920×1080。
+1920×1080 (Series S, default) ||| 1920×1080（Series S，默认）
+{0} (1920×1080 on Series S) ||| {0}（Series S 下为 1920×1080）
+Native ||| 原生
 """;
 }

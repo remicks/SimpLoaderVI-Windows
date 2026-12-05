@@ -91,6 +91,19 @@ internal static class Program
                 && reviDefaults["threads"] == "auto" && reviDefaults["fsr_profile"] == "off" && reviDefaults["fsr_version"] == "4"
                 && reviDefaults["frame_interval_ms"] == "33.333" && reviDefaults["dlss"] == "0", "ReVIctory setting defaults must match its launcher's.");
 
+            // Series S mode: what each output size really gives, as ReVIctory's window labels it.
+            Check(AmericasLauncher.MainWindow.AutoSaveDownloadUrl("saves/%20 Story.zip") == "https://raw.githubusercontent.com/isaac-btw/AmericasLauncher/main/saves/%2520%20Story.zip"
+                && AmericasLauncher.MainWindow.AutoSaveDownloadUrl("saves/Maxed!!.zip").EndsWith("saves/Maxed%21%21.zip"),
+                "Save download addresses must escape %, spaces and other characters.");
+            Check(AmericasLauncher.MainWindow.AutoSaveDownloadUrl("other/x.zip") == "" && AmericasLauncher.MainWindow.AutoSaveDownloadUrl("saves/../x.zip") == ""
+                && AmericasLauncher.MainWindow.AutoSaveDownloadUrl("saves/") == "", "Only files of the saves folder may be downloaded.");
+            Check(AmericasLauncher.MainWindow.SeriesSOutputLabel(false, "", "4K", 2560, 1440) == "4K", "Without Series S the labels stay.");
+            Check(AmericasLauncher.MainWindow.SeriesSOutputLabel(true, "", "4K", 2560, 1440).Contains("Series S")
+                && AmericasLauncher.MainWindow.SeriesSOutputLabel(true, "2560x1440", "1440p", 2560, 1440) == "2560×1440 (1920×1080 on Series S)"
+                && AmericasLauncher.MainWindow.SeriesSOutputLabel(true, "native", "Native", 3440, 1440).Contains("on Series S")
+                && AmericasLauncher.MainWindow.SeriesSOutputLabel(true, "native", "Native", 1920, 1080) == "Native"
+                && AmericasLauncher.MainWindow.SeriesSOutputLabel(true, "1280x720", "720p", 2560, 1440) == "720p", "Series S must relabel only sizes above 1920×1080.");
+
             var startCmd = WindowsStartup.Command(@"C:\Apps\SimpLoaderVI\SimpLoaderVI.exe", inTray: true);
             Check(startCmd == @"""C:\Apps\SimpLoaderVI\SimpLoaderVI.exe"" --startup --tray","The Run command must quote the exe and add --startup --tray.");
             Check(WindowsStartup.Command(@"C:\Apps\SimpLoaderVI\SimpLoaderVI.exe", inTray: false).EndsWith("--startup", StringComparison.Ordinal), "Without the tray option only --startup is added.");

@@ -1073,5 +1073,9 @@ Native (100% native AA) ||| Natywna (100% natywny AA)
 Windows + buffers ||| Okna + bufory
 Xbox (default) ||| Xbox (domyślnie)
 Off (FSR) ||| Wyłączone (FSR)
+Series S mode outputs 1920×1080 at most. ||| Tryb Series S daje najwyżej 1920×1080.
+1920×1080 (Series S, default) ||| 1920×1080 (Series S, domyślnie)
+{0} (1920×1080 on Series S) ||| {0} (1920×1080 w Series S)
+Native ||| Natywna
 """;
 }

@@ -17,7 +17,20 @@ namespace AmericasLauncher;
 public partial class MainWindow
 {
     private const string AutoSaveListUrl = "https://api.github.com/repos/isaac-btw/AmericasLauncher/contents/saves";
+    private const string AutoSaveRawRoot = "https://raw.githubusercontent.com/isaac-btw/AmericasLauncher/main/";
     private const string AutoSaveDarner = "Darner";
+
+    /// <summary>
+    /// The download address of a file of the saves folder, built from its repository path with every part escaped.
+    /// GitHub's own download_url leaves a % unescaped, so a save named "%20 Story" would be asked for as " Story" (404).
+    /// Empty for a path outside saves/ or one with empty, . or .. parts.
+    /// </summary>
+    public static string AutoSaveDownloadUrl(string repoPath)
+    {
+        var parts = repoPath.Split('/');
+        if (parts.Length < 2 || parts[0] != "saves" || parts.Any(p => p.Length == 0 || p is "." or "..")) return "";
+        return AutoSaveRawRoot + string.Join('/', parts.Select(Uri.EscapeDataString));
+    }
     private const string AutoSaveVictory = "VIctory";
 
     /// <summary>One row of the list: the save, and the runners it is installed in.</summary>
@@ -149,7 +162,7 @@ public partial class MainWindow
             foreach (var entry in doc.RootElement.EnumerateArray())
             {
                 var file = JsonText(entry, "name");
-                var url = JsonText(entry, "download_url");
+                var url = AutoSaveDownloadUrl(JsonText(entry, "path"));
                 if (JsonText(entry, "type") != "file" || url.Length == 0 || !file.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
                 list.Add((Path.GetFileNameWithoutExtension(file), url));
             }
