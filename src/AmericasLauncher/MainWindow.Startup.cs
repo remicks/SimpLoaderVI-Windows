@@ -110,6 +110,16 @@ public partial class MainWindow
         Notify(ProductInfo.Name, Localizer.T("SimpLoaderVI is still running in the tray. Click its icon to open it, or right-click it for Exit."));
     }
 
+    /// <summary>
+    /// When a long job (download, install, build) ends while the window is hidden, minimised or in the background, a tray
+    /// notification says so. Nothing is shown while the user is looking at the window.
+    /// </summary>
+    private void NotifyJobDone(string what, bool ok)
+    {
+        if (IsVisible && WindowState != WindowState.Minimized && IsActive) return;
+        Notify(ProductInfo.Name, string.Format(Localizer.T(ok ? "{0} finished." : "{0} did not finish. Open SimpLoaderVI to see why."), what));
+    }
+
     /// <summary>A tray notification, only while the window is hidden and notifications are on.</summary>
     private void Notify(string title, string text)
     {

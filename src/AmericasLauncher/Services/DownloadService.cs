@@ -96,6 +96,40 @@ public static class DownloadService
         }
     }
 
+    /// <summary>The most an API answer (a release list, a status reply) may be: far above any real one.</summary>
+    public const long MaxApiAnswer = 4L << 20;
+
+    /// <summary>Reads a response body, refusing one larger than <paramref name="maximum"/> bytes instead of filling memory.</summary>
+    public static async Task<byte[]> ReadBoundedAsync(HttpContent content, long maximum, CancellationToken ct = default)
+    {
+        if (content.Headers.ContentLength is long declared && declared > maximum)
+            throw new IOException("The server's answer is larger than expected.");
+        await using var input = await content.ReadAsStreamAsync(ct);
+        using var bytes = new MemoryStream();
+        var buffer = new byte[16384];
+        int count;
+        while ((count = await input.ReadAsync(buffer, ct)) > 0)
+        {
+            if (bytes.Length + count > maximum) throw new IOException("The server's answer is larger than expected.");
+            bytes.Write(buffer, 0, count);
+        }
+        return bytes.ToArray();
+    }
+
+    /// <summary>An API answer as UTF-8 text, at most <see cref="MaxApiAnswer"/> bytes.</summary>
+    public static async Task<string> ReadApiTextAsync(HttpContent content, CancellationToken ct = default) =>
+        System.Text.Encoding.UTF8.GetString(await ReadBoundedAsync(content, MaxApiAnswer, ct));
+
+    /// <summary>The SHA-256 of a file as 64 upper-case hex characters.</summary>
+    public static async Task<string> Sha256FileAsync(string path, CancellationToken ct = default)
+    {
+        await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, FileOptions.Asynchronous | FileOptions.SequentialScan);
+        return Convert.ToHexString(await SHA256.HashDataAsync(stream, ct));
+    }
+
+    /// <summary>True for 64 hex characters.</summary>
+    public static bool IsSha256(string? value) => value is { Length: 64 } && value.All(char.IsAsciiHexDigit);
+
     /// <summary>"12 MB of 40 MB (30%)" or "12 MB" for a progress line.</summary>
     public static string Describe(long done, long? total) =>
         total is > 0 ? $"{done / 1048576} MB of {total.Value / 1048576} MB ({done * 100 / total.Value}%)" : $"{done / 1048576} MB";

@@ -100,6 +100,12 @@ public sealed class AppConfig
     /// <summary>Auto Save: runner label ("Darner" or "VIctory") -> the name of the save installed there.</summary>
     public Dictionary<string, string> AutoSaveInstalled { get; set; } = new();
 
+    /// <summary>
+    /// SHA-256 of the first download of each Darner / FoxHound release ("darner|v1.2" -> hash). Those release hosts publish
+    /// no checksums, so a later download of the same release must match this one.
+    /// </summary>
+    public Dictionary<string, string> KnownDownloads { get; set; } = new();
+
     /// <summary>Saves: runner label ("Darner" or "VIctory") -> the TITLE_ID folder the user chose, when there is more than one.</summary>
     public Dictionary<string, string> SaveTitle { get; set; } = new();
 }

@@ -82,7 +82,9 @@ public sealed class LaunchService
         log($"> {args}");
 
         Directory.CreateDirectory(Path.GetDirectoryName(GameLogPath)!);
-        try { File.WriteAllText(GameLogPath, ""); } catch { /* the old log is still locked: append to it */ }
+        // The last runs' logs are kept as game.1.log and game.2.log, so a crash log survives the next start.
+        if (!RotateLogs(GameLogPath, OlderGameLogs))
+            log("The previous game log is still in use, so this run is added to it.");
 
         var psi = new ProcessStartInfo
         {
@@ -126,6 +128,40 @@ public sealed class LaunchService
     }
 
     public static string GameLogPath => Path.Combine(Paths.Root, "logs", "game.log");
+
+    /// <summary>How many earlier game logs are kept beside game.log.</summary>
+    public const int OlderGameLogs = 2;
+
+    /// <summary>
+    /// Moves name.log to name.1.log, name.1.log to name.2.log and so on, dropping the oldest, so <paramref name="path"/> is
+    /// free for a new run. False when the current log is still held open (the game from the last run is still writing):
+    /// then nothing is moved and the new run appends to it. Links are never followed or moved.
+    /// </summary>
+    public static bool RotateLogs(string path, int keep)
+    {
+        string Older(int n) => Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path) + "." + n + Path.GetExtension(path));
+        try
+        {
+            if (!File.Exists(path)) return true;
+            if (File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint)) return false;
+            // A log still being written is left alone.
+            using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+            for (var n = keep; n >= 1; n--)
+            {
+                var from = n == 1 ? path : Older(n - 1);
+                var to = Older(n);
+                if (!File.Exists(from)) continue;
+                if (File.Exists(to))
+                {
+                    if (File.GetAttributes(to).HasFlag(FileAttributes.ReparsePoint)) return false;
+                    File.Delete(to);
+                }
+                File.Move(from, to);
+            }
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
 
     /// <summary>Follows the game's log file and passes new lines to <paramref name="log"/>. Drains what is left when cancelled.</summary>
     private static async Task TailAsync(string path, Action<string> log, CancellationToken stop)

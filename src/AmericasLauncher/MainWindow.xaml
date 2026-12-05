@@ -1612,6 +1612,7 @@
                                 <CheckBox x:Name="AutoUpdateToggle" Grid.Column="1" Style="{StaticResource SettingSwitch}" Content="Update automatically" IsChecked="False" Checked="AutoUpdate_Changed" Unchecked="AutoUpdate_Changed" Margin="12,0,0,0" />
                                 <TextBlock x:Name="LauncherUpdateStatusText" Grid.Column="2" Margin="16,0,12,0" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource MutedBrush}" Text="Current version" TextWrapping="Wrap" />
                                 <StackPanel Grid.Column="3" Orientation="Horizontal">
+                                    <Button x:Name="CopySupportInfoButton" Style="{StaticResource SecondaryButton}" Content="Copy support info" Margin="0,0,8,0" ToolTip="Copies versions and what is installed for a bug report. No names, folders or saves are included." Click="CopySupportInfo_Click" />
                                     <Button x:Name="RestorePreviousVersionButton" Style="{StaticResource SecondaryButton}" Content="Restore previous version" Visibility="Collapsed" Margin="0,0,8,0" ToolTip="Puts back the version you had before the last update and restarts." Click="RestorePreviousVersion_Click" />
                                     <Button x:Name="OpenReleaseButton" Style="{StaticResource AccentActionButton}" Content="Update Now" Visibility="Collapsed" Click="OpenRelease_Click" />
                                 </StackPanel>

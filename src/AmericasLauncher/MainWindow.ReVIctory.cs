@@ -55,7 +55,7 @@ public partial class MainWindow
     {
         using var resp = await NvidiaHttp.GetAsync($"https://api.github.com/repos/{ReVIctoryRepo}/{path}");
         resp.EnsureSuccessStatusCode();
-        using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+        using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.ReadApiTextAsync(resp.Content));
         return doc.RootElement.Clone();
     }
 
@@ -193,10 +193,12 @@ public partial class MainWindow
             _configService.Save(_config);
             ReVIctoryLog($"Installed victory.exe {tag} in {folder}.");
             _reviNote = null;
+            NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "ReVIctory"), true);
         }
         catch (Exception ex)
         {
             _reviNote = Localizer.T("Install failed:") + " " + ex.Message;
+            NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "ReVIctory"), false);
         }
         finally
         {

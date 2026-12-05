@@ -1160,5 +1160,29 @@ ASPECT RATIO (Series X 1440p picture) ||| PROPORCJE OBRAZU (obraz 1440p Series X
 Change folder ||| Zmień folder
 Pick the folder where darner.exe is (the folder with the game's exe). Nothing is downloaded. ||| Wybierz folder, w którym jest darner.exe (folder z plikiem exe gry). Nic nie jest pobierane.
 No darner.exe is in that folder yet. Click Install to download it there. ||| W tym folderze nie ma jeszcze darner.exe. Kliknij Zainstaluj, aby go tam pobrać.
+A file did not unpack completely: ||| Plik nie został w pełni rozpakowany:
+Installing {0} ||| Instalowanie {0}
+Updating {0} ||| Aktualizowanie {0}
+kept ||| zachowana
+That backup is kept: it is never removed automatically. ||| Ta kopia jest zachowana: nigdy nie zostanie usunięta automatycznie.
+That backup is no longer kept: it is removed when it gets old, like the others. ||| Ta kopia nie jest już zachowana: zostanie usunięta, gdy będzie stara, jak pozostałe.
+The update from SimpLoaderVI v{0} to v{1} did not finish, so some files are from each version. Put v{0} back now and restart? ||| Aktualizacja SimpLoaderVI z v{0} do v{1} nie została ukończona, więc część plików pochodzi z każdej wersji. Przywrócić teraz v{0} i uruchomić ponownie?
+The zip has a suspicious compression ratio: ||| Zip ma podejrzany stopień kompresji:
+The zip has no vicex.dll. ||| Zip nie zawiera pliku vicex.dll.
+The zip has too many entries. ||| Zip zawiera zbyt wiele pozycji.
+The zip holds a link: ||| Zip zawiera dowiązanie:
+The zip is too large once unpacked. ||| Zip jest za duży po rozpakowaniu.
+Unsafe path in the zip: ||| Niebezpieczna ścieżka w pliku zip:
+Restore failed: ||| Przywracanie nie powiodło się:
+{0} finished. ||| {0}: zakończono.
+{0} did not finish. Open SimpLoaderVI to see why. ||| {0}: nie zakończono. Otwórz SimpLoaderVI, aby zobaczyć dlaczego.
+Copy support info ||| Kopiuj informacje dla pomocy
+Copies versions and what is installed for a bug report. No names, folders or saves are included. ||| Kopiuje wersje i to, co jest zainstalowane, do zgłoszenia błędu. Bez nazw, folderów i zapisów.
+Support info copied. Paste it into your bug report. ||| Skopiowano informacje dla pomocy. Wklej je do zgłoszenia błędu.
+The clipboard is busy. Try again. ||| Schowek jest zajęty. Spróbuj ponownie.
+Choose the backup to bring back. Your current saves are backed up first, so you can undo this. Keep or stop keeping marks a backup so it is never removed automatically. ||| Wybierz kopię do przywrócenia. Najpierw tworzona jest kopia obecnych zapisów, więc możesz to cofnąć. Zachowaj lub przestań zachowywać oznacza kopię tak, by nigdy nie była usuwana automatycznie.
+Keep or stop keeping ||| Zachowaj lub przestań zachowywać
+The original backup is always kept. ||| Kopia oryginalna jest zawsze zachowywana.
+{0} of release {1} is not the same file as when it was downloaded before, so it was not installed. The release may have been replaced: check its releases page. ||| {0} z wydania {1} to nie ten sam plik co przy wcześniejszym pobraniu, więc nie został zainstalowany. Wydanie mogło zostać podmienione: sprawdź jego stronę wydań.
 """;
 }

@@ -110,6 +110,18 @@ internal static class UpdateChecks
         var journal = PortableUpdate.ReadJournal(app);
         check(journal != null && journal.FromVersion == "2.2.5" && journal.ToVersion == "2.3.0" && journal.Replaced.Count == 3 && journal.Added.SequenceEqual(new[] { "new-file.txt" }),
             "Apply must record what it replaced and added.");
+        check(journal!.Completed == true && !PortableUpdate.IsInterrupted(journal), "A finished update must be recorded as complete.");
+        check(PortableUpdate.IsInterrupted(new PortableUpdate.Journal { FromVersion = "2.2.5", ToVersion = "2.3.0", Completed = false })
+              && !PortableUpdate.IsInterrupted(new PortableUpdate.Journal { FromVersion = "2.2.5", ToVersion = "2.3.0" }),
+            "Only an update recorded as running is interrupted; journals from before 2.2.13 are not.");
+        var journalFile = Path.Combine(app, PortableUpdate.BackupFolderName, "update-journal.json");
+        var finishedJournal = File.ReadAllText(journalFile);
+        check(finishedJournal.Contains("\"Completed\":true"), "The journal must store that the update finished.");
+        File.WriteAllText(journalFile, finishedJournal.Replace("\"Completed\":true", "\"Completed\":false"));
+        throws(() => PortableUpdate.Apply(extracted, app, "2.3.0", "2.3.1"), typeof(InvalidOperationException),
+            "A new update must be refused while an interrupted one's backup is the only copy of the old files.");
+        check(Read(app, "SimpLoaderVI.exe") == "new-exe" && PortableUpdate.IsInterrupted(PortableUpdate.ReadJournal(app)), "A refused update must change nothing.");
+        File.WriteAllText(journalFile, finishedJournal);
 
         check(PortableUpdate.RestorePrevious(app) == "2.2.5", "Restore must report the version it brought back.");
         check(Read(app, "SimpLoaderVI.exe") == "old-exe" && Read(app, "SimpLoaderVI.dll") == "old-dll" && Read(app, "Data", "runners.json") == "old-data" &&

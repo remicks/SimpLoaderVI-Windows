@@ -171,14 +171,11 @@ public static class AgilityService
                 File.Move(partial, package, overwrite: true);
             }
 
-            Directory.CreateDirectory(target);
-            using var zip = ZipFile.OpenRead(package);
+            const string folder = "build/native/bin/x64/";
+            SafeStorage.ExtractZip(package, target, 10_000, 512L * 1024 * 1024, name =>
+                name.StartsWith(folder, StringComparison.Ordinal) && RuntimeDlls.Contains(name[folder.Length..]) ? name[folder.Length..] : null, overwrite: true);
             foreach (var dll in RuntimeDlls)
-            {
-                var entry = zip.GetEntry($"build/native/bin/x64/{dll}")
-                    ?? throw new InvalidDataException($"{dll} is missing from the package");
-                entry.ExtractToFile(Path.Combine(target, dll), overwrite: true);
-            }
+                if (!File.Exists(Path.Combine(target, dll))) throw new InvalidDataException($"{dll} is missing from the package");
             log($"[ok] Windows 10: D3D12 Agility SDK {PackageVersion} installed in {target}");
             return true;
         }

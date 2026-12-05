@@ -260,6 +260,72 @@ internal static class Program
             WriteZip(noDllZip, ("vicex/config.ini", "cfg"));
             Throws<InvalidDataException>(() => AmericasLauncher.MainWindow.ViceXInstallInto(fixtureMods, noDllZip, homes), "A ViceX zip without vicex.dll must be refused.");
             Check(File.ReadAllText(Path.Combine(fixtureMods, "vicex.dll")) == "new-dll", "A ViceX zip without vicex.dll must leave the installed one.");
+            AmericasLauncher.MainWindow.ViceXInstallInto(fixtureMods, vicexZip, homes);
+            Check(File.ReadAllText(Path.Combine(fixtureMods, "vicex.dll")) == "new-dll" && File.Exists(Path.Combine(fixtureMods, "vicex", "config.ini"))
+                  && !Directory.EnumerateDirectories(fixtureMods, ".vicex-*").Any(), "A ViceX reinstall must swap in place and leave no old or staging folder.");
+
+            // World Smith: the new dll replaces the old one in one step, with no temporary copy left.
+            var wsNew = Path.Combine(root, "worldsmith-new.dll");
+            File.WriteAllText(wsNew, "ws-new");
+            File.WriteAllText(Path.Combine(fixtureMods, "worldsmith.dll"), "ws-old");
+            AmericasLauncher.MainWindow.ReplaceWorldSmithDll(fixtureMods, wsNew, homes);
+            Check(File.ReadAllText(Path.Combine(fixtureMods, "worldsmith.dll")) == "ws-new" && File.Exists(wsNew)
+                  && !Directory.EnumerateFiles(fixtureMods, "worldsmith.dll.new-*").Any(), "World Smith must be replaced in place with no leftover copy.");
+            Throws<InvalidOperationException>(() => AmericasLauncher.MainWindow.ReplaceWorldSmithDll(Path.Combine(root, "not-a-game", "mods"), wsNew, homes),
+                "World Smith must not be replaced outside a game home.");
+
+            // The shared unzip: limits, zip bombs, links and names that leave the folder are refused.
+            var unzipOut = Path.Combine(root, "unzip-out");
+            var plainZip = Path.Combine(root, "plain.zip");
+            WriteZip(plainZip, ("a/b.txt", "ab"), ("skip.txt", "x"), ("a/", ""));
+            Check(SafeStorage.ExtractZip(plainZip, unzipOut, 10, 1000, n => n == "skip.txt" ? null : n) == 1
+                  && File.ReadAllText(Path.Combine(unzipOut, "a", "b.txt")) == "ab" && !File.Exists(Path.Combine(unzipOut, "skip.txt")),
+                "The unzip must take only the entries it is given and count the files.");
+            Throws<InvalidDataException>(() => SafeStorage.ExtractZip(plainZip, Path.Combine(root, "unzip-2"), 2, 1000, n => n), "Too many entries must be refused.");
+            Throws<InvalidDataException>(() => SafeStorage.ExtractZip(plainZip, Path.Combine(root, "unzip-3"), 10, 1, n => n), "Too many bytes must be refused.");
+            Throws<InvalidDataException>(() => SafeStorage.ExtractZip(plainZip, Path.Combine(root, "unzip-4"), 10, 1000, n => "../" + n), "A name leaving the folder must be refused.");
+            Check(!File.Exists(Path.Combine(root, "b.txt")) && !Directory.Exists(Path.Combine(root, "a")), "A refused name must write nothing outside.");
+            var bombZip = Path.Combine(root, "bomb.zip");
+            using (var z = ZipFile.Open(bombZip, ZipArchiveMode.Create))
+            using (var s = z.CreateEntry("zeros.bin", CompressionLevel.Optimal).Open())
+                s.Write(new byte[8 * 1024 * 1024]);
+            Throws<InvalidDataException>(() => SafeStorage.ExtractZip(bombZip, Path.Combine(root, "unzip-5"), 10, 1L << 30, n => n), "A zip bomb must be refused.");
+            var linkZip = Path.Combine(root, "link.zip");
+            using (var z = ZipFile.Open(linkZip, ZipArchiveMode.Create))
+            {
+                var e = z.CreateEntry("link");
+                e.ExternalAttributes = unchecked((int)(0xA1FFu << 16));
+                using var s = e.Open();
+                s.Write("target"u8);
+            }
+            Throws<InvalidDataException>(() => SafeStorage.ExtractZip(linkZip, Path.Combine(root, "unzip-6"), 10, 1000, n => n), "A link in a zip must be refused.");
+
+            // Game logs: the last runs are kept as game.1.log and game.2.log; a log in use is left alone.
+            var logs = Path.Combine(root, "logs");
+            Directory.CreateDirectory(logs);
+            var gameLog = Path.Combine(logs, "game.log");
+            for (var run = 1; run <= 4; run++)
+            {
+                Check(AmericasLauncher.Services.LaunchService.RotateLogs(gameLog, 2), "Log rotation must succeed when the log is free.");
+                File.WriteAllText(gameLog, "run" + run);
+            }
+            Check(File.ReadAllText(gameLog) == "run4" && File.ReadAllText(Path.Combine(logs, "game.1.log")) == "run3"
+                  && File.ReadAllText(Path.Combine(logs, "game.2.log")) == "run2" && !File.Exists(Path.Combine(logs, "game.3.log")),
+                "Only the last runs must be kept, newest as game.1.log.");
+            using (new FileStream(gameLog, FileMode.Open, FileAccess.Read, FileShare.Read))
+                Check(!AmericasLauncher.Services.LaunchService.RotateLogs(gameLog, 2) && File.ReadAllText(Path.Combine(logs, "game.1.log")) == "run3",
+                    "A log in use must not be rotated.");
+
+            // Remembered downloads: SHA-256 of a file, and the key per release.
+            var abc = Path.Combine(root, "abc.txt");
+            File.WriteAllText(abc, "abc");
+            var abcSha = DownloadService.Sha256FileAsync(abc).GetAwaiter().GetResult();
+            Check(abcSha == "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD" && DownloadService.IsSha256(abcSha)
+                  && !DownloadService.IsSha256("abc") && !DownloadService.IsSha256(null) && !DownloadService.IsSha256(new string('g', 64)),
+                "A file's SHA-256 must be right, and only 64 hex characters count as one.");
+            Check(AmericasLauncher.MainWindow.KnownDownloadKey(AmericasLauncher.MainWindow.KnownDarner, "v1.2") == "darner|v1.2"
+                  && AmericasLauncher.MainWindow.KnownDownloadKey(AmericasLauncher.MainWindow.KnownFoxHound, "v1.2") != "darner|v1.2",
+                "Each tool and release must have its own remembered download.");
 
             // Own mods (Add mods... / drag and drop): copies files and folders in, originals stay, links are not followed,
             // an existing mod is replaced only when asked, nothing outside a game home is written.

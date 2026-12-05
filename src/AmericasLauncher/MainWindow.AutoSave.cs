@@ -96,23 +96,38 @@ public partial class MainWindow
     }
 
     /// <summary>A dialog with a message and a list; returns the chosen row, or null when cancelled.</summary>
-    private ChoiceRow? PickFromList(string title, string message, List<ChoiceRow> rows, int selected, string okText, double listHeight)
+    private ChoiceRow? PickFromList(string title, string message, List<ChoiceRow> rows, int selected, string okText, double listHeight) =>
+        PickFromList(title, message, rows, selected, okText, listHeight, null, out _);
+
+    /// <summary>The list dialog with an optional second action (<paramref name="altText"/>); <paramref name="alt"/> says which was used.</summary>
+    private ChoiceRow? PickFromList(string title, string message, List<ChoiceRow> rows, int selected, string okText, double listHeight,
+        string? altText, out bool alt)
     {
+        var usedAlt = false;
         var list = new ListBox
         {
             ItemsSource = rows, Background = Hex("#131823"), Foreground = Hex("#F8FAFC"), BorderBrush = Hex("#2E3A52"),
             FontSize = 13, Height = listHeight, SelectedIndex = Math.Max(0, selected)
         };
         ChoiceRow? picked = null;
-        var win = NewDialog(title, 620, listHeight + 200);
+        var win = NewDialog(title, 620, listHeight + (altText != null ? 250 : 200));
         var ok = new Button { Content = okText, Style = (Style)FindResource("PrimaryActionButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
         void Accept() { picked = list.SelectedItem as ChoiceRow; if (picked != null) win.Close(); }
         ok.Click += (_, _) => Accept();
         list.MouseDoubleClick += (_, _) => Accept();
         win.Loaded += (_, _) => (list.ItemContainerGenerator.ContainerFromIndex(list.SelectedIndex) as ListBoxItem ?? (UIElement)list).Focus();
-        win.Content = DialogLayout(new UIElement[] { Txt(message, 14, "#F8FAFC"), list }, ok, cancel);
+        var content = new List<UIElement> { Txt(message, 14, "#F8FAFC"), list };
+        if (altText != null)
+        {
+            var other = new Button { Content = altText, Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8),
+                HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0) };
+            other.Click += (_, _) => { usedAlt = true; Accept(); if (picked == null) usedAlt = false; };
+            content.Add(other);
+        }
+        win.Content = DialogLayout(content.ToArray(), ok, cancel);
         win.ShowDialog();
+        alt = usedAlt && picked != null;
         return picked;
     }
 
@@ -157,7 +172,7 @@ public partial class MainWindow
         {
             using var resp = await NvidiaHttp.GetAsync(AutoSaveListUrl);
             resp.EnsureSuccessStatusCode();
-            using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+            using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.ReadApiTextAsync(resp.Content));
             var list = new List<(string Name, string Url)>();
             foreach (var entry in doc.RootElement.EnumerateArray())
             {
@@ -339,17 +354,31 @@ public partial class MainWindow
             {
                 var b = f.Item.Backup;
                 var when = b.CreatedLocal.ToString("g", System.Globalization.CultureInfo.CurrentCulture);
-                var kind = b.IsOriginal ? "  (" + Localizer.T("original backup") + ")" : "";
+                var kind = b.IsOriginal ? "  (" + Localizer.T("original backup") + ")" : b.IsPinned ? "  (" + Localizer.T("kept") + ")" : "";
                 var title = severalTitles ? "  ·  " + f.Item.Title.TitleId : "";
                 var text = f.Item.Label + title + "  ·  " + when + kind + "  ·  " + Localizer.T($"{f.Size.Files} files") + ", " + RunnerService.FormatBytes(f.Size.Bytes);
                 return new ChoiceRow(text, f.Item);
             }).ToList();
 
             // 2) The user picks one and confirms.
-            var picked = PickFromList("Restore previous saves", "Choose the backup to bring back. Your current saves are backed up first, so you can undo this.",
-                rows, 0, "Restore", 320);
+            var picked = PickFromList("Restore previous saves",
+                "Choose the backup to bring back. Your current saves are backed up first, so you can undo this. Keep or stop keeping marks a backup so it is never removed automatically.",
+                rows, 0, "Restore", 320, "Keep or stop keeping", out var togglePin);
             if (picked?.Value is not ValueTuple<string, SaveBackups.SaveTitle, SaveBackups.SaveBackup> choice) return;
             var (label, saveTitle, backup) = choice;
+            if (togglePin)
+            {
+                if (backup.IsOriginal)
+                {
+                    LocBox.Show("The original backup is always kept.", "Restore previous saves", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+                await Task.Run(() => SaveBackups.SetPinned(backup, !backup.IsPinned));
+                AutoSaveInfoText.Text = backup.IsPinned
+                    ? Localizer.T("That backup is no longer kept: it is removed when it gets old, like the others.")
+                    : Localizer.T("That backup is kept: it is never removed automatically.");
+                return;
+            }
             if (LocBox.Show("Replace the current " + label + " saves with the backup from " +
                     backup.CreatedLocal.ToString("g", System.Globalization.CultureInfo.CurrentCulture) + "?\n\n" + saveTitle.SavesPath,
                     "Restore previous saves", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
