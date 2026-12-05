@@ -1131,5 +1131,15 @@ the newest release has no signed Windows package. ||| у последнего в
 the signed list does not name the Windows package. ||| в подписанном списке нет пакета для Windows.
 Another save is open in Save Garage. Close it and open this one? Edits not saved there are lost. ||| В Save Garage открыто другое сохранение. Закрыть его и открыть это? Несохранённые там изменения пропадут.
 Save Garage needs its key file to open these saves. In the Save Garage page that opens now, choose Download the key file (or Load the file myself), then press Edit in Save Garage again. ||| Save Garage нужен файл ключей, чтобы открыть эти сохранения. На открывшейся странице Save Garage выберите Download the key file (или Load the file myself), затем снова нажмите «Изменить в Save Garage».
+■  Stop Game ||| ■  Остановить игру
+Open Release ||| Открыть релиз
+Loader exited with code {0}. Programs it started separately may still be running. ||| Загрузчик завершился с кодом {0}. Программы, запущенные им отдельно, могут продолжать работать.
+SimpLoaderVI v{0}. New versions are shared as release downloads. ||| SimpLoaderVI v{0}. Новые версии публикуются как загрузки релизов.
+{0} could not be loaded from this build, so headings use the interface font. ||| Не удалось загрузить {0} из этой сборки, поэтому заголовки используют шрифт интерфейса.
+FSR 4 (experimental) ||| FSR 4 (экспериментально)
+Save Garage could not finish: ||| Save Garage не удалось завершить:
+Arguments cannot contain & | < > ^ or line breaks. ||| Аргументы не могут содержать & | < > ^ или переносы строк.
+A quote (") is not closed. ||| Кавычка (") не закрыта.
+Too long (the limit is 4,096 characters). ||| Слишком длинно (предел — 4096 символов).
 """;
 }

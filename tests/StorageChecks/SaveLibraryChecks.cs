@@ -38,10 +38,12 @@ internal static class SaveLibraryChecks
         Write(Path.Combine(saves, "slot", "game.sav"), "mine-1");
         check(SaveLibrary.KeepOwnSaves(saves) && File.ReadAllText(Path.Combine(SaveLibrary.OwnSavesFor(saves), "slot", "game.sav")) == "mine-1", "Own saves must be copied to saves.own.");
         Write(Path.Combine(saves, "slot", "game.sav"), "mine-2");
-        SaveLibrary.KeepOwnSaves(saves);
+        SaveLibrary.KeepOwnSaves(saves, new DateTime(2026, 12, 5, 9, 0, 0));
+        var kept = SaveBackups.List(saves);
         check(File.ReadAllText(Path.Combine(SaveLibrary.OwnSavesFor(saves), "slot", "game.sav")) == "mine-2"
-            && Directory.EnumerateDirectories(Path.GetDirectoryName(saves)!).Count() == 2, "A newer copy must replace saves.own and leave nothing else.");
-        check(SaveBackups.List(saves).Count == 0, "saves.own must not be listed as a backup.");
+            && Directory.EnumerateDirectories(Path.GetDirectoryName(saves)!).Count() == 3, "A newer copy must replace saves.own and leave no temporary folders.");
+        check(kept.Count == 1 && File.ReadAllText(Path.Combine(kept[0].Path, "slot", "game.sav")) == "mine-1",
+            "The older saves.own must become a backup, never be deleted.");
         SaveBackups.Restore(SaveLibrary.OwnSavesFor(saves), saves, new DateTime(2026, 12, 5, 10, 0, 0));
         check(File.ReadAllText(Path.Combine(saves, "slot", "game.sav")) == "mine-2" && Directory.Exists(SaveLibrary.OwnSavesFor(saves)),
             "Own saves must come back from saves.own, which stays.");

@@ -304,6 +304,7 @@ public partial class MainWindow
         _sgBusy = true;
         RefreshSaveGarageCard();
         try { if (await EnsureSaveGarageAsync()) OpenSaveGaragePage(); }
+        catch (Exception ex) { ShowSaveGarageError(ex); }
         finally { _sgBusy = false; RefreshSaveGarageCard(); }
     }
 
@@ -374,15 +375,23 @@ public partial class MainWindow
         return (titleFolder, saves);
     }
 
-    private void SaveGarageEdit_Click(object sender, RoutedEventArgs e)
+    private async void SaveGarageEdit_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: string label }) _ = SaveGarageEditAsync(label);
+        if (sender is not FrameworkElement { Tag: string label }) return;
+        try { await SaveGarageEditAsync(label); }
+        catch (Exception ex) { ShowSaveGarageError(ex); }
     }
 
-    private void SaveGarageLoad_Click(object sender, RoutedEventArgs e)
+    private async void SaveGarageLoad_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: string label }) _ = SaveGarageLoadAsync(label);
+        if (sender is not FrameworkElement { Tag: string label }) return;
+        try { await SaveGarageLoadAsync(label); }
+        catch (Exception ex) { ShowSaveGarageError(ex); }
     }
+
+    /// <summary>An unexpected failure (a locked save, no free port) is shown instead of being lost or closing the app.</summary>
+    private static void ShowSaveGarageError(Exception ex) =>
+        LocBox.Show(Localizer.T("Save Garage could not finish:") + " " + ex.Message, "Save Garage", MessageBoxButton.OK, MessageBoxImage.Warning);
 
     /// <summary>Hands a runner's saves to Save Garage, lets the user choose one of them, opens it there and shows the editor.</summary>
     private async Task SaveGarageEditAsync(string label)

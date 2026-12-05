@@ -159,6 +159,7 @@ public partial class MainWindow
     private async void LaunchLocalLoader_Click(object sender, RoutedEventArgs e)
     {
         if (_localLoaderProcess != null) return;
+        if (RefuseWhileStorageWorkActive("Starting the loader")) return;   // one game at a time
         // One step: changes in the editor (or a new loader) are saved first, then it starts.
         if ((_editingLocalLoader == null || HasLocalLoaderEdits()) && !SaveLocalLoader()) return;
         if (_editingLocalLoader == null) return;

@@ -76,8 +76,6 @@ public sealed class AppConfig
     /// Off: one "Install / Update" button downloads and builds a runner.
     /// </summary>
     public bool ReviewBeforeBuild { get; set; } = true;
-    public string? PendingUpdateNotes { get; set; }
-    public string? PendingUpdateVersion { get; set; }
     public string CustomRunnersDir { get; set; } = "";
     public string CustomCacheDir { get; set; } = "";
     public string CustomRunnerGitUrl { get; set; } = "";

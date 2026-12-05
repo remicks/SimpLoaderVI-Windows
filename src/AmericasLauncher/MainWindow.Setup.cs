@@ -372,6 +372,8 @@ public partial class MainWindow
     private void OneClickPlay_Click(object sender, RoutedEventArgs e)
     {
         if (OneClickProfile is not { } p) return;
+        // Play never stops a running game (Launch_Click would treat a second click as Stop).
+        if (RefuseWhileStorageWorkActive("Play")) return;
         // Not there yet: Play starts with the check (which then offers Update) instead of failing in the log.
         var installed = IsNvidiaProfile(p) ? NvidiaInstalled : RunnerInstalled(p);
         if (!installed)

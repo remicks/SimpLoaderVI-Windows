@@ -48,7 +48,9 @@ public sealed class LaunchService
         if (options != null)
         {
             foreach (var (name, value) in options.Env) merged.Env[name] = value;
-            if (!string.IsNullOrWhiteSpace(options.ExtraArgs))
+            if (LaunchOptionsService.CheckArgs(options.ExtraArgs) is { } argsProblem)
+                log($"Your extra arguments were not used: {argsProblem}");
+            else if (!string.IsNullOrWhiteSpace(options.ExtraArgs))
                 merged.ExtraArgs = (merged.ExtraArgs + " " + options.ExtraArgs).Trim();
         }
         options = merged;
@@ -85,7 +87,7 @@ public sealed class LaunchService
         var psi = new ProcessStartInfo
         {
             FileName = Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe",
-            Arguments = "/d /c \"\"%AL_EXE%\" %AL_ARGS% >>\"%AL_LOG%\" 2>&1\"",
+            Arguments = "/d /v:off /c \"\"%AL_EXE%\" %AL_ARGS% >>\"%AL_LOG%\" 2>&1\"",   // /v:off: a ! in a path stays a !
             WorkingDirectory = workDir,
             UseShellExecute = false,
             CreateNoWindow = true,

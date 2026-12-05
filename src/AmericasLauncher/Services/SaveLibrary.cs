@@ -62,10 +62,11 @@ public static class SaveLibrary
         Path.Combine(Path.GetDirectoryName(SafeStorage.Normalize(saves))!, OwnSavesName);
 
     /// <summary>
-    /// Copies the saves folder to saves.own (replacing an older saves.own only once the new copy is complete).
+    /// Copies the saves folder to saves.own (replacing an older saves.own only once the new copy is complete). An older
+    /// saves.own with files is never thrown away: it becomes a saves.bak-&lt;time&gt; backup.
     /// False when the saves folder has no files, so there was nothing to keep.
     /// </summary>
-    public static bool KeepOwnSaves(string saves)
+    public static bool KeepOwnSaves(string saves, DateTime? nowLocal = null)
     {
         if (SafeStorage.HasReparsePoint(saves)) throw new InvalidOperationException("Refusing to copy a linked folder: " + saves);
         if (!SaveBackups.HasFiles(saves)) return false;
@@ -74,7 +75,8 @@ public static class SaveLibrary
         try
         {
             SafeStorage.CopyTreeTo(saves, fresh);
-            SafeStorage.SwapDirectory(fresh, own);
+            SafeStorage.SwapDirectory(fresh, own,
+                SaveBackups.HasFiles(own) ? SaveBackups.NewBackupPath(saves, nowLocal ?? DateTime.Now) : null);
         }
         finally
         {

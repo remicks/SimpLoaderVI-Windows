@@ -97,6 +97,20 @@ internal static class SaveBackupChecks
         check(SaveBackups.Restore(oldest, gone, DateTime.Now) == null && File.ReadAllText(Path.Combine(gone, "slot1", "game.sav")) == "A-original",
             "Restore into a missing saves folder must work and make no snapshot.");
 
+        // Saves a swap moved aside before it was interrupted are offered as a backup; an empty leftover is not.
+        var swapTitle = Path.Combine(data, "TITLE_SWAP");
+        Write(Path.Combine(swapTitle, "saves.old-1a2b3c4d", "game.sav"), "moved aside");
+        Directory.CreateDirectory(Path.Combine(swapTitle, "saves.old-00ff00ff"));
+        Directory.CreateDirectory(Path.Combine(swapTitle, "saves.own.old-1a2b3c4d", "x"));
+        Write(Path.Combine(swapTitle, "saves.own.old-1a2b3c4d", "x", "g"), "x");
+        var swapSaves = Path.Combine(swapTitle, "saves");
+        var recovered = SaveBackups.List(swapSaves);
+        check(recovered.Count == 1 && Path.GetFileName(recovered[0].Path) == "saves.old-1a2b3c4d" && !recovered[0].IsOriginal
+              && !SaveBackups.IsInterruptedSwap("saves.old-1a2b3c4") && !SaveBackups.IsInterruptedSwap("saves.old-1a2b3c4z"),
+            "Saves left aside by an interrupted swap must be listed as a backup.");
+        check(SaveBackups.Restore(recovered[0].Path, swapSaves, DateTime.Now) == null && File.ReadAllText(Path.Combine(swapSaves, "game.sav")) == "moved aside",
+            "Saves left aside by an interrupted swap must be restorable.");
+
         SafeStorage.DeleteGameData(home, homes);
         check(!Directory.Exists(home), "The backup fixture must be cleaned up.");
     }
