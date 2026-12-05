@@ -14,6 +14,19 @@ public sealed class AppConfig
     public string Background { get; set; } = "None";
     public bool SidebarCollapsed { get; set; }
     public bool ActivityVisible { get; set; }
+    /// <summary>The Activity panel's width (dragged at its left edge), and whether it is in a window of its own.</summary>
+    public double ActivityWidth { get; set; } = 380;
+    public bool ActivityDetached { get; set; }
+    public double? ActivityWindowLeft { get; set; }
+    public double? ActivityWindowTop { get; set; }
+    public double ActivityWindowWidth { get; set; } = 560;
+    public double ActivityWindowHeight { get; set; } = 640;
+    /// <summary>Home > Release notes: false shows the newest version only, true the last five.</summary>
+    public bool ReleaseNotesExpanded { get; set; }
+    /// <summary>Runners and programs whose source the user agreed to trust before their first install (runner ids, "darner", "foxhound", ...).</summary>
+    public List<string> TrustedSources { get; set; } = new();
+    /// <summary>Back up a runner's saves (and check the copy) before it is updated or rolled back; the update stops if that fails.</summary>
+    public bool BackupSavesBeforeUpdate { get; set; }
     public bool MinimizeToTray { get; set; }
     public bool CloseToTray { get; set; }
 

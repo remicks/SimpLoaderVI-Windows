@@ -150,6 +150,44 @@ public static class SaveBackups
         return target;
     }
 
+    /// <summary>
+    /// <see cref="Create"/>, then reads both trees back and compares every file's SHA-256. Throws
+    /// <see cref="InvalidDataException"/> when the copy differs (for example a file the game changed meanwhile), so
+    /// the caller can stop the update instead of going on without a good backup.
+    /// </summary>
+    public static string? CreateVerified(string saves, DateTime nowLocal)
+    {
+        var backup = Create(saves, nowLocal);
+        if (backup == null) return null;
+        if (DifferenceBetween(saves, backup) is { } difference)
+            throw new InvalidDataException("The save backup does not match the saves (" + difference + "). Close the game and try again.");
+        return backup;
+    }
+
+    /// <summary>The first difference between two folders (a missing, extra or changed file), or null when they match.</summary>
+    public static string? DifferenceBetween(string a, string b)
+    {
+        static Dictionary<string, string> Hashes(string root)
+        {
+            var options = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
+            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var file in Directory.EnumerateFiles(root, "*", options))
+            {
+                using var stream = File.OpenRead(file);
+                map[Path.GetRelativePath(root, file)] = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream));
+            }
+            return map;
+        }
+        var left = Hashes(a);
+        var right = Hashes(b);
+        foreach (var (name, hash) in left)
+        {
+            if (!right.TryGetValue(name, out var other)) return name + " is missing";
+            if (other != hash) return name + " is different";
+        }
+        return right.Keys.FirstOrDefault(k => !left.ContainsKey(k)) is { } extra ? extra + " is extra" : null;
+    }
+
     /// <summary>A free saves.bak-&lt;time&gt; path beside <paramref name="saves"/> (nothing is created).</summary>
     public static string NewBackupPath(string saves, DateTime nowLocal)
     {

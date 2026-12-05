@@ -130,6 +130,21 @@ public sealed class LaunchOptionsStore
                     foreach (var (name, value) in options.Env) writer.WriteString(name, value);
                     writer.WriteEndObject();
                     writer.WriteString("extraArgs", options.ExtraArgs);
+                    if (options.Presets.Count > 0)
+                    {
+                        writer.WriteStartArray("presets");
+                        foreach (var preset in options.Presets)
+                        {
+                            writer.WriteStartObject();
+                            writer.WriteString("name", preset.Name);
+                            writer.WriteStartObject("env");
+                            foreach (var (name, value) in preset.Env) writer.WriteString(name, value);
+                            writer.WriteEndObject();
+                            writer.WriteString("extraArgs", preset.ExtraArgs);
+                            writer.WriteEndObject();
+                        }
+                        writer.WriteEndArray();
+                    }
                     writer.WriteEndObject();
                 }
                 writer.WriteEndObject();
@@ -193,6 +208,22 @@ public sealed class LaunchOptionsStore
                     }
                 }
                 if (runner.Value.TryGetProperty("extraArgs", out var args)) options.ExtraArgs = AsText(args) ?? "";
+                if (runner.Value.TryGetProperty("presets", out var presets) && presets.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var item in presets.EnumerateArray())
+                    {
+                        if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("name", out var nameValue)) continue;
+                        var preset = new LaunchPreset { Name = AsText(nameValue) ?? "" };
+                        if (preset.Name.Length == 0 || preset.Name.Length > LaunchPreset.MaxNameLength
+                            || options.Presets.Any(p => string.Equals(p.Name, preset.Name, StringComparison.OrdinalIgnoreCase))
+                            || options.Presets.Count >= LaunchPreset.MaxPerRunner) continue;
+                        if (item.TryGetProperty("env", out var presetEnv) && presetEnv.ValueKind == JsonValueKind.Object)
+                            foreach (var variable in presetEnv.EnumerateObject())
+                                if (variable.Name.Length > 0 && AsText(variable.Value) is { } value) preset.Env[variable.Name] = value;
+                        if (item.TryGetProperty("extraArgs", out var presetArgs)) preset.ExtraArgs = AsText(presetArgs) ?? "";
+                        options.Presets.Add(preset);
+                    }
+                }
 
                 if (!options.IsEmpty) runners[runner.Name] = options;
             }

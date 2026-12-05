@@ -65,7 +65,7 @@ public sealed class LaunchService
                 (string.IsNullOrWhiteSpace(preset.Args) ? "" : $", arguments: {preset.Args}") + ")");
         else if (!useRecommended)
             log("Recommended settings are turned off (Settings).");
-        if (userOptions is { IsEmpty: false })
+        if (userOptions is { HasNoActiveOptions: false })
             log($"Your launch options for {p.Name}: {userOptions.Env.Count} environment variable(s)" +
                 (string.IsNullOrWhiteSpace(userOptions.ExtraArgs) ? "" : $", extra arguments: {userOptions.ExtraArgs.Trim()}"));
 

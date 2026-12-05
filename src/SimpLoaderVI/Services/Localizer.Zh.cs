@@ -1266,5 +1266,70 @@ The tray menu launches nothing. ||| 托盘菜单不启动任何内容。
 Right-click the tray icon and choose Launch {0}. ||| 右键单击托盘图标并选择“启动 {0}”。
 Launch {0} ||| 启动 {0}
 {0} is not installed yet: install it here, then the tray menu can launch it. ||| {0} 尚未安装：请在此处安装，之后托盘菜单即可启动它。
+Other runners ||| 其他运行器
+Other runners: Custom Runners and the runners built from source ||| 其他运行器：自定义运行器和从源码构建的运行器
+YOUR GAME ||| 你的游戏
+Restore previous build ||| 恢复上一个构建
+Show more ||| 显示更多
+Show less ||| 显示更少
+Shows the notes of the last five versions ||| 显示最近五个版本的说明
+Shows only the newest version's notes ||| 只显示最新版本的说明
+Full release history on GitHub ||| GitHub 上的完整发布历史
+Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Launch Game starts it; its output is in the Activity panel's Darner tab. ||| 原 Nvidia - VIctory：已更名为 Darner，但运行方式不变。最适合 Nvidia。“安装”会从 git.gtahub.st 上的 Darner 发布页下载最新的 darner.exe；“启动游戏”会运行它；它的输出显示在活动面板的 Darner 标签页中。
+Opens the Activity panel on ReVIctory's output (Ctrl+J). ||| 在活动面板中打开 ReVIctory 的输出（Ctrl+J）。
+Use ||| 使用
+Puts this preset's arguments and variables in the boxes below ||| 将此预设的参数和变量填入下方的框中
+Save as preset… ||| 另存为预设…
+Saves the arguments and variables below under a name ||| 以一个名称保存下方的参数和变量
+Deletes this preset ||| 删除此预设
+Clean build files ||| 清理构建文件
+Deletes the files left over from building. The runner keeps working; its next build takes longer. ||| 删除构建后残留的文件。运行器仍可使用；下次构建会更久。
+Delete previous build ||| 删除上一个构建
+Deletes the build kept for Restore previous build. ||| 删除为“恢复上一个构建”保留的构建。
+Back up saves before updates ||| 更新前备份存档
+Before a runner is updated, its saves are copied to a backup and the copy is checked. If the backup fails, the update stops. ||| 更新运行器之前，会先把它的存档复制到备份并校验副本。如果备份失败，更新会停止。
+Drag to resize ||| 拖动以调整大小
+Report a problem ||| 报告问题
+Opens a GitHub issue with this log. Personal details are hidden and you see everything before it is sent. ||| 用此日志在 GitHub 上新建问题。个人信息会被隐藏，发送前你能看到全部内容。
+Open in its own window ||| 在单独窗口中打开
+Dock ||| 停靠
+Put the Activity panel back in the main window ||| 将活动面板放回主窗口
+Using the preset {0}. ||| 正在使用预设 {0}。
+Save as preset ||| 另存为预设
+Preset name ||| 预设名称
+A preset name can be at most {0} characters. ||| 预设名称最多 {0} 个字符。
+Replace the preset {0}? ||| 替换预设 {0}？
+A runner can have at most {0} presets. Delete one first. ||| 一个运行器最多有 {0} 个预设。请先删除一个。
+Saved the preset {0}. ||| 已保存预设 {0}。
+Delete the preset {0}? ||| 删除预设 {0}？
+Deleted the preset {0}. ||| 已删除预设 {0}。
+Before the first install ||| 首次安装之前
+{0} is made by other people, not by SimpLoaderVI. It is downloaded from: ||| {0} 由其他人制作，并非 SimpLoaderVI。下载来源：
+Nobody here checks its code. Install it only if you trust where it comes from. ||| 这里没有人检查它的代码。只有在你信任其来源时才安装。
+Install {0}? ||| 安装 {0}？
+[ok] Save backup: there are no saves to back up yet. ||| [ok] 存档备份：还没有可备份的存档。
+[ok] Saves backed up and checked before the update ({0} title(s)). Restore them from the Saves page. ||| [ok] 已在更新前备份并校验存档（{0} 个游戏）。可在“存档”页面恢复。
+The saves could not be backed up, so the update was stopped: ||| 无法备份存档，因此已停止更新：
+The saves could not be backed up, so {0} was not updated. ||| 无法备份存档，因此未更新 {0}。
+[!!] If this keeps happening, use Report a problem at the top of the Activity panel. You see everything before anything is sent. ||| [!!] 如果反复出现，请使用活动面板顶部的“报告问题”。发送前你能看到全部内容。
+Open GitHub issue ||| 打开 GitHub 问题
+Copy ||| 复制
+The browser could not be opened. Use Copy and paste the text into a new issue. ||| 无法打开浏览器。请使用“复制”并把文本粘贴到新问题中。
+Copied ||| 已复制
+This opens a new issue on GitHub with the text below. Folders, user and computer names, MAC addresses and Steam IDs are hidden. Nothing is sent until you press Submit on GitHub, and you can change the text there first. ||| 这会用下方文本在 GitHub 上新建一个问题。文件夹、用户名和计算机名、MAC 地址和 Steam ID 都会被隐藏。在你于 GitHub 上点击 Submit 之前不会发送任何内容，你也可以先在那里修改文本。
+Build files ||| 构建文件
+No previous build ||| 没有上一个构建
+Previous build ||| 上一个构建
+Delete {0}'s build files? ||| 删除 {0} 的构建文件？
+The runner keeps working. Its next update or build takes longer, because they are made again. ||| 运行器仍可使用。下次更新或构建会更久，因为这些文件要重新生成。
+Could not delete {0}'s build files: {1} ||| 无法删除 {0} 的构建文件：{1}
+Could not delete {0}'s previous build: {1} ||| 无法删除 {0} 的上一个构建：{1}
+{0}'s previous build ||| {0} 的上一个构建
+Goes back to the build before the last update. The current build is kept, so this can be undone the same way. ||| 回到上次更新前的构建。当前构建会被保留，因此可以用同样方式撤销。
+Go back to {0}'s previous build? ||| 回到 {0} 的上一个构建？
+The current build is kept in its place, so this can be undone the same way. ||| 当前构建会保留在它的位置，因此可以用同样方式撤销。
+Could not restore {0}'s previous build: {1} ||| 无法恢复 {0} 的上一个构建：{1}
+{0}: the previous build is back in use. ||| {0}：已重新使用上一个构建。
+PRESETS ||| 预设
 """;
 }

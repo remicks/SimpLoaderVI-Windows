@@ -1221,5 +1221,70 @@ The tray menu launches nothing. ||| Tepsi menüsü hiçbir şey başlatmaz.
 Right-click the tray icon and choose Launch {0}. ||| Tepsi simgesine sağ tıklayıp {0} başlat'ı seçin.
 Launch {0} ||| {0} başlat
 {0} is not installed yet: install it here, then the tray menu can launch it. ||| {0} henüz kurulu değil: burada kurun, ardından tepsi menüsü onu başlatabilir.
+Other runners ||| Diğer runner'lar
+Other runners: Custom Runners and the runners built from source ||| Diğer runner'lar: özel runner'lar ve kaynaktan derlenen runner'lar
+YOUR GAME ||| OYUNUN
+Restore previous build ||| Önceki derlemeyi geri yükle
+Show more ||| Daha fazla göster
+Show less ||| Daha az göster
+Shows the notes of the last five versions ||| Son beş sürümün notlarını gösterir
+Shows only the newest version's notes ||| Yalnızca en yeni sürümün notlarını gösterir
+Full release history on GitHub ||| GitHub'da tüm sürüm geçmişi
+Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Launch Game starts it; its output is in the Activity panel's Darner tab. ||| Eski adıyla Nvidia - VIctory: adı Darner oldu ama aynı şekilde çalışır. En iyisi Nvidia ile. Yükle, git.gtahub.st üzerindeki Darner sürümlerinden en yeni darner.exe'yi indirir; Oyunu Başlat onu başlatır; çıktısı Etkinlik panelinin Darner sekmesindedir.
+Opens the Activity panel on ReVIctory's output (Ctrl+J). ||| Etkinlik panelini ReVIctory çıktısında açar (Ctrl+J).
+Use ||| Kullan
+Puts this preset's arguments and variables in the boxes below ||| Bu ön ayarın argümanlarını ve değişkenlerini aşağıdaki kutulara koyar
+Save as preset… ||| Ön ayar olarak kaydet…
+Saves the arguments and variables below under a name ||| Aşağıdaki argümanları ve değişkenleri bir adla kaydeder
+Deletes this preset ||| Bu ön ayarı siler
+Clean build files ||| Derleme dosyalarını temizle
+Deletes the files left over from building. The runner keeps working; its next build takes longer. ||| Derlemeden kalan dosyaları siler. Runner çalışmaya devam eder; bir sonraki derlemesi daha uzun sürer.
+Delete previous build ||| Önceki derlemeyi sil
+Deletes the build kept for Restore previous build. ||| Önceki derlemeyi geri yükle için saklanan derlemeyi siler.
+Back up saves before updates ||| Güncellemelerden önce kayıtları yedekle
+Before a runner is updated, its saves are copied to a backup and the copy is checked. If the backup fails, the update stops. ||| Bir runner güncellenmeden önce kayıtları bir yedeğe kopyalanır ve kopya kontrol edilir. Yedekleme başarısız olursa güncelleme durur.
+Drag to resize ||| Yeniden boyutlandırmak için sürükleyin
+Report a problem ||| Sorun bildir
+Opens a GitHub issue with this log. Personal details are hidden and you see everything before it is sent. ||| Bu günlükle GitHub'da bir sorun kaydı açar. Kişisel bilgiler gizlenir ve gönderilmeden önce her şeyi görürsünüz.
+Open in its own window ||| Kendi penceresinde aç
+Dock ||| Yerleştir
+Put the Activity panel back in the main window ||| Etkinlik panelini ana pencereye geri koyar
+Using the preset {0}. ||| {0} ön ayarı kullanılıyor.
+Save as preset ||| Ön ayar olarak kaydet
+Preset name ||| Ön ayar adı
+A preset name can be at most {0} characters. ||| Bir ön ayar adı en fazla {0} karakter olabilir.
+Replace the preset {0}? ||| {0} ön ayarı değiştirilsin mi?
+A runner can have at most {0} presets. Delete one first. ||| Bir runner en fazla {0} ön ayara sahip olabilir. Önce birini silin.
+Saved the preset {0}. ||| {0} ön ayarı kaydedildi.
+Delete the preset {0}? ||| {0} ön ayarı silinsin mi?
+Deleted the preset {0}. ||| {0} ön ayarı silindi.
+Before the first install ||| İlk kurulumdan önce
+{0} is made by other people, not by SimpLoaderVI. It is downloaded from: ||| {0}, SimpLoaderVI tarafından değil, başka kişiler tarafından yapılır. Şuradan indirilir:
+Nobody here checks its code. Install it only if you trust where it comes from. ||| Buradaki kimse kodunu kontrol etmez. Yalnızca kaynağına güveniyorsanız yükleyin.
+Install {0}? ||| {0} yüklensin mi?
+[ok] Save backup: there are no saves to back up yet. ||| [ok] Kayıt yedeği: henüz yedeklenecek kayıt yok.
+[ok] Saves backed up and checked before the update ({0} title(s)). Restore them from the Saves page. ||| [ok] Kayıtlar güncellemeden önce yedeklendi ve kontrol edildi ({0} başlık). Kayıtlar sayfasından geri yükleyebilirsiniz.
+The saves could not be backed up, so the update was stopped: ||| Kayıtlar yedeklenemedi, bu yüzden güncelleme durduruldu:
+The saves could not be backed up, so {0} was not updated. ||| Kayıtlar yedeklenemedi, bu yüzden {0} güncellenmedi.
+[!!] If this keeps happening, use Report a problem at the top of the Activity panel. You see everything before anything is sent. ||| [!!] Bu sürerse Etkinlik panelinin üstündeki Sorun bildir'i kullanın. Bir şey gönderilmeden önce her şeyi görürsünüz.
+Open GitHub issue ||| GitHub sorun kaydı aç
+Copy ||| Kopyala
+The browser could not be opened. Use Copy and paste the text into a new issue. ||| Tarayıcı açılamadı. Kopyala'yı kullanıp metni yeni bir sorun kaydına yapıştırın.
+Copied ||| Kopyalandı
+This opens a new issue on GitHub with the text below. Folders, user and computer names, MAC addresses and Steam IDs are hidden. Nothing is sent until you press Submit on GitHub, and you can change the text there first. ||| Bu, aşağıdaki metinle GitHub'da yeni bir sorun kaydı açar. Klasörler, kullanıcı ve bilgisayar adları, MAC adresleri ve Steam kimlikleri gizlenir. GitHub'da Submit'e basana kadar hiçbir şey gönderilmez ve metni önce orada değiştirebilirsiniz.
+Build files ||| Derleme dosyaları
+No previous build ||| Önceki derleme yok
+Previous build ||| Önceki derleme
+Delete {0}'s build files? ||| {0} derleme dosyaları silinsin mi?
+The runner keeps working. Its next update or build takes longer, because they are made again. ||| Runner çalışmaya devam eder. Dosyalar yeniden oluşturulduğu için bir sonraki güncelleme veya derleme daha uzun sürer.
+Could not delete {0}'s build files: {1} ||| {0} derleme dosyaları silinemedi: {1}
+Could not delete {0}'s previous build: {1} ||| {0} önceki derlemesi silinemedi: {1}
+{0}'s previous build ||| {0} önceki derlemesi
+Goes back to the build before the last update. The current build is kept, so this can be undone the same way. ||| Son güncellemeden önceki derlemeye döner. Geçerli derleme saklanır, böylece aynı şekilde geri alınabilir.
+Go back to {0}'s previous build? ||| {0} önceki derlemesine dönülsün mü?
+The current build is kept in its place, so this can be undone the same way. ||| Geçerli derleme onun yerine saklanır, böylece aynı şekilde geri alınabilir.
+Could not restore {0}'s previous build: {1} ||| {0} önceki derlemesi geri yüklenemedi: {1}
+{0}: the previous build is back in use. ||| {0}: önceki derleme yeniden kullanılıyor.
+PRESETS ||| ÖN AYARLAR
 """;
 }

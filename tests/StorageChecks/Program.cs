@@ -460,6 +460,14 @@ internal static class Program
                 throw new Exception(message);
             });
 
+            // ---- Problem reports, checked backups, previous build, build leftovers, launch presets ----
+            SafetyFeatureChecks.Run(Path.Combine(root, "safety"), Check, (action, type, message) =>
+            {
+                try { action(); }
+                catch (Exception ex) when (type.IsInstanceOfType(ex)) { _checks++; return; }
+                throw new Exception(message);
+            });
+
             UpdateChecks.Run(Path.Combine(root, "updater"), Check, (action, type, message) =>
             {
                 try { action(); }
@@ -467,7 +475,7 @@ internal static class Program
                 throw new Exception(message);
             });
 
-            Console.WriteLine($"PASS: {_checks} storage checks (save import/restore transactions, ownership-checked deletion, link safety, folder validation, settings recovery, game data deletes, ViceX unpack, own-mod import, save titles and rotating backups, installed saves and save profiles, updater packages and portable swap).");
+            Console.WriteLine($"PASS: {_checks} storage checks (save import/restore transactions, ownership-checked deletion, link safety, folder validation, settings recovery, game data deletes, ViceX unpack, own-mod import, save titles and rotating backups, installed saves and save profiles, updater packages and portable swap, problem reports, checked backups, previous builds, build leftovers, launch presets).");
             return 0;
         }
         catch (Exception ex)

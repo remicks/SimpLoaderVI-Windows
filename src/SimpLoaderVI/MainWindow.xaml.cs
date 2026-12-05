@@ -617,6 +617,8 @@ public partial class MainWindow : Window
     private const string NvidiaSite = "https://git.gtahub.st";
     private const string NvidiaRepo = "TrustNo1/Darner";
 
+    private void NvidiaReleases_Click(object sender, RoutedEventArgs e) => OpenSite($"{NvidiaSite}/{NvidiaRepo}/releases");
+
     /// <summary>Release lists and link files: short answers, so a short time limit (downloads use <see cref="DownloadAsync"/>).</summary>
     private static System.Net.Http.HttpClient NvidiaHttp => DownloadService.Api;
 
@@ -822,6 +824,8 @@ public partial class MainWindow : Window
     private async Task NvidiaInstallAsync(string? releaseTag, string? downloadUrl)
     {
         if (_nvidiaBusy || _nvidiaRunning) return;
+        if (!ConfirmTrust(TrustDarner, "Darner", $"{NvidiaSite}/{NvidiaRepo}", NvidiaInstalled)) return;
+        if (NvidiaInstalled && !await BackupSavesBeforeUpdateAsync(AutoSaveDarner, "Darner", NvidiaLog)) return;
 
         // Asked only the first time: later installs and updates reuse the folder darner.exe was saved in
         // (Gear > Change folder picks another one).
@@ -1372,6 +1376,28 @@ public partial class MainWindow : Window
     // ---- Home: every release note ---------------------------------------------------------------------------------
 
     private bool _releaseNotesLoaded;
+    private const int ReleaseNotesShown = 5;
+    private readonly List<UIElement[]> _releaseNoteBlocks = [];
+
+    private void ReleaseNotesToggle_Click(object sender, RoutedEventArgs e)
+    {
+        _config.ReleaseNotesExpanded = !_config.ReleaseNotesExpanded;
+        ApplyReleaseNotesExpanded();
+        SaveShellState();
+    }
+
+    /// <summary>Folded: only the newest version. Unfolded: the last five, and a link to the full history on GitHub.</summary>
+    private void ApplyReleaseNotesExpanded()
+    {
+        var expanded = _config.ReleaseNotesExpanded;
+        for (var i = 0; i < _releaseNoteBlocks.Count; i++)
+            foreach (var element in _releaseNoteBlocks[i])
+                element.Visibility = i == 0 || (expanded && i < ReleaseNotesShown) ? Visibility.Visible : Visibility.Collapsed;
+        ReleaseHistoryLink.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
+        ReleaseNotesToggle.Content = Localizer.T(expanded ? "Show less" : "Show more");
+        ReleaseNotesToggle.ToolTip = Localizer.T(expanded ? "Shows only the newest version's notes" : "Shows the notes of the last five versions");
+        ReleaseNotesToggle.Visibility = _releaseNoteBlocks.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     private void LoadReleaseNotes()
     {
@@ -1389,6 +1415,7 @@ public partial class MainWindow : Window
                     return (Name: n, Tag: tag, Version: v ?? new Version(0, 0));
                 })
                 .OrderByDescending(n => n.Version)
+                .Take(ReleaseNotesShown)
                 .ToList();
 
             foreach (var note in notes)
@@ -1415,7 +1442,7 @@ public partial class MainWindow : Window
                     Text = note.Tag,
                     FontSize = 15,
                     FontWeight = FontWeights.Bold,
-                    Margin = new Thickness(0, 10, 0, 4)
+                    Margin = new Thickness(0, _releaseNoteBlocks.Count == 0 ? 6 : 14, 0, 4)
                 };
                 heading.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "TextBrush");
                 ReleaseNotesPanel.Children.Add(heading);
@@ -1427,10 +1454,12 @@ public partial class MainWindow : Window
                 };
                 text.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "MutedBrush");
                 ReleaseNotesPanel.Children.Add(text);
+                _releaseNoteBlocks.Add([heading, text]);
             }
         }
         catch { /* release notes are optional */ }
         // No notes yet (they start with the next release): the card is hidden and Quick Play uses the whole width.
+        ApplyReleaseNotesExpanded();
         var hasNotes = ReleaseNotesPanel.Children.Count > 0;
         ReleaseNotesColumn.Visibility = hasNotes ? Visibility.Visible : Visibility.Collapsed;
         System.Windows.Controls.Grid.SetColumnSpan(HomeMainColumn, hasNotes ? 1 : 3);
@@ -1454,6 +1483,10 @@ public partial class MainWindow : Window
         if (FoxHoundNavButton.IsChecked == true) { UpdateFoxHoundState(); LoadFoxSettings(); }
         ReVIctoryView.Visibility = ReVIctoryNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (ReVIctoryNavButton.IsChecked == true) { UpdateReVIctoryState(); LoadReVIctorySettings(); }
+        // The Activity panel shows the log of the page that is open (Runners, Darner or ReVIctory).
+        if (LaunchNavButton.IsChecked == true) ActivityTabs.SelectedIndex = 0;
+        else if (NvidiaNavButton.IsChecked == true) ActivityTabs.SelectedIndex = 1;
+        else if (ReVIctoryNavButton.IsChecked == true) ActivityTabs.SelectedIndex = 2;
         PortStatusView.Visibility = PortStatusNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         RunnersView.Visibility = RunnersNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = SettingsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -1515,6 +1548,7 @@ public partial class MainWindow : Window
         if (target == null)
         {
             _launchOptionsRunner = null;
+            FillLaunchPresets(null);
             _loadingLaunchOptions = true;
             ClearEnvRows();
             LaunchOptionsArgsBox.Text = "";
@@ -1541,6 +1575,7 @@ public partial class MainWindow : Window
         _loadingLaunchOptions = false;
 
         UpdateEnvRowsEmptyText();
+        FillLaunchPresets(options);
         if (_launchStore.LoadProblem is { } problem)
             SetLaunchOptionsStatus(problem, "WarningBrush");
         else
@@ -1751,7 +1786,8 @@ public partial class MainWindow : Window
             SetLaunchOptionsStatus("Not saved: " + argsProblem, "DangerBrush");
             return;
         }
-        var options = new RunnerLaunchOptions { Env = env, ExtraArgs = LaunchOptionsArgsBox.Text.Trim() };
+        // The presets are kept: only the arguments and variables come from the boxes.
+        var options = new RunnerLaunchOptions { Env = env, ExtraArgs = LaunchOptionsArgsBox.Text.Trim(), Presets = _launchStore.Get(profile.Id)?.Presets ?? [] };
         _launchStore.Set(profile.Id, options);
         if (_launchStore.Save() is { } saveError)
         {
@@ -1770,7 +1806,7 @@ public partial class MainWindow : Window
 
     private static string DescribeLaunchOptions(RunnerLaunchOptions? options)
     {
-        if (options is not { IsEmpty: false }) return "No launch options. It starts normally.";
+        if (options is not { HasNoActiveOptions: false }) return "No launch options. It starts normally.";
         var text = $"{options.Env.Count} variable(s)";
         if (!string.IsNullOrWhiteSpace(options.ExtraArgs)) text += $", arguments: {options.ExtraArgs.Trim()}";
         return text + ".";
@@ -1783,7 +1819,11 @@ public partial class MainWindow : Window
         LaunchOptionsStatusText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, brushKey);
     }
 
-    private sealed record RunnerStorageItem(RunnerProfile Profile, string Name, string SizeText, bool CanDelete);
+    private sealed record RunnerStorageItem(RunnerProfile Profile, string Name, string SizeText, bool CanDelete,
+        string LeftoversText, bool HasLeftovers, string PreviousText, bool HasPrevious)
+    {
+        public Visibility ExtrasVisibility => HasLeftovers || HasPrevious ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     private async void RefreshStorage_Click(object sender, RoutedEventArgs e) => await RefreshStorageAsync();
 
@@ -1801,11 +1841,20 @@ public partial class MainWindow : Window
                 var dir = RunnerService.SourceDir(p);
                 var bytes = RunnerService.GetDirectorySize(dir);
                 var exists = Directory.Exists(dir);
+                var leftovers = exists ? RunnerService.BuildLeftoversSize(p) : 0;
+                var previousExe = RunnerService.PreviousExe(p);
+                var previousVersion = previousExe == null ? "" : RunnerService.PreviousVersion(p);
+                var previousBytes = previousExe == null ? 0 : RunnerService.GetDirectorySize(RunnerService.PreviousDir(p));
                 return new RunnerStorageItem(
                     p,
                     p.Name,
                     exists ? RunnerService.FormatBytes(bytes) : "Not installed",
-                    exists);
+                    exists,
+                    Localizer.T("Build files") + ": " + RunnerService.FormatBytes(leftovers),
+                    leftovers > 0,
+                    previousExe == null ? Localizer.T("No previous build")
+                        : Localizer.T("Previous build") + ": " + (previousVersion.Length > 0 ? previousVersion + ", " : "") + RunnerService.FormatBytes(previousBytes),
+                    previousExe != null);
             }).ToList();
             return (cBytes, list);
         });
@@ -1874,12 +1923,50 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>Deletes a runner's intermediate build files. It still starts; its next build takes longer.</summary>
+    private async void CleanBuildFiles_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Button { Tag: RunnerProfile profile }) return;
+        if (RefuseWhileStorageWorkActive("Cleaning build files")) return;
+        if (LocBox.Show(string.Format(Localizer.T("Delete {0}'s build files?"), profile.Name) + "\n\n"
+                + Localizer.T("The runner keeps working. Its next update or build takes longer, because they are made again."),
+                "Clean build files", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        _storageBusy = true;
+        try
+        {
+            var dir = RunnerService.SourceDir(profile);
+            await Task.Run(() => RunnerService.CleanBuildLeftovers(dir, RunnerService.SourcesRoot));
+        }
+        catch (Exception ex)
+        {
+            LocBox.Show(string.Format(Localizer.T("Could not delete {0}'s build files: {1}"), profile.Name, ex.Message), "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally { _storageBusy = false; }
+        await RefreshStorageAsync();
+    }
+
+    private async void DeletePreviousBuild_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Button { Tag: RunnerProfile profile }) return;
+        try
+        {
+            if (!await DeleteOwnedFolderAsync(string.Format(Localizer.T("{0}'s previous build"), profile.Name), RunnerService.PreviousDir(profile), RunnerService.PreviousRoot)) return;
+            UpdateRestorePreviousButton();
+            await RefreshStorageAsync();
+        }
+        catch (Exception ex)
+        {
+            LocBox.Show(string.Format(Localizer.T("Could not delete {0}'s previous build: {1}"), profile.Name, ex.Message), "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
     private async void DeleteRunner_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not System.Windows.Controls.Button { Tag: RunnerProfile profile }) return;
         try
         {
             if (!await DeleteOwnedFolderAsync(profile.Name, RunnerService.SourceDir(profile), RunnerService.SourcesRoot)) return;
+            await Task.Run(() => RunnerService.DeletePreviousBuild(profile));
             _config.InstalledVersions.Remove(profile.Id);
             _configService.Save(_config);
 
@@ -2251,9 +2338,52 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Shows the installed version and whether a newer one exists upstream.</summary>
+    /// <summary>Restore previous build shows only when the selected runner has a kept previous build.</summary>
+    private void UpdateRestorePreviousButton()
+    {
+        var previous = Selected is { } p ? RunnerService.PreviousExe(p) : null;
+        RestorePreviousButton.Visibility = previous != null ? Visibility.Visible : Visibility.Collapsed;
+        if (previous != null && Selected is { } profile)
+        {
+            var version = RunnerService.PreviousVersion(profile);
+            RestorePreviousButton.ToolTip = Localizer.T("Goes back to the build before the last update. The current build is kept, so this can be undone the same way.")
+                + (version.Length > 0 ? "\n" + Localizer.T("Previous build") + ": " + version : "");
+        }
+    }
+
+    private async void RestorePreviousBuild_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } profile || RunnerService.PreviousExe(profile) == null) return;
+        if (RefuseWhileStorageWorkActive("Restoring the previous build")) return;
+        var previousVersion = RunnerService.PreviousVersion(profile);
+        if (LocBox.Show(string.Format(Localizer.T("Go back to {0}'s previous build?"), profile.Name)
+                + (previousVersion.Length > 0 ? "\n\n" + Localizer.T("Previous build") + ": " + previousVersion : "")
+                + "\n\n" + Localizer.T("The current build is kept in its place, so this can be undone the same way."),
+                "Restore previous build", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (!await BackupSavesBeforeUpdateAsync(AutoSaveVictory, profile.Name, Log)) return;
+        SetBusy(true);
+        try
+        {
+            var current = BuiltVersion(profile) ?? "";
+            var restored = await Task.Run(() => RunnerService.RestorePreviousBuild(profile, current));
+            _config.InstalledVersions[profile.Id] = restored.Length > 0 ? restored : "unknown";
+            _configService.Save(_config);
+            Log(string.Format(Localizer.T("{0}: the previous build is back in use."), profile.Name) + (restored.Length > 0 ? " (" + restored + ")" : ""));
+        }
+        catch (Exception ex)
+        {
+            Log("ERROR: " + ex.Message);
+            LocBox.Show(string.Format(Localizer.T("Could not restore {0}'s previous build: {1}"), profile.Name, ex.Message), "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally { SetBusy(false); }
+        await RefreshVersionAsync();
+        await CheckAllRunnersHealthAsync();
+    }
+
     private async Task RefreshVersionAsync()
     {
         var ticket = ++_refreshCounter;   // ignore results if the selection changed meanwhile
+        UpdateRestorePreviousButton();
 
         if (Selected is not { } profile)
         {
@@ -2349,6 +2479,7 @@ public partial class MainWindow : Window
         InstallButton.IsEnabled = !busy && !isBroken && !missingCustom;
         LaunchButton.IsEnabled = !busy && !missingCustom;
         RunnerBox.IsEnabled = !busy;
+        RestorePreviousButton.IsEnabled = !busy;
         Progress.IsIndeterminate = busy;
         UpdateLeilaButtons();
     }
@@ -2362,6 +2493,7 @@ public partial class MainWindow : Window
         LaunchButton.IsEnabled = active || !missingCustom;   // while active this is the Stop button, so it must stay clickable
         UpdateSourceButton.IsEnabled = !active && !isBroken && !missingCustom;
         InstallButton.IsEnabled = !active && !isBroken && !missingCustom;
+        RestorePreviousButton.IsEnabled = !active;
         RunnerBox.IsEnabled = !active;
         Progress.IsIndeterminate = active;
         UpdateLeilaButtons();
@@ -2546,13 +2678,14 @@ public partial class MainWindow : Window
         if (Selected is not { } profile) return;
         // The source folder is replaced: not while a game runs from it or another job is writing.
         if (RefuseWhileStorageWorkActive("Updating the source")) return;
+        if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl, RunnerService.HasSource(profile) || RunnerInstalled(profile))) return;
         SetBusy(true);
         try
         {
             var ok = await _runners.UpdateSourceAsync(profile, Log);
             _config.SelectedRunnerId = profile.Id;
             _configService.Save(_config);
-            if (!ok) Log("Source update did not finish. Check the messages above.");
+            if (!ok) { Log("Source update did not finish. Check the messages above."); OfferProblemReport(Log); }
             NotifyJobDone(string.Format(Localizer.T("Updating {0}"), profile.Name), ok);
 
             await RefreshVersionAsync();
@@ -2574,9 +2707,12 @@ public partial class MainWindow : Window
         if (Selected is not { } profile) return;
         if (RefuseWhileStorageWorkActive("Installing or building")) return;
         if (IsLeila(profile)) { await LeilaInstallAsync(null, null); return; }   // prebuilt: nothing is built
+        var installed = RunnerInstalled(profile);
+        if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl, installed || RunnerService.HasSource(profile))) return;
         SetBusy(true);
         try
         {
+            if (installed && !await BackupSavesBeforeUpdateAsync(AutoSaveVictory, profile.Name, Log)) return;
             var ok = _config.ReviewBeforeBuild
                 ? await _runners.BuildAsync(profile, _config, Log)
                 : await _runners.InstallOrUpdateAsync(profile, _config, Log);
@@ -2591,6 +2727,7 @@ public partial class MainWindow : Window
             else
             {
                 Log("Setup did not finish. Check the messages above.");
+                OfferProblemReport(Log);
             }
             NotifyJobDone(string.Format(Localizer.T("Installing {0}"), profile.Name), ok);
 

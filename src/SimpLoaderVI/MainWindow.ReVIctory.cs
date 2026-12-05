@@ -163,6 +163,8 @@ public partial class MainWindow
     {
         if (_reviBusy || _reviRunning) return;
         if (RefuseWhileFileWorkActive("Installing ReVIctory")) return;
+        if (!ConfirmTrust(TrustReVIctory, "ReVIctory", "https://github.com/" + ReVIctoryRepo, ReVIctoryInstalled)) return;
+        if (ReVIctoryInstalled && !await BackupSavesBeforeUpdateAsync(AutoSaveReVIctory, "ReVIctory", ReVIctoryLog)) return;
         if (string.IsNullOrWhiteSpace(_config.GameFolder) || !Directory.Exists(_config.GameFolder))
         {
             LocBox.Show("Set the Game Folder in Settings first. victory.exe is downloaded into it.", "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -278,13 +280,12 @@ public partial class MainWindow
                 exe, "", Path.GetDirectoryName(exe), ReVIctoryLog,
                 send => { _reviSend = send; },
                 cts.Token, argumentList: arguments);
-            _reviNote = string.Format(Localizer.T("victory.exe exited with code {0}."), code);
-            ReVIctoryLog(_reviNote);
+            // Like Darner: the exit goes to the log; the status line keeps showing what is installed.
+            ReVIctoryLog(string.Format(Localizer.T("victory.exe exited with code {0}."), code));
         }
         catch (OperationCanceledException)
         {
-            _reviNote = Localizer.T("Stopped.");
-            ReVIctoryLog(_reviNote);
+            ReVIctoryLog(Localizer.T("Stopped."));
         }
         catch (Exception ex)
         {

@@ -277,6 +277,115 @@ public sealed class RunnerService
     public static bool MayReplaceSourceFolder(string dir) =>
         !Directory.Exists(dir) || !Directory.EnumerateFileSystemEntries(dir).Any();
 
+    // ---- Previous build (one step back) ----
+
+    /// <summary>The folder that holds every runner's previous build. Only its children are ever deleted.</summary>
+    public static string PreviousRoot => Path.Combine(EffectiveRunnersRoot, "previous");
+    public static string PreviousDir(RunnerProfile p) => Path.Combine(PreviousRoot, p.Id);
+    private const string PreviousVersionFile = "version.txt";
+
+    /// <summary>The kept exe of the build before the current one, or null.</summary>
+    public static string? PreviousExe(RunnerProfile p)
+    {
+        var path = Path.Combine(PreviousDir(p), Path.GetFileName(ExePath(p)));
+        return File.Exists(path) ? path : null;
+    }
+
+    /// <summary>The source version the previous build was made from ("" when unknown).</summary>
+    public static string PreviousVersion(RunnerProfile p)
+    {
+        try { return File.ReadAllText(Path.Combine(PreviousDir(p), PreviousVersionFile)).Trim(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return ""; }
+    }
+
+    /// <summary>
+    /// Keeps a copy of the current build's exe before a new build replaces it. Written under a temporary name and
+    /// moved into place, so an interrupted copy never takes the place of a good one.
+    /// </summary>
+    public static void KeepPreviousBuild(RunnerProfile p, string version)
+    {
+        var exe = ExePath(p);
+        if (!File.Exists(exe)) return;
+        var dir = PreviousDir(p);
+        Directory.CreateDirectory(dir);
+        if (SafeStorage.HasReparsePoint(dir)) throw new InvalidOperationException("Refusing to use a linked folder: " + dir);
+        var target = Path.Combine(dir, Path.GetFileName(exe));
+        var temp = target + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
+        try
+        {
+            File.Copy(exe, temp);
+            File.Move(temp, target, overwrite: true);
+            File.WriteAllText(Path.Combine(dir, PreviousVersionFile), version ?? "");
+        }
+        finally
+        {
+            try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>
+    /// Swaps the current build and the previous one, so a restore can be undone the same way. Both copies are made
+    /// beside their targets first; nothing is replaced unless both copies worked. Returns the version now in use.
+    /// </summary>
+    public static string RestorePreviousBuild(RunnerProfile p, string currentVersion)
+    {
+        var exe = ExePath(p);
+        var previous = PreviousExe(p) ?? throw new FileNotFoundException("There is no previous build of " + p.Name + ".");
+        var previousVersion = PreviousVersion(p);
+        var id = Guid.NewGuid().ToString("N")[..8];
+        var newExe = exe + "." + id + ".restore";
+        var newPrevious = previous + "." + id + ".restore";
+        try
+        {
+            File.Copy(previous, newExe);
+            if (File.Exists(exe)) File.Copy(exe, newPrevious);
+            File.Move(newExe, exe, overwrite: true);
+            if (File.Exists(newPrevious))
+            {
+                File.Move(newPrevious, previous, overwrite: true);
+                File.WriteAllText(Path.Combine(PreviousDir(p), PreviousVersionFile), currentVersion ?? "");
+            }
+            return previousVersion;
+        }
+        finally
+        {
+            foreach (var leftover in new[] { newExe, newPrevious })
+                try { if (File.Exists(leftover)) File.Delete(leftover); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>Removes the kept previous build (inside <see cref="PreviousRoot"/> only, never through a link).</summary>
+    public static void DeletePreviousBuild(RunnerProfile p)
+    {
+        var dir = PreviousDir(p);
+        if (Directory.Exists(dir)) SafeStorage.DeleteOwnedDirectory(dir, PreviousRoot);
+    }
+
+    // ---- Build leftovers ----
+
+    /// <summary>
+    /// Cargo's intermediate build files in a runner's source folder: target\debug and, in target\release, deps, build,
+    /// incremental and .fingerprint. The built exe and anything beside it in target\release stay, so the runner still
+    /// starts; the next build just takes longer.
+    /// </summary>
+    public static List<string> BuildLeftovers(RunnerProfile p) => BuildLeftovers(SourceDir(p));
+
+    public static List<string> BuildLeftovers(string sourceDir)
+    {
+        var target = Path.Combine(sourceDir, "target");
+        var candidates = new List<string> { Path.Combine(target, "debug") };
+        candidates.AddRange(new[] { "deps", "build", "incremental", ".fingerprint" }.Select(n => Path.Combine(target, "release", n)));
+        return candidates.Where(Directory.Exists).ToList();
+    }
+
+    public static long BuildLeftoversSize(RunnerProfile p) => BuildLeftovers(p).Sum(GetDirectorySize);
+
+    /// <summary>Deletes the build leftovers, each only inside <paramref name="container"/> (the sources folder) and never through a link.</summary>
+    public static void CleanBuildLeftovers(string sourceDir, string container)
+    {
+        foreach (var dir in BuildLeftovers(sourceDir)) SafeStorage.DeleteOwnedDirectory(dir, container);
+    }
+
     /// <summary>Short git revision of the downloaded source, or "" if there is none.</summary>
     public async Task<string> GetSourceVersionAsync(RunnerProfile p, CancellationToken ct = default)
     {
@@ -455,6 +564,19 @@ public sealed class RunnerService
         }
         if (missingWindows10Support)
             log("Windows 10: this runner was built without the D3D12 Agility SDK; building it again.");
+        // Keep the build that works now, so Restore previous build can go back if the new one is worse.
+        if (IsInstalled(p) && !missingWindows10Support)
+        {
+            try
+            {
+                KeepPreviousBuild(p, config.InstalledVersions.TryGetValue(p.Id, out var current) ? current : "");
+                log("[ok] The current build was kept; Restore previous build can go back to it.");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                log("[!] The current build could not be kept as the previous build: " + ex.Message);
+            }
+        }
 
         // 2) Build
         log($"=== Building {after} from the local source (this can take several minutes) ===");

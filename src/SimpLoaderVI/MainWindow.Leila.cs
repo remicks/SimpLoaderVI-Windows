@@ -130,6 +130,7 @@ public partial class MainWindow
     private async Task LeilaInstallAsync(string? releaseTag, string? downloadUrl)
     {
         if (_leilaBusy || _launchCts != null) return;
+        if (!ConfirmTrust(LeilaId, "Leila", "https://github.com/" + LeilaRepo, LeilaInstalled)) return;
         var dlg = new OpenFolderDialog
         {
             Title = Localizer.T("Choose the folder for leila.exe (Leila sets up its game folder on first start)"),
