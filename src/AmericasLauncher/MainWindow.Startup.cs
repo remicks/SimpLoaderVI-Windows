@@ -92,6 +92,8 @@ public partial class MainWindow
     {
         if (!_config.RememberWindow || _startingInTray || !IsLoaded) return;
         var b = WindowState == WindowState.Normal ? new Rect(Left, Top, ActualWidth, ActualHeight) : RestoreBounds;
+        // Remembered without the room made for the Activity panel; it is made again when the panel opens.
+        if (_activityGrownBy > 0 && !b.IsEmpty) b = new Rect(b.Left + _activityMovedBy, b.Top, Math.Max(MinWidth, b.Width - _activityGrownBy), b.Height);
         if (b.IsEmpty || b.Width < MinWidth || b.Height < MinHeight) return;
         (_config.WindowLeft, _config.WindowTop, _config.WindowWidth, _config.WindowHeight) = (b.Left, b.Top, b.Width, b.Height);
         _config.WindowMaximized = WindowState == WindowState.Maximized;

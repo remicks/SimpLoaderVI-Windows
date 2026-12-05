@@ -1063,5 +1063,9 @@ Native (100% native AA) ||| Yerel (%100 yerel AA)
 Windows + buffers ||| Pencereler + arabellekler
 Xbox (default) ||| Xbox (varsayılan)
 Off (FSR) ||| Kapalı (FSR)
+Series S mode outputs 1920×1080 at most. ||| Series S modu en fazla 1920×1080 verir.
+1920×1080 (Series S, default) ||| 1920×1080 (Series S, varsayılan)
+{0} (1920×1080 on Series S) ||| {0} (Series S'te 1920×1080)
+Native ||| Yerel
 """;
 }
