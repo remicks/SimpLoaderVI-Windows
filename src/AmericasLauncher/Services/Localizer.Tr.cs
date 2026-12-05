@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-only
+// SPDX-License-Identifier: GPL-3.0-only
 namespace AmericasLauncher.Services;
 
 // English text ||| Turkish text. {0}, {1}: any text; {n0}: a number. Lines starting with # are comments.
@@ -1067,5 +1067,59 @@ Series S mode outputs 1920×1080 at most. ||| Series S modu en fazla 1920×1080 
 1920×1080 (Series S, default) ||| 1920×1080 (Series S, varsayılan)
 {0} (1920×1080 on Series S) ||| {0} (Series S'te 1920×1080)
 Native ||| Yerel
+Autosave ||| Otomatik kayıt
+Backed up your saves, then loaded the save edited in Save Garage into {0}. ||| Kayıtlarınız yedeklendi, ardından Save Garage'da düzenlenen kayıt {0} içine yüklendi.
+Choose the save to edit. Save Garage's support for PC saves is experimental: keep the backup SimpLoaderVI makes when you load the edited save. ||| Düzenlenecek kaydı seçin. Save Garage'ın PC kayıtları desteği deneyseldir: düzenlenen kaydı yüklerken SimpLoaderVI'ın aldığı yedeği saklayın.
+Could not install Save Garage: ||| Save Garage kurulamadı:
+Could not open the saves in Save Garage: ||| Kayıtlar Save Garage'da açılamadı:
+Could not remove Save Garage: ||| Save Garage kaldırılamadı:
+Could not start Save Garage: ||| Save Garage başlatılamadı:
+Downloading Save Garage... ||| Save Garage indiriliyor...
+Downloads the newest Save Garage for Windows and checks its signature and checksum before it is unpacked. ||| Windows için en yeni Save Garage'ı indirir ve açmadan önce imzasını ve sağlama toplamını denetler.
+Edit in Save Garage ||| Save Garage'da düzenle
+Experimental. Hands these saves to Save Garage, lets you choose one, and opens it in the editor in your browser. Your saves are not changed. ||| Deneysel. Bu kayıtları Save Garage'a verir, birini seçmenizi sağlar ve onu tarayıcınızdaki düzenleyicide açar. Kayıtlarınız değişmez.
+Experimental. Takes the save you edited and saved in Save Garage back into this runner. Your current saves are backed up first. ||| Deneysel. Save Garage'da düzenleyip kaydettiğiniz kaydı bu çalıştırıcıya geri getirir. Önce mevcut kayıtlarınız yedeklenir.
+GitHub's checksum of the package differs from the signed one. ||| paketin GitHub sağlama toplamı imzalı olandan farklı.
+Handing the saves to Save Garage... ||| Kayıtlar Save Garage'a veriliyor...
+Installed: version {0}. ||| Kurulu: sürüm {0}.
+It becomes a new ReVIctory save profile, {0}, used at the next start. The profile it came from stays as it is. ||| Yeni bir ReVIctory kayıt profili olur ({0}) ve bir sonraki başlatmada kullanılır. Geldiği profil olduğu gibi kalır.
+Load edited save ||| Düzenlenen kaydı yükle
+Load the save edited in Save Garage ({0}) into {1}? ||| Save Garage'da düzenlenen kayıt ({0}) {1} içine yüklensin mi?
+Loading the edited save failed: ||| Düzenlenen kayıt yüklenemedi:
+No save handed over from here is open in Save Garage now. Press Edit in Save Garage again. ||| Şu anda Save Garage'da buradan verilen bir kayıt açık değil. Save Garage'da düzenle'ye yeniden basın.
+Not installed. ||| Kurulu değil.
+Only edits you saved in Save Garage are included. Experimental: Save Garage has not been tested with PC saves yet. ||| Yalnızca Save Garage'da kaydettiğiniz düzenlemeler dahil edilir. Deneysel: Save Garage henüz PC kayıtlarıyla denenmedi.
+Open Save Garage ||| Save Garage'ı aç
+Open in Save Garage ||| Save Garage'da aç
+Open in it: {0} ({1}). ||| Açık olan: {0} ({1}).
+Press Edit in Save Garage on the {0} card first, edit the save there and press Save in Save Garage. Then come back here. ||| Önce {0} kartında Save Garage'da düzenle'ye basın, kaydı orada düzenleyip Save Garage'da Kaydet'e basın. Sonra buraya dönün.
+Project page ||| Proje sayfası
+Remove Save Garage from SimpLoaderVI? Only its program folder goes: ||| Save Garage SimpLoaderVI'dan kaldırılsın mı? Yalnızca program klasörü silinir:
+Its own saves, downloads and backups in %LOCALAPPDATA%\SaveGarage are kept. ||| Kendi kayıtları, indirmeleri ve yedekleri %LOCALAPPDATA%\SaveGarage içinde kalır.
+Removes Save Garage's program folder. Its own saves and backups in %LOCALAPPDATA%\SaveGarage are kept. ||| Save Garage'ın program klasörünü kaldırır. Kendi kayıtları ve yedekleri %LOCALAPPDATA%\SaveGarage içinde kalır.
+Running. ||| Çalışıyor.
+Save Garage (experimental) ||| Save Garage (deneysel)
+Save Garage by NotHGM edits GTA VI story saves: money, ammo, guns, the garage, the 100% checklist and more. It is a separate program: Install downloads its official Windows package (about 30 MB) and checks it against the release's signed checksums first. Use Edit in Save Garage on a saves card above to open that runner's saves in it. Its support for PC saves is experimental and not tested yet, so keep your backups. ||| NotHGM'in Save Garage'ı GTA VI hikâye kayıtlarını düzenler: para, cephane, silahlar, garaj, %100 listesi ve fazlası. Ayrı bir programdır: Kur, resmî Windows paketini (yaklaşık 30 MB) indirir ve önce sürümün imzalı sağlama toplamlarıyla denetler. Bir çalıştırıcının kayıtlarını onda açmak için yukarıdaki kayıt kartındaki Save Garage'da düzenle'yi kullanın. PC kayıtları desteği deneyseldir ve henüz denenmedi, bu yüzden yedeklerinizi saklayın.
+Save Garage did not make the edited save. ||| Save Garage düzenlenen kaydı oluşturmadı.
+Save Garage did not start. ||| Save Garage başlamadı.
+Save Garage found no story save it can open in these saves. ||| Save Garage bu kayıtlarda açabileceği bir hikâye kaydı bulamadı.
+Save Garage is not installed yet. Press Install on the Save Garage card first. ||| Save Garage henüz kurulu değil. Önce Save Garage kartında Kur'a basın.
+Save Garage is running. Stop it to update? Edits you have not saved there are lost. ||| Save Garage çalışıyor. Güncellemek için durdurulsun mu? Orada kaydetmediğiniz düzenlemeler kaybolur.
+Save Garage is up to date ({0}). ||| Save Garage güncel ({0}).
+Save Garage's folder is a link, so it is not started. ||| Save Garage klasörü bir bağlantı olduğundan başlatılmadı.
+Starting Save Garage... ||| Save Garage başlatılıyor...
+Starts Save Garage on this computer only and opens it in your browser. ||| Save Garage'ı yalnızca bu bilgisayarda başlatır ve tarayıcınızda açar.
+Stops the Save Garage this app started. It also stops when SimpLoaderVI closes. ||| Bu uygulamanın başlattığı Save Garage'ı durdurur. SimpLoaderVI kapanınca da durur.
+The edited save is too large. ||| Düzenlenen kayıt çok büyük.
+The saves there now are backed up first, so you can restore them with Restore previous saves. ||| Oradaki kayıtlar önce yedeklenir, böylece Önceki kayıtları geri yükle ile geri alabilirsiniz.
+The {0} saves changed after they were opened in Save Garage, probably because the game saved. Loading the edited save replaces those newer saves too (they are backed up first). Load it anyway? ||| {0} kayıtları Save Garage'da açıldıktan sonra değişti; muhtemelen oyun kayıt aldı. Düzenlenen kaydı yüklemek bu yeni kayıtları da değiştirir (önce yedeklenirler). Yine de yüklensin mi?
+{0} has no saves yet. Play until the game saves once, then try again. ||| {0} için henüz kayıt yok. Oyun bir kez kayıt alana kadar oynayın, sonra yeniden deneyin.
+Uninstall ||| Kaldır
+untitled ||| adsız
+the newest release has no plain version number. ||| en yeni sürümün düz bir sürüm numarası yok.
+the newest release has no signed Windows package. ||| en yeni sürümün imzalı bir Windows paketi yok.
+the signed list does not name the Windows package. ||| imzalı liste Windows paketini içermiyor.
+Another save is open in Save Garage. Close it and open this one? Edits not saved there are lost. ||| Save Garage'da başka bir kayıt açık. Kapatılıp bu açılsın mı? Orada kaydedilmemiş düzenlemeler kaybolur.
+Save Garage needs its key file to open these saves. In the Save Garage page that opens now, choose Download the key file (or Load the file myself), then press Edit in Save Garage again. ||| Save Garage'ın bu kayıtları açmak için anahtar dosyasına ihtiyacı var. Şimdi açılan Save Garage sayfasında Download the key file'ı (veya Load the file myself'i) seçin, sonra Save Garage'da düzenle'ye yeniden basın.
 """;
 }

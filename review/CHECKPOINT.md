@@ -40,7 +40,7 @@ Work is paused at the user's request. No push or release publication was request
 - UI busy states do not guard every cross-page action. Shared temporary build/archive names and launch-options .tmp can race across instances; source update resets local edits with git reset --hard.
 - Logs have bounded visual retention but unbounded incoming queues and game.log growth. Existing process lifecycle code lacks complete disposal/cancellation cleanup; Leila attaches exit handling after start.
 - New UI strings need localization. Some inherited table keys are duplicated; do not remove generated/interface/reflection methods simply because text search finds one occurrence.
-- Root GPL v3 license and GPL-2.0-only source headers differ; retain provenance and review notices before redistribution.
+- Licence resolved on 2026-12-05: GPL-3.0-only throughout (root LICENSE and every source header), matching upstream's GPL v3 relicense of 2026-12-02. See THIRD-PARTY-NOTICES.md.
 - No third-party NuGet packages were listed. Live vulnerability feeds, third-party runner source/dependencies, real game launch, installer testing, and full tray/keyboard/DPI interaction were not verified.
 
 ## Suggested roadmap to finish ranking

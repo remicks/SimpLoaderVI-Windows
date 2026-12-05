@@ -318,6 +318,14 @@ internal static class Program
                 throw new Exception(message);
             });
 
+            // ---- Save Garage: package, removal and save hand-off ----
+            SaveGarageChecks.Run(Path.Combine(root, "savegarage"), Check, (action, type, message) =>
+            {
+                try { action(); }
+                catch (Exception ex) when (type.IsInstanceOfType(ex)) { _checks++; return; }
+                throw new Exception(message);
+            });
+
             // ---- Launcher updater (offline parts) ----
             UpdateChecks.Run(Path.Combine(root, "updater"), Check, (action, type, message) =>
             {

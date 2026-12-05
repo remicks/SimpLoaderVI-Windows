@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-only
+// SPDX-License-Identifier: GPL-3.0-only
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
@@ -129,6 +129,7 @@ public partial class MainWindow : Window
         };
         Loaded += async (_, _) => await RefreshVersionAsync();
         Closing += (_, _) => FlushLaunchOptionsSave();   // a launch-options edit made just before closing is saved
+        Closed += (_, _) => StopSaveGarageOnExit();       // the Save Garage this app started ends with it
         StateChanged += (_, _) =>
         {
             var isMax = WindowState == WindowState.Maximized;
@@ -384,7 +385,7 @@ public partial class MainWindow : Window
     /// </summary>
     private bool StorageWorkActive =>
         _mainBusy || _storageBusy || _launchCts != null || _autoSaveBusy || _foxBusy || _leilaBusy ||
-        _nvidiaBusy || _nvidiaRunning || _localLoaderProcess != null || FoxHoundRunning || _reviBusy || _reviRunning || _viceXBusy || _wsBusy || _modsImportBusy || _launcherUpdateBusy;
+        _nvidiaBusy || _nvidiaRunning || _localLoaderProcess != null || FoxHoundRunning || _reviBusy || _reviRunning || _viceXBusy || _wsBusy || _modsImportBusy || _launcherUpdateBusy || _sgBusy;
 
     private bool _mainBusy;
     private bool _storageBusy;
@@ -394,7 +395,7 @@ public partial class MainWindow : Window
     /// <see cref="StorageWorkActive"/> a running game or loader does not count, since it only reads.
     /// </summary>
     private bool FileWorkActive =>
-        _mainBusy || _storageBusy || _autoSaveBusy || _foxBusy || _leilaBusy || _nvidiaBusy || _reviBusy || _viceXBusy || _wsBusy || _modsImportBusy || _launcherUpdateBusy;
+        _mainBusy || _storageBusy || _autoSaveBusy || _foxBusy || _leilaBusy || _nvidiaBusy || _reviBusy || _viceXBusy || _wsBusy || _modsImportBusy || _launcherUpdateBusy || _sgBusy;
 
     /// <summary>Shows a message and returns true when another job is writing files, so the caller stops.</summary>
     private bool RefuseWhileFileWorkActive(string action)

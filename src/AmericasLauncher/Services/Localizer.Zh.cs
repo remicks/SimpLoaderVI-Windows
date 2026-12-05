@@ -1113,5 +1113,59 @@ Series S mode outputs 1920×1080 at most. ||| Series S 模式最高输出 1920×
 1920×1080 (Series S, default) ||| 1920×1080（Series S，默认）
 {0} (1920×1080 on Series S) ||| {0}（Series S 下为 1920×1080）
 Native ||| 原生
+Autosave ||| 自动存档
+Backed up your saves, then loaded the save edited in Save Garage into {0}. ||| 已备份你的存档，然后将在 Save Garage 中编辑的存档载入 {0}。
+Choose the save to edit. Save Garage's support for PC saves is experimental: keep the backup SimpLoaderVI makes when you load the edited save. ||| 选择要编辑的存档。Save Garage 对 PC 存档的支持仍是实验性的：请保留 SimpLoaderVI 载入编辑后存档时生成的备份。
+Could not install Save Garage: ||| 无法安装 Save Garage：
+Could not open the saves in Save Garage: ||| 无法在 Save Garage 中打开存档：
+Could not remove Save Garage: ||| 无法移除 Save Garage：
+Could not start Save Garage: ||| 无法启动 Save Garage：
+Downloading Save Garage... ||| 正在下载 Save Garage...
+Downloads the newest Save Garage for Windows and checks its signature and checksum before it is unpacked. ||| 下载最新的 Windows 版 Save Garage，并在解压前检查其签名和校验和。
+Edit in Save Garage ||| 在 Save Garage 中编辑
+Experimental. Hands these saves to Save Garage, lets you choose one, and opens it in the editor in your browser. Your saves are not changed. ||| 实验性功能。将这些存档交给 Save Garage，让你选择其中一个，并在浏览器的编辑器中打开。你的存档不会被更改。
+Experimental. Takes the save you edited and saved in Save Garage back into this runner. Your current saves are backed up first. ||| 实验性功能。将你在 Save Garage 中编辑并保存的存档带回此运行器。会先备份你当前的存档。
+GitHub's checksum of the package differs from the signed one. ||| GitHub 提供的软件包校验和与签名的不一致。
+Handing the saves to Save Garage... ||| 正在将存档交给 Save Garage...
+Installed: version {0}. ||| 已安装：版本 {0}。
+It becomes a new ReVIctory save profile, {0}, used at the next start. The profile it came from stays as it is. ||| 它会成为新的 ReVIctory 存档配置 {0}，在下次启动时使用。原来的配置保持不变。
+Load edited save ||| 载入编辑后的存档
+Load the save edited in Save Garage ({0}) into {1}? ||| 将在 Save Garage 中编辑的存档（{0}）载入 {1}？
+Loading the edited save failed: ||| 载入编辑后的存档失败：
+No save handed over from here is open in Save Garage now. Press Edit in Save Garage again. ||| Save Garage 中当前没有打开从这里交过去的存档。请再次点击“在 Save Garage 中编辑”。
+Not installed. ||| 未安装。
+Only edits you saved in Save Garage are included. Experimental: Save Garage has not been tested with PC saves yet. ||| 只包括你在 Save Garage 中已保存的修改。实验性功能：Save Garage 尚未在 PC 存档上测试过。
+Open Save Garage ||| 打开 Save Garage
+Open in Save Garage ||| 在 Save Garage 中打开
+Open in it: {0} ({1}). ||| 其中已打开：{0}（{1}）。
+Press Edit in Save Garage on the {0} card first, edit the save there and press Save in Save Garage. Then come back here. ||| 请先在 {0} 卡片上点击“在 Save Garage 中编辑”，在那里编辑存档并在 Save Garage 中点击保存，然后再回到这里。
+Project page ||| 项目页面
+Remove Save Garage from SimpLoaderVI? Only its program folder goes: ||| 要从 SimpLoaderVI 中移除 Save Garage 吗？只会删除它的程序文件夹：
+Its own saves, downloads and backups in %LOCALAPPDATA%\SaveGarage are kept. ||| 它自己在 %LOCALAPPDATA%\SaveGarage 中的存档、下载和备份会保留。
+Removes Save Garage's program folder. Its own saves and backups in %LOCALAPPDATA%\SaveGarage are kept. ||| 移除 Save Garage 的程序文件夹。它自己在 %LOCALAPPDATA%\SaveGarage 中的存档和备份会保留。
+Running. ||| 正在运行。
+Save Garage (experimental) ||| Save Garage（实验性）
+Save Garage by NotHGM edits GTA VI story saves: money, ammo, guns, the garage, the 100% checklist and more. It is a separate program: Install downloads its official Windows package (about 30 MB) and checks it against the release's signed checksums first. Use Edit in Save Garage on a saves card above to open that runner's saves in it. Its support for PC saves is experimental and not tested yet, so keep your backups. ||| NotHGM 制作的 Save Garage 可编辑 GTA VI 故事模式存档：金钱、弹药、枪械、车库、100% 清单等。它是一个独立程序：“安装”会下载其官方 Windows 软件包（约 30 MB），并先用该版本签名的校验和进行检查。在上方的存档卡片上点击“在 Save Garage 中编辑”，即可在其中打开该运行器的存档。它对 PC 存档的支持仍是实验性的，尚未测试，请保留好备份。
+Save Garage did not make the edited save. ||| Save Garage 未生成编辑后的存档。
+Save Garage did not start. ||| Save Garage 未能启动。
+Save Garage found no story save it can open in these saves. ||| Save Garage 在这些存档中没有找到可以打开的故事存档。
+Save Garage is not installed yet. Press Install on the Save Garage card first. ||| Save Garage 尚未安装。请先在 Save Garage 卡片上点击“安装”。
+Save Garage is running. Stop it to update? Edits you have not saved there are lost. ||| Save Garage 正在运行。要停止它以便更新吗？在其中未保存的修改将会丢失。
+Save Garage is up to date ({0}). ||| Save Garage 已是最新版本（{0}）。
+Save Garage's folder is a link, so it is not started. ||| Save Garage 的文件夹是一个链接，因此不会启动。
+Starting Save Garage... ||| 正在启动 Save Garage...
+Starts Save Garage on this computer only and opens it in your browser. ||| 仅在本机启动 Save Garage，并在浏览器中打开。
+Stops the Save Garage this app started. It also stops when SimpLoaderVI closes. ||| 停止由本应用启动的 Save Garage。关闭 SimpLoaderVI 时它也会停止。
+The edited save is too large. ||| 编辑后的存档太大。
+The saves there now are backed up first, so you can restore them with Restore previous saves. ||| 会先备份那里现有的存档，你可以通过“恢复之前的存档”找回它们。
+The {0} saves changed after they were opened in Save Garage, probably because the game saved. Loading the edited save replaces those newer saves too (they are backed up first). Load it anyway? ||| {0} 的存档在 Save Garage 中打开后发生了变化，可能是游戏进行了保存。载入编辑后的存档也会替换这些较新的存档（会先备份）。仍要载入吗？
+{0} has no saves yet. Play until the game saves once, then try again. ||| {0} 还没有存档。请先游戏直到游戏保存一次，然后再试。
+Uninstall ||| 卸载
+untitled ||| 未命名
+the newest release has no plain version number. ||| 最新版本没有常规的版本号。
+the newest release has no signed Windows package. ||| 最新版本没有签名的 Windows 软件包。
+the signed list does not name the Windows package. ||| 签名列表中没有 Windows 软件包。
+Another save is open in Save Garage. Close it and open this one? Edits not saved there are lost. ||| Save Garage 中已打开另一个存档。要关闭它并打开这个吗？其中未保存的修改将会丢失。
+Save Garage needs its key file to open these saves. In the Save Garage page that opens now, choose Download the key file (or Load the file myself), then press Edit in Save Garage again. ||| Save Garage 需要密钥文件才能打开这些存档。在现在打开的 Save Garage 页面中选择 Download the key file（或 Load the file myself），然后再次点击“在 Save Garage 中编辑”。
 """;
 }

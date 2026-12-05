@@ -15,6 +15,13 @@ internal static class Program
         app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/SimpLoaderVI;component/Themes/ThemeStyles.xaml") });
         var checks = 0;
         void Check(bool value, string message) { if (!value) throw new Exception(message); checks++; }
+        void Throws<T>(Action action, string message) where T : Exception
+        {
+            try { action(); }
+            catch (T) { checks++; return; }
+            catch (Exception ex) { throw new Exception(message + " (threw " + ex.GetType().Name + ")"); }
+            throw new Exception(message);
+        }
         string ColorOf(string key) => ((SolidColorBrush)ThemeService.Brush(key)).Color.ToString()[3..].Insert(0, "#");
         try
         {
@@ -92,6 +99,47 @@ internal static class Program
                 && reviDefaults["frame_interval_ms"] == "33.333" && reviDefaults["dlss"] == "0", "ReVIctory setting defaults must match its launcher's.");
 
             // Series S mode: what each output size really gives, as ReVIctory's window labels it.
+            // ---- Save Garage: Ed25519 (RFC 8032 test vectors 1 and 2) and its signed release list ----
+            var rfcKey1 = Convert.FromHexString("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a");
+            var rfcSig1 = Convert.FromHexString("e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b");
+            var rfcKey2 = Convert.FromHexString("3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c");
+            var rfcSig2 = Convert.FromHexString("92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00");
+            Check(AmericasLauncher.Services.Ed25519.Verify(rfcKey1, Array.Empty<byte>(), rfcSig1) && AmericasLauncher.Services.Ed25519.Verify(rfcKey2, new byte[] { 0x72 }, rfcSig2),
+                "Ed25519 must accept RFC 8032's test signatures.");
+            var badSig = (byte[])rfcSig2.Clone(); badSig[5] ^= 1;
+            Check(!AmericasLauncher.Services.Ed25519.Verify(rfcKey2, new byte[] { 0x73 }, rfcSig2) && !AmericasLauncher.Services.Ed25519.Verify(rfcKey2, new byte[] { 0x72 }, badSig)
+                && !AmericasLauncher.Services.Ed25519.Verify(rfcKey1, new byte[] { 0x72 }, rfcSig2) && !AmericasLauncher.Services.Ed25519.Verify(rfcKey2, new byte[] { 0x72 }, rfcSig2[..63]),
+                "Ed25519 must refuse another message, a changed signature, another key and a short signature.");
+            var sgSums = System.Text.Encoding.ASCII.GetBytes(
+                "68ee5d4489a2c93414af8155eac01c11a2181b21c74239da310810c224bce1c0  SaveGarage-1.50.0-linux-x64.tar.gz\n" +
+                "30a1a064a2237a4e01059bbd725208d0c785b989cb0f7d62e71544bbf40df2e2  SaveGarage-1.50.0-macos.dmg\n" +
+                "9ef09e218693eaf351ec1b33786f5d221414adf55dfe165a25dd95d2f8400ab6  SaveGarage-1.50.0-macos.zip\n" +
+                "d69bdd2526346818589e43e582b5daed4e447f8877b795d749fe21a77f62c089  SaveGarage-1.50.0-windows-x64-setup.exe\n" +
+                "e9891ae17f8bea7824ffa8c4cda81ddbf10a69650e7f1fab0e325e7f25ccb442  SaveGarage-1.50.0-windows-x64.zip\n");
+            var sgSig = Convert.FromBase64String("Y9T4d535Rn/UFfIyVtdpO1zovN35bNyCl6J3gFLi5wbmGUtmRcREzZEvP8mRAmiifv2O80Y5VuOipSCIt2/LCg==");
+            var sgList = AmericasLauncher.Services.SaveGarage.VerifiedSums(sgSums, sgSig, "1.50.0");
+            Check(sgList["SaveGarage-1.50.0-windows-x64.zip"] == "e9891ae17f8bea7824ffa8c4cda81ddbf10a69650e7f1fab0e325e7f25ccb442" && sgList.Count == 5,
+                "Save Garage 1.50.0's real release list must pass with its pinned key.");
+            var sgTampered = (byte[])sgSums.Clone(); sgTampered[0] = (byte)(sgTampered[0] == (byte)'0' ? '1' : '0');
+            Throws<InvalidDataException>(() => AmericasLauncher.Services.SaveGarage.VerifiedSums(sgTampered, sgSig, "1.50.0"), "A changed release list must be refused.");
+            Throws<InvalidDataException>(() => AmericasLauncher.Services.SaveGarage.VerifiedSums(sgSums, sgSig, "1.51.0"), "A signed list of another version must be refused.");
+            Throws<InvalidDataException>(() => AmericasLauncher.Services.SaveGarage.VerifiedSums(sgSums, sgSig, "1.50.0", rfcKey1), "A list signed by another key must be refused.");
+            Check(AmericasLauncher.Services.SaveGarage.VersionFromTag("v1.50.0") == "1.50.0" && AmericasLauncher.Services.SaveGarage.VersionFromTag("v1.50.0-beta") == null
+                && AmericasLauncher.Services.SaveGarage.VersionFromTag("../1") == null, "Only plain release versions are used.");
+            var sgToken = AmericasLauncher.Services.SaveGarage.NewToken();
+            Check(System.Text.RegularExpressions.Regex.IsMatch(sgToken, "^[A-Za-z0-9_-]{32,128}$") && sgToken != AmericasLauncher.Services.SaveGarage.NewToken(),
+                "Save Garage's session token must be what it accepts, and new each time.");
+            var sgInfo = AmericasLauncher.Services.SaveGarage.StartInfo(@"C:\Tools\SaveGarage", 50123, sgToken);
+            Check(!sgInfo.UseShellExecute && sgInfo.FileName == @"C:\Tools\SaveGarage\app\python\python.exe"
+                && sgInfo.ArgumentList.SequenceEqual(new[] { @"C:\Tools\SaveGarage\app\engine\main.py", "--no-browser" }) && sgInfo.Arguments.Length == 0
+                && sgInfo.Environment["SAVEGARAGE_TOKEN"] == sgToken && sgInfo.Environment["SAVEGARAGE_PORT"] == "50123" && sgInfo.Environment["SAVEGARAGE_LIFELINE"] == "stdin"
+                && sgInfo.Environment["SAVEGARAGE_DESKTOP"] == "1" && !sgInfo.Environment.ContainsKey("SAVEGARAGE_HOST") && !sgInfo.Environment.ContainsKey("SAVEGARAGE_ALLOW")
+                && sgInfo.RedirectStandardInput, "Save Garage must start with arguments as data, on this computer only, with its token and lifeline.");
+            var sgFound = AmericasLauncher.Services.SaveGarage.ParseInspection("{\"id\":\"0123456789abcdef01234567\",\"platform\":\"whiplash\",\"platforms\":[\"victory\",\"whiplash\",\"xbox\"],\"supported\":true,\"saves\":[{\"id\":0,\"slot\":\"SARC0001\",\"title\":\"Hidden Charges\",\"percent\":61.38,\"autosave\":false,\"supported\":true},{\"id\":\"x\"}]}");
+            Check(sgFound.Saves.Count == 1 && sgFound.Saves[0].Title == "Hidden Charges" && AmericasLauncher.Services.SaveGarage.PlatformFor(sgFound) == "victory",
+                "Save Garage's list of saves must be read, and a runner's save given as VIctory's.");
+            Throws<InvalidDataException>(() => AmericasLauncher.Services.SaveGarage.ParseInspection("{\"id\":\"../x\"}"), "An upload id that is not Save Garage's must be refused.");
+            Check(AmericasLauncher.Services.SaveGarage.ErrorText("{\"error\":\"busy\",\"detail\":\"A task is running\"}") == "A task is running (busy)", "Save Garage's refusals must be shown with their reason.");
             Check(AmericasLauncher.MainWindow.AutoSaveDownloadUrl("saves/%20 Story.zip") == "https://raw.githubusercontent.com/isaac-btw/AmericasLauncher/main/saves/%2520%20Story.zip"
                 && AmericasLauncher.MainWindow.AutoSaveDownloadUrl("saves/Maxed!!.zip").EndsWith("saves/Maxed%21%21.zip"),
                 "Save download addresses must escape %, spaces and other characters.");
