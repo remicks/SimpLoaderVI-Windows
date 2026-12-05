@@ -741,7 +741,7 @@
                             <Grid>
                             <Button x:Name="NvidiaGearButton" HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource SecondaryButton}" Padding="10,4" ToolTip="More options" AutomationProperties.Name="More Darner options" Click="NvidiaGear_Click" Panel.ZIndex="5">
                                 <TextBlock Text="" FontFamily="Segoe MDL2 Assets" FontSize="14" />
-                            <Button.ContextMenu><ContextMenu x:Name="NvidiaGearMenu" Placement="Bottom"><MenuItem Header="Check manually added exe" ToolTip="Pick a darner.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown." Click="NvidiaCheckManual_Click" /><Separator /><MenuItem Header="Delete darner.exe in folder" ToolTip="Deletes the darner.exe in the folder you chose." Click="NvidiaDeleteExe_Click" Foreground="{DynamicResource DangerBrush}" /><MenuItem Header="Delete everything about darner" ToolTip="Deletes darner.exe and Darner's home folder (settings, cache, NVIDIA files, mods and Darner saves)." Click="NvidiaDeleteAll_Click" Foreground="{DynamicResource DangerBrush}" /></ContextMenu></Button.ContextMenu></Button>
+                            <Button.ContextMenu><ContextMenu x:Name="NvidiaGearMenu" Placement="Bottom"><MenuItem Header="Change folder" ToolTip="Pick the folder where darner.exe is (the folder with the game's exe). Nothing is downloaded." Click="NvidiaChangeFolder_Click" /><MenuItem Header="Check manually added exe" ToolTip="Pick a darner.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown." Click="NvidiaCheckManual_Click" /><Separator /><MenuItem Header="Delete darner.exe in folder" ToolTip="Deletes the darner.exe in the folder you chose." Click="NvidiaDeleteExe_Click" Foreground="{DynamicResource DangerBrush}" /><MenuItem Header="Delete everything about darner" ToolTip="Deletes darner.exe and Darner's home folder (settings, cache, NVIDIA files, mods and Darner saves)." Click="NvidiaDeleteAll_Click" Foreground="{DynamicResource DangerBrush}" /></ContextMenu></Button.ContextMenu></Button>
                             <StackPanel>
                                 <TextBlock Text="1. Get the runner" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock x:Name="NvidiaStatusText" Text="" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,8" />
@@ -857,6 +857,16 @@
                                             <ComboBoxItem Tag="1440" Content="2560x1440" />
                                             <ComboBoxItem Tag="1080to1440" Content="1080p to 1440p" />
                                             <ComboBoxItem Tag="4k" Content="3840x2160" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel x:Name="NvAspectRow" Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="ASPECT RATIO (Series X 1440p picture)" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="NvAspectBox" Style="{StaticResource ModernComboBox}" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                            <ComboBoxItem Tag="" Content="16:9" />
+                                            <ComboBoxItem Tag="16:10" Content="16:10 (2304x1440)" />
+                                            <ComboBoxItem Tag="21:9" Content="21:9 (3440x1440)" />
+                                            <ComboBoxItem Tag="32:9" Content="32:9 (5120x1440)" />
+                                            <ComboBoxItem Tag="4:3" Content="4:3 (1920x1440)" />
                                         </ComboBox>
                                     </StackPanel>
                                     <StackPanel x:Name="NvSResRow" Style="{StaticResource SettingCell}">
@@ -1112,7 +1122,7 @@
                     <StackPanel Grid.Row="0" Margin="0,0,0,16">
                         <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Sources" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
                         <TextBlock Text="Where each runner and tool comes from. Click one to open its repository in your browser." FontSize="13" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0" />
-                        <Button Tag="https://github.com/readmet3xt-lab/foxhound" Click="PortRepo_Click" HorizontalContentAlignment="Stretch" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,12,0,0" Cursor="Hand">
+                        <Button Tag="https://git.gtahub.st/github/readmet3xt-lab--foxhound" Click="PortRepo_Click" HorizontalContentAlignment="Stretch" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,12,0,0" Cursor="Hand">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -1120,9 +1130,9 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="FoxHound" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                    <TextBlock Text="Standalone program. Opens its GitHub repository." FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0" />
+                                    <TextBlock Text="Standalone program. Opens its repository on git.gtahub.st." FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0" />
                                 </StackPanel>
-                                <TextBlock Grid.Column="1" Text="Open GitHub ↗" FontSize="12.5" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="Open site ↗" FontSize="12.5" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
                             </Grid>
                         </Button>
                     </StackPanel>
@@ -1292,7 +1302,7 @@
                             <Run Text="ReVIctory" FontSize="22" FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
                             <Run Text="  by ReTerryDavis" FontSize="11.5" FontWeight="Normal" Foreground="{DynamicResource MutedBrush}" />
                         </TextBlock>
-                        <TextBlock Text="Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. Victory Loader starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab." FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
+                        <TextBlock Text="Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. ReVIctory Launcher starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab." FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
 
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
                             <Grid>
@@ -1318,8 +1328,8 @@
                                     <TextBlock Text="2. Game Settings" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 </Expander.Header>
                                 <StackPanel Margin="0,8,0,0">
-                                    <TextBlock Text="The settings of ReVIctory's own launcher window, saved to launcher.txt and overlay.txt in %LOCALAPPDATA%\revictory (only these are changed; the rest of each file stays as it is). Victory Loader uses them at its next start; Launch With Arguments does not." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
-                                    <TextBlock x:Name="ReviSettingsLockText" Visibility="Collapsed" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,0,0,12" Text="To change these settings, install ReVIctory and start it once with Victory Loader. Its settings file is created then." />
+                                    <TextBlock Text="The settings of ReVIctory's own launcher window, saved to launcher.txt and overlay.txt in %LOCALAPPDATA%\revictory (only these are changed; the rest of each file stays as it is). ReVIctory Launcher uses them at its next start; Launch With Arguments does not." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                                    <TextBlock x:Name="ReviSettingsLockText" Visibility="Collapsed" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,0,0,12" Text="To change these settings, install ReVIctory and start it once with ReVIctory Launcher. Its settings file is created then." />
                                     <StackPanel x:Name="ReviSettingsBody">
                                         <StackPanel x:Name="ReviSettingsPanel" />
                                         <Grid Margin="0,6,0,0">
@@ -1338,7 +1348,7 @@
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <Button x:Name="ReVIctoryStopButton" Style="{StaticResource SecondaryButton}" Content="Stop" Margin="0,0,12,0" IsEnabled="False" Click="ReVIctoryStop_Click" />
                             <Button x:Name="ReVIctoryPlayArgsButton" Style="{StaticResource SecondaryButton}" Content="Launch With Arguments" FontSize="14" Padding="22,12" Margin="0,0,12,0" ToolTip="Starts victory.exe run &lt;Game Exe&gt; --execute, with the Game Exe from Settings." Click="ReVIctoryPlayArgs_Click" />
-                            <Button x:Name="ReVIctoryPlayButton" Style="{StaticResource AccentActionButton}" Content="Victory Loader" FontSize="15" FontWeight="Bold" Padding="34,13" ToolTip="Starts victory.exe on its own, with no arguments." Click="ReVIctoryPlay_Click" />
+                            <Button x:Name="ReVIctoryPlayButton" Style="{StaticResource AccentActionButton}" Content="ReVIctory Launcher" FontSize="15" FontWeight="Bold" Padding="34,13" ToolTip="Starts victory.exe on its own, with no arguments." Click="ReVIctoryPlay_Click" />
                         </StackPanel>
                     </Border>
                 </Grid>

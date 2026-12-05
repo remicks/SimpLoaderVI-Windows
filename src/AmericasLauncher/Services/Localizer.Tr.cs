@@ -938,7 +938,7 @@ SimpLoaderVI starts with Windows, in the tray. ||| SimpLoaderVI Windows ile teps
 SimpLoaderVI starts with Windows. ||| SimpLoaderVI Windows ile başlar.
 SimpLoaderVI does not start with Windows. ||| SimpLoaderVI Windows ile başlamaz.
 SimpLoaderVI {0} is available. Open Settings to update. ||| SimpLoaderVI {0} kullanılabilir. Güncellemek için Ayarlar'ı açın.
-Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. Victory Loader starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab. ||| Oyunun yanında çalışır. Yükle, victory.exe'yi Ayarlar'daki oyun klasörüne indirir. Victory Loader onu tek başına başlatır; Launch With Arguments oyunun exe'siyle başlatır. Çıktısı Etkinlik panelinin ReVIctory sekmesindedir.
+Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. ReVIctory Launcher starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab. ||| Oyunun yanında çalışır. Yükle, victory.exe'yi Ayarlar'daki oyun klasörüne indirir. ReVIctory Launcher onu tek başına başlatır; Launch With Arguments oyunun exe'siyle başlatır. Çıktısı Etkinlik panelinin ReVIctory sekmesindedir.
 Pick a victory.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown. ||| Kendiniz yerleştirdiğiniz bir victory.exe seçin. Sürümü SHA-256 ile bulunur; bulunamazsa sürüm bilinmiyor olarak gösterilir.
 Delete victory.exe in folder ||| Klasördeki victory.exe'yi sil
 Deletes the victory.exe in the game folder. ||| Oyun klasöründeki victory.exe'yi siler.
@@ -962,8 +962,8 @@ There is nothing to delete yet. Install it first. ||| Henüz silinecek bir şey 
 ReVIctory's folder {0} cannot be deleted from here: {1} ||| ReVIctory klasörü {0} buradan silinemez: {1}
 This permanently deletes victory.exe and the whole folder {0}, including its settings, cache and saves. It cannot be undone. Continue? ||| Bu, victory.exe'yi ve ayarları, önbelleği ve kayıtlarıyla birlikte {0} klasörünün tamamını kalıcı olarak siler. Geri alınamaz. Devam edilsin mi?
 Could not delete everything about ReVIctory: ||| ReVIctory ile ilgili her şey silinemedi:
-The settings of ReVIctory's own launcher window, saved to launcher.txt and overlay.txt in %LOCALAPPDATA%\revictory (only these are changed; the rest of each file stays as it is). Victory Loader uses them at its next start; Launch With Arguments does not. ||| ReVIctory'nin kendi penceresinin ayarları, %LOCALAPPDATA%\revictory içindeki launcher.txt ve overlay.txt dosyalarına kaydedilir (yalnızca bunlar değişir; dosyaların geri kalanı olduğu gibi kalır). Victory Loader bunları bir sonraki başlatmada kullanır; Launch With Arguments kullanmaz.
-To change these settings, install ReVIctory and start it once with Victory Loader. Its settings file is created then. ||| Bu ayarları değiştirmek için ReVIctory'yi yükleyin ve Victory Loader ile bir kez başlatın. Ayar dosyası o zaman oluşturulur.
+The settings of ReVIctory's own launcher window, saved to launcher.txt and overlay.txt in %LOCALAPPDATA%\revictory (only these are changed; the rest of each file stays as it is). ReVIctory Launcher uses them at its next start; Launch With Arguments does not. ||| ReVIctory'nin kendi penceresinin ayarları, %LOCALAPPDATA%\revictory içindeki launcher.txt ve overlay.txt dosyalarına kaydedilir (yalnızca bunlar değişir; dosyaların geri kalanı olduğu gibi kalır). ReVIctory Launcher bunları bir sonraki başlatmada kullanır; Launch With Arguments kullanmaz.
+To change these settings, install ReVIctory and start it once with ReVIctory Launcher. Its settings file is created then. ||| Bu ayarları değiştirmek için ReVIctory'yi yükleyin ve ReVIctory Launcher ile bir kez başlatın. Ayar dosyası o zaman oluşturulur.
 Open launcher.txt ||| launcher.txt'yi aç
 The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first. ||| Bu runner'ın yüklediği kayıt: kendi kayıtlarınız veya Auto Save ile yüklenen bir kayıt. Kaydı yükle onu kayıt klasörüne koyar; kendi kayıtlarınız saklanır ve mevcut olanlar önce yedeklenir.
 Load save ||| Kaydı yükle
@@ -980,7 +980,7 @@ Deletes everything inside ReVIctory's mods folder. The folder itself stays. ||| 
 Becomes a save profile of its own in ReVIctory, used at its next start. ReVIctory's own saves stay as they are. ||| ReVIctory'de kendi kayıt profili olur ve bir sonraki başlatmada kullanılır. ReVIctory'nin kendi kayıtları olduğu gibi kalır.
 ReVIctory already has a save profile named {0}. Replace it with this save? It is backed up first. No uses it as it is. ||| ReVIctory'de zaten {0} adlı bir kayıt profili var. Bu kayıtla değiştirilsin mi? Önce yedeklenir. Hayır, olduğu gibi kullanır.
 Settings saved to ||| Ayarlar şuraya kaydedildi:
-launcher.txt does not exist yet. Start ReVIctory once with Victory Loader: it creates the file. ||| launcher.txt henüz yok. ReVIctory'yi Victory Loader ile bir kez başlatın: dosyayı oluşturur.
+launcher.txt does not exist yet. Start ReVIctory once with ReVIctory Launcher: it creates the file. ||| launcher.txt henüz yok. ReVIctory'yi ReVIctory Launcher ile bir kez başlatın: dosyayı oluşturur.
 installed save ||| yüklü kayıt
 Start {0} once first, so its saves folder is created. ||| Önce {0} uygulamasını bir kez başlatın ki kayıt klasörü oluşsun.
 Loading the save failed: ||| Kayıt yüklenemedi:
@@ -997,8 +997,8 @@ Default (your own saves) ||| Default (kendi kayıtlarınız)
 Your own saves ||| Kendi kayıtlarınız
 {0} now loads {1}. ||| {0} artık {1} kaydını yüklüyor.
 {0} loads your own saves again. ||| {0} yeniden kendi kayıtlarınızı yüklüyor.
-Saved. ReVIctory is running: close it, then start it again with Victory Loader. ||| Kaydedildi. ReVIctory çalışıyor: kapatın, sonra Victory Loader ile yeniden başlatın.
-Saved. Victory Loader uses them at its next start. ||| Kaydedildi. Victory Loader bunları bir sonraki başlatmada kullanır.
+Saved. ReVIctory is running: close it, then start it again with ReVIctory Launcher. ||| Kaydedildi. ReVIctory çalışıyor: kapatın, sonra ReVIctory Launcher ile yeniden başlatın.
+Saved. ReVIctory Launcher uses them at its next start. ||| Kaydedildi. ReVIctory Launcher bunları bir sonraki başlatmada kullanır.
 Default save ||| Varsayılan kayıt
 Loading a save ||| Kayıt yükleme
 Output resolution ||| Çıkış çözünürlüğü
@@ -1131,5 +1131,24 @@ Save Garage could not finish: ||| Save Garage işlemi bitiremedi:
 Arguments cannot contain & | < > ^ or line breaks. ||| Argümanlar & | < > ^ veya satır sonu içeremez.
 A quote (") is not closed. ||| Bir tırnak işareti (") kapatılmamış.
 Too long (the limit is 4,096 characters). ||| Çok uzun (sınır 4.096 karakter).
+Standalone program. Opens its repository on git.gtahub.st. ||| Bağımsız program. git.gtahub.st üzerindeki deposunu açar.
+Open site ↗ ||| Siteyi aç ↗
+Screen effects ||| Ekran efektleri
+Vignette ||| Vinyet
+The picture's own vignette. Off removes it. On is the game's own. Needs a restart. ||| Görüntünün kendi vinyeti. Kapalı onu kaldırır. Açık oyunun kendisidir. Yeniden başlatma gerekir.
+Aim and speed vignette ||| Nişan ve hız vinyeti
+The darker vignette when aiming or moving fast. Off removes it; the exposure metering then stays as it is in those moments. On is the game's own. Needs a restart. ||| Nişan alırken veya hızlı giderken çıkan koyu vinyet. Kapalı onu kaldırır; pozlama ölçümü o anlarda olduğu gibi kalır. Açık oyunun kendisidir. Yeniden başlatma gerekir.
+Dark screen edges ||| Koyu ekran kenarları
+The darkening at the top, bottom and sides. Off removes it. On is the game's own. Needs a restart. ||| Üstte, altta ve yanlardaki kararma. Kapalı onu kaldırır. Açık oyunun kendisidir. Yeniden başlatma gerekir.
+Screen overlay ||| Ekran kaplaması
+The full-screen texture over the picture. Off removes it. On is the game's own. Needs a restart. ||| Görüntünün üzerindeki tam ekran doku. Kapalı onu kaldırır. Açık oyunun kendisidir. Yeniden başlatma gerekir.
+Lens flare ||| Mercek parlaması
+Lens flare. Off removes it. Patches the 1.0.2.1 executable; another build is left alone. On is the game's own. Needs a restart. ||| Mercek parlaması. Kapalı onu kaldırır. 1.0.2.1 çalıştırılabilir dosyasını yamalar; diğer sürümlere dokunmaz. Açık oyunun kendisidir. Yeniden başlatma gerekir.
+Depth of field ||| Alan derinliği
+The blur of what is nearer or farther than the focus. Off removes it. On is the game's own. Needs a restart. ||| Odaktan daha yakın veya uzak olanın bulanıklığı. Kapalı onu kaldırır. Açık oyunun kendisidir. Yeniden başlatma gerekir.
+ASPECT RATIO (Series X 1440p picture) ||| EN BOY ORANI (Series X 1440p görüntü)
+Change folder ||| Klasörü değiştir
+Pick the folder where darner.exe is (the folder with the game's exe). Nothing is downloaded. ||| darner.exe'nin bulunduğu klasörü seçin (oyunun exe dosyasının olduğu klasör). Hiçbir şey indirilmez.
+No darner.exe is in that folder yet. Click Install to download it there. ||| O klasörde henüz darner.exe yok. Oraya indirmek için Yükle'ye tıklayın.
 """;
 }

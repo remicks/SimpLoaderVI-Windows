@@ -10,7 +10,7 @@ namespace AmericasLauncher;
 /// <summary>
 /// ReVIctory (github.com/ReTerryDavis/ReVIctory), a sub-page of Launch next to Darner and FoxHound. Install downloads
 /// victory.exe from a release into the Game Folder set in Settings (https, size-limited, checked against the SHA-256
-/// GitHub publishes for the file). Victory Loader starts victory.exe with no arguments (as upstream 2.2.8 does);
+/// GitHub publishes for the file). ReVIctory Launcher starts victory.exe with no arguments (as upstream 2.2.8 does);
 /// Launch With Arguments starts "victory.exe run &lt;game exe&gt; --execute". Output and an input line are in the
 /// Activity panel's ReVIctory tab. The gear menu checks a hand-placed victory.exe and deletes it or everything about
 /// ReVIctory. Adapted from isaac-btw/AmericasLauncher (MainWindow.ReVIctory.cs).
@@ -232,7 +232,7 @@ public partial class MainWindow
 
     private void ReVIctoryReleases_Click(object sender, RoutedEventArgs e) => OpenSite($"https://github.com/{ReVIctoryRepo}/releases");
 
-    /// <summary>Victory Loader: starts victory.exe in its folder with no arguments.</summary>
+    /// <summary>ReVIctory Launcher: starts victory.exe in its folder with no arguments.</summary>
     private async void ReVIctoryPlay_Click(object sender, RoutedEventArgs e) => await RunReVIctoryAsync(withArguments: false);
 
     /// <summary>Launch With Arguments: "victory.exe run &lt;game exe&gt; --execute", with the Game Exe from Settings.</summary>

@@ -129,6 +129,8 @@ public sealed class DependencyService
             if (proc == null) return false;
             await proc.WaitForExitAsync(ct);
             log($"[..] Visual Studio Installer finished (exit code {proc.ExitCode}).");
+            if (proc.ExitCode == 87)
+                log("[!!] The Visual Studio Installer rejected the request (exit code 87: it does not offer this component for that installation).");
             return true;
         }
         catch (Win32Exception)
@@ -142,15 +144,56 @@ public sealed class DependencyService
     /// True when a Windows 10/11 SDK with the x64 libraries (kernel32.lib) is installed. Without it the Rust
     /// linker fails with "link.exe failed: exit code: 1181" (LNK1181: cannot open input file 'kernel32.lib').
     /// </summary>
-    public static bool HasWindowsSdk()
+    public static bool HasWindowsSdk() => FindWindowsSdk() != null;
+
+    /// <summary>
+    /// The newest Windows 10/11 SDK with the x64 libraries: its kits root (the folder with Lib and Include) and its
+    /// version folder under Lib. The SDK may be installed outside Program Files, so the root Windows records in the
+    /// registry (KitsRoot10) is checked as well as the usual folder. Null when none is found.
+    /// </summary>
+    public static (string Root, string LibVersionDir)? FindWindowsSdk()
     {
-        try
+        foreach (var root in WindowsKitsRoots())
         {
-            var kits = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Windows Kits", "10", "Lib");
-            return Directory.Exists(kits) && Directory.EnumerateDirectories(kits)
-                .Any(v => File.Exists(Path.Combine(v, "um", "x64", "kernel32.lib")));
+            try
+            {
+                var lib = Path.Combine(root, "Lib");
+                if (!Directory.Exists(lib)) continue;
+                var newest = Directory.EnumerateDirectories(lib)
+                    .Where(v => File.Exists(Path.Combine(v, "um", "x64", "kernel32.lib")))
+                    .OrderBy(v => v, StringComparer.OrdinalIgnoreCase)
+                    .LastOrDefault();
+                if (newest != null) return (root, newest);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* try the next root */ }
         }
-        catch { return false; }
+        return null;
+    }
+
+    /// <summary>Where Windows 10/11 SDKs can be: KitsRoot10 from the registry (both views), then the usual folder.</summary>
+    private static IEnumerable<string> WindowsKitsRoots()
+    {
+        var roots = new List<string>();
+        foreach (var view in new[] { Microsoft.Win32.RegistryView.Registry64, Microsoft.Win32.RegistryView.Registry32 })
+        {
+            try
+            {
+                using var hklm = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, view);
+                using var key = hklm.OpenSubKey(@"SOFTWARE\Microsoft\Windows Kits\Installed Roots");
+                if (key?.GetValue("KitsRoot10") is string value && IsLocalFolder(value)) roots.Add(value.Trim());
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException) { /* not readable */ }
+        }
+        roots.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Windows Kits", "10"));
+        return roots.Select(r => Path.TrimEndingDirectorySeparator(r)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>A fully qualified local folder path (no network share, no relative path).</summary>
+    private static bool IsLocalFolder(string value)
+    {
+        value = value.Trim();
+        return value.Length > 3 && Path.IsPathFullyQualified(value) && !value.StartsWith(@"\\", StringComparison.Ordinal)
+               && value.IndexOfAny(Path.GetInvalidPathChars()) < 0;
     }
 
     /// <summary>Makes sure the Windows SDK is installed (Build Tools installed by hand often lack it). True if present afterwards.</summary>
@@ -222,14 +265,8 @@ public sealed class DependencyService
             }
             if (msvc == null) return null;
 
-            var kits = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Windows Kits", "10");
-            var sdk = Directory.Exists(Path.Combine(kits, "Lib"))
-                ? Directory.EnumerateDirectories(Path.Combine(kits, "Lib"))
-                    .Where(v => File.Exists(Path.Combine(v, "um", "x64", "kernel32.lib")))
-                    .OrderBy(v => v, StringComparer.OrdinalIgnoreCase)
-                    .LastOrDefault()
-                : null;
-            if (sdk == null) return null;
+            if (FindWindowsSdk() is not { } sdkFound) return null;
+            var (kits, sdk) = sdkFound;
             var version = Path.GetFileName(sdk);
 
             var lib = string.Join(';', Path.Combine(msvc, "lib", "x64"), Path.Combine(sdk, "ucrt", "x64"), Path.Combine(sdk, "um", "x64"));

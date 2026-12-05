@@ -8,11 +8,20 @@ using System.Windows.Controls;
 
 namespace AmericasLauncher;
 
-// FoxHound (github.com/readmet3xt-lab/foxhound): a standalone program. The launcher only downloads, unpacks and starts
+// FoxHound (git.gtahub.st/github/readmet3xt-lab--foxhound; its GitHub repository is gone): a standalone program. The launcher only downloads, unpacks and starts
 // it; its settings stay in its own window and its own files (%LOCALAPPDATA%\foxhound, %LOCALAPPDATA%\victory).
 public partial class MainWindow
 {
-    private const string FoxHoundRepo = "readmet3xt-lab/foxhound";
+    private const string FoxHoundSite = "https://git.gtahub.st";
+    private const string FoxHoundRepo = "github/readmet3xt-lab--foxhound";
+    private const string FoxHoundPage = FoxHoundSite + "/" + FoxHoundRepo + "/releases";
+
+    /// <summary>Only this repository's own release downloads are used (the host and path are fixed).</summary>
+    public static bool IsFoxHoundDownload(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps && u.IsDefaultPort
+        && string.Equals(u.Host, "git.gtahub.st", StringComparison.OrdinalIgnoreCase) && string.IsNullOrEmpty(u.Query)
+        && u.AbsolutePath.StartsWith("/" + FoxHoundRepo + "/releases/download/", StringComparison.Ordinal)
+        && u.AbsolutePath.EndsWith("/" + FoxHoundZipName, StringComparison.Ordinal) && !u.AbsolutePath.Contains("/../", StringComparison.Ordinal);
     private const string FoxHoundZipName = "foxhound-windows-x64.zip";
 
     private bool _foxBusy;
@@ -42,7 +51,7 @@ public partial class MainWindow
     /// <summary>The newest release's tag and the download address of the Windows zip (empty when the release has none).</summary>
     private static async Task<(string Tag, string Url)> GetLatestFoxHoundAsync()
     {
-        using var resp = await NvidiaHttp.GetAsync($"https://api.github.com/repos/{FoxHoundRepo}/releases/latest");
+        using var resp = await NvidiaHttp.GetAsync($"{FoxHoundSite}/api/v1/repos/{FoxHoundRepo}/releases/latest");
         resp.EnsureSuccessStatusCode();
         using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
         var root = doc.RootElement;
@@ -59,7 +68,7 @@ public partial class MainWindow
     private static async Task<List<(string Tag, string Url, bool Prerelease)>> FoxHoundReleasesAsync()
     {
         var list = new List<(string Tag, string Url, bool Prerelease)>();
-        using var resp = await NvidiaHttp.GetAsync($"https://api.github.com/repos/{FoxHoundRepo}/releases?per_page=30");
+        using var resp = await NvidiaHttp.GetAsync($"{FoxHoundSite}/api/v1/repos/{FoxHoundRepo}/releases?limit=30");
         resp.EnsureSuccessStatusCode();
         using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
         foreach (var rel in doc.RootElement.EnumerateArray())
@@ -81,7 +90,7 @@ public partial class MainWindow
     /// <summary>Install / Install ▾: the menu with Install last and Install old.</summary>
     private void FoxHoundInstall_Click(object sender, RoutedEventArgs e) => OpenMenu(FoxHoundInstallMenu, FoxHoundInstallButton);
 
-    /// <summary>Install last: the newest stable release only (GitHub's "latest" never returns a prerelease).</summary>
+    /// <summary>Install last: the newest stable release only ("latest" never returns a prerelease).</summary>
     private async void FoxHoundInstallLast_Click(object sender, RoutedEventArgs e)
     {
         FoxHoundInstallMenu.IsOpen = false;
@@ -165,6 +174,8 @@ public partial class MainWindow
             var (tag, url) = pickedTag == null || pickedUrl == null ? await GetLatestFoxHoundAsync() : (pickedTag, pickedUrl);
             if (url.Length == 0)
                 throw new InvalidOperationException($"the latest release has no {FoxHoundZipName}. Use the Releases page.");
+            if (!IsFoxHoundDownload(url))
+                throw new InvalidOperationException("the download address is not a FoxHound release on git.gtahub.st: " + url);
 
             await DownloadAsync(url, part, 1L << 30, s => FoxHoundStatusText.Text = Localizer.T("Downloading FoxHound...") + " " + s);
 
@@ -276,7 +287,7 @@ public partial class MainWindow
         }
     }
 
-    private void FoxHoundReleases_Click(object sender, RoutedEventArgs e) => OpenSite($"https://github.com/{FoxHoundRepo}/releases");
+    private void FoxHoundReleases_Click(object sender, RoutedEventArgs e) => OpenSite(FoxHoundPage);
 }
 
 // ---- FoxHound settings: %LOCALAPPDATA%\foxhound\launcher.ini (the file its own window writes) ----

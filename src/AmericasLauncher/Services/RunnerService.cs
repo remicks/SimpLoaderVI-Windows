@@ -21,7 +21,22 @@ public sealed class RunnerService
     /// <summary>The folder that holds every runner's source folder. Only its children are ever deleted.</summary>
     public static string SourcesRoot => Path.Combine(EffectiveRunnersRoot, "sources");
     public static string SourceDir(RunnerProfile p) => Path.Combine(SourcesRoot, p.Id);
-    public static string ExePath(RunnerProfile p) => Path.Combine(SourceDir(p), p.Exe);
+    /// <summary>
+    /// The runner's built exe. A Custom Runner that builds Darner makes darner.exe instead of victory.exe: when
+    /// victory.exe is not there but darner.exe is, beside it in the same folder, that one is used.
+    /// </summary>
+    public static string ExePath(RunnerProfile p)
+    {
+        var path = Path.Combine(SourceDir(p), p.Exe);
+        if (p.IsCustom && !File.Exists(path) && AlternateExePath(p) is { } alternate && File.Exists(alternate)) return alternate;
+        return path;
+    }
+
+    /// <summary>darner.exe beside a Custom Runner's victory.exe, or null for any other runner or exe name.</summary>
+    public static string? AlternateExePath(RunnerProfile p) =>
+        p.IsCustom && string.Equals(Path.GetFileName(p.Exe), "victory.exe", StringComparison.OrdinalIgnoreCase)
+            ? Path.Combine(SourceDir(p), Path.GetDirectoryName(p.Exe) ?? "", "darner.exe")
+            : null;
 
     /// <summary>
     /// The folder the pipeline cache lives in: the chosen custom folder, or %LOCALAPPDATA%\victory. The cache itself is
@@ -505,7 +520,9 @@ public sealed class RunnerService
 
         if (!IsInstalled(p))
         {
-            log($"[!!] Build finished, but '{p.Exe}' was not found.");
+            log(AlternateExePath(p) == null
+                ? $"[!!] Build finished, but '{p.Exe}' was not found."
+                : $"[!!] Build finished, but neither '{p.Exe}' nor darner.exe beside it was found.");
             return false;
         }
 

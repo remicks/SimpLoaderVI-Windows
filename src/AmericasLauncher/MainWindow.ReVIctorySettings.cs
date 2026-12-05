@@ -11,7 +11,7 @@ namespace AmericasLauncher;
 /// <summary>
 /// ReVIctory page > 2. Game Settings: the choices of ReVIctory's own launcher window, kept in
 /// %LOCALAPPDATA%\revictory\launcher.txt and overlay.txt. Only the keys shown here are changed; every other line stays.
-/// ReVIctory reads them when its window (Victory Loader) starts the game, and rewrites them from its own window then.
+/// ReVIctory reads them when its window (ReVIctory Launcher) starts the game, and rewrites them from its own window then.
 /// </summary>
 public partial class MainWindow
 {
@@ -209,8 +209,8 @@ public partial class MainWindow
             }
             _reviSetDirty = false;
             ReviSettingsStatus.Text = Localizer.T(_reviRunning
-                ? "Saved. ReVIctory is running: close it, then start it again with Victory Loader."
-                : "Saved. Victory Loader uses them at its next start.");
+                ? "Saved. ReVIctory is running: close it, then start it again with ReVIctory Launcher."
+                : "Saved. ReVIctory Launcher uses them at its next start.");
             ReVIctoryLog(Localizer.T("Settings saved to") + " " + ReVIctoryHome());
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -224,7 +224,7 @@ public partial class MainWindow
         var path = ReVIctorySettingsPath(ReVIctorySettings.LauncherFile);
         if (!File.Exists(path))
         {
-            LocBox.Show("launcher.txt does not exist yet. Start ReVIctory once with Victory Loader: it creates the file.", "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show("launcher.txt does not exist yet. Start ReVIctory once with ReVIctory Launcher: it creates the file.", "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         try { Process.Start(new ProcessStartInfo("notepad.exe") { ArgumentList = { path }, UseShellExecute = false }); }

@@ -948,7 +948,7 @@ SimpLoaderVI starts with Windows, in the tray. ||| O SimpLoaderVI inicia com o W
 SimpLoaderVI starts with Windows. ||| O SimpLoaderVI inicia com o Windows.
 SimpLoaderVI does not start with Windows. ||| O SimpLoaderVI não inicia com o Windows.
 SimpLoaderVI {0} is available. Open Settings to update. ||| O SimpLoaderVI {0} está disponível. Abra Configurações para atualizar.
-Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. Victory Loader starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab. ||| Roda ao lado do jogo. Instalar baixa o victory.exe na pasta do jogo definida em Configurações. Victory Loader o inicia sozinho; Launch With Arguments o inicia com o exe do jogo. A saída fica na aba ReVIctory do painel Atividade.
+Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. ReVIctory Launcher starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab. ||| Roda ao lado do jogo. Instalar baixa o victory.exe na pasta do jogo definida em Configurações. ReVIctory Launcher o inicia sozinho; Launch With Arguments o inicia com o exe do jogo. A saída fica na aba ReVIctory do painel Atividade.
 Pick a victory.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown. ||| Escolha um victory.exe que você colocou. A versão é encontrada pelo SHA-256; senão aparece como desconhecida.
 Delete victory.exe in folder ||| Excluir victory.exe da pasta
 Deletes the victory.exe in the game folder. ||| Exclui o victory.exe da pasta do jogo.
@@ -972,8 +972,8 @@ There is nothing to delete yet. Install it first. ||| Ainda não há nada para e
 ReVIctory's folder {0} cannot be deleted from here: {1} ||| A pasta do ReVIctory {0} não pode ser excluída daqui: {1}
 This permanently deletes victory.exe and the whole folder {0}, including its settings, cache and saves. It cannot be undone. Continue? ||| Isto exclui para sempre o victory.exe e a pasta {0} inteira, com configurações, cache e saves. Não dá para desfazer. Continuar?
 Could not delete everything about ReVIctory: ||| Não foi possível excluir tudo do ReVIctory:
-The settings of ReVIctory's own launcher window, saved to launcher.txt and overlay.txt in %LOCALAPPDATA%\revictory (only these are changed; the rest of each file stays as it is). Victory Loader uses them at its next start; Launch With Arguments does not. ||| As configurações da janela do ReVIctory, salvas em launcher.txt e overlay.txt em %LOCALAPPDATA%\revictory (só estas mudam; o resto de cada arquivo fica como está). O Victory Loader as usa no próximo início; o Launch With Arguments não.
-To change these settings, install ReVIctory and start it once with Victory Loader. Its settings file is created then. ||| Para mudar estas configurações, instale o ReVIctory e inicie-o uma vez com o Victory Loader. O arquivo de configurações é criado então.
+The settings of ReVIctory's own launcher window, saved to launcher.txt and overlay.txt in %LOCALAPPDATA%\revictory (only these are changed; the rest of each file stays as it is). ReVIctory Launcher uses them at its next start; Launch With Arguments does not. ||| As configurações da janela do ReVIctory, salvas em launcher.txt e overlay.txt em %LOCALAPPDATA%\revictory (só estas mudam; o resto de cada arquivo fica como está). O ReVIctory Launcher as usa no próximo início; o Launch With Arguments não.
+To change these settings, install ReVIctory and start it once with ReVIctory Launcher. Its settings file is created then. ||| Para mudar estas configurações, instale o ReVIctory e inicie-o uma vez com o ReVIctory Launcher. O arquivo de configurações é criado então.
 Open launcher.txt ||| Abrir launcher.txt
 The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first. ||| O save que este runner carrega: seus próprios saves ou um instalado com o Auto Save. Carregar save o coloca na pasta de saves; seus saves são guardados e os atuais recebem backup antes.
 Load save ||| Carregar save
@@ -990,7 +990,7 @@ Deletes everything inside ReVIctory's mods folder. The folder itself stays. ||| 
 Becomes a save profile of its own in ReVIctory, used at its next start. ReVIctory's own saves stay as they are. ||| Vira um perfil de save próprio no ReVIctory, usado no próximo início. Os saves do ReVIctory ficam como estão.
 ReVIctory already has a save profile named {0}. Replace it with this save? It is backed up first. No uses it as it is. ||| O ReVIctory já tem um perfil de save chamado {0}. Substituí-lo por este save? Ele recebe backup antes. Não o usa como está.
 Settings saved to ||| Configurações salvas em
-launcher.txt does not exist yet. Start ReVIctory once with Victory Loader: it creates the file. ||| O launcher.txt ainda não existe. Inicie o ReVIctory uma vez com o Victory Loader: ele cria o arquivo.
+launcher.txt does not exist yet. Start ReVIctory once with ReVIctory Launcher: it creates the file. ||| O launcher.txt ainda não existe. Inicie o ReVIctory uma vez com o ReVIctory Launcher: ele cria o arquivo.
 installed save ||| save instalado
 Start {0} once first, so its saves folder is created. ||| Inicie {0} uma vez primeiro, para que a pasta de saves seja criada.
 Loading the save failed: ||| Falha ao carregar o save:
@@ -1007,8 +1007,8 @@ Default (your own saves) ||| Default (seus próprios saves)
 Your own saves ||| Seus próprios saves
 {0} now loads {1}. ||| {0} agora carrega {1}.
 {0} loads your own saves again. ||| {0} carrega seus próprios saves de novo.
-Saved. ReVIctory is running: close it, then start it again with Victory Loader. ||| Salvo. O ReVIctory está em execução: feche-o e inicie-o de novo com o Victory Loader.
-Saved. Victory Loader uses them at its next start. ||| Salvo. O Victory Loader as usa no próximo início.
+Saved. ReVIctory is running: close it, then start it again with ReVIctory Launcher. ||| Salvo. O ReVIctory está em execução: feche-o e inicie-o de novo com o ReVIctory Launcher.
+Saved. ReVIctory Launcher uses them at its next start. ||| Salvo. O ReVIctory Launcher as usa no próximo início.
 Default save ||| Save padrão
 Loading a save ||| Carregar um save
 Output resolution ||| Resolução de saída
@@ -1141,5 +1141,24 @@ Save Garage could not finish: ||| O Save Garage não conseguiu concluir:
 Arguments cannot contain & | < > ^ or line breaks. ||| Os argumentos não podem conter & | < > ^ nem quebras de linha.
 A quote (") is not closed. ||| Uma aspa (") não foi fechada.
 Too long (the limit is 4,096 characters). ||| Longo demais (o limite é de 4.096 caracteres).
+Standalone program. Opens its repository on git.gtahub.st. ||| Programa independente. Abre o repositório dele no git.gtahub.st.
+Open site ↗ ||| Abrir site ↗
+Screen effects ||| Efeitos de tela
+Vignette ||| Vinheta
+The picture's own vignette. Off removes it. On is the game's own. Needs a restart. ||| A vinheta da própria imagem. Desativado a remove. Ativado é a do jogo. Requer reiniciar.
+Aim and speed vignette ||| Vinheta de mira e velocidade
+The darker vignette when aiming or moving fast. Off removes it; the exposure metering then stays as it is in those moments. On is the game's own. Needs a restart. ||| A vinheta mais escura ao mirar ou se mover rápido. Desativado a remove; a medição de exposição fica como está nesses momentos. Ativado é a do jogo. Requer reiniciar.
+Dark screen edges ||| Bordas escuras da tela
+The darkening at the top, bottom and sides. Off removes it. On is the game's own. Needs a restart. ||| O escurecimento no topo, embaixo e nas laterais. Desativado o remove. Ativado é o do jogo. Requer reiniciar.
+Screen overlay ||| Sobreposição de tela
+The full-screen texture over the picture. Off removes it. On is the game's own. Needs a restart. ||| A textura em tela cheia sobre a imagem. Desativado a remove. Ativado é a do jogo. Requer reiniciar.
+Lens flare ||| Reflexo de lente
+Lens flare. Off removes it. Patches the 1.0.2.1 executable; another build is left alone. On is the game's own. Needs a restart. ||| Reflexo de lente. Desativado o remove. Altera o executável 1.0.2.1; outras versões não são tocadas. Ativado é o do jogo. Requer reiniciar.
+Depth of field ||| Profundidade de campo
+The blur of what is nearer or farther than the focus. Off removes it. On is the game's own. Needs a restart. ||| O desfoque do que está mais perto ou mais longe que o foco. Desativado o remove. Ativado é o do jogo. Requer reiniciar.
+ASPECT RATIO (Series X 1440p picture) ||| PROPORÇÃO (imagem 1440p do Series X)
+Change folder ||| Alterar pasta
+Pick the folder where darner.exe is (the folder with the game's exe). Nothing is downloaded. ||| Escolha a pasta onde está o darner.exe (a pasta com o exe do jogo). Nada é baixado.
+No darner.exe is in that folder yet. Click Install to download it there. ||| Ainda não há darner.exe nessa pasta. Clique em Instalar para baixá-lo lá.
 """;
 }

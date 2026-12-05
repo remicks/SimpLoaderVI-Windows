@@ -106,6 +106,22 @@ internal static class Program
             foreach (var bad in new[] { "a & calc", "a | b", "--fps>60", "<in", "a^b", "a\r\nb", "\"open", new string('x', 4097) })
                 Check(AmericasLauncher.Services.LaunchOptionsService.CheckArgs(bad) != null, "Arguments cmd would act on must be refused: " + bad[..Math.Min(bad.Length, 12)]);
 
+            // ---- FoxHound downloads only from its own releases on git.gtahub.st ----
+            Check(AmericasLauncher.MainWindow.IsFoxHoundDownload("https://git.gtahub.st/github/readmet3xt-lab--foxhound/releases/download/v0.8.3.5/foxhound-windows-x64.zip"),
+                "FoxHound's own release zip must be accepted.");
+            foreach (var bad in new[]
+            {
+                "http://git.gtahub.st/github/readmet3xt-lab--foxhound/releases/download/v1/foxhound-windows-x64.zip",
+                "https://git.gtahub.st.evil.example/github/readmet3xt-lab--foxhound/releases/download/v1/foxhound-windows-x64.zip",
+                "https://git.gtahub.st/other/repo/releases/download/v1/foxhound-windows-x64.zip",
+                "https://git.gtahub.st/github/readmet3xt-lab--foxhound/releases/download/v1/other.zip",
+                "https://git.gtahub.st:8443/github/readmet3xt-lab--foxhound/releases/download/v1/foxhound-windows-x64.zip",
+                "https://git.gtahub.st/github/readmet3xt-lab--foxhound/releases/download/v1/foxhound-windows-x64.zip?x=1",
+                "https://github.com/readmet3xt-lab/foxhound/releases/download/v1/foxhound-windows-x64.zip",
+                "not a url"
+            })
+                Check(!AmericasLauncher.MainWindow.IsFoxHoundDownload(bad), "Another FoxHound address must be refused: " + bad);
+
             // ---- A warning Yes/No question starts on No ----
             Check(AmericasLauncher.Services.LocBox.SafeDefault(System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning) == System.Windows.MessageBoxResult.No
                 && AmericasLauncher.Services.LocBox.SafeDefault(System.Windows.MessageBoxButton.YesNoCancel, System.Windows.MessageBoxImage.Warning) == System.Windows.MessageBoxResult.Cancel

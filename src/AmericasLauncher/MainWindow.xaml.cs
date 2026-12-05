@@ -788,23 +788,52 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Downloads darner.exe into a folder the user picks. No tag = the newest release; else that release's file.</summary>
-    private async Task NvidiaInstallAsync(string? releaseTag, string? downloadUrl)
+    /// <summary>Asks for the folder with the game's files and exe; null when cancelled.</summary>
+    private string? PickDarnerFolder()
     {
-        if (_nvidiaBusy || _nvidiaRunning) return;
-        LocBox.Show(
-            "darner.exe must be downloaded into the folder where your game files and the game's exe are " +
-            "(the folder that contains game_scarlett_master.exe).\n\nNext, choose that folder.",
-            "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
-
         var dlg = new OpenFolderDialog
         {
             Title = Localizer.T("Choose the folder with your game files and exe"),
             InitialDirectory = Directory.Exists(_config.NvidiaFolder) ? _config.NvidiaFolder
                 : Directory.Exists(_config.GameFolder) ? _config.GameFolder : ""
         };
-        if (dlg.ShowDialog(this) != true || string.IsNullOrWhiteSpace(dlg.FolderName)) return;
+        return dlg.ShowDialog(this) == true && !string.IsNullOrWhiteSpace(dlg.FolderName) ? dlg.FolderName : null;
+    }
 
-        var folder = dlg.FolderName;
+    /// <summary>Gear > Change folder: sets the folder darner.exe is kept in. Nothing is downloaded, moved or deleted.</summary>
+    private void NvidiaChangeFolder_Click(object sender, RoutedEventArgs e)
+    {
+        if (_nvidiaBusy || _nvidiaRunning)
+        {
+            LocBox.Show("Wait until Darner has finished.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (PickDarnerFolder() is not { } folder) return;
+        _config.NvidiaFolder = folder;
+        _configService.Save(_config);
+        if (!File.Exists(NvidiaExe))
+            LocBox.Show("No darner.exe is in that folder yet. Click Install to download it there.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
+        UpdateNvidiaState();
+    }
+
+    private async Task NvidiaInstallAsync(string? releaseTag, string? downloadUrl)
+    {
+        if (_nvidiaBusy || _nvidiaRunning) return;
+
+        // Asked only the first time: later installs and updates reuse the folder darner.exe was saved in
+        // (Gear > Change folder picks another one).
+        string folder;
+        if (!string.IsNullOrWhiteSpace(_config.NvidiaFolder) && Directory.Exists(_config.NvidiaFolder))
+            folder = _config.NvidiaFolder;
+        else
+        {
+            LocBox.Show(
+                "darner.exe must be downloaded into the folder where your game files and the game's exe are " +
+                "(the folder that contains game_scarlett_master.exe).\n\nNext, choose that folder.",
+                "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
+            if (PickDarnerFolder() is not { } picked) return;
+            folder = picked;
+        }
         var target = Path.Combine(folder, "darner.exe");
         var part = target + ".part";
         _nvidiaBusy = true;
@@ -1061,6 +1090,7 @@ public partial class MainWindow : Window
             NvSelectTag(NvReflexBox, Get("DARNER_REFLEX", ""), "");
             NvSelectTag(NvConsoleBox, Get("DARNER_MENU_CONSOLE", "series-x"), "series-x");
             NvSelectTag(NvXResBox, Get("DARNER_MENU_RES", "1440"), "1440");
+            NvSelectTag(NvAspectBox, Get("DARNER_ASPECT", ""), "");
             NvSelectTag(NvSOutBox, Get("DARNER_MENU_S_OUT", ""), "");
             NvSelectTag(NvModelBox, Get("DARNER_DLSS_PRESET", ""), "");
             NvSelectTag(NvTexQualityBox, Get("DARNER_TEXTURE_QUALITY", "full"), "full");
@@ -1214,6 +1244,7 @@ public partial class MainWindow : Window
         NvSOutRow.Visibility = s ? Visibility.Visible : Visibility.Collapsed;
         NvXInputRow.Visibility = s ? Visibility.Collapsed : Visibility.Visible;
         NvXResRow.Visibility = s ? Visibility.Collapsed : Visibility.Visible;
+        NvAspectRow.Visibility = s ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void NvSetting_Changed(object sender, RoutedEventArgs e)
@@ -1287,7 +1318,10 @@ public partial class MainWindow : Window
                 wanted.Add(("DARNER_MENU_S_OUT", NvSelectedTag(NvSOutBox), ""));
             }
             else
+            {
                 wanted.Add(("DARNER_MENU_RES", NvSelectedTag(NvXResBox), "1440"));
+                wanted.Add(("DARNER_ASPECT", NvSelectedTag(NvAspectBox), ""));
+            }
 
             wanted.AddRange(NvOtherWanted());
 
