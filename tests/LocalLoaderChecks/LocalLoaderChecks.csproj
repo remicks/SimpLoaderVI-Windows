@@ -6,8 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../src/AmericasLauncher/Models/LocalLoader.cs" Link="LocalLoader.cs" />
-    <Compile Include="../../src/AmericasLauncher/Models/AppConfig.cs" Link="AppConfig.cs" />
-    <Compile Include="../../src/AmericasLauncher/Services/LocalLoaderService.cs" Link="LocalLoaderService.cs" />
+    <Compile Include="../../src/SimpLoaderVI/Models/LocalLoader.cs" Link="LocalLoader.cs" />
+    <Compile Include="../../src/SimpLoaderVI/Models/AppConfig.cs" Link="AppConfig.cs" />
+    <Compile Include="../../src/SimpLoaderVI/Services/LocalLoaderService.cs" Link="LocalLoaderService.cs" />
   </ItemGroup>
 </Project>

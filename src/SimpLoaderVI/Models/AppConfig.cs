@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: GPL-3.0-only
+namespace SimpLoaderVI.Models;
+
+public sealed class AppConfig
+{
+    public List<LocalLoader> LocalLoaders { get; set; } = new();
+    public string ThemeMode { get; set; } = "Dark";
+    public string AccentName { get; set; } = "Vice Nights";   // ThemeCatalog.DefaultPreset (kept literal: the loader checks compile this file alone)
+    public string CustomAccent { get; set; } = "#F07DBB";
+    public string UiFont { get; set; } = "Segoe UI";
+    /// <summary>Font for page titles and the brand lettering: a bundled display font or "Interface font".</summary>
+    public string HeadingFont { get; set; } = "Bowlby One";   // ThemeCatalog.DefaultHeadingFont
+    /// <summary>Window background picture by name (ThemeCatalog.Backgrounds), or "None".</summary>
+    public string Background { get; set; } = "None";
+    public bool SidebarCollapsed { get; set; }
+    public bool ActivityVisible { get; set; }
+    public bool MinimizeToTray { get; set; }
+    public bool CloseToTray { get; set; }
+
+    /// <summary>Settings > Startup, window and tray (starting with Windows itself is the HKCU Run value, not stored here).</summary>
+    public bool StartInTray { get; set; } = true;
+    public bool ShowInTaskbar { get; set; } = true;
+    public bool ConfirmExit { get; set; }
+    public bool RememberWindow { get; set; } = true;
+    public bool TrayNotifications { get; set; } = true;
+    public double WindowLeft { get; set; }
+    public double WindowTop { get; set; }
+    public double WindowWidth { get; set; }
+    public double WindowHeight { get; set; }
+    public bool WindowMaximized { get; set; }
+
+    /// <summary>Darner page: the folder darner.exe was downloaded to (next to the game files and exe).</summary>
+    public string NvidiaFolder { get; set; } = "";
+
+    /// <summary>FoxHound page: the release tag of the FoxHound zip that was unpacked.</summary>
+    public string FoxHoundTag { get; set; } = "";
+
+    /// <summary>ReVIctory page: the folder victory.exe was downloaded to (the game exe's folder), the game exe and the release tag.</summary>
+    public string ReVIctoryFolder { get; set; } = "";
+    public string ReVIctoryGameExe { get; set; } = "";
+    public string ReVIctoryTag { get; set; } = "";
+
+    /// <summary>Mods > World Smith Trainer VI: runner key ("Darner", "VIctory") -> installed release tag.</summary>
+    public Dictionary<string, string> WorldSmithInstalled { get; set; } = new();
+
+    /// <summary>Darner page: the release tag of the darner.exe that was downloaded.</summary>
+    public string NvidiaTag { get; set; } = "";
+
+    /// <summary>Leila page-less runner: the folder its leila.exe was downloaded to.</summary>
+    public string LeilaFolder { get; set; } = "";
+
+    /// <summary>Leila: the release tag of the leila.exe that was downloaded.</summary>
+    public string LeilaTag { get; set; } = "";
+
+    /// <summary>Custom Runner id -> the name the user gave it (Launch page, pencil on the card).</summary>
+    public Dictionary<string, string> CustomRunnerNames { get; set; } = new();
+
+    /// <summary>Home > Quick Play: the runner of the finished setup ("" = no setup).</summary>
+    public string OneClickRunnerId { get; set; } = "";
+
+    /// <summary>The runner the tray icon's right-click menu can launch ("" = none): a runner id, or tool:revictory / tool:foxhound.</summary>
+    public string TrayRunnerId { get; set; } = "";
+
+    public string GameFolder { get; set; } = "";
+    public string GameExe { get; set; } = "";
+    public string SelectedRunnerId { get; set; } = "nvidia";   // Darner, the default runner (it has its own page)
+    /// <summary>Apply each runner's recommended settings when it starts (your own Launch Options win over them).</summary>
+    public bool UseRecommended { get; set; } = true;
+    public bool AutoUpdate { get; set; } = false;
+
+    /// <summary>When the launcher last asked GitHub for a new version (UTC); the quiet start-up check runs at most every 20 hours.</summary>
+    public DateTime LastLauncherUpdateCheck { get; set; } = DateTime.MinValue;
+
+    /// <summary>Launcher language: "en", "ru", "es", "fr", "tr", "pl" or "pt".</summary>
+    public string Language { get; set; } = "en";
+
+    /// <summary>
+    /// On (default): "Update Source" only downloads and "Build" only builds, so new runner code can be checked in between.
+    /// Off: one "Install / Update" button downloads and builds a runner.
+    /// </summary>
+    public bool ReviewBeforeBuild { get; set; } = true;
+    public string CustomRunnersDir { get; set; } = "";
+    public string CustomCacheDir { get; set; } = "";
+    public string CustomRunnerGitUrl { get; set; } = "";
+    public string CustomRunner2GitUrl { get; set; } = "";
+    public string CustomRunner3GitUrl { get; set; } = "";
+
+    /// <summary>Runner id -> true when Xbox Series S is chosen (legacy, migrated to ConsoleMode).</summary>
+    public Dictionary<string, bool> SeriesS { get; set; } = new();
+
+    /// <summary>Runner id -> "x", "s", or "off" (default "x").</summary>
+    public Dictionary<string, string> ConsoleMode { get; set; } = new();
+
+    /// <summary>Runner id -> "amd", "nvidia", or "off": the graphics card whose recommended settings are used.</summary>
+    public Dictionary<string, string> RunnerGpu { get; set; } = new();
+
+    /// <summary>Runner id -> installed source revision (short git hash).</summary>
+    public Dictionary<string, string> InstalledVersions { get; set; } = new();
+
+    /// <summary>ViceX-Darner (Mods > Auto Mod Installer): runner key ("Darner") -> the release tag installed there.</summary>
+    public Dictionary<string, string> ViceXInstalled { get; set; } = new();
+
+    /// <summary>Auto Save: runner label ("Darner" or "VIctory") -> the name of the save installed there.</summary>
+    public Dictionary<string, string> AutoSaveInstalled { get; set; } = new();
+
+    /// <summary>
+    /// SHA-256 of the first download of each Darner / FoxHound release ("darner|v1.2" -> hash). Those release hosts publish
+    /// no checksums, so a later download of the same release must match this one.
+    /// </summary>
+    public Dictionary<string, string> KnownDownloads { get; set; } = new();
+
+    /// <summary>Saves: runner label ("Darner" or "VIctory") -> the TITLE_ID folder the user chose, when there is more than one.</summary>
+    public Dictionary<string, string> SaveTitle { get; set; } = new();
+}

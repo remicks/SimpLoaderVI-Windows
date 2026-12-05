@@ -27,7 +27,7 @@ The editor warns before discarding edits when selecting another entry, starting 
 Run on Windows with the .NET 10 SDK:
 
 ```powershell
-dotnet build src/AmericasLauncher/AmericasLauncher.csproj -c Release
+dotnet build src/SimpLoaderVI/SimpLoaderVI.csproj -c Release
 dotnet run --project tests/LocalLoaderChecks/LocalLoaderChecks.csproj -c Release
 dotnet run --project tests/ShellChecks/ShellChecks.csproj -c Release
 ```

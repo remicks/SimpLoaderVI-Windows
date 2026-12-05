@@ -6,7 +6,7 @@ The .NET 10 application, local-loader support, themed shell, and puppy applicati
 
 | Change | Purpose and location |
 |---|---|
-| Independent Windows working copy and .NET 10 target | `src/AmericasLauncher/AmericasLauncher.csproj`; the existing namespace/project filename is retained to limit unnecessary churn, while the executable is `SimpLoaderVI.exe`. Build/release workflows use .NET 10 and run the checks. |
+| Independent Windows working copy and .NET 10 target | `src/SimpLoaderVI/SimpLoaderVI.csproj`; the existing namespace/project filename is retained to limit unnecessary churn, while the executable is `SimpLoaderVI.exe`. Build/release workflows use .NET 10 and run the checks. |
 | Local `.bat`, `.cmd`, and `.exe` entries | `Models/LocalLoader.cs`, `Services/LocalLoaderService.cs`, and `MainWindow.LocalLoaders.cs`: saved names, individual arguments, working folders, optional consoles, launch/stop, edit/remove, missing-file feedback, and unsaved-edit prompts. Executables bypass the shell; batch files use the system interpreter with AutoRun/delayed expansion disabled and reject shell syntax in argument values. |
 | Shared Windows UI treatment | `Themes/ThemeStyles.xaml`, `Services/ThemeCatalog.cs`, `Services/ThemeService.cs`: shared RMPCS/RustyLlama design approach, 21 accent choices including Custom, system/light/dark modes, installed-font choices, high-contrast resource handling, consistent controls and readable button text. No Degenerates Inc. application branding. |
 | Navigation and activity | `MainWindow.Shell.cs` and `MainWindow.xaml`: collapsible navigation, Ctrl+B/Ctrl+J shortcuts, global right-side activity drawer with runner/Darner output and input. It docks in wide windows and overlays the content in narrow windows. Save/Mods/Settings widths now adapt; the save-import panel stacks below the save folders. |
@@ -18,7 +18,7 @@ The .NET 10 application, local-loader support, themed shell, and puppy applicati
 
 ## Important unresolved findings
 
-Priority P0 blocks release because it can delete user data. P1 should be fixed before broad testing/distribution. P2 is a subsequent stability or usability improvement. Locations below are relative to `src/AmericasLauncher`; method names remain useful if line numbers change.
+Priority P0 blocks release because it can delete user data. P1 should be fixed before broad testing/distribution. P2 is a subsequent stability or usability improvement. Locations below are relative to `src/SimpLoaderVI`; method names remain useful if line numbers change.
 
 | Priority | Finding, evidence, and user impact | Recommended correction | Effort / change risk |
 |---|---|---|---|

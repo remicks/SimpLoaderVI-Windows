@@ -1,7 +1,7 @@
 using System.IO;
 using System.IO.Compression;
-using AmericasLauncher.Models;
-using AmericasLauncher.Services;
+using SimpLoaderVI.Models;
+using SimpLoaderVI.Services;
 
 // Settings > Export / Import settings (SettingsTransfer), on disposable fixtures under the given root only.
 internal static class SettingsTransferChecks

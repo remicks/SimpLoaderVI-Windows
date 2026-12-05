@@ -1,0 +1,332 @@
+using System.Drawing;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using SimpLoaderVI.Services;
+using Forms = System.Windows.Forms;
+
+namespace SimpLoaderVI;
+
+public partial class MainWindow
+{
+    private Forms.NotifyIcon? _trayIcon;
+    private Icon? _trayImage;
+    private Forms.ContextMenuStrip? _trayMenu;
+    private bool _exitRequested;
+    private readonly Dictionary<RadioButton, Thickness> _navigationMargins = new();
+
+    private void InitializeShell()
+    {
+        ThemeService.Apply(_config);
+        AppearanceModeBox.ItemsSource = ThemeCatalog.Modes;
+        AppearanceModeBox.SelectedItem = ThemeCatalog.Modes.Contains(_config.ThemeMode) ? _config.ThemeMode : "Dark";
+        AppearanceAccentBox.ItemsSource = ThemeCatalog.Presets.Select(p => p.Name).ToArray();
+        AppearanceAccentBox.SelectedItem = ThemeCatalog.NormalizePreset(_config.AccentName);
+        AppearanceHexBox.Text = _config.CustomAccent;
+        // Typing a colour means "use my colour": the preset switches to Custom so Save applies it.
+        AppearanceHexBox.TextChanged += (_, _) =>
+        {
+            if (AppearanceHexBox.IsKeyboardFocusWithin && ThemeCatalog.ValidHex(AppearanceHexBox.Text))
+                AppearanceAccentBox.SelectedItem = "Custom";
+        };
+        AppearanceFontBox.ItemsSource = new[] { "Segoe UI", "Segoe UI Variable Text", "Aptos", "Calibri", "Tahoma" };
+        AppearanceFontBox.SelectedItem = _config.UiFont;
+        AppearanceHeadingFontBox.ItemsSource = ThemeCatalog.HeadingFonts;
+        AppearanceHeadingFontBox.SelectedItem = ThemeCatalog.NormalizeHeadingFont(_config.HeadingFont);
+        AppearanceHeadingFontBox.SelectionChanged += (_, _) => UpdateHeadingFontHint();
+        UpdateHeadingFontHint();
+        AppearanceBackgroundBox.ItemsSource = ThemeCatalog.BackgroundNames.ToList();
+        AppearanceBackgroundBox.SelectedItem = ThemeCatalog.NormalizeBackground(_config.Background);
+        LoadWindowSettings();
+        ShowInTaskbar = _config.ShowInTaskbar;
+        foreach (var item in SidebarNavigation.Children.OfType<RadioButton>()) _navigationMargins[item] = item.Margin;
+        UpdateShellLayout();
+        SizeChanged += (_, _) => UpdateShellLayout();
+        // Without a taskbar button a minimized window would have nowhere to go, so it goes to the tray.
+        StateChanged += (_, _) =>
+        {
+            if (WindowState == WindowState.Minimized && _trayIcon != null && (_config.MinimizeToTray || !ShowInTaskbar)) HideToTray();
+        };
+        // Signing out or shutting down: close without questions (Windows would wait on a dialog nobody sees).
+        if (Application.Current != null) Application.Current.SessionEnding += (_, _) => { _exitRequested = true; RememberBounds(); SaveShellState(); };
+        Closing += (_, e) =>
+        {
+            if (e.Cancel) return;
+            if (_config.CloseToTray && !_exitRequested && _trayIcon != null)
+            {
+                e.Cancel = true;
+                HideToTray();
+                return;
+            }
+            // A real exit (not hiding to the tray): only then are unsaved edits and running work asked about. The tray's
+            // Exit asks before it calls Close (RequestExit), because a closing window cannot be shown again.
+            if (!_exitRequested && !CanExitNow(windowClosing: true)) { e.Cancel = true; return; }
+            RememberBounds();
+            SaveShellState();
+        };
+        Loaded += (_, _) =>
+        {
+            InitializeTray();
+            FinishTrayStart();
+            // Activity was open last time: make room for it the same way as when it is opened.
+            if (_config.ActivityVisible && !_startingInTray) { GrowForActivity(); UpdateShellLayout(); }
+        };
+        App.IsFileWorkActive = () => FileWorkActive;
+        Closed += (_, _) => { _trayIcon?.Dispose(); _trayMenu?.Dispose(); _trayImage?.Dispose(); ThemeService.Dispose(); };
+        InputBindings.Add(new KeyBinding(new ShellCommand(() => ToggleSidebar_Click(this, new RoutedEventArgs())), new KeyGesture(Key.B, ModifierKeys.Control)));
+        InputBindings.Add(new KeyBinding(new ShellCommand(() => ToggleActivity_Click(this, new RoutedEventArgs())), new KeyGesture(Key.J, ModifierKeys.Control)));
+        // Launcher updates need a release repository (ProductInfo.UpdateRepository), which is not set yet: until then the
+        // update controls are hidden instead of showing buttons that cannot work.
+        if (ProductInfo.UpdateRepository == null)
+        {
+            CheckLauncherUpdateButton.Visibility = Visibility.Collapsed;
+            AutoUpdateToggle.Visibility = Visibility.Collapsed;
+            LauncherUpdateStatusText.Text = $"SimpLoaderVI v{LauncherUpdateService.CurrentVersionString}. New versions are shared as release downloads.";
+            System.Windows.Controls.Grid.SetColumn(LauncherUpdateStatusText, 0);
+            System.Windows.Controls.Grid.SetColumnSpan(LauncherUpdateStatusText, 3);
+            LauncherUpdateStatusText.Margin = new Thickness(0);
+        }
+    }
+
+    /// <summary>
+    /// Whether the launcher may close now. Never while files are being written (a half-replaced save or runner
+    /// folder must not be left behind); asks first when a game or loader is running or a loader has unsaved edits.
+    /// </summary>
+    private bool CanExitNow(bool windowClosing)
+    {
+        // Exit from the tray: the questions need the window. WPF refuses Show() on a window that is already closing
+        // (InvalidOperationException), so a hidden window is only brought back before Close() is called.
+        var gameRunning = _launchCts != null || _nvidiaRunning || _reviRunning || _localLoaderProcess != null;
+        if (!IsVisible && !windowClosing && (FileWorkActive || gameRunning || HasLocalLoaderEdits())) RestoreFromTray();
+        if (FileWorkActive)
+        {
+            LocBox.Show(this, "A download, install or save operation is still running. Wait for it to finish, then exit.",
+                ProductInfo.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+            return false;
+        }
+        if (gameRunning)
+        {
+            var answer = LocBox.Show(this, "A game or loader is still running. Exit the launcher anyway?",
+                ProductInfo.Name, MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (answer != MessageBoxResult.Yes) return false;
+        }
+        if (!CanDiscardLocalLoaderEdits()) return false;
+        // Ask before exiting (Settings): only when nothing above already asked.
+        if (_config.ConfirmExit && !gameRunning && !HasLocalLoaderEdits())
+        {
+            if (!IsVisible && !windowClosing) RestoreFromTray();
+            return LocBox.Show(this, "Exit SimpLoaderVI?", ProductInfo.Name, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+        }
+        return true;
+    }
+
+    private void UpdateShellLayout()
+    {
+        if (_config == null || NavColumn == null) return;
+        var collapsed = _config.SidebarCollapsed;
+        NavColumn.Width = new GridLength(collapsed ? 76 : 224);
+        SidebarBrandText.Visibility = SidebarSubtitle.Visibility = SidebarSourceLink.Visibility = SidebarVersionText.Visibility = LanguageBox.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+        foreach (var (item, margin) in _navigationMargins)
+        {
+            item.Margin = collapsed ? new Thickness(0, 3, 0, 3) : margin;
+            item.Padding = collapsed ? new Thickness(4, 0, 4, 0) : new Thickness(10, 0, 10, 0);
+            if (item.Content is Grid grid)
+                foreach (var label in grid.Children.OfType<TextBlock>().Where(t => Equals(t.Tag, "NavLabel")))
+                    label.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+        }
+        ActivityPanel.Visibility = _config.ActivityVisible ? Visibility.Visible : Visibility.Collapsed;
+        // Docked as a column of its own when the window is wide, or was widened to make room for it.
+        var docked = ActualWidth >= 1400 || _activityGrownBy > 0;
+        ActivityColumn.Width = new GridLength(_config.ActivityVisible && docked ? 380 : 0);
+        Grid.SetColumn(ActivityPanel, docked ? 2 : 1);
+        ActivityPanel.Width = docked ? double.NaN : Math.Min(380, Math.Max(280, ActualWidth - (collapsed ? 100 : 248)));
+        ActivityPanel.HorizontalAlignment = docked ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
+        ActivityToggleButton.Content = _config.ActivityVisible ? "Hide activity" : "Activity";
+    }
+
+    private void SaveShellState()
+    {
+        try { _configService.Save(_config); }
+        catch (Exception ex) { Log("Could not save window preferences: " + ex.Message); }
+    }
+    private void ToggleSidebar_Click(object sender, RoutedEventArgs e)
+    {
+        _config.SidebarCollapsed = !_config.SidebarCollapsed;
+        UpdateShellLayout();
+        SaveShellState();
+    }
+    private void ToggleActivity_Click(object sender, RoutedEventArgs e)
+    {
+        SetActivityVisible(!_config.ActivityVisible);
+        SaveShellState();
+    }
+
+    private const double ActivityWidth = 380;
+    private double _activityGrownBy;      // how much opening the Activity panel widened the window (0: it did not)
+    private double _activityMovedBy;      // how far left it had to move for that, at a screen's right edge
+
+    /// <summary>
+    /// Opens or closes the Activity panel. A normal window narrower than 1400 grows to the right by the panel's width
+    /// (moving left only as far as the screen's edge needs, as far as the screen allows), so the panel sits beside
+    /// the page instead of covering it; closing gives the space back.
+    /// </summary>
+    private void SetActivityVisible(bool visible)
+    {
+        if (visible != _config.ActivityVisible)
+        {
+            _config.ActivityVisible = visible;
+            if (visible) GrowForActivity();
+            else ShrinkAfterActivity();
+        }
+        UpdateShellLayout();
+    }
+
+    private void GrowForActivity()
+    {
+        if (!IsLoaded || WindowState != WindowState.Normal || _activityGrownBy > 0 || ActualWidth >= 1400) return;
+        var handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+        var area = ScreenArea(System.Windows.Forms.Screen.FromHandle(handle).WorkingArea);
+        var width = Math.Min(ActualWidth + ActivityWidth, area.Width);
+        var grow = width - ActualWidth;
+        if (grow < ActivityWidth * 0.75) return;   // no room on this screen: the panel overlays as before
+        var moveBy = Math.Max(0, Left + width - area.Right);
+        _activityMovedBy = Math.Min(moveBy, Left - area.Left);
+        Left -= _activityMovedBy;
+        _activityGrownBy = grow;
+        Width = width;
+    }
+
+    private void ShrinkAfterActivity()
+    {
+        if (_activityGrownBy <= 0) return;
+        if (WindowState == WindowState.Normal)
+        {
+            Width = Math.Max(MinWidth, ActualWidth - _activityGrownBy);
+            Left += _activityMovedBy;
+        }
+        _activityGrownBy = _activityMovedBy = 0;
+    }
+    private void OpenLocalLoaders_Click(object sender, RoutedEventArgs e) => LocalLoadersNavButton.IsChecked = true;
+    private void GoDarner_Click(object sender, RoutedEventArgs e) => NvidiaNavButton.IsChecked = true;
+    private void GoFoxHound_Click(object sender, RoutedEventArgs e) => FoxHoundNavButton.IsChecked = true;
+    private void GoReVIctory_Click(object sender, RoutedEventArgs e) => ReVIctoryNavButton.IsChecked = true;
+    private void ShowDarnerLog_Click(object sender, RoutedEventArgs e) => ShowActivity(1);
+
+    private void ShowActivity(int tab = 0)
+    {
+        ActivityTabs.SelectedIndex = tab;
+        SetActivityVisible(true);
+    }
+
+    private void SaveAppearance_Click(object sender, RoutedEventArgs e)
+    {
+        if (AppearanceAccentBox.SelectedItem as string == "Custom" && !ThemeCatalog.ValidHex(AppearanceHexBox.Text))
+        {
+            ThemeSettingsStatus.Text = "Enter a color in #RRGGBB format.";
+            AppearanceHexBox.Focus();
+            return;
+        }
+        var before = (_config.ThemeMode, _config.AccentName, _config.CustomAccent, _config.UiFont, _config.HeadingFont, _config.Background);
+        try
+        {
+            _config.ThemeMode = AppearanceModeBox.SelectedItem as string ?? "Dark";
+            _config.AccentName = AppearanceAccentBox.SelectedItem as string ?? ThemeCatalog.DefaultPreset;
+            if (ThemeCatalog.ValidHex(AppearanceHexBox.Text)) _config.CustomAccent = ThemeCatalog.NormalizeHex(AppearanceHexBox.Text);
+            _config.UiFont = AppearanceFontBox.SelectedItem as string ?? "Segoe UI";
+            _config.HeadingFont = ThemeCatalog.NormalizeHeadingFont(AppearanceHeadingFontBox.SelectedItem as string);
+            _config.Background = ThemeCatalog.NormalizeBackground(AppearanceBackgroundBox.SelectedItem as string);
+            _configService.Save(_config);
+            ThemeService.Apply(_config);
+            ThemeSettingsStatus.Text = "Appearance saved.";
+        }
+        catch (Exception ex)
+        {
+            (_config.ThemeMode, _config.AccentName, _config.CustomAccent, _config.UiFont, _config.HeadingFont, _config.Background) = before;
+            ThemeSettingsStatus.Text = "Could not save settings: " + ex.Message;
+        }
+    }
+
+    /// <summary>Says so when the chosen heading font is missing from this build, so headings use the interface font.</summary>
+    private void UpdateHeadingFontHint()
+    {
+        var name = AppearanceHeadingFontBox.SelectedItem as string;
+        var missing = name != null && name != ThemeCatalog.SameAsInterfaceFont && !ThemeService.BundledFontFamilies().Contains(name);
+        HeadingFontHint.Text = missing ? name + " could not be loaded from this build, so headings use the interface font." : "";
+        HeadingFontHint.Visibility = missing ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // The tray menu is a Windows Forms menu, outside the window: its labels are translated here on a language change.
+    private readonly List<(Forms.ToolStripItem Item, string English)> _trayLabels = new();
+
+    private void TranslateTrayMenu()
+    {
+        foreach (var (item, english) in _trayLabels) item.Text = Localizer.T(english);
+        UpdateTrayLaunchItem();
+    }
+
+    private void InitializeTray()
+    {
+        if (_trayIcon != null) return;
+        try
+        {
+            using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("SimpLoaderVI.TrayIcon")
+                ?? throw new InvalidOperationException("The tray icon resource is missing.");
+            using var icon = new Icon(stream);
+            _trayImage = (Icon)icon.Clone();
+            var menu = _trayMenu = new Forms.ContextMenuStrip();
+            void Add(string label, Action action)
+            {
+                var item = menu.Items.Add(Localizer.T(label), null, (_, _) => Dispatcher.BeginInvoke(action));
+                _trayLabels.Add((item, label));
+            }
+            Add("Show / Hide", TrayIconClicked);
+            _trayLaunchItem = new Forms.ToolStripMenuItem("", null, (_, _) => Dispatcher.BeginInvoke(TrayLaunch))
+            {
+                Font = new System.Drawing.Font(menu.Font, System.Drawing.FontStyle.Bold)   // the one action that starts something
+            };
+            menu.Items.Add(_trayLaunchItem);
+            UpdateTrayLaunchItem();
+            Add("Local Loaders", () => { RestoreFromTray(); LocalLoadersNavButton.IsChecked = true; });
+            Add("Activity", () => { RestoreFromTray(); ShowActivity(); });
+            menu.Items.Add(new Forms.ToolStripSeparator());
+            // No release repository yet: there is nothing to check, so the menu does not offer it.
+            if (ProductInfo.UpdateRepository != null)
+                Add("Check for updates", () => { RestoreFromTray(); SettingsNavButton.IsChecked = true; CheckLauncherUpdate_Click(this, new RoutedEventArgs()); });
+            Add("Exit", RequestExit);
+            _trayIcon = new Forms.NotifyIcon { Icon = _trayImage, Text = ProductInfo.Name, ContextMenuStrip = menu, Visible = true };
+            // One left click opens or hides the window (a double click counts once: Windows sends one click for it).
+            _trayIcon.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) Dispatcher.BeginInvoke(TrayIconClicked); };
+        }
+        catch (Exception ex)
+        {
+            _trayIcon?.Dispose(); _trayIcon = null;
+            _trayMenu?.Dispose(); _trayMenu = null;
+            _trayImage?.Dispose(); _trayImage = null;
+            Log("Tray icon unavailable: " + ex.Message);
+        }
+    }
+
+    private void RestoreFromTray()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+    }
+
+    /// <summary>Exit from the tray menu: asks its questions first (the window may be hidden), then closes for real.</summary>
+    private void RequestExit()
+    {
+        if (!CanExitNow(windowClosing: false)) return;
+        _exitRequested = true;
+        Close();
+        if (IsLoaded) _exitRequested = false;   // something else cancelled the close
+    }
+
+    private sealed class ShellCommand(Action execute) : ICommand
+    {
+        public bool CanExecute(object? parameter) => true;
+        public void Execute(object? parameter) => execute();
+        public event EventHandler? CanExecuteChanged { add { } remove { } }
+    }
+}

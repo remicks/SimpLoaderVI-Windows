@@ -2,7 +2,7 @@
   #error Inno Setup 6.7 or later is required
 #endif
 #ifndef AppVersion
-  #define AppVersion "2.2.16"
+  #define AppVersion "2.2.17"
 #endif
 #ifndef PayloadDir
   #error PayloadDir must point to the verified self-contained publish directory
@@ -25,14 +25,14 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 OutputDir={#ArtifactDir}
 OutputBaseFilename=SimpLoaderVI-v{#AppVersion}-Setup-win-x64
-SetupIconFile=..\src\AmericasLauncher\assets\simp-loader-vi.ico
+SetupIconFile=..\src\SimpLoaderVI\assets\simp-loader-vi.ico
 UninstallDisplayIcon={app}\SimpLoaderVI.exe
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern dark windows11 includetitlebar
 WizardBackColor=#120822
 WizardImageBackColor=#1B0F2E
-WizardSmallImageFile=..\src\AmericasLauncher\assets\simp-loader-vi.png
+WizardSmallImageFile=..\src\SimpLoaderVI\assets\simp-loader-vi.png
 WizardSizePercent=115,150
 DisableWelcomePage=no
 DisableDirPage=no
@@ -52,7 +52,7 @@ Name: startmenu; Description: "Add SimpLoaderVI to the &Start Menu"; GroupDescri
 
 [Files]
 Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\src\AmericasLauncher\assets\simp-loader-vi.png"; Flags: dontcopy
+Source: "..\src\SimpLoaderVI\assets\simp-loader-vi.png"; Flags: dontcopy
 
 [Icons]
 Name: "{userdesktop}\SimpLoaderVI"; Filename: "{app}\SimpLoaderVI.exe"; WorkingDir: "{app}"; Tasks: desktopicon

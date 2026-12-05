@@ -3,8 +3,8 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Controls;
-using AmericasLauncher.Models;
-using AmericasLauncher.Services;
+using SimpLoaderVI.Models;
+using SimpLoaderVI.Services;
 
 internal static class Program
 {
@@ -100,14 +100,14 @@ internal static class Program
 
             // Series S mode: what each output size really gives, as ReVIctory's window labels it.
             // ---- Extra launch arguments go through cmd: nothing it would run or redirect ----
-            Check(AmericasLauncher.Services.LaunchOptionsService.CheckArgs("--fps 60 --path \"C:\\My Games\\x\" !keep %TEMP%") == null
-                && AmericasLauncher.Services.LaunchOptionsService.CheckArgs("") == null,
+            Check(SimpLoaderVI.Services.LaunchOptionsService.CheckArgs("--fps 60 --path \"C:\\My Games\\x\" !keep %TEMP%") == null
+                && SimpLoaderVI.Services.LaunchOptionsService.CheckArgs("") == null,
                 "Ordinary arguments, quoted paths, ! and % must be allowed.");
             foreach (var bad in new[] { "a & calc", "a | b", "--fps>60", "<in", "a^b", "a\r\nb", "\"open", new string('x', 4097) })
-                Check(AmericasLauncher.Services.LaunchOptionsService.CheckArgs(bad) != null, "Arguments cmd would act on must be refused: " + bad[..Math.Min(bad.Length, 12)]);
+                Check(SimpLoaderVI.Services.LaunchOptionsService.CheckArgs(bad) != null, "Arguments cmd would act on must be refused: " + bad[..Math.Min(bad.Length, 12)]);
 
             // ---- FoxHound downloads only from its own releases on git.gtahub.st ----
-            Check(AmericasLauncher.MainWindow.IsFoxHoundDownload("https://git.gtahub.st/github/readmet3xt-lab--foxhound/releases/download/v0.8.3.5/foxhound-windows-x64.zip"),
+            Check(SimpLoaderVI.MainWindow.IsFoxHoundDownload("https://git.gtahub.st/github/readmet3xt-lab--foxhound/releases/download/v0.8.3.5/foxhound-windows-x64.zip"),
                 "FoxHound's own release zip must be accepted.");
             foreach (var bad in new[]
             {
@@ -120,12 +120,12 @@ internal static class Program
                 "https://github.com/readmet3xt-lab/foxhound/releases/download/v1/foxhound-windows-x64.zip",
                 "not a url"
             })
-                Check(!AmericasLauncher.MainWindow.IsFoxHoundDownload(bad), "Another FoxHound address must be refused: " + bad);
+                Check(!SimpLoaderVI.MainWindow.IsFoxHoundDownload(bad), "Another FoxHound address must be refused: " + bad);
 
             // ---- A warning Yes/No question starts on No ----
-            Check(AmericasLauncher.Services.LocBox.SafeDefault(System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning) == System.Windows.MessageBoxResult.No
-                && AmericasLauncher.Services.LocBox.SafeDefault(System.Windows.MessageBoxButton.YesNoCancel, System.Windows.MessageBoxImage.Warning) == System.Windows.MessageBoxResult.Cancel
-                && AmericasLauncher.Services.LocBox.SafeDefault(System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question) == System.Windows.MessageBoxResult.None,
+            Check(SimpLoaderVI.Services.LocBox.SafeDefault(System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning) == System.Windows.MessageBoxResult.No
+                && SimpLoaderVI.Services.LocBox.SafeDefault(System.Windows.MessageBoxButton.YesNoCancel, System.Windows.MessageBoxImage.Warning) == System.Windows.MessageBoxResult.Cancel
+                && SimpLoaderVI.Services.LocBox.SafeDefault(System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question) == System.Windows.MessageBoxResult.None,
                 "Destructive questions must not confirm on Enter; other questions keep their usual default.");
 
             // ---- Save Garage: Ed25519 (RFC 8032 test vectors 1 and 2) and its signed release list ----
@@ -133,11 +133,11 @@ internal static class Program
             var rfcSig1 = Convert.FromHexString("e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b");
             var rfcKey2 = Convert.FromHexString("3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c");
             var rfcSig2 = Convert.FromHexString("92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00");
-            Check(AmericasLauncher.Services.Ed25519.Verify(rfcKey1, Array.Empty<byte>(), rfcSig1) && AmericasLauncher.Services.Ed25519.Verify(rfcKey2, new byte[] { 0x72 }, rfcSig2),
+            Check(SimpLoaderVI.Services.Ed25519.Verify(rfcKey1, Array.Empty<byte>(), rfcSig1) && SimpLoaderVI.Services.Ed25519.Verify(rfcKey2, new byte[] { 0x72 }, rfcSig2),
                 "Ed25519 must accept RFC 8032's test signatures.");
             var badSig = (byte[])rfcSig2.Clone(); badSig[5] ^= 1;
-            Check(!AmericasLauncher.Services.Ed25519.Verify(rfcKey2, new byte[] { 0x73 }, rfcSig2) && !AmericasLauncher.Services.Ed25519.Verify(rfcKey2, new byte[] { 0x72 }, badSig)
-                && !AmericasLauncher.Services.Ed25519.Verify(rfcKey1, new byte[] { 0x72 }, rfcSig2) && !AmericasLauncher.Services.Ed25519.Verify(rfcKey2, new byte[] { 0x72 }, rfcSig2[..63]),
+            Check(!SimpLoaderVI.Services.Ed25519.Verify(rfcKey2, new byte[] { 0x73 }, rfcSig2) && !SimpLoaderVI.Services.Ed25519.Verify(rfcKey2, new byte[] { 0x72 }, badSig)
+                && !SimpLoaderVI.Services.Ed25519.Verify(rfcKey1, new byte[] { 0x72 }, rfcSig2) && !SimpLoaderVI.Services.Ed25519.Verify(rfcKey2, new byte[] { 0x72 }, rfcSig2[..63]),
                 "Ed25519 must refuse another message, a changed signature, another key and a short signature.");
             var sgSums = System.Text.Encoding.ASCII.GetBytes(
                 "68ee5d4489a2c93414af8155eac01c11a2181b21c74239da310810c224bce1c0  SaveGarage-1.50.0-linux-x64.tar.gz\n" +
@@ -146,40 +146,40 @@ internal static class Program
                 "d69bdd2526346818589e43e582b5daed4e447f8877b795d749fe21a77f62c089  SaveGarage-1.50.0-windows-x64-setup.exe\n" +
                 "e9891ae17f8bea7824ffa8c4cda81ddbf10a69650e7f1fab0e325e7f25ccb442  SaveGarage-1.50.0-windows-x64.zip\n");
             var sgSig = Convert.FromBase64String("Y9T4d535Rn/UFfIyVtdpO1zovN35bNyCl6J3gFLi5wbmGUtmRcREzZEvP8mRAmiifv2O80Y5VuOipSCIt2/LCg==");
-            var sgList = AmericasLauncher.Services.SaveGarage.VerifiedSums(sgSums, sgSig, "1.50.0");
+            var sgList = SimpLoaderVI.Services.SaveGarage.VerifiedSums(sgSums, sgSig, "1.50.0");
             Check(sgList["SaveGarage-1.50.0-windows-x64.zip"] == "e9891ae17f8bea7824ffa8c4cda81ddbf10a69650e7f1fab0e325e7f25ccb442" && sgList.Count == 5,
                 "Save Garage 1.50.0's real release list must pass with its pinned key.");
             var sgTampered = (byte[])sgSums.Clone(); sgTampered[0] = (byte)(sgTampered[0] == (byte)'0' ? '1' : '0');
-            Throws<InvalidDataException>(() => AmericasLauncher.Services.SaveGarage.VerifiedSums(sgTampered, sgSig, "1.50.0"), "A changed release list must be refused.");
-            Throws<InvalidDataException>(() => AmericasLauncher.Services.SaveGarage.VerifiedSums(sgSums, sgSig, "1.51.0"), "A signed list of another version must be refused.");
-            Throws<InvalidDataException>(() => AmericasLauncher.Services.SaveGarage.VerifiedSums(sgSums, sgSig, "1.50.0", rfcKey1), "A list signed by another key must be refused.");
-            Check(AmericasLauncher.Services.SaveGarage.VersionFromTag("v1.50.0") == "1.50.0" && AmericasLauncher.Services.SaveGarage.VersionFromTag("v1.50.0-beta") == null
-                && AmericasLauncher.Services.SaveGarage.VersionFromTag("../1") == null, "Only plain release versions are used.");
-            var sgToken = AmericasLauncher.Services.SaveGarage.NewToken();
-            Check(System.Text.RegularExpressions.Regex.IsMatch(sgToken, "^[A-Za-z0-9_-]{32,128}$") && sgToken != AmericasLauncher.Services.SaveGarage.NewToken(),
+            Throws<InvalidDataException>(() => SimpLoaderVI.Services.SaveGarage.VerifiedSums(sgTampered, sgSig, "1.50.0"), "A changed release list must be refused.");
+            Throws<InvalidDataException>(() => SimpLoaderVI.Services.SaveGarage.VerifiedSums(sgSums, sgSig, "1.51.0"), "A signed list of another version must be refused.");
+            Throws<InvalidDataException>(() => SimpLoaderVI.Services.SaveGarage.VerifiedSums(sgSums, sgSig, "1.50.0", rfcKey1), "A list signed by another key must be refused.");
+            Check(SimpLoaderVI.Services.SaveGarage.VersionFromTag("v1.50.0") == "1.50.0" && SimpLoaderVI.Services.SaveGarage.VersionFromTag("v1.50.0-beta") == null
+                && SimpLoaderVI.Services.SaveGarage.VersionFromTag("../1") == null, "Only plain release versions are used.");
+            var sgToken = SimpLoaderVI.Services.SaveGarage.NewToken();
+            Check(System.Text.RegularExpressions.Regex.IsMatch(sgToken, "^[A-Za-z0-9_-]{32,128}$") && sgToken != SimpLoaderVI.Services.SaveGarage.NewToken(),
                 "Save Garage's session token must be what it accepts, and new each time.");
-            var sgInfo = AmericasLauncher.Services.SaveGarage.StartInfo(@"C:\Tools\SaveGarage", 50123, sgToken);
+            var sgInfo = SimpLoaderVI.Services.SaveGarage.StartInfo(@"C:\Tools\SaveGarage", 50123, sgToken);
             Check(!sgInfo.UseShellExecute && sgInfo.FileName == @"C:\Tools\SaveGarage\app\python\python.exe"
                 && sgInfo.ArgumentList.SequenceEqual(new[] { @"C:\Tools\SaveGarage\app\engine\main.py", "--no-browser" }) && sgInfo.Arguments.Length == 0
                 && sgInfo.Environment["SAVEGARAGE_TOKEN"] == sgToken && sgInfo.Environment["SAVEGARAGE_PORT"] == "50123" && sgInfo.Environment["SAVEGARAGE_LIFELINE"] == "stdin"
                 && sgInfo.Environment["SAVEGARAGE_DESKTOP"] == "1" && !sgInfo.Environment.ContainsKey("SAVEGARAGE_HOST") && !sgInfo.Environment.ContainsKey("SAVEGARAGE_ALLOW")
                 && sgInfo.RedirectStandardInput, "Save Garage must start with arguments as data, on this computer only, with its token and lifeline.");
-            var sgFound = AmericasLauncher.Services.SaveGarage.ParseInspection("{\"id\":\"0123456789abcdef01234567\",\"platform\":\"whiplash\",\"platforms\":[\"victory\",\"whiplash\",\"xbox\"],\"supported\":true,\"saves\":[{\"id\":0,\"slot\":\"SARC0001\",\"title\":\"Hidden Charges\",\"percent\":61.38,\"autosave\":false,\"supported\":true},{\"id\":\"x\"}]}");
-            Check(sgFound.Saves.Count == 1 && sgFound.Saves[0].Title == "Hidden Charges" && AmericasLauncher.Services.SaveGarage.PlatformFor(sgFound) == "victory",
+            var sgFound = SimpLoaderVI.Services.SaveGarage.ParseInspection("{\"id\":\"0123456789abcdef01234567\",\"platform\":\"whiplash\",\"platforms\":[\"victory\",\"whiplash\",\"xbox\"],\"supported\":true,\"saves\":[{\"id\":0,\"slot\":\"SARC0001\",\"title\":\"Hidden Charges\",\"percent\":61.38,\"autosave\":false,\"supported\":true},{\"id\":\"x\"}]}");
+            Check(sgFound.Saves.Count == 1 && sgFound.Saves[0].Title == "Hidden Charges" && SimpLoaderVI.Services.SaveGarage.PlatformFor(sgFound) == "victory",
                 "Save Garage's list of saves must be read, and a runner's save given as VIctory's.");
-            Throws<InvalidDataException>(() => AmericasLauncher.Services.SaveGarage.ParseInspection("{\"id\":\"../x\"}"), "An upload id that is not Save Garage's must be refused.");
-            Check(AmericasLauncher.Services.SaveGarage.ErrorText("{\"error\":\"busy\",\"detail\":\"A task is running\"}") == "A task is running (busy)", "Save Garage's refusals must be shown with their reason.");
-            Check(AmericasLauncher.MainWindow.AutoSaveDownloadUrl("saves/%20 Story.zip") == "https://raw.githubusercontent.com/isaac-btw/AmericasLauncher/main/saves/%2520%20Story.zip"
-                && AmericasLauncher.MainWindow.AutoSaveDownloadUrl("saves/Maxed!!.zip").EndsWith("saves/Maxed%21%21.zip"),
+            Throws<InvalidDataException>(() => SimpLoaderVI.Services.SaveGarage.ParseInspection("{\"id\":\"../x\"}"), "An upload id that is not Save Garage's must be refused.");
+            Check(SimpLoaderVI.Services.SaveGarage.ErrorText("{\"error\":\"busy\",\"detail\":\"A task is running\"}") == "A task is running (busy)", "Save Garage's refusals must be shown with their reason.");
+            Check(SimpLoaderVI.MainWindow.AutoSaveDownloadUrl("saves/%20 Story.zip") == "https://raw.githubusercontent.com/isaac-btw/AmericasLauncher/main/saves/%2520%20Story.zip"
+                && SimpLoaderVI.MainWindow.AutoSaveDownloadUrl("saves/Maxed!!.zip").EndsWith("saves/Maxed%21%21.zip"),
                 "Save download addresses must escape %, spaces and other characters.");
-            Check(AmericasLauncher.MainWindow.AutoSaveDownloadUrl("other/x.zip") == "" && AmericasLauncher.MainWindow.AutoSaveDownloadUrl("saves/../x.zip") == ""
-                && AmericasLauncher.MainWindow.AutoSaveDownloadUrl("saves/") == "", "Only files of the saves folder may be downloaded.");
-            Check(AmericasLauncher.MainWindow.SeriesSOutputLabel(false, "", "4K", 2560, 1440) == "4K", "Without Series S the labels stay.");
-            Check(AmericasLauncher.MainWindow.SeriesSOutputLabel(true, "", "4K", 2560, 1440).Contains("Series S")
-                && AmericasLauncher.MainWindow.SeriesSOutputLabel(true, "2560x1440", "1440p", 2560, 1440) == "2560×1440 (1920×1080 on Series S)"
-                && AmericasLauncher.MainWindow.SeriesSOutputLabel(true, "native", "Native", 3440, 1440).Contains("on Series S")
-                && AmericasLauncher.MainWindow.SeriesSOutputLabel(true, "native", "Native", 1920, 1080) == "Native"
-                && AmericasLauncher.MainWindow.SeriesSOutputLabel(true, "1280x720", "720p", 2560, 1440) == "720p", "Series S must relabel only sizes above 1920×1080.");
+            Check(SimpLoaderVI.MainWindow.AutoSaveDownloadUrl("other/x.zip") == "" && SimpLoaderVI.MainWindow.AutoSaveDownloadUrl("saves/../x.zip") == ""
+                && SimpLoaderVI.MainWindow.AutoSaveDownloadUrl("saves/") == "", "Only files of the saves folder may be downloaded.");
+            Check(SimpLoaderVI.MainWindow.SeriesSOutputLabel(false, "", "4K", 2560, 1440) == "4K", "Without Series S the labels stay.");
+            Check(SimpLoaderVI.MainWindow.SeriesSOutputLabel(true, "", "4K", 2560, 1440).Contains("Series S")
+                && SimpLoaderVI.MainWindow.SeriesSOutputLabel(true, "2560x1440", "1440p", 2560, 1440) == "2560×1440 (1920×1080 on Series S)"
+                && SimpLoaderVI.MainWindow.SeriesSOutputLabel(true, "native", "Native", 3440, 1440).Contains("on Series S")
+                && SimpLoaderVI.MainWindow.SeriesSOutputLabel(true, "native", "Native", 1920, 1080) == "Native"
+                && SimpLoaderVI.MainWindow.SeriesSOutputLabel(true, "1280x720", "720p", 2560, 1440) == "720p", "Series S must relabel only sizes above 1920×1080.");
 
             var startCmd = WindowsStartup.Command(@"C:\Apps\SimpLoaderVI\SimpLoaderVI.exe", inTray: true);
             Check(startCmd == @"""C:\Apps\SimpLoaderVI\SimpLoaderVI.exe"" --startup --tray","The Run command must quote the exe and add --startup --tray.");
@@ -195,9 +195,9 @@ internal static class Program
             Check(new AppConfig().ShowInTaskbar && new AppConfig().RememberWindow && !new AppConfig().ConfirmExit && new AppConfig().TrayNotifications,
                 "Window defaults: taskbar button, remembered place and notifications on; exit confirmation off.");
             var screens = new[] { new System.Windows.Rect(0, 0, 1920, 1040) };
-            Check(AmericasLauncher.MainWindow.IsOnScreen(new System.Windows.Rect(100, 100, 1200, 800), screens), "A window on the screen must be restored there.");
-            Check(!AmericasLauncher.MainWindow.IsOnScreen(new System.Windows.Rect(2500, 100, 1200, 800), screens), "A window on a disconnected monitor must not be restored there.");
-            Check(!AmericasLauncher.MainWindow.IsOnScreen(new System.Windows.Rect(1880, 100, 1200, 800), screens), "A window with only a sliver on screen must not be restored there.");
+            Check(SimpLoaderVI.MainWindow.IsOnScreen(new System.Windows.Rect(100, 100, 1200, 800), screens), "A window on the screen must be restored there.");
+            Check(!SimpLoaderVI.MainWindow.IsOnScreen(new System.Windows.Rect(2500, 100, 1200, 800), screens), "A window on a disconnected monitor must not be restored there.");
+            Check(!SimpLoaderVI.MainWindow.IsOnScreen(new System.Windows.Rect(1880, 100, 1200, 800), screens), "A window with only a sliver on screen must not be restored there.");
             var instanceName = "SimpLoaderVI.Checks." + Guid.NewGuid().ToString("N");
             using (var first = new SingleInstance(TimeSpan.Zero, instanceName))
             {
@@ -353,7 +353,7 @@ internal static class Program
             // Runners: the removed XCL and CGBJ (their repositories are gone) stay out, Darner is the default and ReVIctory has its own page.
             var runnersFile = Path.Combine(AppContext.BaseDirectory, "Data", "runners.json");
             for (var dir = new DirectoryInfo(AppContext.BaseDirectory); !File.Exists(runnersFile) && dir != null; dir = dir.Parent)
-                runnersFile = Path.Combine(dir.FullName, "src", "AmericasLauncher", "Data", "runners.json");
+                runnersFile = Path.Combine(dir.FullName, "src", "SimpLoaderVI", "Data", "runners.json");
             var profiles = System.Text.Json.JsonSerializer.Deserialize<List<RunnerProfile>>(File.ReadAllText(runnersFile))!;
             Check(!profiles.Any(p => p.Id is "xcl" or "cgbj"), "XCL and CGBJ must stay removed: their repositories were taken down or deleted.");
             Check(profiles.Where(p => !string.IsNullOrEmpty(p.GitUrl)).All(p => RunnerService.ProblemWithGitUrl(p.GitUrl!) == null), "Every built-in runner address must be a valid repository address.");
@@ -362,10 +362,10 @@ internal static class Program
 
             // Darner Upscale box: the sizes Darner draws and shows.
             static bool Sizes((string Input, string Output, string Note) r, string input, string output) => r.Input == input && r.Output == output;
-            Check(Sizes(AmericasLauncher.MainWindow.SeriesXUpscale("quality", "1440"), "1707x960", "2560x1440") && Sizes(AmericasLauncher.MainWindow.SeriesXUpscale("dlaa", "4k"), "3840x2160", "3840x2160")
-                  && Sizes(AmericasLauncher.MainWindow.SeriesXUpscale("off", "1080to1440"), "1920x1080", "2560x1440"), "Series X upscale sizes are wrong.");
-            Check(Sizes(AmericasLauncher.MainWindow.SeriesSUpscale("performance", "dlss", ""), "960x540", "1920x1080") && Sizes(AmericasLauncher.MainWindow.SeriesSUpscale("ultraperformance", "dlss", "1440"), "853x480", "2560x1440")
-                  && Sizes(AmericasLauncher.MainWindow.SeriesSUpscale("off", "dlss", "4k"), "1280x720", "1920x1080") && Sizes(AmericasLauncher.MainWindow.SeriesSUpscale("off", "fsr4", "4k"), "1280x720", "3840x2160"),
+            Check(Sizes(SimpLoaderVI.MainWindow.SeriesXUpscale("quality", "1440"), "1707x960", "2560x1440") && Sizes(SimpLoaderVI.MainWindow.SeriesXUpscale("dlaa", "4k"), "3840x2160", "3840x2160")
+                  && Sizes(SimpLoaderVI.MainWindow.SeriesXUpscale("off", "1080to1440"), "1920x1080", "2560x1440"), "Series X upscale sizes are wrong.");
+            Check(Sizes(SimpLoaderVI.MainWindow.SeriesSUpscale("performance", "dlss", ""), "960x540", "1920x1080") && Sizes(SimpLoaderVI.MainWindow.SeriesSUpscale("ultraperformance", "dlss", "1440"), "853x480", "2560x1440")
+                  && Sizes(SimpLoaderVI.MainWindow.SeriesSUpscale("off", "dlss", "4k"), "1280x720", "1920x1080") && Sizes(SimpLoaderVI.MainWindow.SeriesSUpscale("off", "fsr4", "4k"), "1280x720", "3840x2160"),
                 "Series S upscale sizes are wrong.");
             Console.WriteLine($"PASS: {checks} shell checks (theme contrast, isolated app identity, update guard, icon loading, repository addresses, downloads, translation tables, language switching, runner list, upscale sizes).");
         }
