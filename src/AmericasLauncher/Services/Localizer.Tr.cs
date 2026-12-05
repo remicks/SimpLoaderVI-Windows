@@ -315,6 +315,29 @@ Restarting launcher... ||| Launcher yeniden başlatılıyor...
 Downloading update... {0}% ||| Güncelleme indiriliyor... %{0}
 Checking the download... ||| İndirme kontrol ediliyor...
 Installing update... ||| Güncelleme kuruluyor...
+Restore previous version ||| Önceki sürümü geri yükle
+Puts back the version you had before the last update and restarts. ||| Son güncellemeden önceki sürümü geri getirir ve yeniden başlatır.
+Restore v{0} ||| v{0} sürümünü geri yükle
+Updated from v{0} to v{1}. ||| v{0} sürümünden v{1} sürümüne güncellendi.
+Updated to v{0}. ||| v{0} sürümüne güncellendi.
+Put SimpLoaderVI v{0} back and restart? ||| SimpLoaderVI v{0} geri yüklenip yeniden başlatılsın mı?
+Restore failed: {0} ||| Geri yükleme başarısız: {0}
+Install SimpLoaderVI {0} now? ||| SimpLoaderVI {0} şimdi yüklensin mi?
+SimpLoaderVI downloads and checks the installer, closes, installs it silently and opens again. ||| SimpLoaderVI yükleyiciyi indirip doğrular, kapanır, sessizce yükler ve yeniden açılır.
+SimpLoaderVI downloads and checks the update, replaces its program files and restarts. The current version is kept so you can restore it. ||| SimpLoaderVI güncellemeyi indirip doğrular, program dosyalarını değiştirir ve yeniden başlar. Mevcut sürüm, geri yükleyebilmeniz için saklanır.
+Your settings, loaders, saves and mods are not changed. ||| Ayarlarınız, loader'larınız, kayıtlarınız ve modlarınız değişmez.
+Update SimpLoaderVI ||| SimpLoaderVI'ı güncelle
+Updating SimpLoaderVI ||| SimpLoaderVI güncellemesi
+Restoring the previous version ||| Önceki sürümü geri yükleme
+Updating to {0}... SimpLoaderVI restarts by itself. ||| {0} sürümüne güncelleniyor... SimpLoaderVI kendiliğinden yeniden başlar.
+it took too long. Nothing was installed. ||| çok uzun sürdü. Hiçbir şey yüklenmedi.
+GitHub did not answer in time. ||| GitHub zamanında yanıt vermedi.
+Update available: {0} (current: v{1}). Its download is not ready yet. ||| Güncelleme mevcut: {0} (mevcut: v{1}). İndirmesi henüz hazır değil.
+Checking the release checksums... ||| Sürüm sağlama toplamları kontrol ediliyor...
+Unpacking the update... ||| Güncelleme açılıyor...
+Starting the installer... ||| Yükleyici başlatılıyor...
+GitHub is limiting update checks right now. Try again later. ||| GitHub şu anda güncelleme kontrollerini sınırlıyor. Daha sonra tekrar deneyin.
+This copy of SimpLoaderVI cannot update itself. Download the new version from the release page. ||| Bu SimpLoaderVI kopyası kendini güncelleyemez. Yeni sürümü sürüm sayfasından indirin.
 Error ||| Hata
 Cool Start (Clean Reset) ||| Cool Start (Temiz sıfırlama)
 Cool Start will delete all installed runners (Victory / XCL), pipeline/shader cache, and reset Americas Launcher local files. ||| Cool Start, kurulu tüm runner'ları (Victory / XCL), pipeline/shader önbelleğini siler ve Americas Launcher yerel dosyalarını sıfırlar.

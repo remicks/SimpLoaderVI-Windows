@@ -310,7 +310,15 @@ internal static class Program
                 throw new Exception(message);
             });
 
-            Console.WriteLine($"PASS: {_checks} storage checks (save import/restore transactions, ownership-checked deletion, link safety, folder validation, settings recovery, game data deletes, ViceX unpack, own-mod import, save titles and rotating backups).");
+            // ---- Launcher updater (offline parts) ----
+            UpdateChecks.Run(Path.Combine(root, "updater"), Check, (action, type, message) =>
+            {
+                try { action(); }
+                catch (Exception ex) when (type.IsInstanceOfType(ex)) { _checks++; return; }
+                throw new Exception(message);
+            });
+
+            Console.WriteLine($"PASS: {_checks} storage checks (save import/restore transactions, ownership-checked deletion, link safety, folder validation, settings recovery, game data deletes, ViceX unpack, own-mod import, save titles and rotating backups, updater packages and portable swap).");
             return 0;
         }
         catch (Exception ex)

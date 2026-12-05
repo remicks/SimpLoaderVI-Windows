@@ -474,6 +474,29 @@ Update failed: ||| 更新失败：
 Checking the download... ||| 正在校验下载文件…
 Downloading update... {0}% ||| 正在下载更新… {0}%
 Installing update... ||| 正在安装更新…
+Restore previous version ||| 恢复上一版本
+Puts back the version you had before the last update and restarts. ||| 恢复上次更新前的版本并重新启动。
+Restore v{0} ||| 恢复 v{0}
+Updated from v{0} to v{1}. ||| 已从 v{0} 更新到 v{1}。
+Updated to v{0}. ||| 已更新到 v{0}。
+Put SimpLoaderVI v{0} back and restart? ||| 恢复 SimpLoaderVI v{0} 并重新启动？
+Restore failed: {0} ||| 恢复失败：{0}
+Install SimpLoaderVI {0} now? ||| 现在安装 SimpLoaderVI {0}？
+SimpLoaderVI downloads and checks the installer, closes, installs it silently and opens again. ||| SimpLoaderVI 会下载并校验安装程序，然后关闭、静默安装并重新打开。
+SimpLoaderVI downloads and checks the update, replaces its program files and restarts. The current version is kept so you can restore it. ||| SimpLoaderVI 会下载并校验更新，替换程序文件后重新启动。当前版本会被保留，以便恢复。
+Your settings, loaders, saves and mods are not changed. ||| 你的设置、加载器、存档和模组不会改变。
+Update SimpLoaderVI ||| 更新 SimpLoaderVI
+Updating SimpLoaderVI ||| 更新 SimpLoaderVI
+Restoring the previous version ||| 恢复上一版本
+Updating to {0}... SimpLoaderVI restarts by itself. ||| 正在更新到 {0}... SimpLoaderVI 会自动重新启动。
+it took too long. Nothing was installed. ||| 耗时过长。未安装任何内容。
+GitHub did not answer in time. ||| GitHub 未及时响应。
+Update available: {0} (current: v{1}). Its download is not ready yet. ||| 有可用更新：{0}（当前：v{1}）。其下载尚未就绪。
+Checking the release checksums... ||| 正在校验版本的校验和...
+Unpacking the update... ||| 正在解压更新...
+Starting the installer... ||| 正在启动安装程序...
+GitHub is limiting update checks right now. Try again later. ||| GitHub 目前正在限制更新检查。请稍后再试。
+This copy of SimpLoaderVI cannot update itself. Download the new version from the release page. ||| 此 SimpLoaderVI 副本无法自行更新。请从发布页面下载新版本。
 Launch options could not be opened ({0}). Changes will not be saved until the launcher is restarted. ||| 无法打开启动选项（{0}）。重启启动器之前，所做的更改不会保存。
 Launch options could not be read ({0}). Changes will not be saved until the launcher is restarted. ||| 无法读取启动选项（{0}）。重启启动器之前，所做的更改不会保存。
 Launch options could not be read ({0}). The file was kept as {1}. ||| 无法读取启动选项（{0}）。原文件已保留为 {1}。

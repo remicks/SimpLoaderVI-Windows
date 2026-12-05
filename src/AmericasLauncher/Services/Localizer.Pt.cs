@@ -324,6 +324,29 @@ Restarting launcher... ||| Reiniciando o launcher...
 Downloading update... {0}% ||| Baixando atualização... {0}%
 Checking the download... ||| Verificando o download...
 Installing update... ||| Instalando atualização...
+Restore previous version ||| Restaurar a versão anterior
+Puts back the version you had before the last update and restarts. ||| Coloca de volta a versão que você tinha antes da última atualização e reinicia.
+Restore v{0} ||| Restaurar v{0}
+Updated from v{0} to v{1}. ||| Atualizado de v{0} para v{1}.
+Updated to v{0}. ||| Atualizado para v{0}.
+Put SimpLoaderVI v{0} back and restart? ||| Colocar SimpLoaderVI v{0} de volta e reiniciar?
+Restore failed: {0} ||| Falha ao restaurar: {0}
+Install SimpLoaderVI {0} now? ||| Instalar SimpLoaderVI {0} agora?
+SimpLoaderVI downloads and checks the installer, closes, installs it silently and opens again. ||| O SimpLoaderVI baixa e verifica o instalador, fecha, instala em silêncio e abre de novo.
+SimpLoaderVI downloads and checks the update, replaces its program files and restarts. The current version is kept so you can restore it. ||| O SimpLoaderVI baixa e verifica a atualização, substitui seus arquivos de programa e reinicia. A versão atual é mantida para você poder restaurá-la.
+Your settings, loaders, saves and mods are not changed. ||| Suas configurações, loaders, saves e mods não são alterados.
+Update SimpLoaderVI ||| Atualizar SimpLoaderVI
+Updating SimpLoaderVI ||| Atualizar o SimpLoaderVI
+Restoring the previous version ||| Restaurar a versão anterior
+Updating to {0}... SimpLoaderVI restarts by itself. ||| Atualizando para {0}... o SimpLoaderVI reinicia sozinho.
+it took too long. Nothing was installed. ||| demorou demais. Nada foi instalado.
+GitHub did not answer in time. ||| O GitHub não respondeu a tempo.
+Update available: {0} (current: v{1}). Its download is not ready yet. ||| Atualização disponível: {0} (atual: v{1}). O download ainda não está pronto.
+Checking the release checksums... ||| Verificando os checksums da versão...
+Unpacking the update... ||| Descompactando a atualização...
+Starting the installer... ||| Iniciando o instalador...
+GitHub is limiting update checks right now. Try again later. ||| O GitHub está limitando as verificações de atualização agora. Tente mais tarde.
+This copy of SimpLoaderVI cannot update itself. Download the new version from the release page. ||| Esta cópia do SimpLoaderVI não pode se atualizar sozinha. Baixe a nova versão na página da versão.
 # ---- dialogs
 Error ||| Erro
 Cool Start (Clean Reset) ||| Cool Start (redefinição completa)

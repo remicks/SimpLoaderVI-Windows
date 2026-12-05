@@ -383,7 +383,7 @@ public partial class MainWindow : Window
     /// </summary>
     private bool StorageWorkActive =>
         _mainBusy || _storageBusy || _launchCts != null || _autoSaveBusy || _foxBusy || _leilaBusy ||
-        _nvidiaBusy || _nvidiaRunning || _localLoaderProcess != null || FoxHoundRunning || _reviBusy || _reviRunning || _viceXBusy || _wsBusy || _modsImportBusy;
+        _nvidiaBusy || _nvidiaRunning || _localLoaderProcess != null || FoxHoundRunning || _reviBusy || _reviRunning || _viceXBusy || _wsBusy || _modsImportBusy || _launcherUpdateBusy;
 
     private bool _mainBusy;
     private bool _storageBusy;
@@ -393,7 +393,7 @@ public partial class MainWindow : Window
     /// <see cref="StorageWorkActive"/> a running game or loader does not count, since it only reads.
     /// </summary>
     private bool FileWorkActive =>
-        _mainBusy || _storageBusy || _autoSaveBusy || _foxBusy || _leilaBusy || _nvidiaBusy || _reviBusy || _viceXBusy || _wsBusy || _modsImportBusy;
+        _mainBusy || _storageBusy || _autoSaveBusy || _foxBusy || _leilaBusy || _nvidiaBusy || _reviBusy || _viceXBusy || _wsBusy || _modsImportBusy || _launcherUpdateBusy;
 
     /// <summary>Shows a message and returns true when another job is writing files, so the caller stops.</summary>
     private bool RefuseWhileFileWorkActive(string action)
@@ -1903,24 +1903,15 @@ public partial class MainWindow : Window
 
         try
         {
-            var res = await _launcherUpdates.CheckForUpdateAsync();
-            SetUpdateIndicator(res.IsUpdateAvailable);
-            LauncherUpdateStatusText.Text = res.Message;
-            LauncherUpdateStatusText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, res.IsUpdateAvailable
-                ? "WarningBrush"
-                : res.HasRelease ? "SuccessBrush" : "MutedBrush");
-
-            _latestReleaseUrl = res.ReleaseUrl;
-            _latestUpdate = res.IsUpdateAvailable ? res : null;
-            OpenReleaseButton.Content = CanInstall(res) ? "Update Now" : "Open Release";
-            OpenReleaseButton.Visibility = res.IsUpdateAvailable &&
-                (!string.IsNullOrWhiteSpace(res.DownloadUrl) || !string.IsNullOrWhiteSpace(res.ReleaseUrl))
-                ? Visibility.Visible
-                : Visibility.Collapsed;
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            var res = await _launcherUpdates.CheckForUpdateAsync(timeout.Token);
+            _config.LastLauncherUpdateCheck = DateTime.UtcNow;
+            _configService.Save(_config);
+            ShowUpdateResult(res);
         }
         catch (Exception ex)
         {
-            LauncherUpdateStatusText.Text = "Could not check for updates: " + ex.Message;
+            LauncherUpdateStatusText.Text = "Could not check for updates: " + (ex is OperationCanceledException ? "GitHub did not answer in time." : ex.Message);
             LauncherUpdateStatusText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "DangerBrush");
         }
         finally
@@ -1929,27 +1920,37 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>Shows a check's result: the message, the title-bar dot, and Update Now (or Open Release when it cannot install).</summary>
+    private void ShowUpdateResult(LauncherUpdateResult res)
+    {
+        SetUpdateIndicator(res.IsUpdateAvailable);
+        LauncherUpdateStatusText.Text = res.Message;
+        LauncherUpdateStatusText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, res.IsUpdateAvailable
+            ? "WarningBrush"
+            : res.HasRelease ? "SuccessBrush" : "MutedBrush");
+        _latestReleaseUrl = res.ReleaseUrl;
+        _latestUpdate = res.IsUpdateAvailable ? res : null;
+        OpenReleaseButton.Content = CanInstall(res) ? "Update Now" : "Open Release";
+        OpenReleaseButton.Visibility = res.IsUpdateAvailable &&
+            (!string.IsNullOrWhiteSpace(res.DownloadUrl) || !string.IsNullOrWhiteSpace(res.ReleaseUrl))
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+    }
+
+    private bool _launcherUpdateBusy;
+
     private async void OpenRelease_Click(object sender, RoutedEventArgs e)
     {
         if (_latestUpdate is { } update && CanInstall(update))
         {
-            CheckLauncherUpdateButton.IsEnabled = false;
-            OpenReleaseButton.IsEnabled = false;
-            try
-            {
-                await _launcherUpdates.DownloadAndApplyUpdateAsync(
-                    update,
-                    msg => Dispatcher.Invoke(() => LauncherUpdateStatusText.Text = msg));
-                Application.Current.Shutdown();
-            }
-            catch (Exception ex)
-            {
-                LauncherUpdateService.LogProblem($"manual update to {update.LatestVersion} failed: " + ex);
-                LauncherUpdateStatusText.Text = "Update failed: " + ex.Message;
-                LauncherUpdateStatusText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "DangerBrush");
-                CheckLauncherUpdateButton.IsEnabled = true;
-                OpenReleaseButton.IsEnabled = true;
-            }
+            if (RefuseWhileStorageWorkActive("Updating SimpLoaderVI")) return;
+            var how = LauncherUpdateService.InstallKind == UpdateInstallKind.Installer
+                ? "SimpLoaderVI downloads and checks the installer, closes, installs it silently and opens again."
+                : "SimpLoaderVI downloads and checks the update, replaces its program files and restarts. The current version is kept so you can restore it.";
+            if (LocBox.Show("Install SimpLoaderVI " + update.LatestVersion + " now?\n\n" + how + "\n\nYour settings, loaders, saves and mods are not changed.",
+                    "Update SimpLoaderVI", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                return;
+            await InstallLauncherUpdateAsync(update, msg => LauncherUpdateStatusText.Text = msg);
             return;
         }
 
@@ -1957,54 +1958,113 @@ public partial class MainWindow : Window
             OpenSite(_latestReleaseUrl);
     }
 
-    /// <summary>"Update Now" installs in place; a release without its zip yet, or a development build, opens the page.</summary>
+    /// <summary>Downloads, verifies and installs an update, then closes so the new version (or Setup) takes over.</summary>
+    private async Task InstallLauncherUpdateAsync(LauncherUpdateResult update, Action<string> status)
+    {
+        _launcherUpdateBusy = true;
+        CheckLauncherUpdateButton.IsEnabled = false;
+        OpenReleaseButton.IsEnabled = false;
+        RestorePreviousVersionButton.IsEnabled = false;
+        AutoUpdateBannerText.Text = $"Updating to {update.LatestVersion}... SimpLoaderVI restarts by itself.";
+        AutoUpdateBanner.Visibility = Visibility.Visible;
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(15));
+            await _launcherUpdates.DownloadAndApplyUpdateAsync(update, msg => Dispatcher.Invoke(() =>
+            {
+                status(msg);
+                AutoUpdateBannerText.Text = $"Updating to {update.LatestVersion}: {msg}";
+            }), timeout.Token);
+            _exitRequested = true;   // the update is in place: close without the exit questions
+            Application.Current.Shutdown();
+        }
+        catch (Exception ex)
+        {
+            LauncherUpdateService.LogProblem($"update to {update.LatestVersion} failed: " + ex);
+            AutoUpdateBanner.Visibility = Visibility.Collapsed;
+            LauncherUpdateStatusText.Text = "Update failed: " + (ex is OperationCanceledException ? "it took too long. Nothing was installed." : ex.Message);
+            LauncherUpdateStatusText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "DangerBrush");
+            CheckLauncherUpdateButton.IsEnabled = true;
+            OpenReleaseButton.IsEnabled = true;
+            RestorePreviousVersionButton.IsEnabled = true;
+            _launcherUpdateBusy = false;
+        }
+    }
+
+    /// <summary>"Update Now" installs; a release without its files yet, or a development build, opens the page.</summary>
     private static bool CanInstall(LauncherUpdateResult res) =>
         res.IsUpdateAvailable && !string.IsNullOrWhiteSpace(res.DownloadUrl) && LauncherUpdateService.CanSelfUpdate;
 
+    /// <summary>Shows "Restore vX" after a portable update, and "Updated from vX" right after one.</summary>
+    private void RefreshLauncherVersionState()
+    {
+        var previous = LauncherUpdateService.PreviousVersion;
+        RestorePreviousVersionButton.Visibility = previous != null ? Visibility.Visible : Visibility.Collapsed;
+        if (previous != null) RestorePreviousVersionButton.Content = "Restore v" + previous;
+        if (LauncherUpdateService.UpdatedFrom is { } from)
+        {
+            LauncherUpdateStatusText.Text = from.Length > 0
+                ? $"Updated from v{from} to v{LauncherUpdateService.CurrentVersionString}."
+                : $"Updated to v{LauncherUpdateService.CurrentVersionString}.";
+            LauncherUpdateStatusText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "SuccessBrush");
+        }
+    }
+
+    private void RestorePreviousVersion_Click(object sender, RoutedEventArgs e)
+    {
+        var previous = LauncherUpdateService.PreviousVersion;
+        if (previous == null) { RefreshLauncherVersionState(); return; }
+        if (RefuseWhileStorageWorkActive("Restoring the previous version")) return;
+        if (LocBox.Show("Put SimpLoaderVI v" + previous + " back and restart?", "Restore previous version",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+        try
+        {
+            LauncherUpdateService.RestorePreviousAndRestart();
+            _exitRequested = true;
+            Application.Current.Shutdown();
+        }
+        catch (Exception ex)
+        {
+            LauncherUpdateService.LogProblem("restore previous version failed: " + ex);
+            LauncherUpdateStatusText.Text = "Restore failed: " + ex.Message;
+            LauncherUpdateStatusText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "DangerBrush");
+            RefreshLauncherVersionState();
+        }
+    }
+
     private async Task AutoCheckUpdateAsync()
     {
-        // Auto Update ON: the new version is downloaded and installed right away, no click needed.
-        // A failed check (no network yet, GitHub busy) is tried once more.
+        RefreshLauncherVersionState();
+        // At most one quiet check every 20 hours (GitHub allows few anonymous calls). A failed check is tried once more.
+        if (ProductInfo.UpdateRepository == null || DateTime.UtcNow - _config.LastLauncherUpdateCheck < TimeSpan.FromHours(20)) return;
+        await Task.Delay(TimeSpan.FromSeconds(5));
         for (var attempt = 1; attempt <= 2; attempt++)
         {
             try
             {
-                var res = await _launcherUpdates.CheckForUpdateAsync();
-                SetUpdateIndicator(res.IsUpdateAvailable);
-                if (res.IsUpdateAvailable) { _latestReleaseUrl = res.ReleaseUrl; _latestUpdate = res; }
-                // A development build (run from the source tree) never installs over its own build output.
-                if (_config.AutoUpdate && res.IsUpdateAvailable && LauncherUpdateService.CanSelfUpdate)
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+                var res = await _launcherUpdates.CheckForUpdateAsync(timeout.Token);
+                _config.LastLauncherUpdateCheck = DateTime.UtcNow;
+                _configService.Save(_config);
+                if (!res.IsUpdateAvailable) return;
+                ShowUpdateResult(res);
+                // Update automatically ON: installed right away, no click needed, unless something is running or writing
+                // files, or this is a development build (it never installs over its own build output).
+                if (!_config.AutoUpdate || !CanInstall(res)) return;
+                if (StorageWorkActive)
                 {
-                    if (string.IsNullOrWhiteSpace(res.DownloadUrl))
-                    {
-                        LauncherUpdateStatusText.Text = $"Update {res.LatestVersion} found, but its download is not ready yet.";
-                        LauncherUpdateService.LogProblem($"auto update: {res.LatestVersion} has no zip asset yet");
-                        return;
-                    }
-                    AutoUpdateBannerText.Text = $"Updating to {res.LatestVersion}... the launcher restarts by itself.";
-                    AutoUpdateBanner.Visibility = Visibility.Visible;
-                    try
-                    {
-                        await _launcherUpdates.DownloadAndApplyUpdateAsync(res, msg => Dispatcher.Invoke(() =>
-                        {
-                            AutoUpdateBannerText.Text = $"Updating to {res.LatestVersion}: {msg}";
-                            LauncherUpdateStatusText.Text = msg;
-                        }));
-                    }
-                    catch
-                    {
-                        AutoUpdateBanner.Visibility = Visibility.Collapsed;
-                        throw;
-                    }
-                    Application.Current.Shutdown();
+                    LauncherUpdateService.LogProblem($"auto update to {res.LatestVersion} skipped: the launcher was busy");
+                    return;
                 }
+                await InstallLauncherUpdateAsync(res, msg => LauncherUpdateStatusText.Text = msg);
                 return;
             }
             catch (Exception ex)
             {
-                // Silent on startup, but written to %LocalAppData%\AmericasLauncher\update.log
+                // Silent on startup, but written to %LocalAppData%\SimpLoaderVI\update.log
                 LauncherUpdateService.LogProblem($"startup update check failed (attempt {attempt}): " + ex.Message);
-                if (attempt == 2) { LauncherUpdateStatusText.Text = "Auto Update failed: " + ex.Message; return; }
+                if (attempt == 2) { LauncherUpdateStatusText.Text = "Could not check for updates: " + ex.Message; return; }
                 await Task.Delay(TimeSpan.FromSeconds(3));
             }
         }

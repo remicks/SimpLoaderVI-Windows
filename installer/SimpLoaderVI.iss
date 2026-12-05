@@ -60,6 +60,8 @@ Name: "{userprograms}\SimpLoaderVI"; Filename: "{app}\SimpLoaderVI.exe"; Working
 
 [Run]
 Filename: "{app}\SimpLoaderVI.exe"; Description: "Open SimpLoaderVI"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent unchecked
+; The in-app updater runs Setup with /VERYSILENT /AUTOUPDATE: start the app again once the files are in place.
+Filename: "{app}\SimpLoaderVI.exe"; Parameters: "--after-update"; WorkingDir: "{app}"; Flags: nowait; Check: IsAutoUpdate
 
 [Messages]
 WelcomeLabel1=Welcome to SimpLoaderVI
@@ -71,6 +73,20 @@ FinishedLabel=Installation is complete.%n%nYour saved settings, loader entries a
 var
   Rail: TPanel;
   Steps: array[0..3] of TNewStaticText;
+
+// True when the in-app updater started Setup (/AUTOUPDATE): the app is started again after a silent install.
+function IsAutoUpdate: Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 1 to ParamCount do
+    if CompareText(ParamStr(I), '/AUTOUPDATE') = 0 then
+    begin
+      Result := True;
+      Exit;
+    end;
+end;
 
 function RailText(const Caption: String; Top, Height, Size: Integer; Color: TColor): TNewStaticText;
 begin
