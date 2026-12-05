@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-only
+// SPDX-License-Identifier: GPL-3.0-only
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
@@ -86,6 +86,7 @@ public partial class MainWindow
     private void RefreshSavePage()
     {
         if (SavePathBox == null) return;
+        RefreshSaveGarageCard();
         FillDefaultSaveBox(AutoSaveDarner);
         _savesFolder = SaveTitleFor(AutoSaveDarner)?.SavesPath;
         SaveOpenButton.IsEnabled = _savesFolder != null;

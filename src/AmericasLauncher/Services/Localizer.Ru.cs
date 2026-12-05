@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-only
+// SPDX-License-Identifier: GPL-3.0-only
 namespace AmericasLauncher.Services;
 
 // English text ||| Russian text. {0}, {1}: any text; {n0}: a number. Lines starting with # are comments.
@@ -1077,5 +1077,59 @@ Series S mode outputs 1920×1080 at most. ||| Режим Series S выдаёт �
 1920×1080 (Series S, default) ||| 1920×1080 (Series S, по умолчанию)
 {0} (1920×1080 on Series S) ||| {0} (1920×1080 в Series S)
 Native ||| Родное
+Autosave ||| Автосохранение
+Backed up your saves, then loaded the save edited in Save Garage into {0}. ||| Сохранения скопированы, затем сохранение, изменённое в Save Garage, загружено в {0}.
+Choose the save to edit. Save Garage's support for PC saves is experimental: keep the backup SimpLoaderVI makes when you load the edited save. ||| Выберите сохранение для изменения. Поддержка сохранений с ПК в Save Garage экспериментальная: храните копию, которую SimpLoaderVI делает при загрузке изменённого сохранения.
+Could not install Save Garage: ||| Не удалось установить Save Garage:
+Could not open the saves in Save Garage: ||| Не удалось открыть сохранения в Save Garage:
+Could not remove Save Garage: ||| Не удалось удалить Save Garage:
+Could not start Save Garage: ||| Не удалось запустить Save Garage:
+Downloading Save Garage... ||| Загрузка Save Garage...
+Downloads the newest Save Garage for Windows and checks its signature and checksum before it is unpacked. ||| Загружает последнюю версию Save Garage для Windows и проверяет её подпись и контрольную сумму перед распаковкой.
+Edit in Save Garage ||| Изменить в Save Garage
+Experimental. Hands these saves to Save Garage, lets you choose one, and opens it in the editor in your browser. Your saves are not changed. ||| Экспериментально. Передаёт эти сохранения в Save Garage, даёт выбрать одно и открывает его в редакторе в браузере. Ваши сохранения не меняются.
+Experimental. Takes the save you edited and saved in Save Garage back into this runner. Your current saves are backed up first. ||| Экспериментально. Возвращает в этот раннер сохранение, изменённое и сохранённое в Save Garage. Сначала текущие сохранения копируются.
+GitHub's checksum of the package differs from the signed one. ||| контрольная сумма пакета на GitHub отличается от подписанной.
+Handing the saves to Save Garage... ||| Передача сохранений в Save Garage...
+Installed: version {0}. ||| Установлено: версия {0}.
+It becomes a new ReVIctory save profile, {0}, used at the next start. The profile it came from stays as it is. ||| Оно станет новым профилем сохранений ReVIctory, {0}, который используется при следующем запуске. Исходный профиль останется как есть.
+Load edited save ||| Загрузить изменённое сохранение
+Load the save edited in Save Garage ({0}) into {1}? ||| Загрузить сохранение, изменённое в Save Garage ({0}), в {1}?
+Loading the edited save failed: ||| Не удалось загрузить изменённое сохранение:
+No save handed over from here is open in Save Garage now. Press Edit in Save Garage again. ||| Сейчас в Save Garage не открыто сохранение, переданное отсюда. Снова нажмите «Изменить в Save Garage».
+Not installed. ||| Не установлено.
+Only edits you saved in Save Garage are included. Experimental: Save Garage has not been tested with PC saves yet. ||| Учитываются только изменения, сохранённые в Save Garage. Экспериментально: Save Garage ещё не проверялся с сохранениями с ПК.
+Open Save Garage ||| Открыть Save Garage
+Open in Save Garage ||| Открыть в Save Garage
+Open in it: {0} ({1}). ||| Открыто в нём: {0} ({1}).
+Press Edit in Save Garage on the {0} card first, edit the save there and press Save in Save Garage. Then come back here. ||| Сначала нажмите «Изменить в Save Garage» на карточке {0}, измените там сохранение и нажмите «Сохранить» в Save Garage. Затем вернитесь сюда.
+Project page ||| Страница проекта
+Remove Save Garage from SimpLoaderVI? Only its program folder goes: ||| Удалить Save Garage из SimpLoaderVI? Удаляется только папка программы:
+Its own saves, downloads and backups in %LOCALAPPDATA%\SaveGarage are kept. ||| Его собственные сохранения, загрузки и копии в %LOCALAPPDATA%\SaveGarage остаются.
+Removes Save Garage's program folder. Its own saves and backups in %LOCALAPPDATA%\SaveGarage are kept. ||| Удаляет папку программы Save Garage. Его собственные сохранения и копии в %LOCALAPPDATA%\SaveGarage остаются.
+Running. ||| Запущен.
+Save Garage (experimental) ||| Save Garage (экспериментально)
+Save Garage by NotHGM edits GTA VI story saves: money, ammo, guns, the garage, the 100% checklist and more. It is a separate program: Install downloads its official Windows package (about 30 MB) and checks it against the release's signed checksums first. Use Edit in Save Garage on a saves card above to open that runner's saves in it. Its support for PC saves is experimental and not tested yet, so keep your backups. ||| Save Garage от NotHGM изменяет сюжетные сохранения GTA VI: деньги, патроны, оружие, гараж, список на 100% и многое другое. Это отдельная программа: «Установить» загружает её официальный пакет для Windows (около 30 МБ) и сначала проверяет его по подписанным контрольным суммам выпуска. Нажмите «Изменить в Save Garage» на карточке сохранений выше, чтобы открыть в нём сохранения этого раннера. Поддержка сохранений с ПК экспериментальная и ещё не проверена, поэтому храните копии.
+Save Garage did not make the edited save. ||| Save Garage не создал изменённое сохранение.
+Save Garage did not start. ||| Save Garage не запустился.
+Save Garage found no story save it can open in these saves. ||| Save Garage не нашёл в этих сохранениях сюжетного сохранения, которое может открыть.
+Save Garage is not installed yet. Press Install on the Save Garage card first. ||| Save Garage ещё не установлен. Сначала нажмите «Установить» на карточке Save Garage.
+Save Garage is running. Stop it to update? Edits you have not saved there are lost. ||| Save Garage запущен. Остановить его для обновления? Несохранённые там изменения пропадут.
+Save Garage is up to date ({0}). ||| Save Garage обновлён ({0}).
+Save Garage's folder is a link, so it is not started. ||| Папка Save Garage является ссылкой, поэтому он не запускается.
+Starting Save Garage... ||| Запуск Save Garage...
+Starts Save Garage on this computer only and opens it in your browser. ||| Запускает Save Garage только на этом компьютере и открывает его в браузере.
+Stops the Save Garage this app started. It also stops when SimpLoaderVI closes. ||| Останавливает Save Garage, запущенный этим приложением. Он также останавливается при закрытии SimpLoaderVI.
+The edited save is too large. ||| Изменённое сохранение слишком большое.
+The saves there now are backed up first, so you can restore them with Restore previous saves. ||| Текущие сохранения сначала копируются, и их можно вернуть через «Восстановить прежние сохранения».
+The {0} saves changed after they were opened in Save Garage, probably because the game saved. Loading the edited save replaces those newer saves too (they are backed up first). Load it anyway? ||| Сохранения {0} изменились после открытия в Save Garage, вероятно, потому что игра сохранилась. Загрузка изменённого сохранения заменит и эти более новые сохранения (сначала они копируются). Загрузить всё равно?
+{0} has no saves yet. Play until the game saves once, then try again. ||| У {0} ещё нет сохранений. Играйте, пока игра не сохранится, затем попробуйте снова.
+Uninstall ||| Удалить
+untitled ||| без названия
+the newest release has no plain version number. ||| у последнего выпуска нет обычного номера версии.
+the newest release has no signed Windows package. ||| у последнего выпуска нет подписанного пакета для Windows.
+the signed list does not name the Windows package. ||| в подписанном списке нет пакета для Windows.
+Another save is open in Save Garage. Close it and open this one? Edits not saved there are lost. ||| В Save Garage открыто другое сохранение. Закрыть его и открыть это? Несохранённые там изменения пропадут.
+Save Garage needs its key file to open these saves. In the Save Garage page that opens now, choose Download the key file (or Load the file myself), then press Edit in Save Garage again. ||| Save Garage нужен файл ключей, чтобы открыть эти сохранения. На открывшейся странице Save Garage выберите Download the key file (или Load the file myself), затем снова нажмите «Изменить в Save Garage».
 """;
 }

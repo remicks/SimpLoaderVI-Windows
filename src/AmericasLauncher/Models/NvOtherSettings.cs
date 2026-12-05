@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-only
+// SPDX-License-Identifier: GPL-3.0-only
 namespace AmericasLauncher.Models;
 
 /// <summary>One setting of the Darner game's F1 menu that the launcher's own DLSS settings do not have.</summary>

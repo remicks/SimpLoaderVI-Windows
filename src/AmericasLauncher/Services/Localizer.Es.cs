@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-only
+// SPDX-License-Identifier: GPL-3.0-only
 namespace AmericasLauncher.Services;
 
 // English text ||| Spanish text. {0}, {1}: any text; {n0}: a number. Lines starting with # are comments.
@@ -1077,5 +1077,59 @@ Series S mode outputs 1920×1080 at most. ||| El modo Series S da como máximo 1
 1920×1080 (Series S, default) ||| 1920×1080 (Series S, predeterminado)
 {0} (1920×1080 on Series S) ||| {0} (1920×1080 en Series S)
 Native ||| Nativa
+Autosave ||| Autoguardado
+Backed up your saves, then loaded the save edited in Save Garage into {0}. ||| Se hizo una copia de tus partidas y se cargó la partida editada en Save Garage en {0}.
+Choose the save to edit. Save Garage's support for PC saves is experimental: keep the backup SimpLoaderVI makes when you load the edited save. ||| Elige la partida que quieres editar. La compatibilidad de Save Garage con partidas de PC es experimental: conserva la copia que hace SimpLoaderVI al cargar la partida editada.
+Could not install Save Garage: ||| No se pudo instalar Save Garage:
+Could not open the saves in Save Garage: ||| No se pudieron abrir las partidas en Save Garage:
+Could not remove Save Garage: ||| No se pudo quitar Save Garage:
+Could not start Save Garage: ||| No se pudo iniciar Save Garage:
+Downloading Save Garage... ||| Descargando Save Garage...
+Downloads the newest Save Garage for Windows and checks its signature and checksum before it is unpacked. ||| Descarga el Save Garage más reciente para Windows y comprueba su firma y su suma de verificación antes de descomprimirlo.
+Edit in Save Garage ||| Editar en Save Garage
+Experimental. Hands these saves to Save Garage, lets you choose one, and opens it in the editor in your browser. Your saves are not changed. ||| Experimental. Pasa estas partidas a Save Garage, te deja elegir una y la abre en el editor en tu navegador. Tus partidas no cambian.
+Experimental. Takes the save you edited and saved in Save Garage back into this runner. Your current saves are backed up first. ||| Experimental. Trae a este runner la partida que editaste y guardaste en Save Garage. Antes se hace una copia de tus partidas actuales.
+GitHub's checksum of the package differs from the signed one. ||| la suma de verificación de GitHub del paquete no coincide con la firmada.
+Handing the saves to Save Garage... ||| Pasando las partidas a Save Garage...
+Installed: version {0}. ||| Instalado: versión {0}.
+It becomes a new ReVIctory save profile, {0}, used at the next start. The profile it came from stays as it is. ||| Se convierte en un nuevo perfil de partidas de ReVIctory, {0}, que se usa en el próximo inicio. El perfil de origen no cambia.
+Load edited save ||| Cargar partida editada
+Load the save edited in Save Garage ({0}) into {1}? ||| ¿Cargar la partida editada en Save Garage ({0}) en {1}?
+Loading the edited save failed: ||| No se pudo cargar la partida editada:
+No save handed over from here is open in Save Garage now. Press Edit in Save Garage again. ||| Ahora no hay en Save Garage ninguna partida enviada desde aquí. Vuelve a pulsar Editar en Save Garage.
+Not installed. ||| No instalado.
+Only edits you saved in Save Garage are included. Experimental: Save Garage has not been tested with PC saves yet. ||| Solo se incluyen los cambios que guardaste en Save Garage. Experimental: Save Garage aún no se ha probado con partidas de PC.
+Open Save Garage ||| Abrir Save Garage
+Open in Save Garage ||| Abrir en Save Garage
+Open in it: {0} ({1}). ||| Abierta en él: {0} ({1}).
+Press Edit in Save Garage on the {0} card first, edit the save there and press Save in Save Garage. Then come back here. ||| Primero pulsa Editar en Save Garage en la tarjeta de {0}, edita allí la partida y pulsa Guardar en Save Garage. Después vuelve aquí.
+Project page ||| Página del proyecto
+Remove Save Garage from SimpLoaderVI? Only its program folder goes: ||| ¿Quitar Save Garage de SimpLoaderVI? Solo se elimina su carpeta de programa:
+Its own saves, downloads and backups in %LOCALAPPDATA%\SaveGarage are kept. ||| Sus propias partidas, descargas y copias en %LOCALAPPDATA%\SaveGarage se conservan.
+Removes Save Garage's program folder. Its own saves and backups in %LOCALAPPDATA%\SaveGarage are kept. ||| Quita la carpeta de programa de Save Garage. Sus propias partidas y copias en %LOCALAPPDATA%\SaveGarage se conservan.
+Running. ||| En ejecución.
+Save Garage (experimental) ||| Save Garage (experimental)
+Save Garage by NotHGM edits GTA VI story saves: money, ammo, guns, the garage, the 100% checklist and more. It is a separate program: Install downloads its official Windows package (about 30 MB) and checks it against the release's signed checksums first. Use Edit in Save Garage on a saves card above to open that runner's saves in it. Its support for PC saves is experimental and not tested yet, so keep your backups. ||| Save Garage, de NotHGM, edita partidas del modo historia de GTA VI: dinero, munición, armas, el garaje, la lista del 100 % y más. Es un programa aparte: Instalar descarga su paquete oficial para Windows (unos 30 MB) y antes lo comprueba con las sumas de verificación firmadas de la versión. Usa Editar en Save Garage en una tarjeta de partidas de arriba para abrir en él las partidas de ese runner. Su compatibilidad con partidas de PC es experimental y aún no se ha probado, así que conserva tus copias.
+Save Garage did not make the edited save. ||| Save Garage no creó la partida editada.
+Save Garage did not start. ||| Save Garage no se inició.
+Save Garage found no story save it can open in these saves. ||| Save Garage no encontró en estas partidas ninguna partida de historia que pueda abrir.
+Save Garage is not installed yet. Press Install on the Save Garage card first. ||| Save Garage aún no está instalado. Primero pulsa Instalar en la tarjeta de Save Garage.
+Save Garage is running. Stop it to update? Edits you have not saved there are lost. ||| Save Garage está en ejecución. ¿Detenerlo para actualizar? Se pierden los cambios que no hayas guardado allí.
+Save Garage is up to date ({0}). ||| Save Garage está actualizado ({0}).
+Save Garage's folder is a link, so it is not started. ||| La carpeta de Save Garage es un enlace, así que no se inicia.
+Starting Save Garage... ||| Iniciando Save Garage...
+Starts Save Garage on this computer only and opens it in your browser. ||| Inicia Save Garage solo en este equipo y lo abre en tu navegador.
+Stops the Save Garage this app started. It also stops when SimpLoaderVI closes. ||| Detiene el Save Garage que inició esta aplicación. También se detiene al cerrar SimpLoaderVI.
+The edited save is too large. ||| La partida editada es demasiado grande.
+The saves there now are backed up first, so you can restore them with Restore previous saves. ||| Antes se hace una copia de las partidas que hay ahora, para que puedas recuperarlas con Restaurar partidas anteriores.
+The {0} saves changed after they were opened in Save Garage, probably because the game saved. Loading the edited save replaces those newer saves too (they are backed up first). Load it anyway? ||| Las partidas de {0} cambiaron después de abrirse en Save Garage, probablemente porque el juego guardó. Cargar la partida editada también sustituye esas partidas más nuevas (antes se copian). ¿Cargarla de todos modos?
+{0} has no saves yet. Play until the game saves once, then try again. ||| {0} aún no tiene partidas. Juega hasta que el juego guarde una vez y vuelve a intentarlo.
+Uninstall ||| Desinstalar
+untitled ||| sin título
+the newest release has no plain version number. ||| la versión más reciente no tiene un número de versión normal.
+the newest release has no signed Windows package. ||| la versión más reciente no tiene un paquete firmado para Windows.
+the signed list does not name the Windows package. ||| la lista firmada no incluye el paquete para Windows.
+Another save is open in Save Garage. Close it and open this one? Edits not saved there are lost. ||| Hay otra partida abierta en Save Garage. ¿Cerrarla y abrir esta? Se pierden los cambios no guardados allí.
+Save Garage needs its key file to open these saves. In the Save Garage page that opens now, choose Download the key file (or Load the file myself), then press Edit in Save Garage again. ||| Save Garage necesita su archivo de claves para abrir estas partidas. En la página de Save Garage que se abre ahora, elige Download the key file (o Load the file myself) y vuelve a pulsar Editar en Save Garage.
 """;
 }

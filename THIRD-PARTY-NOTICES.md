@@ -10,7 +10,11 @@ Inside the app, the title bar and sidebar show src/AmericasLauncher/assets/simp-
 
 The notification-area (tray) icon is a plain "VI" drawn from the real Bowlby One glyph outlines (SIL OFL 1.1, see Bundled fonts) with a cyan #4FF0F5 to pink #FF4FAE gradient and a #120822 outline. scripts/Build-Tray-Icon.ps1 renders it from the bundled font into src/AmericasLauncher/assets/simp-loader-vi-tray.png (1024 px), simp-loader-vi-tray.ico (16 to 256 px, eight sizes) and simp-loader-vi.ico (the same plus 40, 72 and 96 px). simp-loader-vi.ico is the window, taskbar, executable and installer icon.
 
-The upstream root LICENSE and GPL-2.0-only source headers differ. Preserve these notices and verify upstream provenance before preparing redistribution notices; this work does not resolve that inconsistency.
+SimpLoaderVI is licensed under the GNU General Public License version 3 only (GPL-3.0-only); see LICENSE. Upstream AmericasLauncher replaced its GPL v2 LICENSE with GPL v3 on 2026-12-02 and states GPL-3.0-only in its README; its source files still carried GPL-2.0-only headers. SimpLoaderVI was derived after that change, and its source headers were updated to GPL-3.0-only on 2026-12-05 to match.
+
+## Save Garage (not bundled)
+
+[Save Garage](https://github.com/NotHGM/save-garage) by NotHGM and CoreyLyu76 is GPL-3.0 software with additional terms in its NOTICE. SimpLoaderVI contains none of its code: the Saves page downloads its official Windows release on request, checks it against the release's signed checksums, and runs it as a separate program. Its own licence and notices come with that download.
 
 ## Bundled fonts
 

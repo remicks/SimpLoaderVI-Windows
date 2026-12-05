@@ -1364,6 +1364,11 @@
                                     <ComboBox x:Name="SaveDefaultBox" Style="{StaticResource ModernComboBox}" ToolTip="The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first." />
                                     <Button Grid.Column="1" Tag="Darner" Style="{StaticResource SecondaryButton}" Content="Load save" Margin="10,0,0,0" VerticalAlignment="Center" Click="SaveDefaultLoad_Click" ToolTip="The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first." />
                                 </Grid>
+                                <TextBlock Text="SAVE GARAGE (EXPERIMENTAL)" Style="{StaticResource SettingLabel}" Margin="0,4,0,0" />
+                                <WrapPanel Margin="0,6,0,8">
+                                    <Button Tag="Darner" Style="{StaticResource SecondaryButton}" Content="Edit in Save Garage" Margin="0,0,10,0" Click="SaveGarageEdit_Click" ToolTip="Experimental. Hands these saves to Save Garage, lets you choose one, and opens it in the editor in your browser. Your saves are not changed." />
+                                    <Button Tag="Darner" Style="{StaticResource SecondaryButton}" Content="Load edited save" Click="SaveGarageLoad_Click" ToolTip="Experimental. Takes the save you edited and saved in Save Garage back into this runner. Your current saves are backed up first." />
+                                </WrapPanel>
                                 <TextBlock x:Name="SaveInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
                             </StackPanel>
                         </Border>
@@ -1384,6 +1389,11 @@
                                     <ComboBox x:Name="SaveVicDefaultBox" Style="{StaticResource ModernComboBox}" ToolTip="The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first." />
                                     <Button Grid.Column="1" Tag="VIctory" Style="{StaticResource SecondaryButton}" Content="Load save" Margin="10,0,0,0" VerticalAlignment="Center" Click="SaveDefaultLoad_Click" ToolTip="The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first." />
                                 </Grid>
+                                <TextBlock Text="SAVE GARAGE (EXPERIMENTAL)" Style="{StaticResource SettingLabel}" Margin="0,4,0,0" />
+                                <WrapPanel Margin="0,6,0,8">
+                                    <Button Tag="VIctory" Style="{StaticResource SecondaryButton}" Content="Edit in Save Garage" Margin="0,0,10,0" Click="SaveGarageEdit_Click" ToolTip="Experimental. Hands these saves to Save Garage, lets you choose one, and opens it in the editor in your browser. Your saves are not changed." />
+                                    <Button Tag="VIctory" Style="{StaticResource SecondaryButton}" Content="Load edited save" Click="SaveGarageLoad_Click" ToolTip="Experimental. Takes the save you edited and saved in Save Garage back into this runner. Your current saves are backed up first." />
+                                </WrapPanel>
                                 <TextBlock x:Name="SaveVicInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
                             </StackPanel>
                         </Border>
@@ -1404,6 +1414,11 @@
                                     <ComboBox x:Name="SaveReviDefaultBox" Style="{StaticResource ModernComboBox}" ToolTip="The save profile ReVIctory starts with: Default (your own saves), a profile made in ReVIctory, or a save installed with Auto Save (it becomes a profile). Nothing is overwritten." />
                                     <Button Grid.Column="1" Tag="ReVIctory" Style="{StaticResource SecondaryButton}" Content="Load save" Margin="10,0,0,0" VerticalAlignment="Center" Click="SaveDefaultLoad_Click" ToolTip="The save profile ReVIctory starts with: Default (your own saves), a profile made in ReVIctory, or a save installed with Auto Save (it becomes a profile). Nothing is overwritten." />
                                 </Grid>
+                                <TextBlock Text="SAVE GARAGE (EXPERIMENTAL)" Style="{StaticResource SettingLabel}" Margin="0,4,0,0" />
+                                <WrapPanel Margin="0,6,0,8">
+                                    <Button Tag="ReVIctory" Style="{StaticResource SecondaryButton}" Content="Edit in Save Garage" Margin="0,0,10,0" Click="SaveGarageEdit_Click" ToolTip="Experimental. Hands these saves to Save Garage, lets you choose one, and opens it in the editor in your browser. Your saves are not changed." />
+                                    <Button Tag="ReVIctory" Style="{StaticResource SecondaryButton}" Content="Load edited save" Click="SaveGarageLoad_Click" ToolTip="Experimental. Takes the save you edited and saved in Save Garage back into this runner. Your current saves are backed up first." />
+                                </WrapPanel>
                                 <TextBlock x:Name="SaveReviInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
                             </StackPanel>
                         </Border>
@@ -1429,6 +1444,20 @@
                                     </ListBox.ItemTemplate>
                                 </ListBox>
                             </DockPanel>
+                        </Border>
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="Save Garage (experimental)" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                                <TextBlock Text="Save Garage by NotHGM edits GTA VI story saves: money, ammo, guns, the garage, the 100% checklist and more. It is a separate program: Install downloads its official Windows package (about 30 MB) and checks it against the release's signed checksums first. Use Edit in Save Garage on a saves card above to open that runner's saves in it. Its support for PC saves is experimental and not tested yet, so keep your backups." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                                <WrapPanel Margin="0,0,0,8">
+                                    <Button x:Name="SaveGarageInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install" Margin="0,0,10,0" Click="SaveGarageInstall_Click" ToolTip="Downloads the newest Save Garage for Windows and checks its signature and checksum before it is unpacked." />
+                                    <Button x:Name="SaveGarageOpenButton" Style="{StaticResource SecondaryButton}" Content="Open Save Garage" Margin="0,0,10,0" IsEnabled="False" Click="SaveGarageOpen_Click" ToolTip="Starts Save Garage on this computer only and opens it in your browser." />
+                                    <Button x:Name="SaveGarageStopButton" Style="{StaticResource SecondaryButton}" Content="Stop" Margin="0,0,10,0" IsEnabled="False" Click="SaveGarageStop_Click" ToolTip="Stops the Save Garage this app started. It also stops when SimpLoaderVI closes." />
+                                    <Button x:Name="SaveGarageUninstallButton" Style="{StaticResource SecondaryButton}" Content="Uninstall" Margin="0,0,10,0" IsEnabled="False" Click="SaveGarageUninstall_Click" ToolTip="Removes Save Garage's program folder. Its own saves and backups in %LOCALAPPDATA%\SaveGarage are kept." />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Project page" Click="SaveGarageProject_Click" ToolTip="github.com/NotHGM/save-garage" />
+                                </WrapPanel>
+                                <TextBlock x:Name="SaveGarageStatusText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
                         </Border></StackPanel>
                 </ScrollViewer>
 
