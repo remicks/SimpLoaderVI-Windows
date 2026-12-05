@@ -1198,5 +1198,22 @@ The first {0} are listed. ||| İlk {0} tanesi listelenir.
 The mod could not be moved: ||| Mod taşınamadı:
 Permanently delete every mod of {0}, the ones turned off too? It cannot be undone. ||| {0} için tüm modlar, kapalı olanlar dahil, kalıcı olarak silinsin mi? Bu geri alınamaz.
 Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so the Saves card can load one again as a runner's default save. ||| github.com/isaac-btw/AmericasLauncher saves klasöründen hazır kayıtlar. Seçili kaydı yükle, seçileni Darner'a, Victory tabanlı runner'lara veya ReVIctory'ye (kendi kayıt profili olarak) koyar. Mevcut kayıtlarınız her yüklemeden önce yedeklenir (en yeni 5'i saklanır), böylece geri yüklemek için birini seçebilirsiniz. Yüklenen kayıtlar saklanır, böylece kayıt kartı birini yeniden bir runner'ın varsayılan kaydı olarak yükleyebilir.
+Move your settings ||| Ayarlarınızı taşıyın
+Export saves your settings, launch options and loaders in one file, for a new PC or to share your setup. Saves, mods and downloads are not in it. Import takes them over; folders that do not exist on this PC are left as they are. ||| Dışa aktar; ayarlarınızı, başlatma seçeneklerinizi ve yükleyicilerinizi yeni bir bilgisayar için ya da kurulumunuzu paylaşmak için tek bir dosyaya kaydeder. Kayıtlar, modlar ve indirmeler dahil değildir. İçe aktar bunları alır; bu bilgisayarda olmayan klasörler olduğu gibi kalır.
+Export settings... ||| Ayarları dışa aktar...
+Import settings... ||| Ayarları içe aktar...
+Export settings ||| Ayarları dışa aktar
+Import settings ||| Ayarları içe aktar
+Saves your settings, launch options and loaders to a .zip file. It holds the folders you chose, which can include your Windows user name: check it before you share it. ||| Ayarlarınızı, başlatma seçeneklerinizi ve yükleyicilerinizi bir .zip dosyasına kaydeder. Seçtiğiniz klasörleri içerir ve bunlar Windows kullanıcı adınızı içerebilir: paylaşmadan önce kontrol edin.
+Takes over the settings, launch options and loaders from an exported file, then restarts SimpLoaderVI. ||| Dışa aktarılmış bir dosyadaki ayarları, başlatma seçeneklerini ve yükleyicileri alır, ardından SimpLoaderVI'yı yeniden başlatır.
+SimpLoaderVI settings ||| SimpLoaderVI ayarları
+Settings exported to {0}. ||| Ayarlar {0} dosyasına aktarıldı.
+The settings could not be exported: ||| Ayarlar dışa aktarılamadı:
+The settings could not be imported: ||| Ayarlar içe aktarılamadı:
+Take over the settings, launch options and loaders from this file? SimpLoaderVI restarts to use them. ||| Bu dosyadaki ayarlar, başlatma seçenekleri ve yükleyiciler alınsın mı? SimpLoaderVI bunları kullanmak için yeniden başlar.
+Loaders in the file: {0}. ||| Dosyadaki yükleyiciler: {0}.
+{0} of them point to a program that is not on this PC; fix them on the Loaders page. ||| Bunlardan {0} tanesi bu bilgisayarda olmayan bir programı gösteriyor; Yükleyiciler sayfasında düzeltin.
+These folders are not on this PC, so the ones set here stay: ||| Bu klasörler bu bilgisayarda yok, bu yüzden buradakiler kalır:
+Settings imported. Close and start SimpLoaderVI again to use them all. ||| Ayarlar içe aktarıldı. Hepsini kullanmak için SimpLoaderVI'yı kapatıp yeniden başlatın.
 """;
 }

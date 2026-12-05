@@ -1132,7 +1132,7 @@
                                     <TextBlock Text="FoxHound" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                     <TextBlock Text="Standalone program. Opens its repository on git.gtahub.st." FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0" />
                                 </StackPanel>
-                                <TextBlock Grid.Column="1" Text="Open site ↗" FontSize="12.5" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="Open site ↗" FontSize="12.5" Margin="16,0,0,0" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
                             </Grid>
                         </Button>
                     </StackPanel>
@@ -1150,7 +1150,7 @@
                                                 <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                                 <TextBlock Text="{Binding Notes}" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0" />
                                             </StackPanel>
-                                            <TextBlock Grid.Column="1" Text="Open GitHub ↗" FontSize="12.5" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="Open GitHub ↗" FontSize="12.5" Margin="16,0,0,0" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
                                         </Grid>
                                     </Button>
                                 </DataTemplate>
@@ -1543,6 +1543,18 @@
                                     <Button x:Name="OpenReleaseButton" Style="{StaticResource AccentActionButton}" Content="Update Now" Visibility="Collapsed" Click="OpenRelease_Click" />
                                 </StackPanel>
                             </Grid>
+                        </Border>
+                        <!-- Export and import settings (MainWindow.SettingsTransfer.cs) -->
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="Move your settings" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                <TextBlock Text="Export saves your settings, launch options and loaders in one file, for a new PC or to share your setup. Saves, mods and downloads are not in it. Import takes them over; folders that do not exist on this PC are left as they are." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,12" />
+                                <WrapPanel>
+                                    <Button x:Name="ExportSettingsButton" Style="{StaticResource SecondaryButton}" Content="Export settings..." Margin="0,0,10,8" Click="ExportSettings_Click" ToolTip="Saves your settings, launch options and loaders to a .zip file. It holds the folders you chose, which can include your Windows user name: check it before you share it." />
+                                    <Button x:Name="ImportSettingsButton" Style="{StaticResource SecondaryButton}" Content="Import settings..." Margin="0,0,10,8" Click="ImportSettings_Click" ToolTip="Takes over the settings, launch options and loaders from an exported file, then restarts SimpLoaderVI." />
+                                    <TextBlock x:Name="SettingsTransferStatus" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12" Margin="4,0,0,8" />
+                                </WrapPanel>
+                            </StackPanel>
                         </Border>
 
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16">

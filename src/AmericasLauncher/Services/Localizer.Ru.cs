@@ -1208,5 +1208,22 @@ The first {0} are listed. ||| Показаны первые {0}.
 The mod could not be moved: ||| Не удалось переместить мод:
 Permanently delete every mod of {0}, the ones turned off too? It cannot be undone. ||| Удалить навсегда все моды {0}, в том числе выключенные? Это нельзя отменить.
 Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so the Saves card can load one again as a runner's default save. ||| Готовые сохранения из папки saves в github.com/isaac-btw/AmericasLauncher. «Установить выбранное» помещает его в Darner, раннеры на базе Victory или ReVIctory (как отдельный профиль сохранений). Текущие сохранения копируются перед каждой установкой (хранятся 5 последних), так что можно выбрать одно для восстановления. Установленные сохранения хранятся, поэтому карточка сохранений может снова загрузить одно как сохранение раннера по умолчанию.
+Move your settings ||| Перенос настроек
+Export saves your settings, launch options and loaders in one file, for a new PC or to share your setup. Saves, mods and downloads are not in it. Import takes them over; folders that do not exist on this PC are left as they are. ||| Экспорт сохраняет настройки, параметры запуска и загрузчики в один файл — для нового ПК или чтобы поделиться настройкой. Сохранений, модов и загрузок в нём нет. Импорт переносит их; папки, которых нет на этом ПК, остаются как есть.
+Export settings... ||| Экспорт настроек...
+Import settings... ||| Импорт настроек...
+Export settings ||| Экспорт настроек
+Import settings ||| Импорт настроек
+Saves your settings, launch options and loaders to a .zip file. It holds the folders you chose, which can include your Windows user name: check it before you share it. ||| Сохраняет настройки, параметры запуска и загрузчики в файл .zip. В нём есть выбранные папки, где может быть ваше имя пользователя Windows: проверьте файл перед тем, как делиться им.
+Takes over the settings, launch options and loaders from an exported file, then restarts SimpLoaderVI. ||| Переносит настройки, параметры запуска и загрузчики из экспортированного файла, затем перезапускает SimpLoaderVI.
+SimpLoaderVI settings ||| Настройки SimpLoaderVI
+Settings exported to {0}. ||| Настройки экспортированы в {0}.
+The settings could not be exported: ||| Не удалось экспортировать настройки:
+The settings could not be imported: ||| Не удалось импортировать настройки:
+Take over the settings, launch options and loaders from this file? SimpLoaderVI restarts to use them. ||| Перенести настройки, параметры запуска и загрузчики из этого файла? SimpLoaderVI перезапустится, чтобы их применить.
+Loaders in the file: {0}. ||| Загрузчиков в файле: {0}.
+{0} of them point to a program that is not on this PC; fix them on the Loaders page. ||| {0} из них указывают на программу, которой нет на этом ПК; исправьте их на странице загрузчиков.
+These folders are not on this PC, so the ones set here stay: ||| Этих папок нет на этом ПК, поэтому остаются заданные здесь:
+Settings imported. Close and start SimpLoaderVI again to use them all. ||| Настройки импортированы. Закройте и снова запустите SimpLoaderVI, чтобы применить их все.
 """;
 }

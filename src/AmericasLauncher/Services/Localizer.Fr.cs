@@ -1208,5 +1208,22 @@ The first {0} are listed. ||| Les {0} premiers sont affichés.
 The mod could not be moved: ||| Le mod n'a pas pu être déplacé :
 Permanently delete every mod of {0}, the ones turned off too? It cannot be undone. ||| Supprimer définitivement tous les mods de {0}, y compris ceux désactivés ? C'est irréversible.
 Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so the Saves card can load one again as a runner's default save. ||| Des sauvegardes prêtes à l'emploi du dossier saves de github.com/isaac-btw/AmericasLauncher. Installer la sauvegarde sélectionnée place celle choisie dans Darner, les runners basés sur Victory ou ReVIctory (comme profil de sauvegarde à part). Vos sauvegardes actuelles sont copiées avant chaque installation (les 5 plus récentes sont gardées), vous pouvez donc en choisir une à restaurer. Les sauvegardes installées sont conservées : la carte des sauvegardes peut en recharger une comme sauvegarde par défaut d'un runner.
+Move your settings ||| Transférer vos paramètres
+Export saves your settings, launch options and loaders in one file, for a new PC or to share your setup. Saves, mods and downloads are not in it. Import takes them over; folders that do not exist on this PC are left as they are. ||| Exporter enregistre vos paramètres, options de lancement et loaders dans un fichier, pour un nouveau PC ou pour partager votre configuration. Les sauvegardes, mods et téléchargements n'y sont pas. Importer les reprend ; les dossiers qui n'existent pas sur ce PC restent tels quels.
+Export settings... ||| Exporter les paramètres...
+Import settings... ||| Importer les paramètres...
+Export settings ||| Exporter les paramètres
+Import settings ||| Importer les paramètres
+Saves your settings, launch options and loaders to a .zip file. It holds the folders you chose, which can include your Windows user name: check it before you share it. ||| Enregistre vos paramètres, options de lancement et loaders dans un fichier .zip. Il contient les dossiers choisis, qui peuvent inclure votre nom d'utilisateur Windows : vérifiez-le avant de le partager.
+Takes over the settings, launch options and loaders from an exported file, then restarts SimpLoaderVI. ||| Reprend les paramètres, options de lancement et loaders d'un fichier exporté, puis redémarre SimpLoaderVI.
+SimpLoaderVI settings ||| Paramètres SimpLoaderVI
+Settings exported to {0}. ||| Paramètres exportés vers {0}.
+The settings could not be exported: ||| Les paramètres n'ont pas pu être exportés :
+The settings could not be imported: ||| Les paramètres n'ont pas pu être importés :
+Take over the settings, launch options and loaders from this file? SimpLoaderVI restarts to use them. ||| Reprendre les paramètres, options de lancement et loaders de ce fichier ? SimpLoaderVI redémarre pour les utiliser.
+Loaders in the file: {0}. ||| Loaders dans le fichier : {0}.
+{0} of them point to a program that is not on this PC; fix them on the Loaders page. ||| {0} pointent vers un programme absent de ce PC ; corrigez-les dans la page Loaders.
+These folders are not on this PC, so the ones set here stay: ||| Ces dossiers n'existent pas sur ce PC, donc ceux définis ici restent :
+Settings imported. Close and start SimpLoaderVI again to use them all. ||| Paramètres importés. Fermez et relancez SimpLoaderVI pour tous les utiliser.
 """;
 }
