@@ -1260,5 +1260,11 @@ Loaders in the file: {0}. ||| 文件中的加载器：{0}。
 {0} of them point to a program that is not on this PC; fix them on the Loaders page. ||| 其中 {0} 个指向此电脑上没有的程序；请在加载器页面修正。
 These folders are not on this PC, so the ones set here stay: ||| 这些文件夹不在此电脑上，因此保留这里设置的文件夹：
 Settings imported. Close and start SimpLoaderVI again to use them all. ||| 设置已导入。关闭并重新启动 SimpLoaderVI 以全部生效。
+Launch from the tray menu ||| 从托盘菜单启动
+Adds Launch and the runner's name to the tray icon's right-click menu, so you can start it without opening the window. ||| 在托盘图标的右键菜单中添加“启动”和运行器名称，无需打开窗口即可启动它。
+The tray menu launches nothing. ||| 托盘菜单不启动任何内容。
+Right-click the tray icon and choose Launch {0}. ||| 右键单击托盘图标并选择“启动 {0}”。
+Launch {0} ||| 启动 {0}
+{0} is not installed yet: install it here, then the tray menu can launch it. ||| {0} 尚未安装：请在此处安装，之后托盘菜单即可启动它。
 """;
 }

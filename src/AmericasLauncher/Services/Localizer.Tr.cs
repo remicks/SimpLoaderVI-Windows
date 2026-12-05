@@ -1215,5 +1215,11 @@ Loaders in the file: {0}. ||| Dosyadaki yükleyiciler: {0}.
 {0} of them point to a program that is not on this PC; fix them on the Loaders page. ||| Bunlardan {0} tanesi bu bilgisayarda olmayan bir programı gösteriyor; Yükleyiciler sayfasında düzeltin.
 These folders are not on this PC, so the ones set here stay: ||| Bu klasörler bu bilgisayarda yok, bu yüzden buradakiler kalır:
 Settings imported. Close and start SimpLoaderVI again to use them all. ||| Ayarlar içe aktarıldı. Hepsini kullanmak için SimpLoaderVI'yı kapatıp yeniden başlatın.
+Launch from the tray menu ||| Tepsi menüsünden başlat
+Adds Launch and the runner's name to the tray icon's right-click menu, so you can start it without opening the window. ||| Tepsi simgesinin sağ tık menüsüne Başlat ve runner'ın adını ekler; böylece pencereyi açmadan başlatabilirsiniz.
+The tray menu launches nothing. ||| Tepsi menüsü hiçbir şey başlatmaz.
+Right-click the tray icon and choose Launch {0}. ||| Tepsi simgesine sağ tıklayıp {0} başlat'ı seçin.
+Launch {0} ||| {0} başlat
+{0} is not installed yet: install it here, then the tray menu can launch it. ||| {0} henüz kurulu değil: burada kurun, ardından tepsi menüsü onu başlatabilir.
 """;
 }

@@ -1225,5 +1225,11 @@ Loaders in the file: {0}. ||| Loaders no arquivo: {0}.
 {0} of them point to a program that is not on this PC; fix them on the Loaders page. ||| {0} deles apontam para um programa que não está neste PC; corrija-os na página Loaders.
 These folders are not on this PC, so the ones set here stay: ||| Estas pastas não estão neste PC, então as definidas aqui continuam:
 Settings imported. Close and start SimpLoaderVI again to use them all. ||| Configurações importadas. Feche e abra o SimpLoaderVI de novo para usar todas.
+Launch from the tray menu ||| Iniciar pelo menu da bandeja
+Adds Launch and the runner's name to the tray icon's right-click menu, so you can start it without opening the window. ||| Adiciona Iniciar e o nome do runner ao menu do clique direito do ícone da bandeja, para iniciá-lo sem abrir a janela.
+The tray menu launches nothing. ||| O menu da bandeja não inicia nada.
+Right-click the tray icon and choose Launch {0}. ||| Clique com o botão direito no ícone da bandeja e escolha Iniciar {0}.
+Launch {0} ||| Iniciar {0}
+{0} is not installed yet: install it here, then the tray menu can launch it. ||| {0} ainda não está instalado: instale-o aqui e depois o menu da bandeja poderá iniciá-lo.
 """;
 }

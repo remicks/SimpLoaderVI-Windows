@@ -262,6 +262,7 @@ public partial class MainWindow
     private void TranslateTrayMenu()
     {
         foreach (var (item, english) in _trayLabels) item.Text = Localizer.T(english);
+        UpdateTrayLaunchItem();
     }
 
     private void InitializeTray()
@@ -280,6 +281,12 @@ public partial class MainWindow
                 _trayLabels.Add((item, label));
             }
             Add("Show / Hide", TrayIconClicked);
+            _trayLaunchItem = new Forms.ToolStripMenuItem("", null, (_, _) => Dispatcher.BeginInvoke(TrayLaunch))
+            {
+                Font = new System.Drawing.Font(menu.Font, System.Drawing.FontStyle.Bold)   // the one action that starts something
+            };
+            menu.Items.Add(_trayLaunchItem);
+            UpdateTrayLaunchItem();
             Add("Local Loaders", () => { RestoreFromTray(); LocalLoadersNavButton.IsChecked = true; });
             Add("Activity", () => { RestoreFromTray(); ShowActivity(); });
             menu.Items.Add(new Forms.ToolStripSeparator());

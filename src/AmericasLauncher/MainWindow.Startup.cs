@@ -153,6 +153,7 @@ public partial class MainWindow
             ConfirmExitCheck.IsChecked = _config.ConfirmExit;
             RememberWindowCheck.IsChecked = _config.RememberWindow;
             TrayNotificationsCheck.IsChecked = _config.TrayNotifications;
+            FillTrayLaunchBox();
         }
         finally { _loadingWindowSettings = false; }
     }
