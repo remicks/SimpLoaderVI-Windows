@@ -200,7 +200,7 @@ public partial class MainWindow
 
         // Cancel puts back what was there before the pop-up: launch options save themselves while typing, so a copy is kept.
         var optionsBefore = _launchStore.Get(profile.Id) is { } o
-            ? new RunnerLaunchOptions { Env = new Dictionary<string, string>(o.Env, StringComparer.OrdinalIgnoreCase), ExtraArgs = o.ExtraArgs }
+            ? new RunnerLaunchOptions { Env = new Dictionary<string, string>(o.Env, StringComparer.OrdinalIgnoreCase), ExtraArgs = o.ExtraArgs, Presets = [.. o.Presets] }
             : new RunnerLaunchOptions();
 
         var scroller = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = content };

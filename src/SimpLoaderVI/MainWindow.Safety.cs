@@ -1,0 +1,162 @@
+// SPDX-License-Identifier: GPL-3.0-only
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using SimpLoaderVI.Services;
+
+namespace SimpLoaderVI;
+
+/// <summary>
+/// Safety around runner installs and updates: the notice before a runner's first install (whose code it is and that
+/// nobody here reviews it), the optional checked save backup before an update, and Report a problem, which opens a
+/// GitHub issue form with the log after personal details are hidden (nothing is sent until the user submits it there).
+/// </summary>
+public partial class MainWindow
+{
+    public const string TrustDarner = "darner";
+    public const string TrustFoxHound = "foxhound";
+    public const string TrustReVIctory = "revictory";
+
+    /// <summary>
+    /// Before the first install of <paramref name="name"/>: says where its code comes from and asks whether the user
+    /// trusts it. Asked once per runner; one already installed counts as trusted.
+    /// </summary>
+    private bool ConfirmTrust(string id, string name, string source, bool alreadyInstalled)
+    {
+        if (alreadyInstalled || _config.TrustedSources.Contains(id, StringComparer.OrdinalIgnoreCase)) return true;
+        var answer = LocBox.Show(this,
+            string.Format(Localizer.T("{0} is made by other people, not by SimpLoaderVI. It is downloaded from:\n{1}\n\nNobody here checks its code. Install it only if you trust where it comes from.\n\nInstall {0}?"), name, source),
+            Localizer.T("Before the first install"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes) return false;
+        _config.TrustedSources.Add(id);
+        SaveShellState();
+        return true;
+    }
+
+    /// <summary>
+    /// Settings > Back up saves before runner updates: copies every save title of <paramref name="label"/> (Darner,
+    /// VIctory or ReVIctory) and checks the copy file by file. False (and the update must stop) when that fails.
+    /// </summary>
+    private async Task<bool> BackupSavesBeforeUpdateAsync(string label, string runnerName, Action<string> log)
+    {
+        if (!_config.BackupSavesBeforeUpdate) return true;
+        try
+        {
+            var made = await Task.Run(() =>
+            {
+                var count = 0;
+                foreach (var title in SaveBackups.FindTitles(AutoSaveDataFolder(label)))
+                {
+                    if (SaveBackups.CreateVerified(title.SavesPath, DateTime.Now) == null) continue;
+                    SaveBackups.Prune(title.SavesPath);
+                    count++;
+                }
+                return count;
+            });
+            log(made == 0
+                ? Localizer.T("[ok] Save backup: there are no saves to back up yet.")
+                : string.Format(Localizer.T("[ok] Saves backed up and checked before the update ({0} title(s)). Restore them from the Saves page."), made));
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException)
+        {
+            log("[!!] " + Localizer.T("The saves could not be backed up, so the update was stopped:") + " " + ex.Message);
+            LocBox.Show(this, string.Format(Localizer.T("The saves could not be backed up, so {0} was not updated.\n\n{1}"), runnerName, ex.Message),
+                ProductInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+    }
+
+    private void BackupSavesBeforeUpdate_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loadingWindowSettings) return;
+        _config.BackupSavesBeforeUpdate = BackupSavesBeforeUpdateCheck.IsChecked == true;
+        SaveShellState();
+    }
+
+    /// <summary>After a failed install, build or update: points at Report a problem.</summary>
+    private void OfferProblemReport(Action<string> log)
+    {
+        log(Localizer.T("[!!] If this keeps happening, use Report a problem at the top of the Activity panel. You see everything before anything is sent."));
+    }
+
+    // ---- Report a problem ----
+
+    private const int MaxReportLines = 120;
+
+    /// <summary>The visible Activity tab's text (last lines), or "" when it is empty.</summary>
+    private string CurrentActivityText(out string tabName)
+    {
+        var box = ActivityTabs.SelectedIndex switch { 1 => NvidiaLogBox, 2 => ReVIctoryLogBox, _ => (RichTextBox)LogBox };
+        tabName = (ActivityTabs.SelectedItem as TabItem)?.Header as string ?? "Runners";
+        var text = new TextRange(box.Document.ContentStart, box.Document.ContentEnd).Text;
+        var lines = text.Replace("\r\n", "\n").Split('\n').Where(l => l.Trim().Length > 0).ToList();
+        return string.Join("\n", lines.Skip(Math.Max(0, lines.Count - MaxReportLines)));
+    }
+
+    /// <summary>The issue text: what the user writes, support info and the log, with personal details hidden.</summary>
+    public static string ProblemReportBody(string supportInfo, string tabName, string log, int maxEscapedLength = 6500)
+    {
+        string Build(string logPart) => Redact.Text(
+            "**What happened**\n\n(Describe what you did and what went wrong.)\n\n" +
+            "**Support info**\n\n```\n" + supportInfo.Trim() + "\n```\n\n" +
+            "**Activity log (" + tabName + ")**\n\n```\n" + (logPart.Length == 0 ? "(empty)" : logPart) + "\n```\n");
+        var lines = log.Split('\n').ToList();
+        var body = Build(log);
+        // GitHub's form takes the text in the address: drop the oldest log lines until it fits.
+        while (Uri.EscapeDataString(body).Length > maxEscapedLength && lines.Count > 0)
+        {
+            lines.RemoveAt(0);
+            body = Build("…\n" + string.Join("\n", lines));
+        }
+        return body;
+    }
+
+    public static string ProblemReportUrl(string title, string body) =>
+        $"https://github.com/{ProductInfo.UpdateRepository ?? "remicks/SimpLoaderVI-Windows"}/issues/new?title={Uri.EscapeDataString(title)}&body={Uri.EscapeDataString(body)}";
+
+    private void ReportProblem_Click(object sender, RoutedEventArgs e)
+    {
+        ClearProblemReportHighlight();
+        string support;
+        try { support = SupportInfo(); }
+        catch (Exception ex) { support = ProductInfo.Name + " " + LauncherUpdateService.CurrentVersionString + " (" + ex.Message + ")"; }
+        var log = CurrentActivityText(out var tabName);
+        var title = Redact.Text($"[{ProductInfo.Name} {LauncherUpdateService.CurrentVersionString}] Problem with {tabName}");
+        var body = ProblemReportBody(support, tabName, log);
+
+        var preview = new TextBox
+        {
+            Text = body, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontFamily = new System.Windows.Media.FontFamily("Consolas"),
+            FontSize = 11.5, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Height = 300, Padding = new Thickness(8),
+            Background = Hex("#11151D"), Foreground = Hex("#E2E8F0"), BorderBrush = Hex("#334155")
+        };
+        var open = new Button { Content = "Open GitHub issue", Style = (Style)FindResource("PrimaryActionButton"), Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 10, 0), IsDefault = true };
+        var copy = new Button { Content = "Copy", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 10, 0) };
+        var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
+        var win = NewDialog("Report a problem", 680, 560);
+        open.Click += (_, _) =>
+        {
+            try { Process.Start(new ProcessStartInfo(ProblemReportUrl(title, body)) { UseShellExecute = true }); win.Close(); }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+            {
+                LocBox.Show(win, Localizer.T("The browser could not be opened. Use Copy and paste the text into a new issue.") + "\n\n" + ex.Message,
+                    "Report a problem", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        };
+        copy.Click += (_, _) =>
+        {
+            try { Clipboard.SetText(body); copy.Content = Localizer.T("Copied"); }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or System.Runtime.InteropServices.ExternalException) { copy.Content = Localizer.T("The clipboard is busy. Try again."); }
+        };
+        win.Content = DialogLayout(new UIElement[]
+        {
+            Txt(Localizer.T("This opens a new issue on GitHub with the text below. Folders, user and computer names, MAC addresses and Steam IDs are hidden. Nothing is sent until you press Submit on GitHub, and you can change the text there first."), 13, "#CBD5E1"),
+            preview
+        }, open, copy, cancel);
+        win.ShowDialog();
+    }
+}

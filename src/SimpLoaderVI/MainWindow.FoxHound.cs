@@ -163,6 +163,7 @@ public partial class MainWindow
             return;
         }
         if (RefuseWhileFileWorkActive("Installing FoxHound")) return;
+        if (!ConfirmTrust(TrustFoxHound, "FoxHound", FoxHoundPage, FoxHoundInstalled)) return;
         _foxBusy = true;
         _foxNote = null;
         FoxHoundStatusText.Text = Localizer.T("Downloading FoxHound...");

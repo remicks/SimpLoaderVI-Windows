@@ -1231,5 +1231,70 @@ The tray menu launches nothing. ||| Меню в трее ничего не за�
 Right-click the tray icon and choose Launch {0}. ||| Щёлкните правой кнопкой по значку в трее и выберите «Запустить {0}».
 Launch {0} ||| Запустить {0}
 {0} is not installed yet: install it here, then the tray menu can launch it. ||| {0} ещё не установлен: установите его здесь, и тогда меню в трее сможет его запускать.
+Other runners ||| Другие раннеры
+Other runners: Custom Runners and the runners built from source ||| Другие раннеры: свои раннеры и раннеры, собираемые из исходников
+YOUR GAME ||| ВАША ИГРА
+Restore previous build ||| Вернуть предыдущую сборку
+Show more ||| Показать больше
+Show less ||| Показать меньше
+Shows the notes of the last five versions ||| Показывает заметки пяти последних версий
+Shows only the newest version's notes ||| Показывает только заметки последней версии
+Full release history on GitHub ||| Полная история выпусков на GitHub
+Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Launch Game starts it; its output is in the Activity panel's Darner tab. ||| Раньше Nvidia - VIctory: теперь называется Darner, но работает так же. Лучше всего с Nvidia. «Установить» скачивает новейший darner.exe из выпусков Darner на git.gtahub.st; «Запустить игру» запускает его; его вывод — на вкладке Darner панели «Активность».
+Opens the Activity panel on ReVIctory's output (Ctrl+J). ||| Открывает панель «Активность» с выводом ReVIctory (Ctrl+J).
+Use ||| Применить
+Puts this preset's arguments and variables in the boxes below ||| Подставляет аргументы и переменные этого пресета в поля ниже
+Save as preset… ||| Сохранить как пресет…
+Saves the arguments and variables below under a name ||| Сохраняет аргументы и переменные ниже под именем
+Deletes this preset ||| Удаляет этот пресет
+Clean build files ||| Очистить файлы сборки
+Deletes the files left over from building. The runner keeps working; its next build takes longer. ||| Удаляет файлы, оставшиеся после сборки. Раннер продолжает работать; следующая сборка займёт больше времени.
+Delete previous build ||| Удалить предыдущую сборку
+Deletes the build kept for Restore previous build. ||| Удаляет сборку, сохранённую для «Вернуть предыдущую сборку».
+Back up saves before updates ||| Резервная копия сохранений перед обновлениями
+Before a runner is updated, its saves are copied to a backup and the copy is checked. If the backup fails, the update stops. ||| Перед обновлением раннера его сохранения копируются в резервную копию, и копия проверяется. Если копирование не удалось, обновление останавливается.
+Drag to resize ||| Перетащите, чтобы изменить размер
+Report a problem ||| Сообщить о проблеме
+Opens a GitHub issue with this log. Personal details are hidden and you see everything before it is sent. ||| Открывает задачу на GitHub с этим журналом. Личные данные скрыты, и вы видите всё до отправки.
+Open in its own window ||| Открыть в отдельном окне
+Dock ||| Закрепить
+Put the Activity panel back in the main window ||| Возвращает панель «Активность» в главное окно
+Using the preset {0}. ||| Используется пресет {0}.
+Save as preset ||| Сохранить как пресет
+Preset name ||| Имя пресета
+A preset name can be at most {0} characters. ||| Имя пресета может содержать не больше {0} символов.
+Replace the preset {0}? ||| Заменить пресет {0}?
+A runner can have at most {0} presets. Delete one first. ||| У раннера может быть не больше {0} пресетов. Сначала удалите один.
+Saved the preset {0}. ||| Пресет {0} сохранён.
+Delete the preset {0}? ||| Удалить пресет {0}?
+Deleted the preset {0}. ||| Пресет {0} удалён.
+Before the first install ||| Перед первой установкой
+{0} is made by other people, not by SimpLoaderVI. It is downloaded from: ||| {0} делают другие люди, а не SimpLoaderVI. Он скачивается отсюда:
+Nobody here checks its code. Install it only if you trust where it comes from. ||| Здесь никто не проверяет его код. Устанавливайте, только если доверяете источнику.
+Install {0}? ||| Установить {0}?
+[ok] Save backup: there are no saves to back up yet. ||| [ok] Резервная копия: сохранений пока нет.
+[ok] Saves backed up and checked before the update ({0} title(s)). Restore them from the Saves page. ||| [ok] Сохранения скопированы и проверены перед обновлением (игр: {0}). Восстановить их можно на странице «Сохранения».
+The saves could not be backed up, so the update was stopped: ||| Не удалось сделать резервную копию сохранений, поэтому обновление остановлено:
+The saves could not be backed up, so {0} was not updated. ||| Не удалось сделать резервную копию сохранений, поэтому {0} не обновлён.
+[!!] If this keeps happening, use Report a problem at the top of the Activity panel. You see everything before anything is sent. ||| [!!] Если это повторяется, нажмите «Сообщить о проблеме» вверху панели «Активность». Вы увидите всё до отправки.
+Open GitHub issue ||| Открыть задачу на GitHub
+Copy ||| Копировать
+The browser could not be opened. Use Copy and paste the text into a new issue. ||| Не удалось открыть браузер. Нажмите «Копировать» и вставьте текст в новую задачу.
+Copied ||| Скопировано
+This opens a new issue on GitHub with the text below. Folders, user and computer names, MAC addresses and Steam IDs are hidden. Nothing is sent until you press Submit on GitHub, and you can change the text there first. ||| Откроется новая задача на GitHub с текстом ниже. Папки, имена пользователя и компьютера, MAC-адреса и Steam ID скрыты. Ничего не отправляется, пока вы не нажмёте Submit на GitHub, и там можно сначала изменить текст.
+Build files ||| Файлы сборки
+No previous build ||| Предыдущей сборки нет
+Previous build ||| Предыдущая сборка
+Delete {0}'s build files? ||| Удалить файлы сборки {0}?
+The runner keeps working. Its next update or build takes longer, because they are made again. ||| Раннер продолжает работать. Следующее обновление или сборка займёт больше времени, потому что файлы создаются заново.
+Could not delete {0}'s build files: {1} ||| Не удалось удалить файлы сборки {0}: {1}
+Could not delete {0}'s previous build: {1} ||| Не удалось удалить предыдущую сборку {0}: {1}
+{0}'s previous build ||| предыдущую сборку {0}
+Goes back to the build before the last update. The current build is kept, so this can be undone the same way. ||| Возвращает сборку, которая была до последнего обновления. Текущая сборка сохраняется, так что это можно отменить тем же способом.
+Go back to {0}'s previous build? ||| Вернуть предыдущую сборку {0}?
+The current build is kept in its place, so this can be undone the same way. ||| Текущая сборка сохраняется вместо неё, так что это можно отменить тем же способом.
+Could not restore {0}'s previous build: {1} ||| Не удалось вернуть предыдущую сборку {0}: {1}
+{0}: the previous build is back in use. ||| {0}: снова используется предыдущая сборка.
+PRESETS ||| ПРЕСЕТЫ
 """;
 }

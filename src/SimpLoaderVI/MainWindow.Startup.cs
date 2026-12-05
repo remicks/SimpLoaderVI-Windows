@@ -104,6 +104,7 @@ public partial class MainWindow
     {
         RememberBounds();
         SaveShellState();
+        _activityWindow?.Hide();
         Hide();
         if (_hideReminderShown || !_config.TrayNotifications) return;
         _hideReminderShown = true;
@@ -116,6 +117,7 @@ public partial class MainWindow
     /// </summary>
     private void NotifyJobDone(string what, bool ok)
     {
+        if (!ok) HighlightProblemReport();
         if (IsVisible && WindowState != WindowState.Minimized && IsActive) return;
         Notify(ProductInfo.Name, string.Format(Localizer.T(ok ? "{0} finished." : "{0} did not finish. Open SimpLoaderVI to see why."), what));
     }
@@ -153,6 +155,7 @@ public partial class MainWindow
             ConfirmExitCheck.IsChecked = _config.ConfirmExit;
             RememberWindowCheck.IsChecked = _config.RememberWindow;
             TrayNotificationsCheck.IsChecked = _config.TrayNotifications;
+            BackupSavesBeforeUpdateCheck.IsChecked = _config.BackupSavesBeforeUpdate;
             FillTrayLaunchBox();
         }
         finally { _loadingWindowSettings = false; }

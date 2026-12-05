@@ -1231,5 +1231,70 @@ The tray menu launches nothing. ||| O menu da bandeja não inicia nada.
 Right-click the tray icon and choose Launch {0}. ||| Clique com o botão direito no ícone da bandeja e escolha Iniciar {0}.
 Launch {0} ||| Iniciar {0}
 {0} is not installed yet: install it here, then the tray menu can launch it. ||| {0} ainda não está instalado: instale-o aqui e depois o menu da bandeja poderá iniciá-lo.
+Other runners ||| Outros runners
+Other runners: Custom Runners and the runners built from source ||| Outros runners: runners personalizados e os compilados a partir do código-fonte
+YOUR GAME ||| SEU JOGO
+Restore previous build ||| Restaurar a compilação anterior
+Show more ||| Mostrar mais
+Show less ||| Mostrar menos
+Shows the notes of the last five versions ||| Mostra as notas das últimas cinco versões
+Shows only the newest version's notes ||| Mostra apenas as notas da versão mais recente
+Full release history on GitHub ||| Histórico completo de versões no GitHub
+Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Launch Game starts it; its output is in the Activity panel's Darner tab. ||| Antes Nvidia - VIctory: agora se chama Darner, mas funciona do mesmo jeito. Melhor com Nvidia. Instalar baixa o darner.exe mais recente das versões do Darner em git.gtahub.st; Iniciar jogo o inicia; a saída aparece na aba Darner do painel Atividade.
+Opens the Activity panel on ReVIctory's output (Ctrl+J). ||| Abre o painel Atividade na saída do ReVIctory (Ctrl+J).
+Use ||| Usar
+Puts this preset's arguments and variables in the boxes below ||| Coloca os argumentos e variáveis desta predefinição nos campos abaixo
+Save as preset… ||| Salvar como predefinição…
+Saves the arguments and variables below under a name ||| Salva com um nome os argumentos e variáveis abaixo
+Deletes this preset ||| Exclui esta predefinição
+Clean build files ||| Limpar arquivos de compilação
+Deletes the files left over from building. The runner keeps working; its next build takes longer. ||| Exclui os arquivos que sobraram da compilação. O runner continua funcionando; a próxima compilação demora mais.
+Delete previous build ||| Excluir a compilação anterior
+Deletes the build kept for Restore previous build. ||| Exclui a compilação guardada para Restaurar a compilação anterior.
+Back up saves before updates ||| Backup dos saves antes das atualizações
+Before a runner is updated, its saves are copied to a backup and the copy is checked. If the backup fails, the update stops. ||| Antes de atualizar um runner, os saves são copiados para um backup e a cópia é verificada. Se o backup falhar, a atualização para.
+Drag to resize ||| Arraste para redimensionar
+Report a problem ||| Relatar um problema
+Opens a GitHub issue with this log. Personal details are hidden and you see everything before it is sent. ||| Abre uma issue no GitHub com este log. Os dados pessoais ficam ocultos e você vê tudo antes de enviar.
+Open in its own window ||| Abrir em uma janela própria
+Dock ||| Encaixar
+Put the Activity panel back in the main window ||| Coloca o painel Atividade de volta na janela principal
+Using the preset {0}. ||| Usando a predefinição {0}.
+Save as preset ||| Salvar como predefinição
+Preset name ||| Nome da predefinição
+A preset name can be at most {0} characters. ||| O nome de uma predefinição pode ter no máximo {0} caracteres.
+Replace the preset {0}? ||| Substituir a predefinição {0}?
+A runner can have at most {0} presets. Delete one first. ||| Um runner pode ter no máximo {0} predefinições. Exclua uma primeiro.
+Saved the preset {0}. ||| Predefinição {0} salva.
+Delete the preset {0}? ||| Excluir a predefinição {0}?
+Deleted the preset {0}. ||| Predefinição {0} excluída.
+Before the first install ||| Antes da primeira instalação
+{0} is made by other people, not by SimpLoaderVI. It is downloaded from: ||| {0} é feito por outras pessoas, não pelo SimpLoaderVI. Ele é baixado de:
+Nobody here checks its code. Install it only if you trust where it comes from. ||| Ninguém aqui verifica o código dele. Instale apenas se você confia na origem.
+Install {0}? ||| Instalar {0}?
+[ok] Save backup: there are no saves to back up yet. ||| [ok] Backup: ainda não há saves para copiar.
+[ok] Saves backed up and checked before the update ({0} title(s)). Restore them from the Saves page. ||| [ok] Saves copiados e verificados antes da atualização ({0} título(s)). Restaure-os na página Saves.
+The saves could not be backed up, so the update was stopped: ||| Não foi possível fazer backup dos saves, então a atualização foi interrompida:
+The saves could not be backed up, so {0} was not updated. ||| Não foi possível fazer backup dos saves, então {0} não foi atualizado.
+[!!] If this keeps happening, use Report a problem at the top of the Activity panel. You see everything before anything is sent. ||| [!!] Se isso continuar, use Relatar um problema no topo do painel Atividade. Você vê tudo antes de qualquer envio.
+Open GitHub issue ||| Abrir issue no GitHub
+Copy ||| Copiar
+The browser could not be opened. Use Copy and paste the text into a new issue. ||| Não foi possível abrir o navegador. Use Copiar e cole o texto em uma nova issue.
+Copied ||| Copiado
+This opens a new issue on GitHub with the text below. Folders, user and computer names, MAC addresses and Steam IDs are hidden. Nothing is sent until you press Submit on GitHub, and you can change the text there first. ||| Isto abre uma nova issue no GitHub com o texto abaixo. Pastas, nomes de usuário e de computador, endereços MAC e IDs do Steam ficam ocultos. Nada é enviado até você clicar em Submit no GitHub, e antes você pode alterar o texto lá.
+Build files ||| Arquivos de compilação
+No previous build ||| Nenhuma compilação anterior
+Previous build ||| Compilação anterior
+Delete {0}'s build files? ||| Excluir os arquivos de compilação de {0}?
+The runner keeps working. Its next update or build takes longer, because they are made again. ||| O runner continua funcionando. A próxima atualização ou compilação demora mais, porque eles são criados de novo.
+Could not delete {0}'s build files: {1} ||| Não foi possível excluir os arquivos de compilação de {0}: {1}
+Could not delete {0}'s previous build: {1} ||| Não foi possível excluir a compilação anterior de {0}: {1}
+{0}'s previous build ||| a compilação anterior de {0}
+Goes back to the build before the last update. The current build is kept, so this can be undone the same way. ||| Volta para a compilação de antes da última atualização. A compilação atual é guardada, então dá para desfazer do mesmo jeito.
+Go back to {0}'s previous build? ||| Voltar para a compilação anterior de {0}?
+The current build is kept in its place, so this can be undone the same way. ||| A compilação atual é guardada no lugar dela, então dá para desfazer do mesmo jeito.
+Could not restore {0}'s previous build: {1} ||| Não foi possível restaurar a compilação anterior de {0}: {1}
+{0}: the previous build is back in use. ||| {0}: a compilação anterior voltou a ser usada.
+PRESETS ||| PREDEFINIÇÕES
 """;
 }

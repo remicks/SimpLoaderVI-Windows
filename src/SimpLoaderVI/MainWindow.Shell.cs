@@ -40,7 +40,8 @@ public partial class MainWindow
         AppearanceBackgroundBox.SelectedItem = ThemeCatalog.NormalizeBackground(_config.Background);
         LoadWindowSettings();
         ShowInTaskbar = _config.ShowInTaskbar;
-        foreach (var item in SidebarNavigation.Children.OfType<RadioButton>()) _navigationMargins[item] = item.Margin;
+        foreach (var item in SidebarNavigation.Children.OfType<RadioButton>().Concat(SidebarFooterNav.Children.OfType<RadioButton>()))
+            _navigationMargins[item] = item.Margin;
         UpdateShellLayout();
         SizeChanged += (_, _) => UpdateShellLayout();
         // Without a taskbar button a minimized window would have nowhere to go, so it goes to the tray.
@@ -49,7 +50,7 @@ public partial class MainWindow
             if (WindowState == WindowState.Minimized && _trayIcon != null && (_config.MinimizeToTray || !ShowInTaskbar)) HideToTray();
         };
         // Signing out or shutting down: close without questions (Windows would wait on a dialog nobody sees).
-        if (Application.Current != null) Application.Current.SessionEnding += (_, _) => { _exitRequested = true; RememberBounds(); SaveShellState(); };
+        if (Application.Current != null) Application.Current.SessionEnding += (_, _) => { _exitRequested = true; RememberBounds(); CloseActivityWindowForExit(); SaveShellState(); };
         Closing += (_, e) =>
         {
             if (e.Cancel) return;
@@ -63,6 +64,7 @@ public partial class MainWindow
             // Exit asks before it calls Close (RequestExit), because a closing window cannot be shown again.
             if (!_exitRequested && !CanExitNow(windowClosing: true)) { e.Cancel = true; return; }
             RememberBounds();
+            CloseActivityWindowForExit();
             SaveShellState();
         };
         Loaded += (_, _) =>
@@ -70,7 +72,8 @@ public partial class MainWindow
             InitializeTray();
             FinishTrayStart();
             // Activity was open last time: make room for it the same way as when it is opened.
-            if (_config.ActivityVisible && !_startingInTray) { GrowForActivity(); UpdateShellLayout(); }
+            if (_config.ActivityVisible && _config.ActivityDetached) { if (!_startingInTray) DetachActivity(); }
+            else if (_config.ActivityVisible && !_startingInTray) { GrowForActivity(); UpdateShellLayout(); }
         };
         App.IsFileWorkActive = () => FileWorkActive;
         Closed += (_, _) => { _trayIcon?.Dispose(); _trayMenu?.Dispose(); _trayImage?.Dispose(); ThemeService.Dispose(); };
@@ -126,7 +129,13 @@ public partial class MainWindow
         if (_config == null || NavColumn == null) return;
         var collapsed = _config.SidebarCollapsed;
         NavColumn.Width = new GridLength(collapsed ? 76 : 224);
-        SidebarBrandText.Visibility = SidebarSubtitle.Visibility = SidebarSourceLink.Visibility = SidebarVersionText.Visibility = LanguageBox.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+        SidebarBrandBlock.Visibility = SidebarFooter.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+        // Folded: the group names give way to thin rules between the groups.
+        foreach (var element in SidebarNavigation.Children.OfType<FrameworkElement>())
+        {
+            if (Equals(element.Tag, "NavGroup")) element.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+            else if (Equals(element.Tag, "NavRule")) element.Visibility = collapsed ? Visibility.Visible : Visibility.Collapsed;
+        }
         foreach (var (item, margin) in _navigationMargins)
         {
             item.Margin = collapsed ? new Thickness(0, 3, 0, 3) : margin;
@@ -135,12 +144,14 @@ public partial class MainWindow
                 foreach (var label in grid.Children.OfType<TextBlock>().Where(t => Equals(t.Tag, "NavLabel")))
                     label.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
         }
-        ActivityPanel.Visibility = _config.ActivityVisible ? Visibility.Visible : Visibility.Collapsed;
+        // In its own window the panel takes no room here.
+        var inPanel = _config.ActivityVisible && !ActivityDetached;
+        ActivityPanel.Visibility = inPanel ? Visibility.Visible : Visibility.Collapsed;
         // Docked as a column of its own when the window is wide, or was widened to make room for it.
         var docked = ActualWidth >= 1400 || _activityGrownBy > 0;
-        ActivityColumn.Width = new GridLength(_config.ActivityVisible && docked ? 380 : 0);
+        ActivityColumn.Width = new GridLength(inPanel && docked ? ActivityPanelWidth : 0);
         Grid.SetColumn(ActivityPanel, docked ? 2 : 1);
-        ActivityPanel.Width = docked ? double.NaN : Math.Min(380, Math.Max(280, ActualWidth - (collapsed ? 100 : 248)));
+        ActivityPanel.Width = docked ? double.NaN : Math.Min(ActivityPanelWidth, Math.Max(MinActivityWidth, ActualWidth - (collapsed ? 100 : 248)));
         ActivityPanel.HorizontalAlignment = docked ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
         ActivityToggleButton.Content = _config.ActivityVisible ? "Hide activity" : "Activity";
     }
@@ -173,6 +184,15 @@ public partial class MainWindow
     /// </summary>
     private void SetActivityVisible(bool visible)
     {
+        if (_activityWindow is { } window)
+        {
+            // In its own window: Activity shows or hides that window.
+            _config.ActivityVisible = visible;
+            if (visible) { window.Show(); window.Activate(); }
+            else window.Hide();
+            UpdateShellLayout();
+            return;
+        }
         if (visible != _config.ActivityVisible)
         {
             _config.ActivityVisible = visible;
@@ -187,9 +207,9 @@ public partial class MainWindow
         if (!IsLoaded || WindowState != WindowState.Normal || _activityGrownBy > 0 || ActualWidth >= 1400) return;
         var handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
         var area = ScreenArea(System.Windows.Forms.Screen.FromHandle(handle).WorkingArea);
-        var width = Math.Min(ActualWidth + ActivityWidth, area.Width);
+        var width = Math.Min(ActualWidth + ActivityPanelWidth, area.Width);
         var grow = width - ActualWidth;
-        if (grow < ActivityWidth * 0.75) return;   // no room on this screen: the panel overlays as before
+        if (grow < ActivityPanelWidth * 0.75) return;   // no room on this screen: the panel overlays as before
         var moveBy = Math.Max(0, Left + width - area.Right);
         _activityMovedBy = Math.Min(moveBy, Left - area.Left);
         Left -= _activityMovedBy;
@@ -310,6 +330,7 @@ public partial class MainWindow
     private void RestoreFromTray()
     {
         Show();
+        if (_config.ActivityVisible) _activityWindow?.Show();
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
     }
