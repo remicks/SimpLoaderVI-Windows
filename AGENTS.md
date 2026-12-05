@@ -46,6 +46,6 @@ dotnet run --project tests/ShellChecks/ShellChecks.csproj -c Release
 dotnet run --project tests/StorageChecks/StorageChecks.csproj -c Release
 ```
 
-Release notes follow `release-notes/README.md`: one `vX.Y.Z.md` per release with 3 to 6 one-line, user-facing bullets (New / Improved / Fixed). No test counts, review findings, file names or limitation essays; the release workflow adds the download text. Older notes were cleared after 2.2.1.
+Release notes follow `release-notes/README.md`: one `vX.Y.Z.md` per release with 3 to 6 one-line, user-facing bullets (New / Improved / Fixed). No test counts, review findings, file names or limitation essays; the release workflow adds the download text. Every note ends with a `## From Americas Launcher (upstream)` section listing what was taken over from upstream in that version, or saying nothing was. Older notes were cleared after 2.2.1.
 
 Use `BUILD.md` for a framework-dependent local package. Do not create a release/tag or push unless the user has authorized it. Clearly distinguish code inspection, fixture execution, isolated WPF renders, actual interactive app/tray tests, and real game integration. Passing fixture checks do not prove the remaining destructive features safe.
