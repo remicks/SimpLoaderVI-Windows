@@ -156,10 +156,9 @@ public partial class MainWindow
         ActivityToggleButton.Content = _config.ActivityVisible ? "Hide activity" : "Activity";
     }
 
-    private void SaveShellState()
+    private bool SaveShellState()
     {
-        try { _configService.Save(_config); }
-        catch (Exception ex) { Log("Could not save window preferences: " + ex.Message); }
+        return _configService.Save(_config);
     }
     private void ToggleSidebar_Click(object sender, RoutedEventArgs e)
     {
@@ -256,7 +255,7 @@ public partial class MainWindow
             _config.UiFont = AppearanceFontBox.SelectedItem as string ?? "Segoe UI";
             _config.HeadingFont = ThemeCatalog.NormalizeHeadingFont(AppearanceHeadingFontBox.SelectedItem as string);
             _config.Background = ThemeCatalog.NormalizeBackground(AppearanceBackgroundBox.SelectedItem as string);
-            _configService.Save(_config);
+            if (!_configService.Save(_config)) throw new System.IO.IOException(_configService.LastSaveError);
             ThemeService.Apply(_config);
             ThemeSettingsStatus.Text = "Appearance saved.";
         }

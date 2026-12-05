@@ -123,7 +123,7 @@ public partial class MainWindow
             var index = _editingLocalLoader == null ? -1 : previous.IndexOf(_editingLocalLoader);
             if (index < 0) updated.Add(loader); else updated[index] = loader;
             _config.LocalLoaders = updated;
-            _configService.Save(_config);
+            if (!_configService.Save(_config)) throw new IOException(_configService.LastSaveError);
             RefreshLocalLoaders(loader);
             LocalLoaderStatus.Text = "Loader saved. Ready to launch.";
             return true;
@@ -145,7 +145,7 @@ public partial class MainWindow
         try
         {
             _config.LocalLoaders = previous.Where(l => !ReferenceEquals(l, _editingLocalLoader)).ToList();
-            _configService.Save(_config);
+            if (!_configService.Save(_config)) throw new IOException(_configService.LastSaveError);
             RefreshLocalLoaders(null);
             LocalLoaderStatus.Text = "Entry removed. No files were deleted.";
         }

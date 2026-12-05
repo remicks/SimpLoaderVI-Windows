@@ -92,43 +92,45 @@ public sealed class ConfigService
 
     /// <summary>Why the last save failed, or null when it worked.</summary>
     public string? LastSaveError { get; private set; }
+    public event Action<string?>? SaveCompleted;
 
     /// <summary>
-    /// Writes the settings atomically. A file held open for a moment (antivirus, indexer, backup tools) is retried a few
-    /// times; if it still fails the old file stays as it was and <see cref="LastSaveError"/> says why. It never throws,
+    /// Writes settings atomically. If a file is held open, the previous file stays and LastSaveError explains why.
+    /// The caller can retry without blocking the dispatcher with sleeps. IO/access failures return false,
     /// so a settings change can not close the app.
     /// </summary>
-    public void Save(AppConfig config)
+    public bool Save(AppConfig config)
     {
-        if (_saveBlocked) return;   // the unreadable original stays as it is (see Load)
-        for (var attempt = 1; ; attempt++)
+        if (_saveBlocked)
         {
-            var temporary = _file + "." + Guid.NewGuid().ToString("N") + ".tmp";
-            try
+            LastSaveError = LoadProblem ?? "Settings are read-only until the app restarts.";
+            SaveCompleted?.Invoke(LastSaveError);
+            return false;
+        }
+        var temporary = _file + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
+            using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
-                using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                {
-                    JsonSerializer.Serialize(stream, config, Options);
-                    stream.Flush(flushToDisk: true);   // a power cut must not leave an empty settings file
-                }
-                File.Move(temporary, _file, overwrite: true);
-                LastSaveError = null;
-                return;
+                JsonSerializer.Serialize(stream, config, Options);
+                stream.Flush(flushToDisk: true);   // a power cut must not leave an empty settings file
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                if (attempt >= 3)
-                {
-                    LastSaveError = ex.Message;
-                    return;
-                }
-                Thread.Sleep(100 * attempt);
-            }
-            finally
-            {
-                try { if (File.Exists(temporary)) File.Delete(temporary); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-            }
+            File.Move(temporary, _file, overwrite: true);
+            LastSaveError = null;
+            SaveCompleted?.Invoke(null);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Do not sleep on the WPF dispatcher. The editor keeps its changes and can retry.
+            LastSaveError = ex.Message;
+            SaveCompleted?.Invoke(LastSaveError);
+            return false;
+        }
+        finally
+        {
+            try { if (File.Exists(temporary)) File.Delete(temporary); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
     }
 

@@ -27,6 +27,12 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        if (e.Args.FirstOrDefault() == Services.LogRelay.Switch)
+        {
+            try { Shutdown(Task.Run(() => Services.LogRelay.RunAsync(e.Args)).GetAwaiter().GetResult()); }
+            catch { Shutdown(1); }
+            return;
+        }
         // Started by the self-updater: wait for the old version to exit, then delete the files it left behind.
         Services.LauncherUpdateService.FinishUpdate(e.Args);
         base.OnStartup(e);

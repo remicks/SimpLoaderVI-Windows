@@ -88,54 +88,6 @@ public sealed class RunnerService
 
     public bool IsInstalled(RunnerProfile p) => File.Exists(ExePath(p));
 
-    /// <summary>
-    /// Stops every running process that was started from this runner's own built exe
-    /// (e.g. a leftover victory.exe in the background). Processes with the same name that live
-    /// somewhere else, such as another runner's victory.exe, are not touched.
-    /// Returns how many processes were stopped.
-    /// </summary>
-    public static int KillRunnerProcesses(RunnerProfile p)
-    {
-        var killed = 0;
-        foreach (var proc in FindRunnerProcesses(p))
-        {
-            try
-            {
-                proc.Kill(entireProcessTree: true);
-                killed++;
-            }
-            catch { /* the process already exited */ }
-            finally { proc.Dispose(); }
-        }
-
-        return killed;
-    }
-
-    /// <summary>Running processes that were started from this runner's own built exe. The caller disposes them.</summary>
-    private static List<Process> FindRunnerProcesses(RunnerProfile p)
-    {
-        var exePath = Path.GetFullPath(ExePath(p));
-        var found = new List<Process>();
-
-        foreach (var proc in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exePath)))
-        {
-            try
-            {
-                var path = proc.MainModule?.FileName;
-                if (path != null && string.Equals(Path.GetFullPath(path), exePath, StringComparison.OrdinalIgnoreCase))
-                {
-                    found.Add(proc);
-                    continue;
-                }
-            }
-            catch { /* access denied, or the process already exited */ }
-
-            proc.Dispose();
-        }
-
-        return found;
-    }
-
     /// <summary>Short git revision of the installed source, or "" if unknown.</summary>
     public async Task<string> GetInstalledVersionAsync(RunnerProfile p, CancellationToken ct = default)
     {
@@ -250,7 +202,7 @@ public sealed class RunnerService
 
             var remote = await GetRemoteHeadAsync(p.GitUrl, cts.Token);
             if (remote == null)
-                return RunnerHealthState.Broken;
+                return RunnerHealthState.Unknown;
 
             if (!IsInstalled(p))
                 return RunnerHealthState.NotInstalled;
@@ -263,7 +215,7 @@ public sealed class RunnerService
         }
         catch
         {
-            return IsInstalled(p) ? RunnerHealthState.UpToDate : RunnerHealthState.NotInstalled;
+            return RunnerHealthState.Unknown;
         }
     }
 
@@ -422,26 +374,28 @@ public sealed class RunnerService
         var before = "";
         if (HasSource(p))
         {
+            var changes = new List<string>();
+            var status = await ProcessRunner.RunAsync("git", ["status", "--porcelain", "--untracked-files=normal"], dir,
+                s => { lock (changes) changes.Add(s); }, ct);
+            if (status != 0 || changes.Count > 0)
+            {
+                log($"[!!] Source update stopped: {dir} has local changes or could not be checked. Commit or move your edits first; nothing was reset.");
+                return false;
+            }
             // The URL was changed (a Custom Runner pointed at another repository): the old clone is not updated
             // from the wrong place. It is removed and the new repository is downloaded below.
             var origin = (await ProcessRunner.RunAndCaptureAsync("git", ["remote", "get-url", "origin"], dir, ct)).Trim();
             if (origin.Length > 0 && NormalizeGitUrl(origin) != NormalizeGitUrl(p.GitUrl))
             {
-                log($"The source in {dir} came from {origin}, but this runner now uses {p.GitUrl}. Downloading the new repository instead.");
-                try { SafeStorage.DeleteOwnedDirectory(dir, SourcesRoot); }
-                catch (Exception ex)
-                {
-                    log($"[!!] The old source could not be removed: {ex.Message}");
-                    return false;
-                }
+                log($"[!!] Source update stopped: {dir} came from {origin}, not {p.GitUrl}. Move that source folder aside before downloading another repository. Your files were kept.");
+                return false;
             }
         }
         if (HasSource(p))
         {
             before = await GetHeadAsync(dir, ct, full: true);
             log(reviewStep ? "=== Updating source (download only, nothing is built) ===" : "=== Updating source ===");
-            // Fetch then reset hard so diverging/rebased upstream branches never block the update.
-            // Runner source dirs are never modified by the launcher, so discarding local state is safe.
+            // A fast-forward preserves local commits; rebased/diverged sources require an explicit user decision.
             if (await ProcessRunner.RunAsync("git", ["fetch", "--prune", "origin"], dir, log, ct) != 0)
             {
                 log("[!!] git fetch failed.");
@@ -453,9 +407,9 @@ public sealed class RunnerService
             // Only a remote-tracking branch name is used; anything else falls back to the remote's default branch.
             if (!upstream.StartsWith("origin/", StringComparison.Ordinal) || upstream.Any(c => char.IsWhiteSpace(c)))
                 upstream = "origin/HEAD";
-            if (await ProcessRunner.RunAsync("git", ["reset", "--hard", upstream, "--"], dir, log, ct) != 0)
+            if (await ProcessRunner.RunAsync("git", ["merge", "--ff-only", "--", upstream], dir, log, ct) != 0)
             {
-                log("[!!] git reset failed.");
+                log("[!!] Source could not be fast-forwarded. Your local work was kept; resolve the source branches before trying again.");
                 return false;
             }
         }

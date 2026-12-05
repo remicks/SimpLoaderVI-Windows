@@ -34,6 +34,4 @@ dotnet run --project tests/ShellChecks/ShellChecks.csproj -c Release
 
 The dependency-free checks execute only their own executable and temporary batch fixtures. They cover actual executable argument round trips, working folders, `.bat`/`.cmd` execution and exit codes, special characters in script paths, rejection of unsafe batch arguments and invalid paths, and configuration compatibility. Both build and release workflows run them before packaging.
 
-The application and checks target .NET 10. The current Release build and framework-dependent Windows x64 publication succeeded, and all 56 loader plus 141 shell checks passed. The inherited Leila refresh warning is fixed. All ten main pages were rendered in isolation at 1600x900 and 1024x620, with selected light-mode variants, an activity/navigation state, and Keybinds XAML; event handlers and live services were not run. No real installation, game launch, or update download was performed. See `review/REVIEW_AND_ROADMAP.md` for the broader review and remaining issues.
-
-The product is now SimpLoaderVI: configuration is stored under `%LOCALAPPDATA%\SimpLoaderVI`. Open Local Loaders from the sidebar, Home, or tray menu. The right activity drawer is toggled with Ctrl+J; local console programs still control their own console windows. Publishing the source does not change loader execution or enable automatic launcher updates.
+The application and checks target .NET 10. See `review/STATUS.md` for current build/check results and the distinction between fixture, isolated-render and live application coverage.

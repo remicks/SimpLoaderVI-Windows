@@ -1,5 +1,7 @@
 # SimpLoaderVI review and ranked roadmap
 
+> Historical review. For current v2.2.19 findings, validation coverage and recommendations, read [the December 5, 2026 review](REVIEW_2026-12-05.md). Later releases resolved several items below; this document preserves their original context.
+
 The .NET 10 application, local-loader support, themed shell, and puppy application/tray icon are implemented. The source and automated checks build successfully. This is a development build. The two P0 data-loss findings (cleanup ownership and save replacement) and the configuration-recovery P1 are resolved, and the other P1/P2 items are partly resolved (see each row for what is still open) after the 2.2.1 `+opt` pass.
 
 ## Changes completed

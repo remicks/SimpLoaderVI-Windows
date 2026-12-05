@@ -51,15 +51,6 @@ public sealed class PortStatusService
 
     private const int MinEvidence = 10;
 
-    private static readonly HttpClient Http = CreateClient();
-
-    private static HttpClient CreateClient()
-    {
-        var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd($"{ProductInfo.Name}/{LauncherUpdateService.CurrentVersionString}");
-        return client;
-    }
-
     private sealed record Ranked(JsonElement Build, string Name, string Repo, double Score, int Testers, int Evidence,
         string Reached, int Index, string Key);
 
@@ -69,7 +60,7 @@ public sealed class PortStatusService
         Exception? lastError = null;
         foreach (var url in CommunityUrls)
         {
-            try { json = await Http.GetStringAsync(url, ct); break; }
+            try { json = await DownloadService.GetApiTextAsync(url, ct); break; }
             catch (Exception ex) { lastError = ex; }
         }
         if (json == null) throw lastError ?? new HttpRequestException("Failed to fetch PortWatch VI data.");

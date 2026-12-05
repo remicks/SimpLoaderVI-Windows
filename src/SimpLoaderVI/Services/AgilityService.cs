@@ -39,7 +39,7 @@ public static class AgilityService
 
     private static readonly string[] RuntimeDlls = ["D3D12Core.dll", "d3d12SDKLayers.dll"];
 
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(5) };
+
 
     /// <summary>
     /// The exports, as Rust (any runner's toolchain compiles it). The path is written as bytes,
@@ -156,19 +156,7 @@ public static class AgilityService
             if (!File.Exists(package) || !HashMatches(package))
             {
                 log($"[..] Windows 10: downloading the D3D12 Agility SDK {PackageVersion} (nuget.org)");
-                var partial = package + ".part";
-                await using (var file = File.Create(partial))
-                await using (var body = await Http.GetStreamAsync(PackageUrl, ct))
-                {
-                    await body.CopyToAsync(file, ct);
-                }
-                if (!HashMatches(partial))
-                {
-                    File.Delete(partial);
-                    log("[!!] The Agility SDK package is not the expected one (SHA-256 differs): not installed.");
-                    return false;
-                }
-                File.Move(partial, package, overwrite: true);
+                await DownloadService.DownloadToFileAsync(PackageUrl, package, 512L << 20, sha256: PackageSha256, ct: ct);
             }
 
             const string folder = "build/native/bin/x64/";

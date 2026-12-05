@@ -32,7 +32,7 @@ public static class SettingsTransfer
         nameof(AppConfig.ActivityWindowLeft), nameof(AppConfig.ActivityWindowTop), nameof(AppConfig.ActivityWindowWidth), nameof(AppConfig.ActivityWindowHeight),
         nameof(AppConfig.NvidiaTag), nameof(AppConfig.FoxHoundTag), nameof(AppConfig.ReVIctoryTag), nameof(AppConfig.LeilaTag),
         nameof(AppConfig.InstalledVersions), nameof(AppConfig.ViceXInstalled), nameof(AppConfig.WorldSmithInstalled),
-        nameof(AppConfig.AutoSaveInstalled), nameof(AppConfig.KnownDownloads), nameof(AppConfig.SaveTitle)
+        nameof(AppConfig.AutoSaveInstalled), nameof(AppConfig.KnownDownloads), nameof(AppConfig.SaveTitle), nameof(AppConfig.TrustedSources)
     };
 
     /// <summary>Settings that are a folder or file on disk: imported only when that folder or file exists on this PC.</summary>

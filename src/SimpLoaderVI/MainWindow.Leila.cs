@@ -54,9 +54,7 @@ public partial class MainWindow
     private static async Task<List<(string Tag, string Label, string Url)>> LeilaReleasesAsync()
     {
         var list = new List<(string Tag, string Label, string Url)>();
-        using var resp = await NvidiaHttp.GetAsync($"https://api.github.com/repos/{LeilaRepo}/releases?per_page=30");
-        resp.EnsureSuccessStatusCode();
-        using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.ReadApiTextAsync(resp.Content));
+        using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.GetApiTextAsync($"https://api.github.com/repos/{LeilaRepo}/releases?per_page=30"));
         foreach (var rel in doc.RootElement.EnumerateArray())
         {
             if (rel.TryGetProperty("draft", out var draft) && draft.ValueKind == System.Text.Json.JsonValueKind.True) continue;
@@ -78,6 +76,7 @@ public partial class MainWindow
     private async void LeilaInstallOld_Click(object sender, RoutedEventArgs e)
     {
         if (_leilaBusy || _launchCts != null) return;
+        if (RefuseWhileStorageWorkActive("Installing Leila")) return;
         _leilaBusy = true;
         UpdateLeilaButtons();
         List<(string Tag, string Label, string Url)> releases;

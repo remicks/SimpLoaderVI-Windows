@@ -83,9 +83,7 @@ public partial class MainWindow
     {
         try
         {
-            using var resp = await NvidiaHttp.GetAsync($"{ViceXSite}/api/v1/repos/{ViceXRepo}/releases/latest");
-            resp.EnsureSuccessStatusCode();
-            using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.ReadApiTextAsync(resp.Content));
+            using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.GetApiTextAsync($"{ViceXSite}/api/v1/repos/{ViceXRepo}/releases/latest"));
             var tag = JsonText(doc.RootElement, "tag_name");
             var url = ViceXAssetUrl(doc.RootElement);
             if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException(Localizer.T("the newest release has no ViceX zip."));

@@ -170,9 +170,7 @@ public partial class MainWindow
         AutoSaveInfoText.Text = "Loading saves...";
         try
         {
-            using var resp = await NvidiaHttp.GetAsync(AutoSaveListUrl);
-            resp.EnsureSuccessStatusCode();
-            using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.ReadApiTextAsync(resp.Content));
+            using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.GetApiTextAsync(AutoSaveListUrl));
             var list = new List<(string Name, string Url)>();
             foreach (var entry in doc.RootElement.EnumerateArray())
             {

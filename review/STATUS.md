@@ -1,5 +1,15 @@
 # Current handoff
 
+## v2.2.20 — preservation, feedback and VI branding
+
+Implemented the December 5 review's source-preservation, portable-journal, backup-reservation, owned-process, save/preset feedback, report-redaction, local trust, bounded API, offline/prebuilt, accessible-name and preview-contrast fixes. VI is now the title-bar/sidebar/installer art as well as the native app/tray icon; Sad Puppy remains an optional background. Game output uses an independent owned log relay with 8K character chunks, a bounded queue and three logs of at most 16 MiB each. The relay's native argument/exit-code path was exercised on a disposable child process.
+
+Validation: loader 60, shell 309 and storage 305 checks passed; 66 isolated page renders completed. Focused peers now have names, synthetic credentials and trust approvals no longer transfer into reports/fresh settings, malformed recovery blocks updates, and the preview's light contrast is 16.55:1. Locked-config feedback returned in about 4 ms rather than sleeping through retries. The installer and portable package built locally with matching assembly version/checksums. The initial packaging audit lookup hit a cache access warning; the separate NuGet vulnerability query completed with no vulnerable packages reported. Junction fixtures, real games, live tray/installer interaction and real interrupted updates remain untested. Settings-transfer transaction/preview and the feature work follow in the next two authorized updates.
+
+## Current review — December 5, 2026
+
+See [REVIEW_2026-12-05.md](REVIEW_2026-12-05.md) for the v2.2.19 review at `870350b`: prioritized findings, current-versus-proposed feature status and ranked release plan. Application code was not changed. Release build passed with zero warnings/errors; LocalLoaderChecks 60, ShellChecks 309 and StorageChecks 292 passed (junction cases unavailable; one existing nullable warning in storage test source). Additional service probes and 66 isolated WPF renders are described there. Live tray/game/installer/end-to-end update checks remain outstanding. Historical review claims below and in REVIEW_AND_ROADMAP.md are superseded where later releases or this review say otherwise.
+
 ## Implemented and verified
 
 - SimpLoaderVI .NET 10 Windows source, independent data identity, and an upstream-update guard.

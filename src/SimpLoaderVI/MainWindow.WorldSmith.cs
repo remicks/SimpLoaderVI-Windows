@@ -91,9 +91,7 @@ public partial class MainWindow
     {
         try
         {
-            using var resp = await NvidiaHttp.GetAsync(WorldSmithApi);
-            resp.EnsureSuccessStatusCode();
-            using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.ReadApiTextAsync(resp.Content));
+            using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.GetApiTextAsync(WorldSmithApi));
             var release = doc.RootElement;
             var tag = JsonText(release, "tag_name");
             string url = "";

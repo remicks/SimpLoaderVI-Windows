@@ -56,12 +56,14 @@ internal static class Program
         return p.ExitCode == 0 && Directory.Exists(link);
     }
 
-    public static int Main()
+    public static int Main(string[] args)
     {
+        if (args.FirstOrDefault() == "--relay-child") { Console.WriteLine("relay:" + args[1]); return 7; }
         var root = Path.Combine(Path.GetTempPath(), "SimpLoaderVI-StorageChecks-" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(root);
         try
         {
+            ReviewRegressionChecks.Run(Path.Combine(root, "review-regressions"), Check);
             // ---- Save replacement ----
             var title = Path.Combine(root, "data", "TITLE");
             var saves = Path.Combine(title, "saves");

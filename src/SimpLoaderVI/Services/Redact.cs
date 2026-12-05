@@ -24,6 +24,10 @@ public static partial class Redact
     public static string Text(string text, string? userName, string? machineName, string? profile, string? localAppData, string? appData)
     {
         if (string.IsNullOrEmpty(text)) return text ?? "";
+        text = Authorization().Replace(text, "$1<redacted>");
+        text = SecretValue().Replace(text, "$1<redacted>");
+        text = ProviderToken().Replace(text, "<redacted>");
+        text = UrlCredentials().Replace(text, "$1<redacted>@");
         // Longest folder first: %LOCALAPPDATA% and %APPDATA% are inside the profile folder.
         foreach (var (folder, name) in new[] { (localAppData, "%LOCALAPPDATA%"), (appData, "%APPDATA%"), (profile, "%USERPROFILE%") })
         {
@@ -59,4 +63,13 @@ public static partial class Redact
 
     [GeneratedRegex(@"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")]
     private static partial Regex Email();
+
+    [GeneratedRegex(@"(?im)(\bauthorization\s*:\s*(?:bearer|basic)\s+)\S+")]
+    private static partial Regex Authorization();
+    [GeneratedRegex(@"(?i)(\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|sg_token|token|password|passwd|secret|client[_-]?secret)\s*[:=]\s*)(?:""[^""\r\n]*""|'[^'\r\n]*'|[^\s&;,]+)")]
+    private static partial Regex SecretValue();
+    [GeneratedRegex(@"\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,})\b")]
+    private static partial Regex ProviderToken();
+    [GeneratedRegex(@"(?i)(https?://)[^\s/@:]+:[^\s/@]+@")]
+    private static partial Regex UrlCredentials();
 }

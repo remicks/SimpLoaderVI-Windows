@@ -53,6 +53,12 @@ public partial class MainWindow : Window
         LauncherUpdateStatusText.Text = $"Current version: v{version}";
 
         _config = _configService.Load();
+        _configService.SaveCompleted += error =>
+        {
+            PersistenceWarning.Visibility = error == null ? Visibility.Collapsed : Visibility.Visible;
+            PersistenceWarningText.Text = error == null ? "" : Localizer.T("Settings could not be saved. Your edits are still open; try saving again.") + " " + error;
+            if (error != null) Log("[!!] Settings not saved: " + error);
+        };
         ThemeService.Apply(_config);
         InitializeLocalLoaders();
         InitializeShell();
@@ -164,6 +170,7 @@ public partial class MainWindow : Window
 
     private void EnqueueLog(ConcurrentQueue<string> queue, string msg)
     {
+        if (msg.Length > LogRelay.MaxChunkChars) msg = "[..] " + msg[^LogRelay.MaxChunkChars..];
         queue.Enqueue(msg);
         if (queue.Count > MaxQueuedLogLines && queue.TryDequeue(out _))
             Interlocked.Increment(ref _droppedLogLines);
@@ -387,7 +394,7 @@ public partial class MainWindow : Window
     /// Storage locations must not change and nothing may be deleted meanwhile.
     /// </summary>
     private bool StorageWorkActive =>
-        _mainBusy || _storageBusy || _launchCts != null || _autoSaveBusy || _foxBusy || _leilaBusy ||
+        _backupBusy || _mainBusy || _storageBusy || _launchCts != null || _autoSaveBusy || _foxBusy || _leilaBusy ||
         _nvidiaBusy || _nvidiaRunning || _localLoaderProcess != null || FoxHoundRunning || _reviBusy || _reviRunning || _viceXBusy || _wsBusy || _modsImportBusy || _launcherUpdateBusy || _sgBusy;
 
     private bool _mainBusy;
@@ -398,7 +405,7 @@ public partial class MainWindow : Window
     /// <see cref="StorageWorkActive"/> a running game or loader does not count, since it only reads.
     /// </summary>
     private bool FileWorkActive =>
-        _mainBusy || _storageBusy || _autoSaveBusy || _foxBusy || _leilaBusy || _nvidiaBusy || _reviBusy || _viceXBusy || _wsBusy || _modsImportBusy || _launcherUpdateBusy || _sgBusy;
+        _backupBusy || _mainBusy || _storageBusy || _autoSaveBusy || _foxBusy || _leilaBusy || _nvidiaBusy || _reviBusy || _viceXBusy || _wsBusy || _modsImportBusy || _launcherUpdateBusy || _sgBusy;
 
     /// <summary>Shows a message and returns true when another job is writing files, so the caller stops.</summary>
     private bool RefuseWhileFileWorkActive(string action)
@@ -620,7 +627,6 @@ public partial class MainWindow : Window
     private void NvidiaReleases_Click(object sender, RoutedEventArgs e) => OpenSite($"{NvidiaSite}/{NvidiaRepo}/releases");
 
     /// <summary>Release lists and link files: short answers, so a short time limit (downloads use <see cref="DownloadAsync"/>).</summary>
-    private static System.Net.Http.HttpClient NvidiaHttp => DownloadService.Api;
 
     // Downloads that are running; the title bar's "Cancel download" stops them all.
     private readonly HashSet<CancellationTokenSource> _downloads = new();
@@ -683,9 +689,7 @@ public partial class MainWindow : Window
     /// <summary>Reads a JSON answer of the Darner releases API (on the release host).</summary>
     private static async Task<System.Text.Json.JsonElement> GetNvidiaApiAsync(string path)
     {
-        using var resp = await NvidiaHttp.GetAsync($"{NvidiaSite}/api/v1/repos/{NvidiaRepo}/{path}");
-        resp.EnsureSuccessStatusCode();
-        using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.ReadApiTextAsync(resp.Content));
+        using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.GetApiTextAsync($"{NvidiaSite}/api/v1/repos/{NvidiaRepo}/{path}"));
         return doc.RootElement.Clone();
     }
 
@@ -824,72 +828,79 @@ public partial class MainWindow : Window
     private async Task NvidiaInstallAsync(string? releaseTag, string? downloadUrl)
     {
         if (_nvidiaBusy || _nvidiaRunning) return;
-        if (!ConfirmTrust(TrustDarner, "Darner", $"{NvidiaSite}/{NvidiaRepo}", NvidiaInstalled)) return;
-        if (NvidiaInstalled && !await BackupSavesBeforeUpdateAsync(AutoSaveDarner, "Darner", NvidiaLog)) return;
-
-        // Asked only the first time: later installs and updates reuse the folder darner.exe was saved in
-        // (Gear > Change folder picks another one).
-        string folder;
-        if (!string.IsNullOrWhiteSpace(_config.NvidiaFolder) && Directory.Exists(_config.NvidiaFolder))
-            folder = _config.NvidiaFolder;
-        else
-        {
-            LocBox.Show(
-                "darner.exe must be downloaded into the folder where your game files and the game's exe are " +
-                "(the folder that contains game_scarlett_master.exe).\n\nNext, choose that folder.",
-                "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
-            if (PickDarnerFolder() is not { } picked) return;
-            folder = picked;
-        }
-        var target = Path.Combine(folder, "darner.exe");
-        var part = target + ".part";
+        if (RefuseWhileStorageWorkActive("Installing Darner")) return;
         _nvidiaBusy = true;
         UpdateNvidiaState();
-        ShowActivity(1);
-        NvidiaStatusText.Text = "Downloading darner.exe...";
-        NvidiaLog(releaseTag == null
-            ? $"Downloading the newest darner.exe from {NvidiaSite}/{NvidiaRepo}/releases ..."
-            : $"Downloading darner.exe of release {releaseTag} from {NvidiaSite}/{NvidiaRepo}/releases ...");
         try
         {
-            var tag = releaseTag ?? "";
-            string exeUrl;
-            if (releaseTag == null)
-            {
-                // Install last: the newest release on the release host and its darner.exe.
-                var latest = await GetLatestNvidiaAsync();
-                tag = latest.Tag;
-                exeUrl = latest.Url;
-            }
+            if (!ConfirmTrust(TrustDarner, "Darner", $"{NvidiaSite}/{NvidiaRepo}", NvidiaInstalled)) return;
+            if (NvidiaInstalled && !await BackupSavesBeforeUpdateAsync(AutoSaveDarner, "Darner", NvidiaLog)) return;
+
+            // Asked only the first time: later installs and updates reuse the folder darner.exe was saved in
+            // (Gear > Change folder picks another one).
+            string folder;
+            if (!string.IsNullOrWhiteSpace(_config.NvidiaFolder) && Directory.Exists(_config.NvidiaFolder))
+                folder = _config.NvidiaFolder;
             else
             {
-                // Install old: only the darner.exe file of the chosen release (never a zip).
-                exeUrl = downloadUrl ?? $"{NvidiaSite}/{NvidiaRepo}/releases/download/{tag}/darner.exe";
+                LocBox.Show(
+                    "darner.exe must be downloaded into the folder where your game files and the game's exe are " +
+                    "(the folder that contains game_scarlett_master.exe).\n\nNext, choose that folder.",
+                    "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
+                if (PickDarnerFolder() is not { } picked) return;
+                folder = picked;
             }
-            var expected = KnownDownloadSha(KnownDarner, tag);
-            try { await DownloadAsync(exeUrl, target, 1L << 30, s => NvidiaStatusText.Text = Localizer.T("Downloading darner.exe...") + " " + s, expected); }
-            catch (InvalidDataException ex) when (expected != null && ex.Message.Contains("SHA-256", StringComparison.Ordinal)) { throw ChangedReleaseError("darner.exe", tag); }
-            var sha = await RememberDownloadAsync(KnownDarner, tag, target);
-            NvidiaLog($"SHA-256: {sha}" + (expected != null ? " (the same file as the earlier download of this release)" : tag.Length > 0 ? " (remembered for this release)" : ""));
-
-            _config.NvidiaFolder = folder;
-            _config.NvidiaTag = tag;
-            _configService.Save(_config);
-            NvidiaLog($"Downloaded: {target}" + (tag.Length > 0 ? $" (release {tag})" : ""));
-            NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "Darner"), true);
-        }
-        catch (Exception ex)
-        {
-            try { if (File.Exists(part)) File.Delete(part); } catch { /* ignore */ }
-            NvidiaLog("Install failed: " + ex.Message);
-            NvidiaStatusText.Text = "Install failed: " + ex.Message;
-            NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "Darner"), false);
-        }
-        finally
-        {
-            _nvidiaBusy = false;
+            var target = Path.Combine(folder, "darner.exe");
+            var part = target + ".part";
+            _nvidiaBusy = true;
             UpdateNvidiaState();
+            ShowActivity(1);
+            NvidiaStatusText.Text = "Downloading darner.exe...";
+            NvidiaLog(releaseTag == null
+                ? $"Downloading the newest darner.exe from {NvidiaSite}/{NvidiaRepo}/releases ..."
+                : $"Downloading darner.exe of release {releaseTag} from {NvidiaSite}/{NvidiaRepo}/releases ...");
+            try
+            {
+                var tag = releaseTag ?? "";
+                string exeUrl;
+                if (releaseTag == null)
+                {
+                    // Install last: the newest release on the release host and its darner.exe.
+                    var latest = await GetLatestNvidiaAsync();
+                    tag = latest.Tag;
+                    exeUrl = latest.Url;
+                }
+                else
+                {
+                    // Install old: only the darner.exe file of the chosen release (never a zip).
+                    exeUrl = downloadUrl ?? $"{NvidiaSite}/{NvidiaRepo}/releases/download/{tag}/darner.exe";
+                }
+                var expected = KnownDownloadSha(KnownDarner, tag);
+                try { await DownloadAsync(exeUrl, target, 1L << 30, s => NvidiaStatusText.Text = Localizer.T("Downloading darner.exe...") + " " + s, expected); }
+                catch (InvalidDataException ex) when (expected != null && ex.Message.Contains("SHA-256", StringComparison.Ordinal)) { throw ChangedReleaseError("darner.exe", tag); }
+                var sha = await RememberDownloadAsync(KnownDarner, tag, target);
+                NvidiaLog($"SHA-256: {sha}" + (expected != null ? " (the same file as the earlier download of this release)" : tag.Length > 0 ? " (remembered for this release)" : ""));
+
+                _config.NvidiaFolder = folder;
+                _config.NvidiaTag = tag;
+                _configService.Save(_config);
+                NvidiaLog($"Downloaded: {target}" + (tag.Length > 0 ? $" (release {tag})" : ""));
+                NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "Darner"), true);
+            }
+            catch (Exception ex)
+            {
+                try { if (File.Exists(part)) File.Delete(part); } catch { /* ignore */ }
+                NvidiaLog("Install failed: " + ex.Message);
+                NvidiaStatusText.Text = "Install failed: " + ex.Message;
+                NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "Darner"), false);
+            }
+            finally
+            {
+                _nvidiaBusy = false;
+                UpdateNvidiaState();
+            }
         }
+        finally { _nvidiaBusy = false; UpdateNvidiaState(); }
     }
 
     private async void NvidiaCheck_Click(object sender, RoutedEventArgs e)
@@ -1757,9 +1768,9 @@ public partial class MainWindow : Window
     /// Saves the rows that are valid. A row with a missing, invalid or repeated name is marked and left out,
     /// and the status line says why. A fully empty row is ignored.
     /// </summary>
-    private void SaveLaunchOptions()
+    private bool SaveLaunchOptions()
     {
-        if (_launchOptionsRunner is not { } profile) return;
+        if (_launchOptionsRunner is not { } profile) return false;
 
         var env = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var problems = 0;
@@ -1784,15 +1795,16 @@ public partial class MainWindow : Window
         if (LaunchOptionsService.CheckArgs(LaunchOptionsArgsBox.Text.Trim()) is { } argsProblem)
         {
             SetLaunchOptionsStatus("Not saved: " + argsProblem, "DangerBrush");
-            return;
+            return false;
         }
+        if (problems > 0) { SetLaunchOptionsStatus("Not saved: " + firstProblem, "DangerBrush"); return false; }
         // The presets are kept: only the arguments and variables come from the boxes.
         var options = new RunnerLaunchOptions { Env = env, ExtraArgs = LaunchOptionsArgsBox.Text.Trim(), Presets = _launchStore.Get(profile.Id)?.Presets ?? [] };
         _launchStore.Set(profile.Id, options);
         if (_launchStore.Save() is { } saveError)
         {
             SetLaunchOptionsStatus("Not saved: " + saveError, "DangerBrush");
-            return;
+            return false;
         }
 
         var saved = "Saved. " + DescribeLaunchOptions(options);
@@ -1802,6 +1814,7 @@ public partial class MainWindow : Window
             SetLaunchOptionsStatus($"{saved} {problems} row(s) skipped. {firstProblem}", "WarningBrush");
         else
             SetLaunchOptionsStatus(saved, "SuccessBrush");
+        return true;
     }
 
     private static string DescribeLaunchOptions(RunnerLaunchOptions? options)
@@ -2360,10 +2373,10 @@ public partial class MainWindow : Window
                 + (previousVersion.Length > 0 ? "\n\n" + Localizer.T("Previous build") + ": " + previousVersion : "")
                 + "\n\n" + Localizer.T("The current build is kept in its place, so this can be undone the same way."),
                 "Restore previous build", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-        if (!await BackupSavesBeforeUpdateAsync(AutoSaveVictory, profile.Name, Log)) return;
         SetBusy(true);
         try
         {
+            if (!await BackupSavesBeforeUpdateAsync(AutoSaveVictory, profile.Name, Log)) return;
             var current = BuiltVersion(profile) ?? "";
             var restored = await Task.Run(() => RunnerService.RestorePreviousBuild(profile, current));
             _config.InstalledVersions[profile.Id] = restored.Length > 0 ? restored : "unknown";
@@ -2389,6 +2402,16 @@ public partial class MainWindow : Window
         {
             VersionText.Text = "Emulator version: -";
             SetStatus("", "MutedBrush");
+            return;
+        }
+
+        if (IsLeila(profile))
+        {
+            VersionText.Text = LeilaInstalled ? "Leila: " + _config.LeilaTag : "Leila: not installed";
+            profile.HealthState = LeilaInstalled ? RunnerHealthState.Unknown : RunnerHealthState.NotInstalled;
+            UpdateRunnerLegendAndButtons(profile);
+            SetStatus(LeilaInstalled ? "Installed; use Check for updates" : "Not installed", "MutedBrush");
+            UpdateLeilaButtons();
             return;
         }
 
@@ -2531,11 +2554,7 @@ public partial class MainWindow : Window
         try { _runningProcess?.Kill(entireProcessTree: true); }
         catch { /* already exited */ }
 
-        if (profile != null)
-        {
-            var killed = RunnerService.KillRunnerProcesses(profile);
-            if (killed > 0) Log($"Closed {killed} background {profile.Name} process(es).");
-        }
+        // Only the process tree this launcher started is owned. Matching another exe's path is not ownership.
 
         Log("Stopped.");
         EndLaunch(cts);
@@ -2548,7 +2567,7 @@ public partial class MainWindow : Window
 
     private async Task CheckAllRunnersHealthAsync()
     {
-        if (!await CanCheckRunnerUpdatesAsync()) return;
+        var gitAvailable = await CanCheckRunnerUpdatesAsync();
 
         var generation = ++_healthGeneration;
         _healthCts?.Cancel();
@@ -2556,7 +2575,8 @@ public partial class MainWindow : Window
         _healthCts = cts;
         var tasks = _launchProfiles.Select(async p =>
         {
-            var state = await _runners.CheckHealthAsync(p, cts.Token);
+            var state = IsLeila(p) ? (LeilaInstalled ? SimpLoaderVI.Models.RunnerHealthState.Unknown : SimpLoaderVI.Models.RunnerHealthState.NotInstalled)
+                : gitAvailable ? await _runners.CheckHealthAsync(p, cts.Token) : RunnerHealthState.Unknown;
             // Source already updated but not built yet: show it like an update (yellow).
             if (state == RunnerHealthState.UpToDate && BuiltVersion(p) is { } built)
             {
@@ -2592,7 +2612,8 @@ public partial class MainWindow : Window
         RunnerColorLegendText.Text = profile.HealthState switch
         {
             RunnerHealthState.UpToDate => "Green: Runner is installed and up to date.",
-            RunnerHealthState.Broken => "Red: Runner repository was deleted or is no longer working.",
+            RunnerHealthState.Broken => "Repository unavailable",
+            RunnerHealthState.Unknown => "Update status unknown. Local files can still be used.",
             RunnerHealthState.UpdateAvailable => review
                 ? "Yellow: New source upstream (Update Source), or downloaded but not built yet (Build)."
                 : "Yellow: Runner is installed, but an update is available.",

@@ -2,7 +2,7 @@
   #error Inno Setup 6.7 or later is required
 #endif
 #ifndef AppVersion
-  #define AppVersion "2.2.19"
+  #define AppVersion "2.2.20"
 #endif
 #ifndef PayloadDir
   #error PayloadDir must point to the verified self-contained publish directory
@@ -32,7 +32,7 @@ SolidCompression=yes
 WizardStyle=modern dark windows11 includetitlebar
 WizardBackColor=#120822
 WizardImageBackColor=#1B0F2E
-WizardSmallImageFile=..\src\SimpLoaderVI\assets\simp-loader-vi.png
+WizardSmallImageFile=..\src\SimpLoaderVI\assets\simp-loader-vi-tray.png
 WizardSizePercent=115,150
 DisableWelcomePage=no
 DisableDirPage=no
@@ -52,7 +52,7 @@ Name: startmenu; Description: "Add SimpLoaderVI to the &Start Menu"; GroupDescri
 
 [Files]
 Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\src\SimpLoaderVI\assets\simp-loader-vi.png"; Flags: dontcopy
+Source: "..\src\SimpLoaderVI\assets\simp-loader-vi-tray.png"; Flags: dontcopy
 
 [Icons]
 Name: "{userdesktop}\SimpLoaderVI"; Filename: "{app}\SimpLoaderVI.exe"; WorkingDir: "{app}"; Tasks: desktopicon
@@ -130,12 +130,12 @@ begin
   Rail.SetBounds(0, 0, RailWidth, WizardForm.ClientHeight);
   Rail.BevelOuter := bvNone;
   Rail.Color := $2E0F1B;
-  ExtractTemporaryFile('simp-loader-vi.png');
+  ExtractTemporaryFile('simp-loader-vi-tray.png');
   Art := TBitmapImage.Create(WizardForm);
   Art.Parent := Rail;
   Art.BackColor := $2E0F1B;
   Art.SetBounds(ScaleX(38), ScaleY(25), ScaleX(138), ScaleY(138));
-  Art.PngImage.LoadFromFile(ExpandConstant('{tmp}\simp-loader-vi.png'));
+  Art.PngImage.LoadFromFile(ExpandConstant('{tmp}\simp-loader-vi-tray.png'));
   Art.Stretch := True;
   RailText('SimpLoaderVI', 180, 34, 18, $E6E22D);
   RailText('WINDOWS LAUNCHER', 216, 28, 9, $DCA7C9);

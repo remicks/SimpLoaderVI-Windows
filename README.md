@@ -7,7 +7,7 @@ A .NET 10 Windows launcher for existing local loaders and supported compatibilit
 - Add `.bat`, `.cmd`, and `.exe` loaders with saved arguments, working folders, and console options.
 - Use a clean RMPCS-style interface with light, dark, and system modes, accent palettes, custom colors, and font choices.
 - Collapse navigation with **Ctrl+B** and toggle the right-side activity drawer with **Ctrl+J**.
-- Use the Bowlby One "VI" application/tray icon and the pink-and-blue puppy brand art. The tray menu offers Show/Hide, Local Loaders, Activity, Check for updates, and Exit.
+- Use the Bowlby One "VI" application/tray icon throughout the app and installer. The tray menu offers Show/Hide, Local Loaders, Activity, Check for updates, and Exit.
 - Minimize-to-tray and close-to-tray are optional settings; save them in **Settings > Appearance and tray**.
 
 This working copy has its own `%LOCALAPPDATA%\SimpLoaderVI` settings directory. Settings > Check for updates installs new SimpLoaderVI releases from this repository (silently through Setup for installed copies, in place with a restore option for portable copies) and restarts the app; upstream Americas Launcher releases can never replace it.

@@ -509,6 +509,8 @@ public static class PortableUpdate
         /// by a power cut). Null in journals written before 2.2.13, which only ever finished or rolled back.
         /// </summary>
         public bool? Completed { get; set; }
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string? RecoveryProblem { get; set; }
     }
 
     /// <summary>True when the journal belongs to an update that was interrupted before all of its files were in place.</summary>
@@ -593,8 +595,24 @@ public static class PortableUpdate
 
     public static Journal? ReadJournal(string appDir)
     {
-        try { return JsonSerializer.Deserialize<Journal>(File.ReadAllText(Path.Combine(appDir, BackupFolderName, JournalName))); }
-        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { return null; }
+        var folder = Path.Combine(appDir, BackupFolderName);
+        if (!Directory.Exists(folder)) return null;
+        try
+        {
+            if (SafeStorage.HasReparsePoint(folder)) throw new IOException("Recovery folder is a link.");
+            var journal = JsonSerializer.Deserialize<Journal>(File.ReadAllText(Path.Combine(folder, JournalName)));
+            if (journal == null || string.IsNullOrWhiteSpace(journal.FromVersion) || journal.Replaced == null || journal.Added == null)
+                throw new IOException("Recovery journal is incomplete.");
+            foreach (var relative in journal.Replaced.Concat(journal.Added))
+                if (string.IsNullOrWhiteSpace(relative) || Path.IsPathRooted(relative) || relative.Contains(':') || relative.Replace('\\', '/').Split('/').Any(p => p is ".." or "."))
+                    throw new IOException("Recovery journal contains an invalid path.");
+            return journal;
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
+        {
+            return new Journal { FromVersion = "unknown", Completed = false,
+                RecoveryProblem = "The recovery journal cannot be read. Keep " + folder + " and recover the previous files manually. " + ex.Message };
+        }
     }
 
     /// <summary>Removes leftovers of earlier swaps (files of an exited process can be deleted by now). Failures are ignored.</summary>
@@ -620,7 +638,20 @@ public static class PortableUpdate
         Directory.CreateDirectory(backup);
         var journal = new Journal { FromVersion = fromVersion, ToVersion = toVersion, Completed = false };
         var journalPath = Path.Combine(backup, JournalName);
-        void Save() => File.WriteAllText(journalPath, JsonSerializer.Serialize(journal));
+        void Save()
+        {
+            var temp = journalPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    JsonSerializer.Serialize(stream, journal);
+                    stream.Flush(true);
+                }
+                File.Move(temp, journalPath, true);
+            }
+            finally { if (File.Exists(temp)) File.Delete(temp); }
+        }
         Save();
         try
         {
@@ -631,9 +662,12 @@ public static class PortableUpdate
             foreach (var relative in files)
             {
                 var target = Inside(appDir, relative);
-                if (File.Exists(target)) { MoveInto(target, Inside(backup, relative)); journal.Replaced.Add(relative); }
+                var replacing = File.Exists(target);
+                if (replacing) journal.Replaced.Add(relative);
                 else journal.Added.Add(relative);
+                // Record intent durably BEFORE moving the only copy. Restore tolerates an intent not yet executed.
                 Save();
+                if (replacing) MoveInto(target, Inside(backup, relative));
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 File.Copy(Path.Combine(extractedDir, relative), target, false);
             }
@@ -652,6 +686,7 @@ public static class PortableUpdate
     {
         appDir = Path.GetFullPath(appDir);
         var journal = ReadJournal(appDir) ?? throw new InvalidOperationException("No previous version is available to restore.");
+        if (journal.RecoveryProblem != null) throw new InvalidOperationException(journal.RecoveryProblem);
         Restore(appDir, journal);
         return journal.FromVersion;
     }
@@ -661,14 +696,25 @@ public static class PortableUpdate
         var backup = Path.Combine(appDir, BackupFolderName);
         var trash = Path.Combine(appDir, TrashFolderName, "rollback-" + Guid.NewGuid().ToString("N"));
         var errors = new List<string>();
-        foreach (var relative in journal.Added.Concat(journal.Replaced))
+        foreach (var relative in journal.Added)
         {
             try { var current = Inside(appDir, relative); if (File.Exists(current)) MoveInto(current, Inside(trash, relative)); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { errors.Add(relative + ": " + ex.Message); }
         }
         foreach (var relative in journal.Replaced)
         {
-            try { var saved = Inside(backup, relative); if (File.Exists(saved)) MoveInto(saved, Inside(appDir, relative)); }
+            try
+            {
+                var saved = Inside(backup, relative);
+                var current = Inside(appDir, relative);
+                // No saved file: intent had not executed, or this file was already restored. Keep current untouched.
+                if (File.Exists(saved))
+                {
+                    if (File.Exists(current)) MoveInto(current, Inside(trash, relative));
+                    MoveInto(saved, current);
+                }
+                else if (!File.Exists(current)) errors.Add(relative + ": both current and previous files are missing");
+            }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { errors.Add(relative + ": " + ex.Message); }
         }
         if (errors.Count == 0) MoveDirectory(backup, Path.Combine(appDir, TrashFolderName, "used-backup-" + Guid.NewGuid().ToString("N")));

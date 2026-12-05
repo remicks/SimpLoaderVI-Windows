@@ -258,7 +258,11 @@ public static class ProcessRunner
                     }
                     if (c == '\r') pendingCr = true;
                     else if (c == '\n') EndLine();
-                    else line.Append(c);
+                    else
+                    {
+                        line.Append(c);
+                        if (line.Length >= LogRelay.MaxChunkChars) EndLine();
+                    }
                 }
             }
             if (line.Length > 0) log(Tidy(line.ToString(), out _));

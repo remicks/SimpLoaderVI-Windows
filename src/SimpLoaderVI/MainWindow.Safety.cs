@@ -26,12 +26,13 @@ public partial class MainWindow
     /// </summary>
     private bool ConfirmTrust(string id, string name, string source, bool alreadyInstalled)
     {
-        if (alreadyInstalled || _config.TrustedSources.Contains(id, StringComparer.OrdinalIgnoreCase)) return true;
+        var identity = id + "|" + RunnerService.NormalizeGitUrl(source);
+        if (_config.TrustedSources.Contains(identity, StringComparer.OrdinalIgnoreCase)) return true;
         var answer = LocBox.Show(this,
             string.Format(Localizer.T("{0} is made by other people, not by SimpLoaderVI. It is downloaded from:\n{1}\n\nNobody here checks its code. Install it only if you trust where it comes from.\n\nInstall {0}?"), name, source),
             Localizer.T("Before the first install"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (answer != MessageBoxResult.Yes) return false;
-        _config.TrustedSources.Add(id);
+        _config.TrustedSources.Add(identity);
         SaveShellState();
         return true;
     }
@@ -40,9 +41,13 @@ public partial class MainWindow
     /// Settings > Back up saves before runner updates: copies every save title of <paramref name="label"/> (Darner,
     /// VIctory or ReVIctory) and checks the copy file by file. False (and the update must stop) when that fails.
     /// </summary>
+    private bool _backupBusy;
     private async Task<bool> BackupSavesBeforeUpdateAsync(string label, string runnerName, Action<string> log)
     {
         if (!_config.BackupSavesBeforeUpdate) return true;
+        if (_backupBusy) return false;
+        // Held before the first await: launch, import, deletion and exit all see the reservation.
+        _backupBusy = true;
         try
         {
             var made = await Task.Run(() =>
@@ -68,6 +73,7 @@ public partial class MainWindow
                 ProductInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
+        finally { _backupBusy = false; }
     }
 
     private void BackupSavesBeforeUpdate_Changed(object sender, RoutedEventArgs e)
@@ -132,8 +138,11 @@ public partial class MainWindow
         {
             Text = body, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontFamily = new System.Windows.Media.FontFamily("Consolas"),
             FontSize = 11.5, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Height = 300, Padding = new Thickness(8),
-            Background = Hex("#11151D"), Foreground = Hex("#E2E8F0"), BorderBrush = Hex("#334155")
+            Background = ThemeService.Brush("SurfaceBrush"), Foreground = ThemeService.Brush("TextBrush"), BorderBrush = ThemeService.Brush("BorderBrush")
         };
+        preview.SetResourceReference(TextBox.BackgroundProperty, "SurfaceBrush");
+        preview.SetResourceReference(TextBox.ForegroundProperty, "TextBrush");
+        preview.SetResourceReference(TextBox.BorderBrushProperty, "BorderBrush");
         var open = new Button { Content = "Open GitHub issue", Style = (Style)FindResource("PrimaryActionButton"), Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 10, 0), IsDefault = true };
         var copy = new Button { Content = "Copy", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 10, 0) };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
@@ -154,7 +163,7 @@ public partial class MainWindow
         };
         win.Content = DialogLayout(new UIElement[]
         {
-            Txt(Localizer.T("This opens a new issue on GitHub with the text below. Folders, user and computer names, MAC addresses and Steam IDs are hidden. Nothing is sent until you press Submit on GitHub, and you can change the text there first."), 13, "#CBD5E1"),
+            Txt(Localizer.T("This opens a new issue on GitHub with the text below. Folders, user and computer names, MAC addresses and Steam IDs are hidden. Opening GitHub sends this preview to GitHub. Review it for private details before continuing; you choose whether to submit the issue."), 13, "#CBD5E1"),
             preview
         }, open, copy, cancel);
         win.ShowDialog();

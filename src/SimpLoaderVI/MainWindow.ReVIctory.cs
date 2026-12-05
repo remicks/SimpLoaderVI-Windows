@@ -53,9 +53,7 @@ public partial class MainWindow
 
     private static async Task<System.Text.Json.JsonElement> GetReVIctoryApiAsync(string path)
     {
-        using var resp = await NvidiaHttp.GetAsync($"https://api.github.com/repos/{ReVIctoryRepo}/{path}");
-        resp.EnsureSuccessStatusCode();
-        using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.ReadApiTextAsync(resp.Content));
+        using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.GetApiTextAsync($"https://api.github.com/repos/{ReVIctoryRepo}/{path}"));
         return doc.RootElement.Clone();
     }
 
@@ -162,51 +160,57 @@ public partial class MainWindow
     private async Task ReVIctoryInstallAsync((string Tag, string Url, string? Sha256)? picked)
     {
         if (_reviBusy || _reviRunning) return;
-        if (RefuseWhileFileWorkActive("Installing ReVIctory")) return;
-        if (!ConfirmTrust(TrustReVIctory, "ReVIctory", "https://github.com/" + ReVIctoryRepo, ReVIctoryInstalled)) return;
-        if (ReVIctoryInstalled && !await BackupSavesBeforeUpdateAsync(AutoSaveReVIctory, "ReVIctory", ReVIctoryLog)) return;
-        if (string.IsNullOrWhiteSpace(_config.GameFolder) || !Directory.Exists(_config.GameFolder))
-        {
-            LocBox.Show("Set the Game Folder in Settings first. victory.exe is downloaded into it.", "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        var folder = Path.GetFullPath(_config.GameFolder);
-        var target = Path.Combine(folder, ReVIctoryExeName);
+        if (RefuseWhileStorageWorkActive("Installing ReVIctory")) return;
         _reviBusy = true;
-        _reviNote = Localizer.T("Downloading victory.exe...");
         UpdateReVIctoryState();
         try
         {
-            string tag, url;
-            string? sha256;
-            if (picked is { } p) (tag, url, sha256) = p;
-            else
+            if (!ConfirmTrust(TrustReVIctory, "ReVIctory", "https://github.com/" + ReVIctoryRepo, ReVIctoryInstalled)) return;
+            if (ReVIctoryInstalled && !await BackupSavesBeforeUpdateAsync(AutoSaveReVIctory, "ReVIctory", ReVIctoryLog)) return;
+            if (string.IsNullOrWhiteSpace(_config.GameFolder) || !Directory.Exists(_config.GameFolder))
             {
-                var release = await GetReVIctoryApiAsync("releases/latest");
-                tag = JsonText(release, "tag_name");
-                (url, sha256) = ReVIctoryAsset(release);
-                if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException(Localizer.T("The newest release has no victory.exe."));
+                LocBox.Show("Set the Game Folder in Settings first. victory.exe is downloaded into it.", "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
             }
-            if (sha256 == null) ReVIctoryLog($"Release {tag} publishes no SHA-256 for victory.exe: the download is size-checked only.");
-            await DownloadAsync(url, target, ReVIctoryMaxBytes, s => ReVIctoryStatusText.Text = Localizer.T("Downloading victory.exe...") + " " + s, sha256);
-
-            _config.ReVIctoryFolder = folder;
-            _config.ReVIctoryTag = tag;
-            _configService.Save(_config);
-            ReVIctoryLog($"Installed victory.exe {tag} in {folder}.");
-            _reviNote = null;
-            NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "ReVIctory"), true);
-        }
-        catch (Exception ex)
-        {
-            _reviNote = Localizer.T("Install failed:") + " " + ex.Message;
-            NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "ReVIctory"), false);
-        }
-        finally
-        {
-            _reviBusy = false;
+            var folder = Path.GetFullPath(_config.GameFolder);
+            var target = Path.Combine(folder, ReVIctoryExeName);
+            _reviBusy = true;
+            _reviNote = Localizer.T("Downloading victory.exe...");
             UpdateReVIctoryState();
+            try
+            {
+                string tag, url;
+                string? sha256;
+                if (picked is { } p) (tag, url, sha256) = p;
+                else
+                {
+                    var release = await GetReVIctoryApiAsync("releases/latest");
+                    tag = JsonText(release, "tag_name");
+                    (url, sha256) = ReVIctoryAsset(release);
+                    if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException(Localizer.T("The newest release has no victory.exe."));
+                }
+                if (sha256 == null) ReVIctoryLog($"Release {tag} publishes no SHA-256 for victory.exe: the download is size-checked only.");
+                await DownloadAsync(url, target, ReVIctoryMaxBytes, s => ReVIctoryStatusText.Text = Localizer.T("Downloading victory.exe...") + " " + s, sha256);
+
+                _config.ReVIctoryFolder = folder;
+                _config.ReVIctoryTag = tag;
+                _configService.Save(_config);
+                ReVIctoryLog($"Installed victory.exe {tag} in {folder}.");
+                _reviNote = null;
+                NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "ReVIctory"), true);
+            }
+            catch (Exception ex)
+            {
+                _reviNote = Localizer.T("Install failed:") + " " + ex.Message;
+                NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "ReVIctory"), false);
+            }
+            finally
+            {
+                _reviBusy = false;
+                UpdateReVIctoryState();
+            }
         }
+        finally { _reviBusy = false; UpdateReVIctoryState(); }
     }
 
     private async void ReVIctoryCheck_Click(object sender, RoutedEventArgs e)

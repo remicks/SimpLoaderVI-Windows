@@ -66,7 +66,7 @@ public partial class MainWindow
         var win = new Window
         {
             Title = title, Owner = this, Width = width, Height = height, WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Background = Hex("#191E29"), Foreground = Hex("#F8FAFC"), ShowInTaskbar = false, ResizeMode = ResizeMode.CanResize
+            Background = Hex("#191E29"), Foreground = Hex("#F8FAFC"), Icon = Icon, ShowInTaskbar = false, ResizeMode = ResizeMode.CanResize
         };
         win.Loaded += (_, _) => Localizer.Apply(win);   // the launcher language
         return win;
@@ -106,7 +106,7 @@ public partial class MainWindow
         OneClickSetupButton.Visibility = has ? Visibility.Collapsed : Visibility.Visible;
         OneClickCheckButton.Visibility = OneClickBuildButton.Visibility = OneClickPlayButton.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
         OneClickCheckButton.Content = _oneClickUpdateReady ? "Update" : "Check for updates";
-        OneClickBuildButton.IsEnabled = has && !nvidia;
+        OneClickBuildButton.IsEnabled = has && !nvidia && !IsLeila(p!);
         OneClickBuildButton.ToolTip = nvidia ? "Darner has nothing to build: Update downloads darner.exe." : null;
         OneClickChangeButton.IsEnabled = has;
         OneClickDeleteButton.IsEnabled = has;
@@ -268,8 +268,8 @@ public partial class MainWindow
             }
             return SaveCustomUrl(profile.Id);
         }
-        FlushLaunchOptionsSave();
-        return true;
+        _launchOptionsSaveTimer?.Stop();
+        return SaveLaunchOptions();
     }
 
     /// <summary>Cancel in the settings pop-up: the edits made in it are undone.</summary>
@@ -313,7 +313,8 @@ public partial class MainWindow
             {
                 RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == p.Id);
                 LaunchNavButton.IsChecked = true;   // the log is on the Launch page
-                if (_config.ReviewBeforeBuild) UpdateSource_Click(this, new RoutedEventArgs());
+                if (IsLeila(p)) await LeilaInstallAsync(null, null);
+                else if (_config.ReviewBeforeBuild) UpdateSource_Click(this, new RoutedEventArgs());
                 else Install_Click(this, new RoutedEventArgs());
             }
             return;
@@ -333,6 +334,12 @@ public partial class MainWindow
                     { _oneClickUpdateReady = true; OneClickStatusText.Text = $"A new release is available ({latest}). Press Update."; }
                     else OneClickStatusText.Text = $"Up to date (release {latest}).";
                 }
+            }
+            else if (IsLeila(p))
+            {
+                var latest = (await LeilaReleasesAsync()).FirstOrDefault();
+                _oneClickUpdateReady = !LeilaInstalled || (latest.Tag != null && latest.Tag != _config.LeilaTag);
+                OneClickStatusText.Text = _oneClickUpdateReady ? "Update available" : "Up to date";
             }
             else if (IsMissingCustomUrl(p))
             {

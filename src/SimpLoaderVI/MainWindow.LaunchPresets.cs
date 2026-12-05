@@ -41,14 +41,15 @@ public partial class MainWindow
         LaunchOptionsArgsBox.Text = preset.ExtraArgs;
         _loadingLaunchOptions = false;
         UpdateEnvRowsEmptyText();
-        SaveLaunchOptions();
+        if (!SaveLaunchOptions()) return;
         SetLaunchOptionsStatus(string.Format(Localizer.T("Using the preset {0}."), preset.Name) + " " + LaunchOptionsStatusText.Text, "SuccessBrush");
     }
 
     private void SavePreset_Click(object sender, RoutedEventArgs e)
     {
         if (_launchOptionsRunner is not { } profile) return;
-        FlushLaunchOptionsSave(force: true);   // the boxes' current contents are what the preset keeps
+        _launchOptionsSaveTimer?.Stop();
+        if (!SaveLaunchOptions()) return;   // never snapshot stale values after validation/save failed
         var current = _launchStore.Get(profile.Id) ?? new RunnerLaunchOptions();
         var suggested = (LaunchPresetBox.SelectedItem as LaunchPreset)?.Name ?? "";
         var name = AskText(Localizer.T("Save as preset"), Localizer.T("Preset name"), suggested)?.Trim();

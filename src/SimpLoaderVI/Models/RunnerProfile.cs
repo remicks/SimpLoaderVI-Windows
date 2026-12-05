@@ -9,7 +9,8 @@ public enum RunnerHealthState
     NotInstalled,
     UpToDate,
     UpdateAvailable,
-    Broken
+    Broken,
+    Unknown
 }
 
 public sealed class Dependency
@@ -70,6 +71,7 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     {
         RunnerHealthState.UpToDate => "Installed and up to date",
         RunnerHealthState.Broken => "Repository unavailable",
+        RunnerHealthState.Unknown => "Update status unknown; local files can still be used",
         RunnerHealthState.UpdateAvailable => "Update available",
         _ => "Not installed"
     };
@@ -112,7 +114,7 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     /// <summary>The card the runner is best with, from its "Best with ..." note; AMD when unknown.</summary>
     [JsonIgnore] public string DefaultGpu =>
         (Notes ?? "").Contains("Nvidia", StringComparison.OrdinalIgnoreCase) ? "nvidia" : "amd";
-   
+
     /// <summary>Arguments for the built executable. Supports {gameFolder} and {gameExe}.</summary>
     [JsonPropertyName("launchArgs")] public string LaunchArgs { get; set; } = "";
 

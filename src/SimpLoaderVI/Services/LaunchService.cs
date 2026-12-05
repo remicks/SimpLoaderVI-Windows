@@ -69,10 +69,8 @@ public sealed class LaunchService
             log($"Your launch options for {p.Name}: {userOptions.Env.Count} environment variable(s)" +
                 (string.IsNullOrWhiteSpace(userOptions.ExtraArgs) ? "" : $", extra arguments: {userOptions.ExtraArgs.Trim()}"));
 
-        // Start the game itself.
-        // The game's output goes straight into a log file (cmd redirects it), NOT through a pipe owned by the launcher.
-        // With a pipe, a slow reader (the launcher's UI) fills the small pipe buffer and the game's logging threads
-        // block inside victory.exe. A file never blocks the game, and the game also survives the launcher closing.
+        // An independent owned relay drains native output into bounded rotating logs. WPF only tails the file,
+        // so closing or slowing the window cannot block the game output readers.
         ct.ThrowIfCancellationRequested();
         var args = FormatArgs(LaunchOptionsService.ComposeArgs(p.LaunchArgs, options), gameFolder, gameExe);
         if (p.SupportsConsole && consoleMode != "off")
@@ -88,13 +86,13 @@ public sealed class LaunchService
 
         var psi = new ProcessStartInfo
         {
-            FileName = Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe",
-            Arguments = "/d /v:off /c \"\"%AL_EXE%\" %AL_ARGS% >>\"%AL_LOG%\" 2>&1\"",   // /v:off: a ! in a path stays a !
+            FileName = Environment.ProcessPath ?? throw new InvalidOperationException("Launcher executable unavailable."),
             WorkingDirectory = workDir,
             UseShellExecute = false,
             CreateNoWindow = true,
             RedirectStandardInput = true   // the Launch log's input box writes to the game
         };
+        foreach (var arg in new[] { LogRelay.Switch, exe, args, GameLogPath, workDir }) psi.ArgumentList.Add(arg);
         LaunchOptionsService.Apply(psi.Environment, env);
         psi.Environment["AL_EXE"] = exe;
         psi.Environment["AL_ARGS"] = args;
@@ -137,7 +135,7 @@ public sealed class LaunchService
     /// free for a new run. False when the current log is still held open (the game from the last run is still writing):
     /// then nothing is moved and the new run appends to it. Links are never followed or moved.
     /// </summary>
-    public static bool RotateLogs(string path, int keep)
+    public static bool RotateLogs(string path, int keep, bool allowReaders = false)
     {
         string Older(int n) => Path.Combine(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path) + "." + n + Path.GetExtension(path));
         try
@@ -145,7 +143,8 @@ public sealed class LaunchService
             if (!File.Exists(path)) return true;
             if (File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint)) return false;
             // A log still being written is left alone.
-            using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+            using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite,
+                       allowReaders ? FileShare.ReadWrite | FileShare.Delete : FileShare.None)) { }
             for (var n = keep; n >= 1; n--)
             {
                 var from = n == 1 ? path : Older(n - 1);
@@ -168,14 +167,23 @@ public sealed class LaunchService
     {
         try
         {
-            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            using var reader = new StreamReader(fs);
             while (true)
             {
-                var line = await reader.ReadLineAsync();
-                if (line != null) { log(line); continue; }
-                if (stop.IsCancellationRequested) break;
-                try { await Task.Delay(250, stop); } catch (OperationCanceledException) { }
+                if (!File.Exists(path))
+                {
+                    if (stop.IsCancellationRequested) break;
+                    await Task.Delay(100);
+                    continue;
+                }
+                using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                using var reader = new StreamReader(fs);
+                while (true)
+                {
+                    await LogRelay.PumpAsync(reader, log);
+                    if (stop.IsCancellationRequested) return;
+                    await Task.Delay(250);
+                    if (new FileInfo(path).Length < fs.Position) break; // relay rotated: reopen the current file
+                }
             }
         }
         catch { /* the log is only a convenience; never affect the game */ }

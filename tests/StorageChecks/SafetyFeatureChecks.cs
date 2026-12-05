@@ -41,9 +41,9 @@ internal static class SafetyFeatureChecks
         var backup = SaveBackups.CreateVerified(saves, new DateTime(2026, 12, 5, 10, 0, 0));
         check(backup != null && SaveBackups.DifferenceBetween(saves, backup) == null, "A checked backup must match the saves.");
         File.WriteAllText(Path.Combine(backup!, "b.sav"), "changed");
-        check(SaveBackups.DifferenceBetween(saves, backup)?.Contains("b.sav") == true, "A changed file must be found.");
-        File.Delete(Path.Combine(backup, "slot", "a.sav"));
-        check(SaveBackups.DifferenceBetween(saves, backup) != null, "A missing file must be found.");
+        check(SaveBackups.DifferenceBetween(saves, backup!)?.Contains("b.sav") == true, "A changed file must be found.");
+        File.Delete(Path.Combine(backup!, "slot", "a.sav"));
+        check(SaveBackups.DifferenceBetween(saves, backup!) != null, "A missing file must be found.");
         var emptySaves = Path.Combine(root, "safety-empty", "saves");
         Directory.CreateDirectory(emptySaves);
         check(SaveBackups.CreateVerified(emptySaves, DateTime.Now) == null, "Empty saves need no backup.");

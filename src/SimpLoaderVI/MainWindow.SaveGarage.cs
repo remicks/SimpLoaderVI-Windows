@@ -58,9 +58,7 @@ public partial class MainWindow
     /// <summary>Reads the newest release: its version and the https links of the package, the list and its signature.</summary>
     private static async Task<(string Version, string Zip, string? ZipDigest, string Sums, string Sig)> SaveGarageLatestAsync()
     {
-        using var resp = await NvidiaHttp.GetAsync(SaveGarage.LatestReleaseApi);
-        resp.EnsureSuccessStatusCode();
-        using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.ReadApiTextAsync(resp.Content));
+        using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.GetApiTextAsync(SaveGarage.LatestReleaseApi));
         var release = doc.RootElement;
         var version = SaveGarage.VersionFromTag(JsonText(release, "tag_name"))
             ?? throw new InvalidDataException(Localizer.T("the newest release has no plain version number."));
@@ -217,7 +215,7 @@ public partial class MainWindow
         var http = new HttpClient(new SocketsHttpHandler { UseProxy = false, AllowAutoRedirect = false })
         {
             BaseAddress = new Uri($"http://127.0.0.1:{port}/"),
-            Timeout = TimeSpan.FromMinutes(3)
+            Timeout = TimeSpan.FromMinutes(3), MaxResponseContentBufferSize = DownloadService.MaxApiAnswer
         };
         http.DefaultRequestHeaders.Add("X-SaveGarage-Token", token);
         SaveGarageStatusText.Text = Localizer.T("Starting Save Garage...");
