@@ -984,5 +984,29 @@ SimpLoaderVI starts with Windows, in the tray. ||| SimpLoaderVI 随 Windows 在�
 SimpLoaderVI starts with Windows. ||| SimpLoaderVI 随 Windows 启动。
 SimpLoaderVI does not start with Windows. ||| SimpLoaderVI 不随 Windows 启动。
 SimpLoaderVI {0} is available. Open Settings to update. ||| SimpLoaderVI {0} 已可用。打开设置即可更新。
+Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. Victory Loader starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab. ||| 在游戏旁运行。“安装”会把 victory.exe 下载到设置中的游戏文件夹。Victory Loader 单独启动它；Launch With Arguments 会带上游戏 exe 启动它。其输出在“活动”面板的 ReVIctory 标签页中。
+Pick a victory.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown. ||| 选择你自己放置的 victory.exe。会通过 SHA-256 查找其版本；找不到则显示为未知。
+Delete victory.exe in folder ||| 删除文件夹中的 victory.exe
+Deletes the victory.exe in the game folder. ||| 删除游戏文件夹中的 victory.exe。
+Delete everything about ReVIctory ||| 删除 ReVIctory 的全部内容
+Deletes victory.exe and the revictory folder in %LOCALAPPDATA% (settings, cache and saves). ||| 删除 victory.exe 以及 %LOCALAPPDATA% 中的 revictory 文件夹（设置、缓存和存档）。
+Starts victory.exe run <Game Exe> --execute, with the Game Exe from Settings. ||| 以设置中的游戏 exe 运行 victory.exe run <Game Exe> --execute。
+Starts victory.exe on its own, with no arguments. ||| 不带任何参数单独启动 victory.exe。
+Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| 请先在设置中设定游戏文件夹。victory.exe 会下载到其中。
+Launch With Arguments needs the game exe. Set the Game Exe in Settings (game_scarlett_master.exe). ||| Launch With Arguments 需要游戏 exe。请在设置中设定（game_scarlett_master.exe）。
+Wait until victory.exe has finished. ||| 请等待 victory.exe 结束。
+Choose the victory.exe you added yourself ||| 选择你自己添加的 victory.exe
+The file must be victory.exe. ||| 文件必须是 victory.exe。
+Checking victory.exe against all releases... ||| 正在将 victory.exe 与所有发布版本比对...
+Stop the game before deleting victory.exe. ||| 删除 victory.exe 前请先停止游戏。
+There is no victory.exe to delete yet. Install it first. ||| 还没有可删除的 victory.exe。请先安装。
+Delete victory.exe from {0}? ||| 从 {0} 删除 victory.exe？
+Your game files stay. Install it again from the Install menu. ||| 游戏文件会保留。可从“安装”菜单重新安装。
+Could not delete victory.exe: ||| 无法删除 victory.exe：
+Stop the game before deleting ReVIctory. ||| 删除 ReVIctory 前请先停止游戏。
+There is nothing to delete yet. Install it first. ||| 还没有可删除的内容。请先安装。
+ReVIctory's folder {0} cannot be deleted from here: {1} ||| 无法在此删除 ReVIctory 的文件夹 {0}：{1}
+This permanently deletes victory.exe and the whole folder {0}, including its settings, cache and saves. It cannot be undone. Continue? ||| 这将永久删除 victory.exe 以及整个文件夹 {0}，包括其设置、缓存和存档。无法撤销。是否继续？
+Could not delete everything about ReVIctory: ||| 无法删除 ReVIctory 的全部内容：
 """;
 }

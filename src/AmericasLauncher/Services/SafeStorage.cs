@@ -33,6 +33,7 @@ public static class SafeStorage
     [
         Path.Combine(LocalAppData, "darner"),
         Path.Combine(LocalAppData, "victory"),
+        Path.Combine(LocalAppData, "revictory"),
         Path.Combine(LocalAppData, "xcl")
     ];
 

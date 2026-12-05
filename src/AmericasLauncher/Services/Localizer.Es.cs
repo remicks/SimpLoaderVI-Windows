@@ -948,5 +948,29 @@ SimpLoaderVI starts with Windows, in the tray. ||| SimpLoaderVI se inicia con Wi
 SimpLoaderVI starts with Windows. ||| SimpLoaderVI se inicia con Windows.
 SimpLoaderVI does not start with Windows. ||| SimpLoaderVI no se inicia con Windows.
 SimpLoaderVI {0} is available. Open Settings to update. ||| SimpLoaderVI {0} está disponible. Abre Ajustes para actualizar.
+Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. Victory Loader starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab. ||| Se ejecuta junto al juego. Instalar descarga victory.exe en la carpeta del juego de Ajustes. Victory Loader lo inicia solo; Launch With Arguments lo inicia con el exe del juego. Su salida está en la pestaña ReVIctory del panel Actividad.
+Pick a victory.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown. ||| Elige un victory.exe que hayas colocado tú. Su versión se busca por su SHA-256; si no, se muestra como desconocida.
+Delete victory.exe in folder ||| Borrar victory.exe de la carpeta
+Deletes the victory.exe in the game folder. ||| Borra el victory.exe de la carpeta del juego.
+Delete everything about ReVIctory ||| Borrar todo lo de ReVIctory
+Deletes victory.exe and the revictory folder in %LOCALAPPDATA% (settings, cache and saves). ||| Borra victory.exe y la carpeta revictory de %LOCALAPPDATA% (ajustes, caché y partidas).
+Starts victory.exe run <Game Exe> --execute, with the Game Exe from Settings. ||| Inicia victory.exe run <Game Exe> --execute, con el exe del juego de Ajustes.
+Starts victory.exe on its own, with no arguments. ||| Inicia victory.exe solo, sin argumentos.
+Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| Primero configura la carpeta del juego en Ajustes. victory.exe se descarga en ella.
+Launch With Arguments needs the game exe. Set the Game Exe in Settings (game_scarlett_master.exe). ||| Launch With Arguments necesita el exe del juego. Configúralo en Ajustes (game_scarlett_master.exe).
+Wait until victory.exe has finished. ||| Espera a que victory.exe termine.
+Choose the victory.exe you added yourself ||| Elige el victory.exe que añadiste tú
+The file must be victory.exe. ||| El archivo debe ser victory.exe.
+Checking victory.exe against all releases... ||| Comprobando victory.exe con todas las versiones...
+Stop the game before deleting victory.exe. ||| Detén el juego antes de borrar victory.exe.
+There is no victory.exe to delete yet. Install it first. ||| Aún no hay victory.exe que borrar. Instálalo primero.
+Delete victory.exe from {0}? ||| ¿Borrar victory.exe de {0}?
+Your game files stay. Install it again from the Install menu. ||| Tus archivos del juego se quedan. Vuelve a instalarlo desde el menú Instalar.
+Could not delete victory.exe: ||| No se pudo borrar victory.exe:
+Stop the game before deleting ReVIctory. ||| Detén el juego antes de borrar ReVIctory.
+There is nothing to delete yet. Install it first. ||| Aún no hay nada que borrar. Instálalo primero.
+ReVIctory's folder {0} cannot be deleted from here: {1} ||| La carpeta de ReVIctory {0} no se puede borrar desde aquí: {1}
+This permanently deletes victory.exe and the whole folder {0}, including its settings, cache and saves. It cannot be undone. Continue? ||| Esto borra para siempre victory.exe y toda la carpeta {0}, con sus ajustes, caché y partidas. No se puede deshacer. ¿Continuar?
+Could not delete everything about ReVIctory: ||| No se pudo borrar todo lo de ReVIctory:
 """;
 }

@@ -1292,9 +1292,13 @@
                             <Run Text="ReVIctory" FontSize="22" FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
                             <Run Text="  by ReTerryDavis" FontSize="11.5" FontWeight="Normal" Foreground="{DynamicResource MutedBrush}" />
                         </TextBlock>
-                        <TextBlock Text="Runs next to the game. Install downloads victory.exe into the folder with the game's exe; Launch ReVIctory starts it with that game. Its output is in the Activity panel's ReVIctory tab." FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
+                        <TextBlock Text="Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. Victory Loader starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab." FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
 
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
+                            <Grid>
+                            <Button x:Name="ReVIctoryGearButton" HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource SecondaryButton}" Padding="10,4" ToolTip="More options" AutomationProperties.Name="More ReVIctory options" Click="ReVIctoryGear_Click" Panel.ZIndex="5">
+                                <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                            <Button.ContextMenu><ContextMenu x:Name="ReVIctoryGearMenu" Placement="Bottom"><MenuItem Header="Check manually added exe" ToolTip="Pick a victory.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown." Click="ReVIctoryCheckManual_Click" /><Separator /><MenuItem Header="Delete victory.exe in folder" ToolTip="Deletes the victory.exe in the game folder." Click="ReVIctoryDeleteExe_Click" Foreground="{DynamicResource DangerBrush}" /><MenuItem Header="Delete everything about ReVIctory" ToolTip="Deletes victory.exe and the revictory folder in %LOCALAPPDATA% (settings, cache and saves)." Click="ReVIctoryDeleteAll_Click" Foreground="{DynamicResource DangerBrush}" /></ContextMenu></Button.ContextMenu></Button>
                             <StackPanel>
                                 <TextBlock Text="1. Get ReVIctory" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock x:Name="ReVIctoryStatusText" Text="" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,8" />
@@ -1305,13 +1309,15 @@
                                     <Button Style="{StaticResource SecondaryButton}" Content="Show log" Margin="0,0,10,0" Click="ShowReVIctoryLog_Click" />
                                 </WrapPanel>
                             </StackPanel>
+                            </Grid>
                         </Border>
                     </StackPanel>
                     </ScrollViewer>
                     <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,12" Margin="0,8,0,0">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <Button x:Name="ReVIctoryStopButton" Style="{StaticResource SecondaryButton}" Content="Stop" Margin="0,0,12,0" IsEnabled="False" Click="ReVIctoryStop_Click" />
-                            <Button x:Name="ReVIctoryPlayButton" Style="{StaticResource AccentActionButton}" Content="Launch ReVIctory" FontSize="15" FontWeight="Bold" Padding="34,13" ToolTip="Starts victory.exe with the game exe chosen at install." Click="ReVIctoryPlay_Click" />
+                            <Button x:Name="ReVIctoryPlayArgsButton" Style="{StaticResource SecondaryButton}" Content="Launch With Arguments" FontSize="14" Padding="22,12" Margin="0,0,12,0" ToolTip="Starts victory.exe run &lt;Game Exe&gt; --execute, with the Game Exe from Settings." Click="ReVIctoryPlayArgs_Click" />
+                            <Button x:Name="ReVIctoryPlayButton" Style="{StaticResource AccentActionButton}" Content="Victory Loader" FontSize="15" FontWeight="Bold" Padding="34,13" ToolTip="Starts victory.exe on its own, with no arguments." Click="ReVIctoryPlay_Click" />
                         </StackPanel>
                     </Border>
                 </Grid>

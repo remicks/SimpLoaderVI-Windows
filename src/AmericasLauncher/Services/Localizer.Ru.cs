@@ -948,5 +948,29 @@ SimpLoaderVI starts with Windows, in the tray. ||| SimpLoaderVI запускае
 SimpLoaderVI starts with Windows. ||| SimpLoaderVI запускается вместе с Windows.
 SimpLoaderVI does not start with Windows. ||| SimpLoaderVI не запускается вместе с Windows.
 SimpLoaderVI {0} is available. Open Settings to update. ||| Доступен SimpLoaderVI {0}. Откройте настройки, чтобы обновить.
+Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. Victory Loader starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab. ||| Работает рядом с игрой. «Установить» скачивает victory.exe в папку игры из настроек. Victory Loader запускает его сам по себе; Launch With Arguments — вместе с exe игры. Его вывод — на вкладке ReVIctory панели «Активность».
+Pick a victory.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown. ||| Выберите victory.exe, который вы положили сами. Его релиз ищется по SHA-256; иначе версия будет неизвестна.
+Delete victory.exe in folder ||| Удалить victory.exe из папки
+Deletes the victory.exe in the game folder. ||| Удаляет victory.exe из папки игры.
+Delete everything about ReVIctory ||| Удалить всё, что связано с ReVIctory
+Deletes victory.exe and the revictory folder in %LOCALAPPDATA% (settings, cache and saves). ||| Удаляет victory.exe и папку revictory в %LOCALAPPDATA% (настройки, кэш и сохранения).
+Starts victory.exe run <Game Exe> --execute, with the Game Exe from Settings. ||| Запускает victory.exe run <Game Exe> --execute с exe игры из настроек.
+Starts victory.exe on its own, with no arguments. ||| Запускает только victory.exe, без аргументов.
+Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| Сначала укажите папку игры в настройках. victory.exe скачивается в неё.
+Launch With Arguments needs the game exe. Set the Game Exe in Settings (game_scarlett_master.exe). ||| Для Launch With Arguments нужен exe игры. Укажите его в настройках (game_scarlett_master.exe).
+Wait until victory.exe has finished. ||| Дождитесь завершения victory.exe.
+Choose the victory.exe you added yourself ||| Выберите victory.exe, который вы добавили сами
+The file must be victory.exe. ||| Файл должен быть victory.exe.
+Checking victory.exe against all releases... ||| Проверка victory.exe по всем релизам...
+Stop the game before deleting victory.exe. ||| Остановите игру перед удалением victory.exe.
+There is no victory.exe to delete yet. Install it first. ||| Пока нет victory.exe для удаления. Сначала установите его.
+Delete victory.exe from {0}? ||| Удалить victory.exe из {0}?
+Your game files stay. Install it again from the Install menu. ||| Файлы игры останутся. Установите его снова из меню «Установить».
+Could not delete victory.exe: ||| Не удалось удалить victory.exe:
+Stop the game before deleting ReVIctory. ||| Остановите игру перед удалением ReVIctory.
+There is nothing to delete yet. Install it first. ||| Пока нечего удалять. Сначала установите.
+ReVIctory's folder {0} cannot be deleted from here: {1} ||| Папку ReVIctory {0} нельзя удалить отсюда: {1}
+This permanently deletes victory.exe and the whole folder {0}, including its settings, cache and saves. It cannot be undone. Continue? ||| Это навсегда удалит victory.exe и всю папку {0}, включая настройки, кэш и сохранения. Отменить нельзя. Продолжить?
+Could not delete everything about ReVIctory: ||| Не удалось удалить всё, что связано с ReVIctory:
 """;
 }

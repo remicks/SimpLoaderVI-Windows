@@ -938,5 +938,29 @@ SimpLoaderVI starts with Windows, in the tray. ||| SimpLoaderVI Windows ile teps
 SimpLoaderVI starts with Windows. ||| SimpLoaderVI Windows ile başlar.
 SimpLoaderVI does not start with Windows. ||| SimpLoaderVI Windows ile başlamaz.
 SimpLoaderVI {0} is available. Open Settings to update. ||| SimpLoaderVI {0} kullanılabilir. Güncellemek için Ayarlar'ı açın.
+Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. Victory Loader starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab. ||| Oyunun yanında çalışır. Yükle, victory.exe'yi Ayarlar'daki oyun klasörüne indirir. Victory Loader onu tek başına başlatır; Launch With Arguments oyunun exe'siyle başlatır. Çıktısı Etkinlik panelinin ReVIctory sekmesindedir.
+Pick a victory.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown. ||| Kendiniz yerleştirdiğiniz bir victory.exe seçin. Sürümü SHA-256 ile bulunur; bulunamazsa sürüm bilinmiyor olarak gösterilir.
+Delete victory.exe in folder ||| Klasördeki victory.exe'yi sil
+Deletes the victory.exe in the game folder. ||| Oyun klasöründeki victory.exe'yi siler.
+Delete everything about ReVIctory ||| ReVIctory ile ilgili her şeyi sil
+Deletes victory.exe and the revictory folder in %LOCALAPPDATA% (settings, cache and saves). ||| victory.exe'yi ve %LOCALAPPDATA% içindeki revictory klasörünü (ayarlar, önbellek ve kayıtlar) siler.
+Starts victory.exe run <Game Exe> --execute, with the Game Exe from Settings. ||| victory.exe run <Game Exe> --execute komutunu Ayarlar'daki oyun exe'siyle başlatır.
+Starts victory.exe on its own, with no arguments. ||| victory.exe'yi argümansız, tek başına başlatır.
+Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| Önce Ayarlar'da oyun klasörünü ayarlayın. victory.exe oraya indirilir.
+Launch With Arguments needs the game exe. Set the Game Exe in Settings (game_scarlett_master.exe). ||| Launch With Arguments için oyunun exe'si gerekir. Ayarlar'da ayarlayın (game_scarlett_master.exe).
+Wait until victory.exe has finished. ||| victory.exe bitene kadar bekleyin.
+Choose the victory.exe you added yourself ||| Kendiniz eklediğiniz victory.exe'yi seçin
+The file must be victory.exe. ||| Dosya victory.exe olmalıdır.
+Checking victory.exe against all releases... ||| victory.exe tüm sürümlerle karşılaştırılıyor...
+Stop the game before deleting victory.exe. ||| victory.exe'yi silmeden önce oyunu durdurun.
+There is no victory.exe to delete yet. Install it first. ||| Henüz silinecek bir victory.exe yok. Önce yükleyin.
+Delete victory.exe from {0}? ||| victory.exe {0} konumundan silinsin mi?
+Your game files stay. Install it again from the Install menu. ||| Oyun dosyalarınız kalır. Yükle menüsünden yeniden yükleyin.
+Could not delete victory.exe: ||| victory.exe silinemedi:
+Stop the game before deleting ReVIctory. ||| ReVIctory'yi silmeden önce oyunu durdurun.
+There is nothing to delete yet. Install it first. ||| Henüz silinecek bir şey yok. Önce yükleyin.
+ReVIctory's folder {0} cannot be deleted from here: {1} ||| ReVIctory klasörü {0} buradan silinemez: {1}
+This permanently deletes victory.exe and the whole folder {0}, including its settings, cache and saves. It cannot be undone. Continue? ||| Bu, victory.exe'yi ve ayarları, önbelleği ve kayıtlarıyla birlikte {0} klasörünün tamamını kalıcı olarak siler. Geri alınamaz. Devam edilsin mi?
+Could not delete everything about ReVIctory: ||| ReVIctory ile ilgili her şey silinemedi:
 """;
 }
