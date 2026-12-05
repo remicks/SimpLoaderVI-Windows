@@ -1243,5 +1243,22 @@ The first {0} are listed. ||| 仅列出前 {0} 个。
 The mod could not be moved: ||| 无法移动该模组：
 Permanently delete every mod of {0}, the ones turned off too? It cannot be undone. ||| 永久删除 {0} 的所有模组（包括已关闭的）？此操作无法撤销。
 Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so the Saves card can load one again as a runner's default save. ||| 来自 github.com/isaac-btw/AmericasLauncher 的 saves 文件夹的现成存档。“安装所选存档”会把它放入 Darner、基于 Victory 的运行器或 ReVIctory（作为独立的存档配置文件）。每次安装前都会备份你当前的存档（保留最新 5 个），你可以选择其中一个恢复。已安装的存档会保留，因此存档卡片可以再次把它加载为某个运行器的默认存档。
+Move your settings ||| 迁移你的设置
+Export saves your settings, launch options and loaders in one file, for a new PC or to share your setup. Saves, mods and downloads are not in it. Import takes them over; folders that do not exist on this PC are left as they are. ||| 导出会把你的设置、启动选项和加载器保存到一个文件中，用于新电脑或分享你的配置。其中不含存档、模组和下载内容。导入会应用它们；此电脑上不存在的文件夹保持不变。
+Export settings... ||| 导出设置...
+Import settings... ||| 导入设置...
+Export settings ||| 导出设置
+Import settings ||| 导入设置
+Saves your settings, launch options and loaders to a .zip file. It holds the folders you chose, which can include your Windows user name: check it before you share it. ||| 将你的设置、启动选项和加载器保存为 .zip 文件。其中包含你选择的文件夹，可能含有你的 Windows 用户名：分享前请检查。
+Takes over the settings, launch options and loaders from an exported file, then restarts SimpLoaderVI. ||| 从导出的文件中应用设置、启动选项和加载器，然后重新启动 SimpLoaderVI。
+SimpLoaderVI settings ||| SimpLoaderVI 设置
+Settings exported to {0}. ||| 设置已导出到 {0}。
+The settings could not be exported: ||| 无法导出设置：
+The settings could not be imported: ||| 无法导入设置：
+Take over the settings, launch options and loaders from this file? SimpLoaderVI restarts to use them. ||| 要应用此文件中的设置、启动选项和加载器吗？SimpLoaderVI 会重新启动以使用它们。
+Loaders in the file: {0}. ||| 文件中的加载器：{0}。
+{0} of them point to a program that is not on this PC; fix them on the Loaders page. ||| 其中 {0} 个指向此电脑上没有的程序；请在加载器页面修正。
+These folders are not on this PC, so the ones set here stay: ||| 这些文件夹不在此电脑上，因此保留这里设置的文件夹：
+Settings imported. Close and start SimpLoaderVI again to use them all. ||| 设置已导入。关闭并重新启动 SimpLoaderVI 以全部生效。
 """;
 }

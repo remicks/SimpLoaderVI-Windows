@@ -388,6 +388,16 @@ public sealed class LauncherUpdateService
         }
     }
 
+    /// <summary>Starts this launcher again; the new copy waits for this one to exit. The caller shuts down when this returns.</summary>
+    public static void Restart()
+    {
+        var exe = Environment.ProcessPath ?? throw new InvalidOperationException("The launcher's own file was not found.");
+        var info = new ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe)! };
+        info.ArgumentList.Add(WaitPidArg);
+        info.ArgumentList.Add(Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        using (Process.Start(info) ?? throw new IOException("SimpLoaderVI could not be started again.")) { }
+    }
+
     /// <summary>Puts the previous portable version back and starts it. The caller shuts the launcher down when this returns.</summary>
     public static void RestorePreviousAndRestart()
     {

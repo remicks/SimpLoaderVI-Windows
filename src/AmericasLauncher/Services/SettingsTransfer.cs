@@ -1,0 +1,176 @@
+// SPDX-License-Identifier: GPL-3.0-only
+using System.IO;
+using System.IO.Compression;
+using System.Text;
+using System.Text.Json;
+using AmericasLauncher.Models;
+
+namespace AmericasLauncher.Services;
+
+/// <summary>
+/// Settings > Export settings / Import settings: one zip with the app's settings, the per-runner launch options and the
+/// local loaders, for a new PC or to share a setup. No saves, mods, logs, downloads or install state are in it. Folders
+/// that do not exist on the importing PC are not taken over, so the ones set there stay.
+/// </summary>
+public static class SettingsTransfer
+{
+    public const string ManifestName = "simploadervi-settings.json";
+    public const string ConfigName = "config.json";
+    public const string LaunchOptionsName = "launch-options.json";
+    public const int Format = 1;
+    private const long MaxEntryBytes = 4L << 20;
+    private const int MaxEntries = 16;
+
+    /// <summary>
+    /// What belongs to this PC or to what is installed on it, so it is neither exported nor imported: window placement,
+    /// installed versions and tags, remembered downloads, save titles (they differ per PC) and the update check time.
+    /// </summary>
+    public static readonly IReadOnlySet<string> MachineOnly = new HashSet<string>(StringComparer.Ordinal)
+    {
+        nameof(AppConfig.WindowLeft), nameof(AppConfig.WindowTop), nameof(AppConfig.WindowWidth), nameof(AppConfig.WindowHeight),
+        nameof(AppConfig.WindowMaximized), nameof(AppConfig.LastLauncherUpdateCheck),
+        nameof(AppConfig.NvidiaTag), nameof(AppConfig.FoxHoundTag), nameof(AppConfig.ReVIctoryTag), nameof(AppConfig.LeilaTag),
+        nameof(AppConfig.InstalledVersions), nameof(AppConfig.ViceXInstalled), nameof(AppConfig.WorldSmithInstalled),
+        nameof(AppConfig.AutoSaveInstalled), nameof(AppConfig.KnownDownloads), nameof(AppConfig.SaveTitle)
+    };
+
+    /// <summary>Settings that are a folder or file on disk: imported only when that folder or file exists on this PC.</summary>
+    public static readonly IReadOnlySet<string> PathSettings = new HashSet<string>(StringComparer.Ordinal)
+    {
+        nameof(AppConfig.NvidiaFolder), nameof(AppConfig.ReVIctoryFolder), nameof(AppConfig.ReVIctoryGameExe), nameof(AppConfig.LeilaFolder),
+        nameof(AppConfig.GameFolder), nameof(AppConfig.GameExe), nameof(AppConfig.CustomRunnersDir), nameof(AppConfig.CustomCacheDir)
+    };
+
+    private static IEnumerable<System.Reflection.PropertyInfo> Settings =>
+        typeof(AppConfig).GetProperties().Where(p => p.CanRead && p.CanWrite && !MachineOnly.Contains(p.Name));
+
+    private static AppConfig Clone(AppConfig config) =>
+        ConfigService.Normalize(JsonSerializer.Deserialize<AppConfig>(JsonSerializer.Serialize(config)) ?? new AppConfig());
+
+    /// <summary>Writes the export zip (to a temporary name first). <paramref name="launchOptionsFile"/> may be missing.</summary>
+    public static void Export(AppConfig config, string launchOptionsFile, string zipPath)
+    {
+        var copy = Clone(config);
+        var defaults = new AppConfig();
+        foreach (var p in typeof(AppConfig).GetProperties().Where(p => p.CanRead && p.CanWrite && MachineOnly.Contains(p.Name)))
+            p.SetValue(copy, p.GetValue(defaults));
+
+        var temp = zipPath + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
+        try
+        {
+            using (var zip = ZipFile.Open(temp, ZipArchiveMode.Create))
+            {
+                Write(zip, ManifestName, JsonSerializer.Serialize(new Manifest
+                {
+                    Product = ProductInfo.Name, Format = Format, Version = LauncherUpdateService.CurrentVersionString, Created = DateTimeOffset.Now
+                }, new JsonSerializerOptions { WriteIndented = true }));
+                Write(zip, ConfigName, JsonSerializer.Serialize(copy, new JsonSerializerOptions { WriteIndented = true }));
+                if (File.Exists(launchOptionsFile))
+                {
+                    var text = File.ReadAllText(launchOptionsFile);
+                    using (JsonDocument.Parse(text)) { }   // a damaged file is not exported
+                    Write(zip, LaunchOptionsName, text);
+                }
+            }
+            File.Move(temp, zipPath, overwrite: true);
+        }
+        finally
+        {
+            try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    private static void Write(ZipArchive zip, string name, string text)
+    {
+        using var stream = zip.CreateEntry(name, CompressionLevel.Optimal).Open();
+        stream.Write(Encoding.UTF8.GetBytes(text));
+    }
+
+    /// <summary>What an import would change: the merged settings, the launch options file's text, and what was left out.</summary>
+    public sealed record ImportResult(AppConfig Config, string? LaunchOptionsJson, int Loaders, List<string> SkippedPaths, int LoadersWithMissingFiles, string Version);
+
+    /// <summary>
+    /// Reads an export and merges it into a copy of <paramref name="current"/> (which is not changed): every exported
+    /// setting is taken, except folders that do not exist here; local loaders with the same id are replaced and new ones
+    /// added. Throws <see cref="InvalidDataException"/> for a file that is not a SimpLoaderVI settings export.
+    /// </summary>
+    public static ImportResult Import(string zipPath, AppConfig current)
+    {
+        string manifestText, configText;
+        string? launchText = null;
+        try
+        {
+            using var zip = ZipFile.OpenRead(zipPath);
+            if (zip.Entries.Count > MaxEntries) throw new InvalidDataException("This is not a SimpLoaderVI settings file.");
+            manifestText = ReadEntry(zip, ManifestName) ?? throw new InvalidDataException("This is not a SimpLoaderVI settings file.");
+            configText = ReadEntry(zip, ConfigName) ?? throw new InvalidDataException("The settings file has no settings in it.");
+            launchText = ReadEntry(zip, LaunchOptionsName);
+        }
+        catch (InvalidDataException) { throw; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            throw new InvalidDataException("This is not a SimpLoaderVI settings file: " + ex.Message);
+        }
+
+        Manifest manifest;
+        AppConfig imported;
+        try
+        {
+            manifest = JsonSerializer.Deserialize<Manifest>(manifestText) ?? throw new InvalidDataException("This is not a SimpLoaderVI settings file.");
+            if (manifest.Product != ProductInfo.Name) throw new InvalidDataException("This is not a SimpLoaderVI settings file.");
+            if (manifest.Format > Format) throw new InvalidDataException("This settings file was made by a newer SimpLoaderVI (" + manifest.Version + "). Update first.");
+            imported = ConfigService.Normalize(JsonSerializer.Deserialize<AppConfig>(configText) ?? throw new InvalidDataException("The settings in the file are empty."));
+            if (launchText != null) using (JsonDocument.Parse(launchText)) { }
+        }
+        catch (JsonException ex) { throw new InvalidDataException("The settings file is damaged: " + ex.Message); }
+
+        var merged = Clone(current);
+        var skipped = new List<string>();
+        foreach (var p in Settings)
+        {
+            if (p.Name == nameof(AppConfig.LocalLoaders)) continue;
+            var value = p.GetValue(imported);
+            if (PathSettings.Contains(p.Name))
+            {
+                var path = value as string ?? "";
+                if (path.Length == 0) continue;   // not set there: what is set here stays
+                if (!File.Exists(path) && !Directory.Exists(path)) { skipped.Add(path); continue; }
+            }
+            p.SetValue(merged, value);
+        }
+        foreach (var loader in imported.LocalLoaders)
+        {
+            var at = merged.LocalLoaders.FindIndex(l => string.Equals(l.Id, loader.Id, StringComparison.OrdinalIgnoreCase));
+            if (at >= 0) merged.LocalLoaders[at] = loader;
+            else merged.LocalLoaders.Add(loader);
+        }
+        var missing = imported.LocalLoaders.Count(l => !File.Exists(l.FilePath));
+        return new ImportResult(merged, launchText, imported.LocalLoaders.Count, skipped, missing, manifest.Version ?? "");
+    }
+
+    private static string? ReadEntry(ZipArchive zip, string name)
+    {
+        var entry = zip.GetEntry(name);
+        if (entry == null) return null;
+        if (entry.Length > MaxEntryBytes) throw new InvalidDataException("The settings file is too large.");
+        using var stream = entry.Open();
+        using var reader = new StreamReader(stream, Encoding.UTF8);
+        var text = reader.ReadToEnd();
+        if (text.Length > MaxEntryBytes) throw new InvalidDataException("The settings file is too large.");
+        return text;
+    }
+
+    /// <summary>Copies every setting (not the machine-only ones) from <paramref name="from"/> into the live <paramref name="to"/>.</summary>
+    public static void CopyInto(AppConfig from, AppConfig to)
+    {
+        foreach (var p in Settings) p.SetValue(to, p.GetValue(from));
+    }
+
+    private sealed class Manifest
+    {
+        public string? Product { get; set; }
+        public int Format { get; set; }
+        public string? Version { get; set; }
+        public DateTimeOffset Created { get; set; }
+    }
+}

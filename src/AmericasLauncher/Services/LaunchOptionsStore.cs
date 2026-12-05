@@ -39,6 +39,9 @@ public sealed class LaunchOptionsStore
     /// </summary>
     public bool CanSave { get; private set; } = true;
 
+    /// <summary>Every runner that has options, for an import.</summary>
+    public IEnumerable<KeyValuePair<string, RunnerLaunchOptions>> All => _runners.Where(r => !r.Value.IsEmpty).ToList();
+
     public RunnerLaunchOptions? Get(string runnerId) =>
         _runners.TryGetValue(runnerId, out var options) && !options.IsEmpty ? options : null;
 

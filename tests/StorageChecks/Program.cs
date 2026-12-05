@@ -442,6 +442,13 @@ internal static class Program
             });
 
             // ---- Launcher updater (offline parts) ----
+            SettingsTransferChecks.Run(Path.Combine(root, "settings-transfer"), Check, (action, type, message) =>
+            {
+                try { action(); }
+                catch (Exception ex) when (type.IsInstanceOfType(ex)) { _checks++; return; }
+                throw new Exception(message);
+            });
+
             UpdateChecks.Run(Path.Combine(root, "updater"), Check, (action, type, message) =>
             {
                 try { action(); }
