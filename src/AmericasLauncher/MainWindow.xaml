@@ -1324,11 +1324,12 @@
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                             <StackPanel>
                                 <TextBlock Text="Darner saves folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                <TextBlock Text="Found automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                                <TextBlock Text="Found automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
                                 <TextBox x:Name="SavePathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" />
                                 <WrapPanel Margin="0,0,0,8">
                                     <Button x:Name="SaveOpenButton" Style="{StaticResource PrimaryActionButton}" Content="Open save folder" Margin="0,0,10,0" Click="SaveOpen_Click" />
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Click="SaveRefresh_Click" />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Margin="0,0,10,0" Click="SaveRefresh_Click" />
+                                    <Button x:Name="SaveTitleButton" Style="{StaticResource SecondaryButton}" Content="Choose title" Visibility="Collapsed" ToolTip="More than one title folder was found. Choose which one the launcher uses." Click="SaveTitle_Click" />
                                 </WrapPanel>
                                 <TextBlock x:Name="SaveInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
                             </StackPanel>
@@ -1337,11 +1338,12 @@
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16">
                             <StackPanel>
                                 <TextBlock Text="Victory-based runners saves folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                <TextBlock Text="Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                                <TextBlock Text="Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
                                 <TextBox x:Name="SaveVicPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" />
                                 <WrapPanel Margin="0,0,0,8">
                                     <Button x:Name="SaveVicOpenButton" Style="{StaticResource PrimaryActionButton}" Content="Open save folder" Margin="0,0,10,0" Click="SaveVicOpen_Click" />
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Click="SaveVicRefresh_Click" />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Margin="0,0,10,0" Click="SaveVicRefresh_Click" />
+                                    <Button x:Name="SaveVicTitleButton" Style="{StaticResource SecondaryButton}" Content="Choose title" Visibility="Collapsed" ToolTip="More than one title folder was found. Choose which one the launcher uses." Click="SaveVicTitle_Click" />
                                 </WrapPanel>
                                 <TextBlock x:Name="SaveVicInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
                             </StackPanel>
@@ -1350,10 +1352,10 @@
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Top">
                                     <TextBlock Text="Auto Save" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                    <TextBlock Text="Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. The saves you had before your first install are kept, so you can restore them." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                                    <TextBlock Text="Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
                                     <WrapPanel Margin="0,0,0,8">
                                         <Button x:Name="AutoSaveInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install selected save" Margin="0,0,10,0" Click="AutoSaveInstall_Click" />
-                                        <Button x:Name="AutoSaveReSaveButton" Style="{StaticResource SecondaryButton}" Content="Restore previous saves" IsEnabled="False" ToolTip="Puts back the saves you had before the last install." Click="AutoSaveReSave_Click" />
+                                        <Button x:Name="AutoSaveReSaveButton" Style="{StaticResource SecondaryButton}" Content="Restore previous saves" IsEnabled="False" ToolTip="Choose a backup of your saves to bring back." Click="AutoSaveReSave_Click" />
                                     </WrapPanel>
                                     <TextBlock x:Name="AutoSaveInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,8" />
                                 </StackPanel>

@@ -47,28 +47,11 @@ public partial class MainWindow
     private static string VictoryBasedHome() =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "victory");
 
-    /// <summary>
-    /// The saves folder: data\&lt;TITLE_ID&gt;\saves inside the given data folder. The title ID differs per computer and there is
-    /// normally just one, so the launcher looks for it (the newest one that has a saves folder).
-    /// </summary>
-    private static string? FindSavesFolderIn(string data)
-    {
-        try
-        {
-            if (!Directory.Exists(data)) return null;
-            return Directory.EnumerateDirectories(data)
-                .Select(d => Path.Combine(d, "saves"))
-                .Where(Directory.Exists)
-                .OrderByDescending(Directory.GetLastWriteTimeUtc)
-                .FirstOrDefault();
-        }
-        catch { return null; }
-    }
-
-    private static string? FindSavesFolder()
+    /// <summary>Darner's data folder: VICTORY_DATA_DIR if set, else &lt;Darner home&gt;\data.</summary>
+    private static string DarnerDataFolder()
     {
         var dataOverride = Environment.GetEnvironmentVariable("VICTORY_DATA_DIR");
-        return FindSavesFolderIn(string.IsNullOrWhiteSpace(dataOverride) ? Path.Combine(DarnerHome(), "data") : dataOverride);
+        return string.IsNullOrWhiteSpace(dataOverride) ? Path.Combine(DarnerHome(), "data") : dataOverride;
     }
 
     private static string FileListText(string root, out int count, bool filesOnly, bool topLevelOnly = false)
@@ -102,8 +85,9 @@ public partial class MainWindow
     private void RefreshSavePage()
     {
         if (SavePathBox == null) return;
-        _savesFolder = FindSavesFolder();
+        _savesFolder = SaveTitleFor(AutoSaveDarner)?.SavesPath;
         SaveOpenButton.IsEnabled = _savesFolder != null;
+        UpdateTitleChooser(AutoSaveDarner, SaveTitleButton);
         if (_savesFolder == null)
         {
             SavePathBox.Text = Path.Combine(DarnerHome(), "data", "<TITLE_ID>", "saves");
@@ -112,7 +96,12 @@ public partial class MainWindow
             return;
         }
         SavePathBox.Text = _savesFolder;
-        SaveInfoText.Visibility = Visibility.Collapsed;
+        ShowTitleNote(AutoSaveDarner, SaveInfoText);
+    }
+
+    private void SaveTitle_Click(object sender, RoutedEventArgs e)
+    {
+        if (ChooseSaveTitle(AutoSaveDarner, "Darner") != null) RefreshSavePage();
     }
 
     private void SaveRefresh_Click(object sender, RoutedEventArgs e) => RefreshSavePage();
@@ -165,8 +154,9 @@ public partial class MainWindow
     {
         if (SaveVicPathBox == null) return;
         var data = Path.Combine(VictoryBasedHome(), "data");
-        _vicSavesFolder = FindSavesFolderIn(data);
+        _vicSavesFolder = SaveTitleFor(AutoSaveVictory)?.SavesPath;
         SaveVicOpenButton.IsEnabled = _vicSavesFolder != null;
+        UpdateTitleChooser(AutoSaveVictory, SaveVicTitleButton);
         if (_vicSavesFolder == null)
         {
             SaveVicPathBox.Text = Path.Combine(data, "<TITLE_ID>", "saves");
@@ -175,7 +165,12 @@ public partial class MainWindow
             return;
         }
         SaveVicPathBox.Text = _vicSavesFolder;
-        SaveVicInfoText.Visibility = Visibility.Collapsed;
+        ShowTitleNote(AutoSaveVictory, SaveVicInfoText);
+    }
+
+    private void SaveVicTitle_Click(object sender, RoutedEventArgs e)
+    {
+        if (ChooseSaveTitle(AutoSaveVictory, "Victory-based runners") != null) RefreshVictorySavePage();
     }
 
     private void SaveVicRefresh_Click(object sender, RoutedEventArgs e) => RefreshVictorySavePage();

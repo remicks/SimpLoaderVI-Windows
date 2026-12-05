@@ -216,7 +216,7 @@ Failed to load: {0} ||| Не удалось загрузить: {0}
 # ---- save and mods
 All Victory-based runners support this page. ||| Эту страницу поддерживают все раннеры на основе Victory.
 Save folder ||| Папка сохранений
-Found automatically: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Находится автоматически: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. Title ID у каждого компьютера свой, поэтому лаунчер определяет его сам. Папку здесь изменить нельзя.
+Found automatically: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| Находится автоматически: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. Title ID у каждого компьютера свой, поэтому лаунчер определяет его сам. Если их несколько, можно выбрать, какой title использовать.
 Open save folder ||| Открыть папку сохранений
 No save folder yet. Install the Darner runner and run the game once; the folder is created automatically. ||| Папки сохранений пока нет. Установите раннер Darner и один раз запустите игру: папка создаётся автоматически.
 Only works with the Darner based runner. ||| Работает только с раннером на основе Darner.
@@ -505,7 +505,7 @@ Darner Mods ||| Моды Darner
 VIctory Based Runners Mods ||| Моды раннеров на базе VIctory
 Works with the Victory based runners. ||| Работает с раннерами на базе Victory.
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| Папки сохранений пока нет. Запустите раннер на базе Victory один раз; папка создастся автоматически.
-Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Находится автоматически: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. Title ID у каждого компьютера свой, поэтому лаунчер находит его сам. Папку здесь нельзя изменить.
+Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| Находится автоматически: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. Title ID у каждого компьютера свой, поэтому лаунчер находит его сам. Если их несколько, можно выбрать, какой title использовать.
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods. Лаунчер создаёт её, если её нет. Папку здесь нельзя изменить.
 # ---- pages and messages added in 2.2.2
 Toggle navigation (Ctrl+B) ||| Показать или скрыть навигацию (Ctrl+B)
@@ -624,17 +624,13 @@ Victory-based runners saves folder ||| Папка сохранений ранн�
 Darner mods folder ||| Папка модов Darner
 Victory-based runners mods folder ||| Папка модов раннеров на основе Victory
 Auto Save ||| Auto Save
-Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. The saves you had before your first install are kept, so you can restore them. ||| Готовые сохранения из папки saves в github.com/isaac-btw/AmericasLauncher. «Установить выбранное сохранение» помещает его в Darner, в раннеры на основе Victory или в оба. Сохранения, которые были до первой установки, сохраняются, и их можно восстановить.
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. ||| Готовые сохранения из папки saves в github.com/isaac-btw/AmericasLauncher. «Установить выбранное сохранение» помещает его в Darner, в раннеры на основе Victory или в оба. Перед каждой установкой текущие сохранения копируются (хранятся 5 последних копий), и любую из них можно восстановить.
 Install selected save ||| Установить выбранное сохранение
 Restore previous saves ||| Восстановить прежние сохранения
-Puts back the saves you had before the last install. ||| Возвращает сохранения, которые были до последней установки.
 Loading saves... ||| Загрузка сохранений...
 No saves in the list yet. ||| В списке пока нет сохранений.
 Could not load the saves list: {0} ||| Не удалось загрузить список сохранений: {0}
 Choose a save in the list first. ||| Сначала выберите сохранение в списке.
-Could not make the saves.old backup: {0} ||| Не удалось создать резервную копию saves.old: {0}
-Your current save was kept in a backup folder called saves.old, next to the saves folder, for: {0}. ||| Текущее сохранение помещено в резервную папку saves.old рядом с папкой saves для: {0}.
-This backup stays the same from now on, however often you install. To bring your current save back, press Restore previous saves. ||| Эта копия больше не меняется, сколько бы раз вы ни устанавливали. Чтобы вернуть текущее сохранение, нажмите «Восстановить прежние сохранения».
 VIctory Based Runners ||| Раннеры на основе VIctory
 Install save ||| Установить сохранение
 Choose at least one runner. ||| Выберите хотя бы один раннер.
@@ -643,10 +639,25 @@ Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. No
 Installing {0}... ||| Установка {0}...
 Downloading ||| Загрузка
 Installed {0} into {1}. ||| {0} установлено в {1}.
-There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Резервной копии saves.old пока нет. Она создаётся при первом нажатии «Установить».
-This brings back the saves you had before your first install, for: {0}. The current saves folder is deleted. Continue? ||| Это вернёт сохранения, которые были до первой установки, для: {0}. Текущая папка сохранений будет удалена. Продолжить?
 Previous saves restored: {0}. ||| Прежние сохранения восстановлены: {0}.
 Restoring the previous saves failed: {0} ||| Не удалось восстановить прежние сохранения: {0}
+Choose title ||| Выбрать title
+More than one title folder was found. Choose which one the launcher uses. ||| Найдено несколько папок title. Выберите, какую использует лаунчер.
+Choose a backup of your saves to bring back. ||| Выберите резервную копию сохранений для восстановления.
+last changed ||| изменено
+Several title folders were found for {0}. Choose the one whose saves you want to use: ||| Для {0} найдено несколько папок title. Выберите ту, сохранения которой нужно использовать:
+Use this title ||| Использовать этот title
+{n0} title folders were found. Using {1}. Press Choose title to use another. ||| Найдено папок title: {n0}. Используется {1}. Нажмите «Выбрать title», чтобы выбрать другую.
+Your current saves are backed up first, so you can restore them later. ||| Сначала создаётся резервная копия текущих сохранений, чтобы их можно было восстановить позже.
+Some old backups could not be removed: ||| Не удалось удалить некоторые старые копии:
+Backed up your saves, then installed {0} into {1}. ||| Сохранения скопированы, затем {0} установлено в {1}.
+Looking for backups... ||| Поиск резервных копий...
+There is no backup to bring back yet. A backup is made each time you press Install. ||| Резервных копий для восстановления пока нет. Копия создаётся при каждом нажатии «Установить».
+original backup ||| исходная копия
+{n0} files ||| файлов: {n0}
+Choose the backup to bring back. Your current saves are backed up first, so you can undo this. ||| Выберите копию для восстановления. Сначала создаётся копия текущих сохранений, так что это можно отменить.
+Restore ||| Восстановить
+Replace the current {0} saves with the backup from {1}? ||| Заменить текущие сохранения {0} копией от {1}?
 Appearance, game folder, runner settings and launch options, storage and cleanup. ||| Внешний вид, папка игры, настройки и параметры запуска раннеров, хранилище и очистка.
 Appearance and tray ||| Внешний вид и трей
 Theme mode ||| Режим темы

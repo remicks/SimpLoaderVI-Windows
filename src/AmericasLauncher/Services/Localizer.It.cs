@@ -216,7 +216,7 @@ Failed to load: {0} ||| Caricamento non riuscito: {0}
 # ---- save and mods
 All Victory-based runners support this page. ||| Tutti i runner basati su Victory supportano questa pagina.
 Save folder ||| Cartella salvataggi
-Found automatically: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Individuata automaticamente: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. L'ID del titolo varia da computer a computer, quindi il launcher lo individua automaticamente. La cartella non può essere modificata qui.
+Found automatically: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| Individuata automaticamente: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. L'ID del titolo varia da computer a computer, quindi il launcher lo individua automaticamente. Se ce ne sono più di uno, puoi scegliere quale titolo usare.
 Open save folder ||| Apri cartella salvataggi
 No save folder yet. Install the Darner runner and run the game once; the folder is created automatically. ||| Nessuna cartella salvataggi. Installa il runner Darner e avvia il gioco una volta; la cartella viene creata automaticamente.
 Only works with the Darner based runner. ||| Funziona solo con il runner basato su Darner.
@@ -505,7 +505,7 @@ Darner Mods ||| Mod Darner
 VIctory Based Runners Mods ||| Mod runner basati su VIctory
 Works with the Victory based runners. ||| Funziona con i runner basati su Victory.
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| Nessuna cartella salvataggi. Avvia un runner basato su Victory una volta; la cartella viene creata automaticamente.
-Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Individuata automaticamente: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. L'ID del titolo varia da computer a computer, quindi il launcher lo individua automaticamente. La cartella non può essere modificata qui.
+Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| Individuata automaticamente: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. L'ID del titolo varia da computer a computer, quindi il launcher lo individua automaticamente. Se ce ne sono più di uno, puoi scegliere quale titolo usare.
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods. Il launcher la crea se non esiste. La cartella non può essere modificata qui.
 # ---- pages and messages added in 2.2.2
 Toggle navigation (Ctrl+B) ||| Mostra o nascondi la navigazione (Ctrl+B)
@@ -624,17 +624,13 @@ Victory-based runners saves folder ||| Cartella dei salvataggi dei runner basati
 Darner mods folder ||| Cartella delle mod di Darner
 Victory-based runners mods folder ||| Cartella delle mod dei runner basati su Victory
 Auto Save ||| Auto Save
-Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. The saves you had before your first install are kept, so you can restore them. ||| Salvataggi pronti dalla cartella saves di github.com/isaac-btw/AmericasLauncher. Installa salvataggio selezionato lo mette in Darner, nei runner basati su Victory o in entrambi. I salvataggi che avevi prima della prima installazione vengono conservati, così puoi ripristinarli.
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. ||| Salvataggi pronti dalla cartella saves di github.com/isaac-btw/AmericasLauncher. Installa salvataggio selezionato lo mette in Darner, nei runner basati su Victory o in entrambi. Prima di ogni installazione viene fatta una copia dei salvataggi attuali (si conservano le 5 più recenti), così puoi sceglierne una da ripristinare.
 Install selected save ||| Installa salvataggio selezionato
 Restore previous saves ||| Ripristina salvataggi precedenti
-Puts back the saves you had before the last install. ||| Rimette i salvataggi che avevi prima dell'ultima installazione.
 Loading saves... ||| Caricamento dei salvataggi...
 No saves in the list yet. ||| Ancora nessun salvataggio nell'elenco.
 Could not load the saves list: {0} ||| Impossibile caricare l'elenco dei salvataggi: {0}
 Choose a save in the list first. ||| Prima scegli un salvataggio dall'elenco.
-Could not make the saves.old backup: {0} ||| Impossibile creare il backup saves.old: {0}
-Your current save was kept in a backup folder called saves.old, next to the saves folder, for: {0}. ||| Il salvataggio attuale è stato conservato in una cartella di backup chiamata saves.old, accanto alla cartella saves, per: {0}.
-This backup stays the same from now on, however often you install. To bring your current save back, press Restore previous saves. ||| D'ora in poi questo backup resta invariato, per quante volte installi. Per riavere il salvataggio attuale, premi Ripristina salvataggi precedenti.
 VIctory Based Runners ||| Runner basati su VIctory
 Install save ||| Installa salvataggio
 Choose at least one runner. ||| Scegli almeno un runner.
@@ -643,10 +639,25 @@ Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. No
 Installing {0}... ||| Installazione di {0}...
 Downloading ||| Download in corso
 Installed {0} into {1}. ||| {0} installato in {1}.
-There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Non c'è ancora un backup saves.old da ripristinare. Il backup viene creato la prima volta che premi Installa.
-This brings back the saves you had before your first install, for: {0}. The current saves folder is deleted. Continue? ||| Questo ripristina i salvataggi che avevi prima della prima installazione, per: {0}. La cartella dei salvataggi attuale viene eliminata. Continuare?
 Previous saves restored: {0}. ||| Salvataggi precedenti ripristinati: {0}.
 Restoring the previous saves failed: {0} ||| Ripristino dei salvataggi precedenti non riuscito: {0}
+Choose title ||| Scegli titolo
+More than one title folder was found. Choose which one the launcher uses. ||| È stata trovata più di una cartella del titolo. Scegli quale usa il launcher.
+Choose a backup of your saves to bring back. ||| Scegli una copia dei salvataggi da ripristinare.
+last changed ||| modificato
+Several title folders were found for {0}. Choose the one whose saves you want to use: ||| Per {0} sono state trovate più cartelle del titolo. Scegli quella di cui vuoi usare i salvataggi:
+Use this title ||| Usa questo titolo
+{n0} title folders were found. Using {1}. Press Choose title to use another. ||| Trovate {n0} cartelle del titolo. In uso: {1}. Premi Scegli titolo per usarne un'altra.
+Your current saves are backed up first, so you can restore them later. ||| Prima viene fatta una copia dei salvataggi attuali, così potrai ripristinarli in seguito.
+Some old backups could not be removed: ||| Non è stato possibile eliminare alcune vecchie copie:
+Backed up your saves, then installed {0} into {1}. ||| Copia dei salvataggi fatta, poi {0} installato in {1}.
+Looking for backups... ||| Ricerca delle copie...
+There is no backup to bring back yet. A backup is made each time you press Install. ||| Non c'è ancora nessuna copia da ripristinare. Viene fatta una copia ogni volta che premi Installa.
+original backup ||| copia originale
+{n0} files ||| {n0} file
+Choose the backup to bring back. Your current saves are backed up first, so you can undo this. ||| Scegli la copia da ripristinare. Prima viene fatta una copia dei salvataggi attuali, quindi puoi annullare.
+Restore ||| Ripristina
+Replace the current {0} saves with the backup from {1}? ||| Sostituire i salvataggi attuali di {0} con la copia del {1}?
 Appearance, game folder, runner settings and launch options, storage and cleanup. ||| Aspetto, cartella del gioco, impostazioni e opzioni di avvio dei runner, spazio e pulizia.
 Appearance and tray ||| Aspetto e area di notifica
 Theme mode ||| Modalità tema

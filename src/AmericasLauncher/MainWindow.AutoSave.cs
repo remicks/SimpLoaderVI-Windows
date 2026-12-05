@@ -9,15 +9,16 @@ namespace AmericasLauncher;
 
 /// <summary>
 /// Auto Save: the save zips of the saves folder in the GitHub repository. Install puts a chosen save into the saves
-/// folder of Darner and/or the Victory based runners (data\TITLE_ID\saves). The first Install keeps the current saves
-/// folder as saves.old; Re-Save deletes the saves folder and renames saves.old back to saves.
+/// folder of Darner and/or the Victory based runners (data\TITLE_ID\saves). Every Install first copies the current saves
+/// to a timestamped backup beside them (the newest <see cref="SaveBackups.DefaultKeep"/> are kept). Restore previous saves
+/// lists the backups of every title and copies the chosen one back, after backing up the current saves too.
+/// When a runner has more than one title folder, the user chooses which one to use.
 /// </summary>
 public partial class MainWindow
 {
     private const string AutoSaveListUrl = "https://api.github.com/repos/isaac-btw/AmericasLauncher/contents/saves";
     private const string AutoSaveDarner = "Darner";
     private const string AutoSaveVictory = "VIctory";
-    private const string AutoSaveBackupName = "saves.old";
 
     /// <summary>One row of the list: the save, and the runners it is installed in.</summary>
     public sealed record AutoSaveItem(string Name, string Url, string InstalledOn);
@@ -25,27 +26,99 @@ public partial class MainWindow
     private bool _autoSaveBusy;
     private List<(string Name, string Url)> _autoSaveSaves = new();
 
-    /// <summary>The saves folder of a runner (its newest data\TITLE_ID\saves), or null when the game has not made one yet.</summary>
-    private static string? AutoSaveSavesFolder(string label) =>
-        label == AutoSaveDarner
-            ? FindSavesFolder()
-            : FindSavesFolderIn(Path.Combine(VictoryBasedHome(), "data"));
+    /// <summary>The data folder of a runner, which holds one data\TITLE_ID\saves folder per title.</summary>
+    private static string AutoSaveDataFolder(string label) =>
+        label == AutoSaveDarner ? DarnerDataFolder() : Path.Combine(VictoryBasedHome(), "data");
 
-    private static string AutoSaveBackupPath(string saves) =>
-        Path.Combine(Path.GetDirectoryName(saves)!, AutoSaveBackupName);
+    /// <summary>The title a runner uses now: the one the user chose, else the most recently written one, else null.</summary>
+    private SaveBackups.SaveTitle? SaveTitleFor(string label) =>
+        SaveBackups.ChooseDefault(SaveBackups.FindTitles(AutoSaveDataFolder(label)),
+            _config.SaveTitle.TryGetValue(label, out var t) ? t : null);
 
-    /// <summary>True when a runner's saves.old backup exists, so Re-Save has something to bring back.</summary>
-    private static bool AutoSaveHasBackup()
+    /// <summary>
+    /// Lets the user choose a runner's title folder (the one in use is selected) and remembers it. With a single title it
+    /// is returned without asking. Null when there is none or the user cancelled.
+    /// </summary>
+    private SaveBackups.SaveTitle? ChooseSaveTitle(string label, string runnerName)
     {
-        foreach (var label in new[] { AutoSaveDarner, AutoSaveVictory })
-        {
-            var saves = AutoSaveSavesFolder(label);
-            if (saves != null && Directory.Exists(AutoSaveBackupPath(saves))) return true;
-        }
-        return false;
+        var titles = SaveBackups.FindTitles(AutoSaveDataFolder(label));
+        if (titles.Count == 0) return null;
+        if (titles.Count == 1) return titles[0];
+        var current = SaveTitleFor(label);
+        var rows = titles.Select(t => new ChoiceRow(t.TitleId + "    " + Localizer.T("last changed") + " " +
+            t.LastWriteUtc.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture), t)).ToList();
+        var picked = PickFromList("Choose title", "Several title folders were found for " + runnerName + ". Choose the one whose saves you want to use:",
+            rows, rows.FindIndex(r => Equals(r.Value, current)), "Use this title", 300);
+        if (picked?.Value is not SaveBackups.SaveTitle title) return null;
+        _config.SaveTitle[label] = title.TitleId;
+        _configService.Save(_config);
+        return title;
     }
 
-    /// <summary>Install is off while busy; Re-Save is off while busy or until a saves.old backup exists.</summary>
+    /// <summary>Shows the Choose title button only when a runner has more than one title folder.</summary>
+    private static void UpdateTitleChooserFor(int titleCount, Button button) =>
+        button.Visibility = titleCount > 1 ? Visibility.Visible : Visibility.Collapsed;
+
+    private void UpdateTitleChooser(string label, Button button) =>
+        UpdateTitleChooserFor(SaveBackups.FindTitles(AutoSaveDataFolder(label)).Count, button);
+
+    /// <summary>Under a saves folder: which title is in use when there are several, otherwise nothing.</summary>
+    private void ShowTitleNote(string label, TextBlock note)
+    {
+        var count = SaveBackups.FindTitles(AutoSaveDataFolder(label)).Count;
+        if (count < 2) { note.Visibility = Visibility.Collapsed; return; }
+        note.Text = $"{count} title folders were found. Using {SaveTitleFor(label)?.TitleId}. Press Choose title to use another.";
+        note.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>One row of a pick-one dialog: the text shown and the item it stands for.</summary>
+    private sealed record ChoiceRow(string Text, object Value)
+    {
+        public override string ToString() => Text;
+    }
+
+    /// <summary>A dialog with a message and a list; returns the chosen row, or null when cancelled.</summary>
+    private ChoiceRow? PickFromList(string title, string message, List<ChoiceRow> rows, int selected, string okText, double listHeight)
+    {
+        var list = new ListBox
+        {
+            ItemsSource = rows, Background = Hex("#131823"), Foreground = Hex("#F8FAFC"), BorderBrush = Hex("#2E3A52"),
+            FontSize = 13, Height = listHeight, SelectedIndex = Math.Max(0, selected)
+        };
+        ChoiceRow? picked = null;
+        var win = NewDialog(title, 620, listHeight + 200);
+        var ok = new Button { Content = okText, Style = (Style)FindResource("PrimaryActionButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
+        var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
+        void Accept() { picked = list.SelectedItem as ChoiceRow; if (picked != null) win.Close(); }
+        ok.Click += (_, _) => Accept();
+        list.MouseDoubleClick += (_, _) => Accept();
+        win.Loaded += (_, _) => (list.ItemContainerGenerator.ContainerFromIndex(list.SelectedIndex) as ListBoxItem ?? (UIElement)list).Focus();
+        win.Content = DialogLayout(new UIElement[] { Txt(message, 14, "#F8FAFC"), list }, ok, cancel);
+        win.ShowDialog();
+        return picked;
+    }
+
+    /// <summary>Every backup of every title of both runners, newest first.</summary>
+    private List<(string Label, SaveBackups.SaveTitle Title, SaveBackups.SaveBackup Backup)> AllSaveBackups() =>
+        new[] { AutoSaveDarner, AutoSaveVictory }
+            .SelectMany(label => SaveBackups.FindTitles(AutoSaveDataFolder(label)).Select(t => (Label: label, Title: t)))
+            .SelectMany(x => SaveBackups.List(x.Title.SavesPath).Select(b => (x.Label, x.Title, Backup: b)))
+            .OrderByDescending(x => x.Backup.CreatedLocal)
+            .ToList();
+
+    /// <summary>True when any runner has a backup, so Restore previous saves has something to bring back.</summary>
+    private bool AutoSaveHasBackup() => AllSaveBackups().Count > 0;
+
+    /// <summary>Like RefuseWhileStorageWorkActive, for a check made while this Auto Save job already holds its own busy flag.</summary>
+    private bool RefuseWhileStorageWorkActiveExceptAutoSave(string action)
+    {
+        var was = _autoSaveBusy;
+        _autoSaveBusy = false;
+        try { return RefuseWhileStorageWorkActive(action); }
+        finally { _autoSaveBusy = was; }
+    }
+
+    /// <summary>Install is off while busy; Restore is off while busy or until a backup exists.</summary>
     private void UpdateAutoSaveButtons()
     {
         if (AutoSaveInstallButton == null) return;
@@ -111,92 +184,82 @@ public partial class MainWindow
             return;
         }
 
-        // 1) The first Install keeps the current saves folder of each runner as saves.old. Made only when there is none yet.
-        // Busy from here on, so the backup and the install cannot overlap another save operation.
+        // Busy from here on, so the choices, backup and install cannot overlap another save operation.
         _autoSaveBusy = true;
         UpdateAutoSaveButtons();
-        var made = new List<string>();
-        try
-        {
-            foreach (var label in new[] { AutoSaveDarner, AutoSaveVictory })
-            {
-                var saves = AutoSaveSavesFolder(label);
-                if (saves == null) continue;
-                var backup = AutoSaveBackupPath(saves);
-                if (Directory.Exists(backup)) continue;
-                await Task.Run(() => SafeStorage.CopyTreeTo(saves, backup));
-                made.Add(label);
-            }
-        }
-        catch (Exception ex)
-        {
-            LocBox.Show("Could not make the saves.old backup: " + ex.Message, "Auto Save", MessageBoxButton.OK, MessageBoxImage.Error);
-            _autoSaveBusy = false;
-            UpdateAutoSaveButtons();
-            return;
-        }
-        if (made.Count > 0)
-        {
-            LocBox.Show(
-                "Your current save was kept in a backup folder called saves.old, next to the saves folder, for: " +
-                string.Join(", ", made) + ".\n\n" +
-                "This backup stays the same from now on, however often you install. To bring your current save back, press Restore previous saves.",
-                "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-
-        // 2) Which runner(s) to install the save into.
-        var darnerBox = new CheckBox { Content = "Darner", IsChecked = true, Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
-        var victoryBox = new CheckBox { Content = "VIctory Based Runners", IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
-        var ok = new Button { Content = "Install", Style = (Style)FindResource("PrimaryActionButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
-        var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        var win = NewDialog("Install save", 460, 250);
-        var picked = false;
-        ok.Click += (_, _) =>
-        {
-            if (darnerBox.IsChecked != true && victoryBox.IsChecked != true)
-            {
-                LocBox.Show(win, "Choose at least one runner.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
-            picked = true;
-            win.Close();
-        };
-        win.Content = DialogLayout(new UIElement[]
-        {
-            Txt("Install \"" + save.Name + "\" into:", 14, "#F8FAFC"),
-            darnerBox,
-            victoryBox
-        }, ok, cancel);
-        win.ShowDialog();
-        if (!picked) { _autoSaveBusy = false; UpdateAutoSaveButtons(); return; }
-
-        var targets = new List<string>();
-        if (darnerBox.IsChecked == true) targets.Add(AutoSaveDarner);
-        if (victoryBox.IsChecked == true) targets.Add(AutoSaveVictory);
-        var missing = targets.Where(t => AutoSaveSavesFolder(t) == null).ToList();
-        if (missing.Count > 0)
-        {
-            LocBox.Show("Start " + string.Join(" and ", missing) + " once first, so its saves folder (data\\<TITLE_ID>\\saves) is created. Nothing was installed there.",
-                "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
-            targets = targets.Except(missing).ToList();
-            if (targets.Count == 0) { _autoSaveBusy = false; UpdateAutoSaveButtons(); return; }
-        }
-
-        // 3) Download the zip and put its saves folder in place of the current one.
         var zipPath = Path.Combine(Path.GetTempPath(), ProductInfo.Name + "-save-" + Guid.NewGuid().ToString("N") + ".zip");
         var done = new List<string>();
         try
         {
+            // 1) Which runner(s) to install the save into.
+            var darnerBox = new CheckBox { Content = "Darner", IsChecked = true, Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
+            var victoryBox = new CheckBox { Content = "VIctory Based Runners", IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
+            var ok = new Button { Content = "Install", Style = (Style)FindResource("PrimaryActionButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
+            var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
+            var win = NewDialog("Install save", 460, 280);
+            var picked = false;
+            ok.Click += (_, _) =>
+            {
+                if (darnerBox.IsChecked != true && victoryBox.IsChecked != true)
+                {
+                    LocBox.Show(win, "Choose at least one runner.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+                picked = true;
+                win.Close();
+            };
+            win.Content = DialogLayout(new UIElement[]
+            {
+                Txt("Install \"" + save.Name + "\" into:", 14, "#F8FAFC"),
+                darnerBox,
+                victoryBox,
+                Txt("Your current saves are backed up first, so you can restore them later.", 12)
+            }, ok, cancel);
+            win.ShowDialog();
+            if (!picked) return;
+
+            var labels = new List<string>();
+            if (darnerBox.IsChecked == true) labels.Add(AutoSaveDarner);
+            if (victoryBox.IsChecked == true) labels.Add(AutoSaveVictory);
+
+            // 2) Which title folder of each runner. A runner with several asks; one without any is skipped.
+            var targets = new List<(string Label, string Saves)>();
+            var missing = new List<string>();
+            foreach (var label in labels)
+            {
+                var titles = SaveBackups.FindTitles(AutoSaveDataFolder(label));
+                if (titles.Count == 0) { missing.Add(label); continue; }
+                var title = ChooseSaveTitle(label, label);
+                if (title == null) return;   // cancelled: nothing is installed anywhere
+                targets.Add((label, title.SavesPath));
+            }
+            if (missing.Count > 0)
+            {
+                LocBox.Show("Start " + string.Join(" and ", missing) + " once first, so its saves folder (data\\<TITLE_ID>\\saves) is created. Nothing was installed there.",
+                    "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
+                if (targets.Count == 0) return;
+            }
+            // The dialogs were open a while: something else may have started meanwhile.
+            if (RefuseWhileStorageWorkActiveExceptAutoSave("Installing a save")) return;
+
+            // 3) Download the zip, back up each current saves folder, then put the zip's saves folder in its place.
             AutoSaveInfoText.Text = "Installing " + save.Name + "...";
             await DownloadAsync(save.Url, zipPath, 512L * 1024 * 1024, s => AutoSaveInfoText.Text = Localizer.T("Downloading") + " " + save.Name + "... " + s);
-            foreach (var label in targets)
+            var pruneErrors = new List<string>();
+            foreach (var (label, saves) in targets)
             {
-                var saves = AutoSaveSavesFolder(label)!;
-                await Task.Run(() => ReplaceSavesFolder(zipPath, saves));
+                await Task.Run(() =>
+                {
+                    SaveBackups.Create(saves, DateTime.Now);   // throws, and nothing is installed there, when the backup fails
+                    ReplaceSavesFolder(zipPath, saves);
+                    lock (pruneErrors) pruneErrors.AddRange(SaveBackups.Prune(saves));
+                });
                 _config.AutoSaveInstalled[label] = save.Name;
                 done.Add(label);
             }
-            AutoSaveInfoText.Text = "Installed " + save.Name + " into " + string.Join(", ", done) + ".";
+            AutoSaveInfoText.Text = "Backed up your saves, then installed " + save.Name + " into " + string.Join(", ", done) + ".";
+            if (pruneErrors.Count > 0)
+                LocBox.Show("Some old backups could not be removed:\n" + string.Join("\n", pruneErrors), "Auto Save", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (Exception ex)
         {
@@ -216,38 +279,53 @@ public partial class MainWindow
     {
         if (_autoSaveBusy) return;
         if (RefuseWhileStorageWorkActive("Restoring previous saves")) return;
-        if (!AutoSaveHasBackup()) { UpdateAutoSaveButtons(); return; }
-        var backups = new List<(string Label, string Saves, string Backup)>();
-        foreach (var label in new[] { AutoSaveDarner, AutoSaveVictory })
-        {
-            var saves = AutoSaveSavesFolder(label);
-            if (saves == null) continue;
-            var backup = AutoSaveBackupPath(saves);
-            if (Directory.Exists(backup)) backups.Add((label, saves, backup));
-        }
-        if (backups.Count == 0)
-        {
-            LocBox.Show("There is no saves.old backup to bring back yet. A backup is made the first time you press Install.",
-                "Restore previous saves", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        var names = string.Join(", ", backups.Select(b => b.Label));
-        if (LocBox.Show("This brings back the saves you had before your first install, for: " + names + ". The current saves folder is deleted. Continue?",
-                "Restore previous saves", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
-            return;
-
         _autoSaveBusy = true;
         UpdateAutoSaveButtons();
         try
         {
-            await Task.Run(() =>
+            // 1) Every backup of every title, with its size, newest first. Measuring can take a moment on big saves.
+            AutoSaveInfoText.Text = "Looking for backups...";
+            var found = await Task.Run(() => AllSaveBackups().Select(b => (Item: b, Size: SaveBackups.Measure(b.Backup.Path))).ToList());
+            AutoSaveInfoText.Text = "";
+            if (found.Count == 0)
             {
-                // Each restore swaps saves.old into place; the current saves are only removed once that worked.
-                foreach (var b in backups) SafeStorage.SwapDirectory(b.Backup, b.Saves);
+                LocBox.Show("There is no backup to bring back yet. A backup is made each time you press Install.",
+                    "Restore previous saves", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            var severalTitles = found.Select(f => (f.Item.Label, f.Item.Title.TitleId)).Distinct().Count() > found.Select(f => f.Item.Label).Distinct().Count();
+            var rows = found.Select(f =>
+            {
+                var b = f.Item.Backup;
+                var when = b.CreatedLocal.ToString("g", System.Globalization.CultureInfo.CurrentCulture);
+                var kind = b.IsOriginal ? "  (" + Localizer.T("original backup") + ")" : "";
+                var title = severalTitles ? "  ·  " + f.Item.Title.TitleId : "";
+                var text = f.Item.Label + title + "  ·  " + when + kind + "  ·  " + Localizer.T($"{f.Size.Files} files") + ", " + RunnerService.FormatBytes(f.Size.Bytes);
+                return new ChoiceRow(text, f.Item);
+            }).ToList();
+
+            // 2) The user picks one and confirms.
+            var picked = PickFromList("Restore previous saves", "Choose the backup to bring back. Your current saves are backed up first, so you can undo this.",
+                rows, 0, "Restore", 320);
+            if (picked?.Value is not ValueTuple<string, SaveBackups.SaveTitle, SaveBackups.SaveBackup> choice) return;
+            var (label, saveTitle, backup) = choice;
+            if (LocBox.Show("Replace the current " + label + " saves with the backup from " +
+                    backup.CreatedLocal.ToString("g", System.Globalization.CultureInfo.CurrentCulture) + "?\n\n" + saveTitle.SavesPath,
+                    "Restore previous saves", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
+            if (RefuseWhileStorageWorkActiveExceptAutoSave("Restoring previous saves")) return;
+
+            // 3) Copy it into place (the backup stays), then drop backups beyond the newest few, never the one just used.
+            var pruneErrors = await Task.Run(() =>
+            {
+                SaveBackups.Restore(backup.Path, saveTitle.SavesPath, DateTime.Now);
+                return SaveBackups.Prune(saveTitle.SavesPath, keepAlso: backup.Path);
             });
-            foreach (var b in backups) _config.AutoSaveInstalled.Remove(b.Label);
+            _config.AutoSaveInstalled.Remove(label);
             _configService.Save(_config);
-            AutoSaveInfoText.Text = "Previous saves restored: " + names + ".";
+            AutoSaveInfoText.Text = "Previous saves restored: " + label + ".";
+            if (pruneErrors.Count > 0)
+                LocBox.Show("Some old backups could not be removed:\n" + string.Join("\n", pruneErrors), "Restore previous saves", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (Exception ex)
         {
@@ -258,6 +336,8 @@ public partial class MainWindow
             _autoSaveBusy = false;
             UpdateAutoSaveButtons();
             RebuildAutoSaveList();
+            RefreshSavePage();
+            RefreshVictorySavePage();
         }
     }
 

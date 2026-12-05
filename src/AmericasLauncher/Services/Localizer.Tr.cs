@@ -209,7 +209,7 @@ Report a test ||| Test bildir
 Failed to load: {0} ||| Yüklenemedi: {0}
 All Victory-based runners support this page. ||| Tüm Victory tabanlı runner'lar bu sayfayı destekler.
 Save folder ||| Kayıt klasörü
-Found automatically: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Otomatik bulundu: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. Oyun kimliği her bilgisayarda farklıdır, bu yüzden launcher bunu sizin için bulur. Klasör buradan değiştirilemez.
+Found automatically: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| Otomatik bulundu: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. Oyun kimliği her bilgisayarda farklıdır, bu yüzden launcher bunu sizin için bulur. Birden fazla varsa hangi oyun kimliğinin kullanılacağını seçebilirsiniz.
 Open save folder ||| Kayıt klasörünü aç
 No save folder yet. Install the Darner runner and run the game once; the folder is created automatically. ||| Henüz kayıt klasörü yok. Darner runner'ını kurun ve oyunu bir kez çalıştırın; klasör otomatik oluşturulur.
 Only works with the Darner based runner. ||| Yalnızca Darner tabanlı runner ile çalışır.
@@ -495,7 +495,7 @@ Darner Mods ||| Darner Modları
 VIctory Based Runners Mods ||| VIctory tabanlı runner'ların modları
 Works with the Victory based runners. ||| Victory tabanlı runner'larla çalışır.
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| Henüz kayıt klasörü yok. Bir Victory tabanlı runner'ı bir kez çalıştırın; klasör otomatik oluşturulur.
-Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Otomatik bulunur: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. Title ID her bilgisayarda farklıdır, bu yüzden launcher onu sizin için bulur. Klasör burada değiştirilemez.
+Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| Otomatik bulunur: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. Title ID her bilgisayarda farklıdır, bu yüzden launcher onu sizin için bulur. Birden fazla varsa hangi oyun kimliğinin kullanılacağını seçebilirsiniz.
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods. Yoksa launcher oluşturur. Klasör burada değiştirilemez.
 # ---- pages and messages added in 2.2.2
 Toggle navigation (Ctrl+B) ||| Gezinmeyi göster veya gizle (Ctrl+B)
@@ -614,17 +614,13 @@ Victory-based runners saves folder ||| Victory tabanlı runner'ların kayıt kla
 Darner mods folder ||| Darner mod klasörü
 Victory-based runners mods folder ||| Victory tabanlı runner'ların mod klasörü
 Auto Save ||| Auto Save
-Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. The saves you had before your first install are kept, so you can restore them. ||| github.com/isaac-btw/AmericasLauncher saves klasöründen hazır kayıtlar. Seçili kaydı yükle, seçileni Darner'a, Victory tabanlı runner'lara veya ikisine koyar. İlk yüklemeden önceki kayıtlarınız saklanır, böylece geri yükleyebilirsiniz.
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. ||| github.com/isaac-btw/AmericasLauncher saves klasöründen hazır kayıtlar. Seçili kaydı yükle, seçileni Darner'a, Victory tabanlı runner'lara veya ikisine koyar. Her yüklemeden önce mevcut kayıtlarınızın yedeği alınır (en yeni 5 yedek saklanır), böylece geri yüklemek için birini seçebilirsiniz.
 Install selected save ||| Seçili kaydı yükle
 Restore previous saves ||| Önceki kayıtları geri yükle
-Puts back the saves you had before the last install. ||| Son yüklemeden önceki kayıtlarınızı geri koyar.
 Loading saves... ||| Kayıtlar yükleniyor...
 No saves in the list yet. ||| Listede henüz kayıt yok.
 Could not load the saves list: {0} ||| Kayıt listesi yüklenemedi: {0}
 Choose a save in the list first. ||| Önce listeden bir kayıt seçin.
-Could not make the saves.old backup: {0} ||| saves.old yedeği oluşturulamadı: {0}
-Your current save was kept in a backup folder called saves.old, next to the saves folder, for: {0}. ||| Mevcut kaydınız, saves klasörünün yanındaki saves.old adlı yedek klasörde saklandı: {0}.
-This backup stays the same from now on, however often you install. To bring your current save back, press Restore previous saves. ||| Bu yedek, kaç kez yüklerseniz yükleyin artık değişmez. Mevcut kaydınızı geri almak için Önceki kayıtları geri yükle'ye basın.
 VIctory Based Runners ||| VIctory tabanlı runner'lar
 Install save ||| Kaydı yükle
 Choose at least one runner. ||| En az bir runner seçin.
@@ -633,10 +629,25 @@ Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. No
 Installing {0}... ||| {0} yükleniyor...
 Downloading ||| İndiriliyor
 Installed {0} into {1}. ||| {0}, {1} içine yüklendi.
-There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Geri getirilecek bir saves.old yedeği henüz yok. Yedek, Yükle'ye ilk bastığınızda oluşturulur.
-This brings back the saves you had before your first install, for: {0}. The current saves folder is deleted. Continue? ||| Bu, ilk yüklemeden önceki kayıtlarınızı geri getirir: {0}. Mevcut kayıt klasörü silinir. Devam edilsin mi?
 Previous saves restored: {0}. ||| Önceki kayıtlar geri yüklendi: {0}.
 Restoring the previous saves failed: {0} ||| Önceki kayıtlar geri yüklenemedi: {0}
+Choose title ||| Oyun kimliği seç
+More than one title folder was found. Choose which one the launcher uses. ||| Birden fazla oyun kimliği klasörü bulundu. Launcher'ın hangisini kullanacağını seçin.
+Choose a backup of your saves to bring back. ||| Geri getirmek için kayıtlarınızın bir yedeğini seçin.
+last changed ||| değiştirilme
+Several title folders were found for {0}. Choose the one whose saves you want to use: ||| {0} için birden fazla oyun kimliği klasörü bulundu. Kayıtlarını kullanmak istediğinizi seçin:
+Use this title ||| Bu kimliği kullan
+{n0} title folders were found. Using {1}. Press Choose title to use another. ||| {n0} oyun kimliği klasörü bulundu. Kullanılan: {1}. Başkasını kullanmak için Oyun kimliği seç'e basın.
+Your current saves are backed up first, so you can restore them later. ||| Önce mevcut kayıtlarınızın yedeği alınır, böylece daha sonra geri yükleyebilirsiniz.
+Some old backups could not be removed: ||| Bazı eski yedekler silinemedi:
+Backed up your saves, then installed {0} into {1}. ||| Kayıtlarınız yedeklendi, ardından {0} {1} içine yüklendi.
+Looking for backups... ||| Yedekler aranıyor...
+There is no backup to bring back yet. A backup is made each time you press Install. ||| Henüz geri getirilecek bir yedek yok. Yükle'ye her bastığınızda bir yedek alınır.
+original backup ||| ilk yedek
+{n0} files ||| {n0} dosya
+Choose the backup to bring back. Your current saves are backed up first, so you can undo this. ||| Geri getirilecek yedeği seçin. Önce mevcut kayıtlarınızın yedeği alınır, böylece bunu geri alabilirsiniz.
+Restore ||| Geri yükle
+Replace the current {0} saves with the backup from {1}? ||| Mevcut {0} kayıtları {1} tarihli yedekle değiştirilsin mi?
 Appearance, game folder, runner settings and launch options, storage and cleanup. ||| Görünüm, oyun klasörü, runner ayarları ve başlatma seçenekleri, depolama ve temizlik.
 Appearance and tray ||| Görünüm ve tepsi
 Theme mode ||| Tema modu

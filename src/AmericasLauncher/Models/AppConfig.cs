@@ -86,4 +86,7 @@ public sealed class AppConfig
 
     /// <summary>Auto Save: runner label ("Darner" or "VIctory") -> the name of the save installed there.</summary>
     public Dictionary<string, string> AutoSaveInstalled { get; set; } = new();
+
+    /// <summary>Saves: runner label ("Darner" or "VIctory") -> the TITLE_ID folder the user chose, when there is more than one.</summary>
+    public Dictionary<string, string> SaveTitle { get; set; } = new();
 }

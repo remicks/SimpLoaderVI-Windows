@@ -216,7 +216,7 @@ Failed to load: {0} ||| Error al cargar: {0}
 # ---- save and mods
 All Victory-based runners support this page. ||| Todos los runners basados en Victory admiten esta página.
 Save folder ||| Carpeta de partidas
-Found automatically: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Se encuentra automáticamente: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. El title ID es distinto en cada ordenador, así que el launcher lo busca por ti. La carpeta no se puede cambiar aquí.
+Found automatically: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| Se encuentra automáticamente: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. El title ID es distinto en cada ordenador, así que el launcher lo busca por ti. Si hay más de uno, puedes elegir qué title usar.
 Open save folder ||| Abrir carpeta de partidas
 No save folder yet. Install the Darner runner and run the game once; the folder is created automatically. ||| Aún no hay carpeta de partidas. Instala el runner Darner y ejecuta el juego una vez; la carpeta se crea automáticamente.
 Only works with the Darner based runner. ||| Solo funciona con el runner basado en Darner.
@@ -505,7 +505,7 @@ Darner Mods ||| Mods de Darner
 VIctory Based Runners Mods ||| Mods de runners basados en VIctory
 Works with the Victory based runners. ||| Funciona con los runners basados en Victory.
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| Aún no hay carpeta de partidas. Ejecuta un runner basado en Victory una vez; la carpeta se crea automáticamente.
-Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Se encuentra automáticamente: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. El title ID es distinto en cada ordenador, así que el launcher lo busca por ti. La carpeta no se puede cambiar aquí.
+Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| Se encuentra automáticamente: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. El title ID es distinto en cada ordenador, así que el launcher lo busca por ti. Si hay más de uno, puedes elegir qué title usar.
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods. El launcher la crea si falta. La carpeta no se puede cambiar aquí.
 # ---- pages and messages added in 2.2.2
 Toggle navigation (Ctrl+B) ||| Mostrar u ocultar la navegación (Ctrl+B)
@@ -624,17 +624,13 @@ Victory-based runners saves folder ||| Carpeta de partidas de los runners basado
 Darner mods folder ||| Carpeta de mods de Darner
 Victory-based runners mods folder ||| Carpeta de mods de los runners basados en Victory
 Auto Save ||| Auto Save
-Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. The saves you had before your first install are kept, so you can restore them. ||| Partidas listas de la carpeta saves de github.com/isaac-btw/AmericasLauncher. Instalar la partida elegida la pone en Darner, en los runners basados en Victory o en ambos. Las partidas que tenías antes de tu primera instalación se conservan para que puedas restaurarlas.
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. ||| Partidas listas de la carpeta saves de github.com/isaac-btw/AmericasLauncher. Instalar la partida elegida la pone en Darner, en los runners basados en Victory o en ambos. Antes de cada instalación se hace una copia de tus partidas actuales (se guardan las 5 más recientes), para que puedas elegir una y restaurarla.
 Install selected save ||| Instalar la partida elegida
 Restore previous saves ||| Restaurar partidas anteriores
-Puts back the saves you had before the last install. ||| Devuelve las partidas que tenías antes de la última instalación.
 Loading saves... ||| Cargando partidas...
 No saves in the list yet. ||| Aún no hay partidas en la lista.
 Could not load the saves list: {0} ||| No se pudo cargar la lista de partidas: {0}
 Choose a save in the list first. ||| Primero elige una partida de la lista.
-Could not make the saves.old backup: {0} ||| No se pudo crear la copia saves.old: {0}
-Your current save was kept in a backup folder called saves.old, next to the saves folder, for: {0}. ||| Tu partida actual se guardó en una carpeta de copia llamada saves.old, junto a la carpeta saves, para: {0}.
-This backup stays the same from now on, however often you install. To bring your current save back, press Restore previous saves. ||| A partir de ahora esta copia no cambia, por muchas veces que instales. Para recuperar tu partida actual, pulsa Restaurar partidas anteriores.
 VIctory Based Runners ||| Runners basados en VIctory
 Install save ||| Instalar partida
 Choose at least one runner. ||| Elige al menos un runner.
@@ -643,10 +639,25 @@ Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. No
 Installing {0}... ||| Instalando {0}...
 Downloading ||| Descargando
 Installed {0} into {1}. ||| {0} instalado en {1}.
-There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Aún no hay ninguna copia saves.old que recuperar. La copia se crea la primera vez que pulsas Instalar.
-This brings back the saves you had before your first install, for: {0}. The current saves folder is deleted. Continue? ||| Esto recupera las partidas que tenías antes de tu primera instalación, para: {0}. La carpeta de partidas actual se borra. ¿Continuar?
 Previous saves restored: {0}. ||| Partidas anteriores restauradas: {0}.
 Restoring the previous saves failed: {0} ||| No se pudieron restaurar las partidas anteriores: {0}
+Choose title ||| Elegir title
+More than one title folder was found. Choose which one the launcher uses. ||| Se encontró más de una carpeta de title. Elige cuál usa el launcher.
+Choose a backup of your saves to bring back. ||| Elige una copia de tus partidas para recuperarla.
+last changed ||| modificado
+Several title folders were found for {0}. Choose the one whose saves you want to use: ||| Se encontraron varias carpetas de title para {0}. Elige aquella cuyas partidas quieres usar:
+Use this title ||| Usar este title
+{n0} title folders were found. Using {1}. Press Choose title to use another. ||| Se encontraron {n0} carpetas de title. Se usa {1}. Pulsa Elegir title para usar otra.
+Your current saves are backed up first, so you can restore them later. ||| Primero se hace una copia de tus partidas actuales para que puedas restaurarlas más tarde.
+Some old backups could not be removed: ||| No se pudieron borrar algunas copias antiguas:
+Backed up your saves, then installed {0} into {1}. ||| Se hizo una copia de tus partidas y luego se instaló {0} en {1}.
+Looking for backups... ||| Buscando copias...
+There is no backup to bring back yet. A backup is made each time you press Install. ||| Aún no hay ninguna copia que recuperar. Se hace una copia cada vez que pulsas Instalar.
+original backup ||| copia original
+{n0} files ||| {n0} archivos
+Choose the backup to bring back. Your current saves are backed up first, so you can undo this. ||| Elige la copia que quieres recuperar. Antes se hace una copia de tus partidas actuales, así que puedes deshacerlo.
+Restore ||| Restaurar
+Replace the current {0} saves with the backup from {1}? ||| ¿Reemplazar las partidas actuales de {0} por la copia del {1}?
 Appearance, game folder, runner settings and launch options, storage and cleanup. ||| Apariencia, carpeta del juego, ajustes y opciones de lanzamiento de los runners, almacenamiento y limpieza.
 Appearance and tray ||| Apariencia y bandeja
 Theme mode ||| Modo de tema
