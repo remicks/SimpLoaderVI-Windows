@@ -1167,5 +1167,14 @@ the newest release has no signed Windows package. ||| 最新版本没有签名�
 the signed list does not name the Windows package. ||| 签名列表中没有 Windows 软件包。
 Another save is open in Save Garage. Close it and open this one? Edits not saved there are lost. ||| Save Garage 中已打开另一个存档。要关闭它并打开这个吗？其中未保存的修改将会丢失。
 Save Garage needs its key file to open these saves. In the Save Garage page that opens now, choose Download the key file (or Load the file myself), then press Edit in Save Garage again. ||| Save Garage 需要密钥文件才能打开这些存档。在现在打开的 Save Garage 页面中选择 Download the key file（或 Load the file myself），然后再次点击“在 Save Garage 中编辑”。
+■  Stop Game ||| ■  停止游戏
+Open Release ||| 打开发布页
+Loader exited with code {0}. Programs it started separately may still be running. ||| 加载器已退出，代码 {0}。它单独启动的程序可能仍在运行。
+SimpLoaderVI v{0}. New versions are shared as release downloads. ||| SimpLoaderVI v{0}。新版本以发布下载的形式提供。
+{0} could not be loaded from this build, so headings use the interface font. ||| 无法从此版本加载 {0}，因此标题使用界面字体。
+Save Garage could not finish: ||| Save Garage 无法完成：
+Arguments cannot contain & | < > ^ or line breaks. ||| 参数不能包含 & | < > ^ 或换行。
+A quote (") is not closed. ||| 引号 (") 未闭合。
+Too long (the limit is 4,096 characters). ||| 太长（上限为 4,096 个字符）。
 """;
 }

@@ -99,6 +99,19 @@ internal static class Program
                 && reviDefaults["frame_interval_ms"] == "33.333" && reviDefaults["dlss"] == "0", "ReVIctory setting defaults must match its launcher's.");
 
             // Series S mode: what each output size really gives, as ReVIctory's window labels it.
+            // ---- Extra launch arguments go through cmd: nothing it would run or redirect ----
+            Check(AmericasLauncher.Services.LaunchOptionsService.CheckArgs("--fps 60 --path \"C:\\My Games\\x\" !keep %TEMP%") == null
+                && AmericasLauncher.Services.LaunchOptionsService.CheckArgs("") == null,
+                "Ordinary arguments, quoted paths, ! and % must be allowed.");
+            foreach (var bad in new[] { "a & calc", "a | b", "--fps>60", "<in", "a^b", "a\r\nb", "\"open", new string('x', 4097) })
+                Check(AmericasLauncher.Services.LaunchOptionsService.CheckArgs(bad) != null, "Arguments cmd would act on must be refused: " + bad[..Math.Min(bad.Length, 12)]);
+
+            // ---- A warning Yes/No question starts on No ----
+            Check(AmericasLauncher.Services.LocBox.SafeDefault(System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning) == System.Windows.MessageBoxResult.No
+                && AmericasLauncher.Services.LocBox.SafeDefault(System.Windows.MessageBoxButton.YesNoCancel, System.Windows.MessageBoxImage.Warning) == System.Windows.MessageBoxResult.Cancel
+                && AmericasLauncher.Services.LocBox.SafeDefault(System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question) == System.Windows.MessageBoxResult.None,
+                "Destructive questions must not confirm on Enter; other questions keep their usual default.");
+
             // ---- Save Garage: Ed25519 (RFC 8032 test vectors 1 and 2) and its signed release list ----
             var rfcKey1 = Convert.FromHexString("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a");
             var rfcSig1 = Convert.FromHexString("e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b");

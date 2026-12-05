@@ -86,6 +86,20 @@ public static partial class LaunchOptionsService
         return env;
     }
 
+    /// <summary>
+    /// Why extra arguments can not be used, or null when they are fine. A runner starts through cmd (so its output
+    /// goes to a log file), and cmd would treat &amp; | &lt; &gt; ^ as commands or redirection, so they are refused, as
+    /// are line breaks and an unmatched quote.
+    /// </summary>
+    public static string? CheckArgs(string? args)
+    {
+        if (string.IsNullOrEmpty(args)) return null;
+        if (args.Length > 4096) return "Too long (the limit is 4,096 characters).";
+        if (args.IndexOfAny(['&', '|', '<', '>', '^', '\r', '\n', '\0']) >= 0) return "Arguments cannot contain & | < > ^ or line breaks.";
+        if (args.Count(c => c == '"') % 2 != 0) return "A quote (\") is not closed.";
+        return null;
+    }
+
     /// <summary>The runner's launch arguments followed by the user's extra arguments.</summary>
     public static string ComposeArgs(string launchArgs, RunnerLaunchOptions? options)
     {

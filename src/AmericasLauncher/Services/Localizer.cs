@@ -370,14 +370,23 @@ public static partial class Localizer
     }
 }
 
-/// <summary>MessageBox with the text and title in the launcher language.</summary>
+/// <summary>
+/// MessageBox with the text and title in the launcher language. A Yes/No question with a warning icon (deletes, resets,
+/// replacing saves) starts on No, so pressing Enter never confirms it by accident.
+/// </summary>
 public static class LocBox
 {
     public static MessageBoxResult Show(string text, string caption, MessageBoxButton button, MessageBoxImage icon) =>
-        MessageBox.Show(Localizer.T(text), Localizer.T(caption), button, icon);
+        MessageBox.Show(Localizer.T(text), Localizer.T(caption), button, icon, SafeDefault(button, icon));
 
     public static MessageBoxResult Show(Window owner, string text, string caption, MessageBoxButton button, MessageBoxImage icon) =>
-        MessageBox.Show(owner, Localizer.T(text), Localizer.T(caption), button, icon);
+        MessageBox.Show(owner, Localizer.T(text), Localizer.T(caption), button, icon, SafeDefault(button, icon));
+
+    /// <summary>No for a warning Yes/No question, otherwise the usual first button.</summary>
+    public static MessageBoxResult SafeDefault(MessageBoxButton button, MessageBoxImage icon) =>
+        icon == MessageBoxImage.Warning && button == MessageBoxButton.YesNo ? MessageBoxResult.No
+        : icon == MessageBoxImage.Warning && button == MessageBoxButton.YesNoCancel ? MessageBoxResult.Cancel
+        : MessageBoxResult.None;
 
     public static MessageBoxResult Show(Window owner, string text, string caption, MessageBoxButton button, MessageBoxImage icon,
         MessageBoxResult defaultResult) =>

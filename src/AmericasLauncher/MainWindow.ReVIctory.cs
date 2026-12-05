@@ -250,7 +250,7 @@ public partial class MainWindow
     private async Task RunReVIctoryAsync(bool withArguments)
     {
         if (!ReVIctoryInstalled || _reviRunning || _reviBusy) return;
-        if (RefuseWhileFileWorkActive("Starting ReVIctory")) return;
+        if (RefuseWhileStorageWorkActive("Starting ReVIctory")) return;   // also: one game at a time
         var exe = ReVIctoryExe;
         string[] arguments = [];
         if (withArguments)

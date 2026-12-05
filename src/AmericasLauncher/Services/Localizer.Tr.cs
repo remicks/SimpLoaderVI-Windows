@@ -1121,5 +1121,15 @@ the newest release has no signed Windows package. ||| en yeni sürümün imzalı
 the signed list does not name the Windows package. ||| imzalı liste Windows paketini içermiyor.
 Another save is open in Save Garage. Close it and open this one? Edits not saved there are lost. ||| Save Garage'da başka bir kayıt açık. Kapatılıp bu açılsın mı? Orada kaydedilmemiş düzenlemeler kaybolur.
 Save Garage needs its key file to open these saves. In the Save Garage page that opens now, choose Download the key file (or Load the file myself), then press Edit in Save Garage again. ||| Save Garage'ın bu kayıtları açmak için anahtar dosyasına ihtiyacı var. Şimdi açılan Save Garage sayfasında Download the key file'ı (veya Load the file myself'i) seçin, sonra Save Garage'da düzenle'ye yeniden basın.
+■  Stop Game ||| ■  Oyunu durdur
+Open Release ||| Sürümü aç
+Loader exited with code {0}. Programs it started separately may still be running. ||| Loader {0} koduyla kapandı. Ayrıca başlattığı programlar hâlâ çalışıyor olabilir.
+SimpLoaderVI v{0}. New versions are shared as release downloads. ||| SimpLoaderVI v{0}. Yeni sürümler sürüm indirmeleri olarak paylaşılır.
+{0} could not be loaded from this build, so headings use the interface font. ||| {0} bu sürümden yüklenemedi, bu yüzden başlıklar arayüz yazı tipini kullanıyor.
+FSR 4 (experimental) ||| FSR 4 (deneysel)
+Save Garage could not finish: ||| Save Garage işlemi bitiremedi:
+Arguments cannot contain & | < > ^ or line breaks. ||| Argümanlar & | < > ^ veya satır sonu içeremez.
+A quote (") is not closed. ||| Bir tırnak işareti (") kapatılmamış.
+Too long (the limit is 4,096 characters). ||| Çok uzun (sınır 4.096 karakter).
 """;
 }

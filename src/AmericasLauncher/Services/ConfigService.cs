@@ -90,19 +90,45 @@ public sealed class ConfigService
         return config;
     }
 
+    /// <summary>Why the last save failed, or null when it worked.</summary>
+    public string? LastSaveError { get; private set; }
+
+    /// <summary>
+    /// Writes the settings atomically. A file held open for a moment (antivirus, indexer, backup tools) is retried a few
+    /// times; if it still fails the old file stays as it was and <see cref="LastSaveError"/> says why. It never throws,
+    /// so a settings change can not close the app.
+    /// </summary>
     public void Save(AppConfig config)
     {
         if (_saveBlocked) return;   // the unreadable original stays as it is (see Load)
-        Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
-        var temporary = _file + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
+        for (var attempt = 1; ; attempt++)
         {
-            File.WriteAllText(temporary, JsonSerializer.Serialize(config, Options));
-            File.Move(temporary, _file, overwrite: true);
-        }
-        finally
-        {
-            if (File.Exists(temporary)) File.Delete(temporary);
+            var temporary = _file + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
+                using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    JsonSerializer.Serialize(stream, config, Options);
+                    stream.Flush(flushToDisk: true);   // a power cut must not leave an empty settings file
+                }
+                File.Move(temporary, _file, overwrite: true);
+                LastSaveError = null;
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (attempt >= 3)
+                {
+                    LastSaveError = ex.Message;
+                    return;
+                }
+                Thread.Sleep(100 * attempt);
+            }
+            finally
+            {
+                try { if (File.Exists(temporary)) File.Delete(temporary); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
         }
     }
 

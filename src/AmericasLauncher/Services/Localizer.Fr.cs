@@ -1131,5 +1131,15 @@ the newest release has no signed Windows package. ||| la dernière version n'a p
 the signed list does not name the Windows package. ||| la liste signée ne mentionne pas le paquet Windows.
 Another save is open in Save Garage. Close it and open this one? Edits not saved there are lost. ||| Une autre sauvegarde est ouverte dans Save Garage. La fermer et ouvrir celle-ci ? Les modifications non enregistrées y seront perdues.
 Save Garage needs its key file to open these saves. In the Save Garage page that opens now, choose Download the key file (or Load the file myself), then press Edit in Save Garage again. ||| Save Garage a besoin de son fichier de clés pour ouvrir ces sauvegardes. Dans la page Save Garage qui s'ouvre, choisissez Download the key file (ou Load the file myself), puis cliquez de nouveau sur Modifier dans Save Garage.
+■  Stop Game ||| ■  Arrêter le jeu
+Open Release ||| Ouvrir la version
+Loader exited with code {0}. Programs it started separately may still be running. ||| Le loader s'est arrêté avec le code {0}. Les programmes qu'il a lancés séparément peuvent encore tourner.
+SimpLoaderVI v{0}. New versions are shared as release downloads. ||| SimpLoaderVI v{0}. Les nouvelles versions sont publiées en téléchargement de version.
+{0} could not be loaded from this build, so headings use the interface font. ||| {0} n'a pas pu être chargée dans cette version, les titres utilisent donc la police de l'interface.
+FSR 4 (experimental) ||| FSR 4 (expérimental)
+Save Garage could not finish: ||| Save Garage n'a pas pu terminer :
+Arguments cannot contain & | < > ^ or line breaks. ||| Les arguments ne peuvent pas contenir & | < > ^ ni de sauts de ligne.
+A quote (") is not closed. ||| Un guillemet (") n'est pas fermé.
+Too long (the limit is 4,096 characters). ||| Trop long (la limite est de 4 096 caractères).
 """;
 }

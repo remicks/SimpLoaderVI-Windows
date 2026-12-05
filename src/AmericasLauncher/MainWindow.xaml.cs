@@ -893,6 +893,7 @@ public partial class MainWindow : Window
     private async Task RunDarnerAsync(string? command, IReadOnlyDictionary<string, string?>? environment)
     {
         if (!NvidiaInstalled || _nvidiaRunning || _nvidiaBusy) return;
+        if (command == null && RefuseWhileStorageWorkActive("Starting Darner")) return;   // one game at a time
         var exe = NvidiaExe;
         var cts = new CancellationTokenSource();
         _nvidiaCts = cts;
@@ -1702,6 +1703,11 @@ public partial class MainWindow : Window
             firstProblem ??= $"Row {i + 1}: {row.Error}";
         }
 
+        if (LaunchOptionsService.CheckArgs(LaunchOptionsArgsBox.Text.Trim()) is { } argsProblem)
+        {
+            SetLaunchOptionsStatus("Not saved: " + argsProblem, "DangerBrush");
+            return;
+        }
         var options = new RunnerLaunchOptions { Env = env, ExtraArgs = LaunchOptionsArgsBox.Text.Trim() };
         _launchStore.Set(profile.Id, options);
         if (_launchStore.Save() is { } saveError)
@@ -2534,8 +2540,9 @@ public partial class MainWindow : Window
         }
 
         if (Selected is not { } profile) return;
-        // A runner that is being built, or saves that are being replaced, are not used half-written.
-        if (RefuseWhileFileWorkActive("Starting the game")) return;
+        // A runner that is being built, or saves that are being replaced, are not used half-written; and only one game
+        // runs at a time (two copies would write the same saves).
+        if (RefuseWhileStorageWorkActive("Starting the game")) return;
         FlushLaunchOptionsSave();
 
         if (IsLeila(profile))

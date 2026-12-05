@@ -62,6 +62,8 @@ public static class SaveBackups
                     list.Add(new SaveBackup(dir, saves, Directory.GetLastWriteTime(dir), IsOriginal: true));
                 else if (TryParseStamp(name, out var created))
                     list.Add(new SaveBackup(dir, saves, created, IsOriginal: false));
+                else if (IsInterruptedSwap(name) && HasFiles(dir))
+                    list.Add(new SaveBackup(dir, saves, Directory.GetLastWriteTime(dir), IsOriginal: false));
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* an unreadable folder lists no backups */ }
@@ -117,14 +119,29 @@ public static class SaveBackups
     {
         if (SafeStorage.HasReparsePoint(saves)) throw new InvalidOperationException("Refusing to back up a linked folder: " + saves);
         if (!HasFiles(saves)) return null;
+        var target = NewBackupPath(saves, nowLocal);
+        SafeStorage.CopyTreeTo(saves, target);
+        return target;
+    }
+
+    /// <summary>A free saves.bak-&lt;time&gt; path beside <paramref name="saves"/> (nothing is created).</summary>
+    public static string NewBackupPath(string saves, DateTime nowLocal)
+    {
         var parent = Path.GetDirectoryName(SafeStorage.Normalize(saves))!;
         var baseName = BackupPrefix + nowLocal.ToString(StampFormat, CultureInfo.InvariantCulture);
         var target = Path.Combine(parent, baseName);
         for (var n = 2; Directory.Exists(target) || File.Exists(target); n++)
             target = Path.Combine(parent, baseName + "-" + n.ToString(CultureInfo.InvariantCulture));
-        SafeStorage.CopyTreeTo(saves, target);
         return target;
     }
+
+    /// <summary>
+    /// True for saves.old-xxxxxxxx: the saves a swap had moved aside when it was interrupted (power loss, the app
+    /// being ended). They are listed as backups so they can be restored instead of sitting there unseen.
+    /// </summary>
+    public static bool IsInterruptedSwap(string name) =>
+        name.Length == OriginalBackupName.Length + 9 && name.StartsWith(OriginalBackupName + "-", StringComparison.OrdinalIgnoreCase)
+        && name[(OriginalBackupName.Length + 1)..].All(char.IsAsciiHexDigit);
 
     /// <summary>
     /// Removes timestamped backups beyond the newest <paramref name="keep"/>. The original saves.old and

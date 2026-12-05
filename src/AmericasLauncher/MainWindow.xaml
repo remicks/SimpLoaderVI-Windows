@@ -528,7 +528,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <ListBox x:Name="RunnerBox" Grid.Column="0" Style="{StaticResource RunnerListStyle}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled" ItemContainerStyle="{StaticResource RunnerCardStyle}" Margin="-5,0,8,0" Tag="UserContent">
+                        <ListBox x:Name="RunnerBox" Grid.Column="0" Style="{StaticResource RunnerListStyle}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled" ItemContainerStyle="{StaticResource RunnerCardStyle}" Margin="-5,0,8,0" Tag="UserContent" KeyboardNavigation.TabNavigation="Local">
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <UniformGrid Columns="3" Rows="3" />
@@ -1398,7 +1398,7 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,16">
                             <StackPanel>
                                 <TextBlock Text="ReVIctory saves folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock Text="Found automatically: %LOCALAPPDATA%\revictory\data\&lt;TITLE_ID&gt;\saves, or save-profiles\&lt;NAME&gt; for the save profile ReVIctory starts with. If there is more than one title, you can choose which one to use." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
