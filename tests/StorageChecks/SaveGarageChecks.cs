@@ -107,6 +107,25 @@ internal static class SaveGarageChecks
                 "A one-slot export must keep every other save and win where both have a file.");
         }
 
+        // ---- A Custom Runner that builds Darner: darner.exe is used when victory.exe is missing ----
+        var oldRoot = RunnerService.CustomRunnersRoot;
+        try
+        {
+            RunnerService.CustomRunnersRoot = Path.Combine(root, "runners");
+            var custom = new AmericasLauncher.Models.RunnerProfile { Id = "custom1", Exe = "target\\release\\victory.exe" };
+            var other = new AmericasLauncher.Models.RunnerProfile { Id = "sandbar", Exe = "target\\release\\victory.exe" };
+            var release = Path.Combine(RunnerService.SourceDir(custom), "target", "release");
+            check(RunnerService.ExePath(custom).EndsWith("victory.exe", StringComparison.Ordinal), "Nothing built: the expected victory.exe is reported.");
+            Write(Path.Combine(release, "darner.exe"), "MZ");
+            check(RunnerService.ExePath(custom) == Path.Combine(release, "darner.exe"), "A Custom Runner that built darner.exe must use it.");
+            Write(Path.Combine(release, "victory.exe"), "MZ");
+            check(RunnerService.ExePath(custom) == Path.Combine(release, "victory.exe"), "victory.exe wins when both are there.");
+            Write(Path.Combine(RunnerService.SourceDir(other), "target", "release", "darner.exe"), "MZ");
+            check(RunnerService.AlternateExePath(other) == null && RunnerService.ExePath(other).EndsWith("victory.exe", StringComparison.Ordinal),
+                "Only Custom Runners accept darner.exe.");
+        }
+        finally { RunnerService.CustomRunnersRoot = oldRoot; }
+
         // ---- ReVIctory: a new profile each time ----
         var revi = Path.Combine(root, "revi", "data", "7952987A");
         check(SaveGarage.NewProfileName(revi) == "Save Garage", "The first edited save becomes the Save Garage profile.");

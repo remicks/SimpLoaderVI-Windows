@@ -948,7 +948,7 @@ SimpLoaderVI starts with Windows, in the tray. ||| SimpLoaderVI запускае
 SimpLoaderVI starts with Windows. ||| SimpLoaderVI запускается вместе с Windows.
 SimpLoaderVI does not start with Windows. ||| SimpLoaderVI не запускается вместе с Windows.
 SimpLoaderVI {0} is available. Open Settings to update. ||| Доступен SimpLoaderVI {0}. Откройте настройки, чтобы обновить.
-Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. Victory Loader starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab. ||| Работает рядом с игрой. «Установить» скачивает victory.exe в папку игры из настроек. Victory Loader запускает его сам по себе; Launch With Arguments — вместе с exe игры. Его вывод — на вкладке ReVIctory панели «Активность».
+Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. ReVIctory Launcher starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab. ||| Работает рядом с игрой. «Установить» скачивает victory.exe в папку игры из настроек. ReVIctory Launcher запускает его сам по себе; Launch With Arguments — вместе с exe игры. Его вывод — на вкладке ReVIctory панели «Активность».
 Pick a victory.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown. ||| Выберите victory.exe, который вы положили сами. Его релиз ищется по SHA-256; иначе версия будет неизвестна.
 Delete victory.exe in folder ||| Удалить victory.exe из папки
 Deletes the victory.exe in the game folder. ||| Удаляет victory.exe из папки игры.
@@ -972,8 +972,8 @@ There is nothing to delete yet. Install it first. ||| Пока нечего уд
 ReVIctory's folder {0} cannot be deleted from here: {1} ||| Папку ReVIctory {0} нельзя удалить отсюда: {1}
 This permanently deletes victory.exe and the whole folder {0}, including its settings, cache and saves. It cannot be undone. Continue? ||| Это навсегда удалит victory.exe и всю папку {0}, включая настройки, кэш и сохранения. Отменить нельзя. Продолжить?
 Could not delete everything about ReVIctory: ||| Не удалось удалить всё, что связано с ReVIctory:
-The settings of ReVIctory's own launcher window, saved to launcher.txt and overlay.txt in %LOCALAPPDATA%\revictory (only these are changed; the rest of each file stays as it is). Victory Loader uses them at its next start; Launch With Arguments does not. ||| Настройки собственного окна ReVIctory; сохраняются в launcher.txt и overlay.txt в %LOCALAPPDATA%\revictory (меняются только они, остальное в файлах не трогается). Victory Loader применяет их при следующем запуске; Launch With Arguments — нет.
-To change these settings, install ReVIctory and start it once with Victory Loader. Its settings file is created then. ||| Чтобы изменить эти настройки, установите ReVIctory и запустите его один раз через Victory Loader. Тогда будет создан файл настроек.
+The settings of ReVIctory's own launcher window, saved to launcher.txt and overlay.txt in %LOCALAPPDATA%\revictory (only these are changed; the rest of each file stays as it is). ReVIctory Launcher uses them at its next start; Launch With Arguments does not. ||| Настройки собственного окна ReVIctory; сохраняются в launcher.txt и overlay.txt в %LOCALAPPDATA%\revictory (меняются только они, остальное в файлах не трогается). ReVIctory Launcher применяет их при следующем запуске; Launch With Arguments — нет.
+To change these settings, install ReVIctory and start it once with ReVIctory Launcher. Its settings file is created then. ||| Чтобы изменить эти настройки, установите ReVIctory и запустите его один раз через ReVIctory Launcher. Тогда будет создан файл настроек.
 Open launcher.txt ||| Открыть launcher.txt
 The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first. ||| Сохранение, которое загружает этот раннер: ваши собственные сохранения или установленные через Auto Save. «Загрузить сохранение» помещает его в папку сохранений; ваши сохранения остаются, а текущие сначала копируются.
 Load save ||| Загрузить сохранение
@@ -990,7 +990,7 @@ Deletes everything inside ReVIctory's mods folder. The folder itself stays. ||| 
 Becomes a save profile of its own in ReVIctory, used at its next start. ReVIctory's own saves stay as they are. ||| Становится отдельным профилем сохранений в ReVIctory и используется при следующем запуске. Сохранения ReVIctory остаются как есть.
 ReVIctory already has a save profile named {0}. Replace it with this save? It is backed up first. No uses it as it is. ||| В ReVIctory уже есть профиль сохранений {0}. Заменить его этим сохранением? Сначала он будет скопирован. «Нет» — использовать как есть.
 Settings saved to ||| Настройки сохранены в
-launcher.txt does not exist yet. Start ReVIctory once with Victory Loader: it creates the file. ||| launcher.txt ещё не существует. Запустите ReVIctory один раз через Victory Loader: он создаст файл.
+launcher.txt does not exist yet. Start ReVIctory once with ReVIctory Launcher: it creates the file. ||| launcher.txt ещё не существует. Запустите ReVIctory один раз через ReVIctory Launcher: он создаст файл.
 installed save ||| установленное сохранение
 Start {0} once first, so its saves folder is created. ||| Сначала запустите {0} один раз, чтобы создалась папка сохранений.
 Loading the save failed: ||| Не удалось загрузить сохранение:
@@ -1007,8 +1007,8 @@ Default (your own saves) ||| Default (ваши собственные сохра
 Your own saves ||| Ваши собственные сохранения
 {0} now loads {1}. ||| {0} теперь загружает {1}.
 {0} loads your own saves again. ||| {0} снова загружает ваши собственные сохранения.
-Saved. ReVIctory is running: close it, then start it again with Victory Loader. ||| Сохранено. ReVIctory запущен: закройте его и запустите снова через Victory Loader.
-Saved. Victory Loader uses them at its next start. ||| Сохранено. Victory Loader применит их при следующем запуске.
+Saved. ReVIctory is running: close it, then start it again with ReVIctory Launcher. ||| Сохранено. ReVIctory запущен: закройте его и запустите снова через ReVIctory Launcher.
+Saved. ReVIctory Launcher uses them at its next start. ||| Сохранено. ReVIctory Launcher применит их при следующем запуске.
 Default save ||| Сохранение по умолчанию
 Loading a save ||| Загрузка сохранения
 Output resolution ||| Выходное разрешение
@@ -1141,5 +1141,24 @@ Save Garage could not finish: ||| Save Garage не удалось заверши
 Arguments cannot contain & | < > ^ or line breaks. ||| Аргументы не могут содержать & | < > ^ или переносы строк.
 A quote (") is not closed. ||| Кавычка (") не закрыта.
 Too long (the limit is 4,096 characters). ||| Слишком длинно (предел — 4096 символов).
+Standalone program. Opens its repository on git.gtahub.st. ||| Отдельная программа. Открывает её репозиторий на git.gtahub.st.
+Open site ↗ ||| Открыть сайт ↗
+Screen effects ||| Эффекты экрана
+Vignette ||| Виньетка
+The picture's own vignette. Off removes it. On is the game's own. Needs a restart. ||| Собственная виньетка изображения. «Выкл.» убирает её. «Вкл.» — как в игре. Нужен перезапуск.
+Aim and speed vignette ||| Виньетка при прицеливании и скорости
+The darker vignette when aiming or moving fast. Off removes it; the exposure metering then stays as it is in those moments. On is the game's own. Needs a restart. ||| Более тёмная виньетка при прицеливании или быстром движении. «Выкл.» убирает её; замер экспозиции в эти моменты остаётся как есть. «Вкл.» — как в игре. Нужен перезапуск.
+Dark screen edges ||| Тёмные края экрана
+The darkening at the top, bottom and sides. Off removes it. On is the game's own. Needs a restart. ||| Затемнение сверху, снизу и по бокам. «Выкл.» убирает его. «Вкл.» — как в игре. Нужен перезапуск.
+Screen overlay ||| Наложение на экран
+The full-screen texture over the picture. Off removes it. On is the game's own. Needs a restart. ||| Полноэкранная текстура поверх изображения. «Выкл.» убирает её. «Вкл.» — как в игре. Нужен перезапуск.
+Lens flare ||| Блики объектива
+Lens flare. Off removes it. Patches the 1.0.2.1 executable; another build is left alone. On is the game's own. Needs a restart. ||| Блики объектива. «Выкл.» убирает их. Изменяет исполняемый файл 1.0.2.1; другие сборки не трогает. «Вкл.» — как в игре. Нужен перезапуск.
+Depth of field ||| Глубина резкости
+The blur of what is nearer or farther than the focus. Off removes it. On is the game's own. Needs a restart. ||| Размытие того, что ближе или дальше фокуса. «Выкл.» убирает его. «Вкл.» — как в игре. Нужен перезапуск.
+ASPECT RATIO (Series X 1440p picture) ||| СООТНОШЕНИЕ СТОРОН (картинка 1440p Series X)
+Change folder ||| Сменить папку
+Pick the folder where darner.exe is (the folder with the game's exe). Nothing is downloaded. ||| Выберите папку, где лежит darner.exe (папка с exe игры). Ничего не скачивается.
+No darner.exe is in that folder yet. Click Install to download it there. ||| В этой папке пока нет darner.exe. Нажмите «Установить», чтобы скачать его туда.
 """;
 }

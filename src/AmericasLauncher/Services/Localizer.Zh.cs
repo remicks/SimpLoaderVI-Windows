@@ -984,7 +984,7 @@ SimpLoaderVI starts with Windows, in the tray. ||| SimpLoaderVI 随 Windows 在�
 SimpLoaderVI starts with Windows. ||| SimpLoaderVI 随 Windows 启动。
 SimpLoaderVI does not start with Windows. ||| SimpLoaderVI 不随 Windows 启动。
 SimpLoaderVI {0} is available. Open Settings to update. ||| SimpLoaderVI {0} 已可用。打开设置即可更新。
-Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. Victory Loader starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab. ||| 在游戏旁运行。“安装”会把 victory.exe 下载到设置中的游戏文件夹。Victory Loader 单独启动它；Launch With Arguments 会带上游戏 exe 启动它。其输出在“活动”面板的 ReVIctory 标签页中。
+Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. ReVIctory Launcher starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab. ||| 在游戏旁运行。“安装”会把 victory.exe 下载到设置中的游戏文件夹。ReVIctory Launcher 单独启动它；Launch With Arguments 会带上游戏 exe 启动它。其输出在“活动”面板的 ReVIctory 标签页中。
 Pick a victory.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown. ||| 选择你自己放置的 victory.exe。会通过 SHA-256 查找其版本；找不到则显示为未知。
 Delete victory.exe in folder ||| 删除文件夹中的 victory.exe
 Deletes the victory.exe in the game folder. ||| 删除游戏文件夹中的 victory.exe。
@@ -1008,8 +1008,8 @@ There is nothing to delete yet. Install it first. ||| 还没有可删除的内�
 ReVIctory's folder {0} cannot be deleted from here: {1} ||| 无法在此删除 ReVIctory 的文件夹 {0}：{1}
 This permanently deletes victory.exe and the whole folder {0}, including its settings, cache and saves. It cannot be undone. Continue? ||| 这将永久删除 victory.exe 以及整个文件夹 {0}，包括其设置、缓存和存档。无法撤销。是否继续？
 Could not delete everything about ReVIctory: ||| 无法删除 ReVIctory 的全部内容：
-The settings of ReVIctory's own launcher window, saved to launcher.txt and overlay.txt in %LOCALAPPDATA%\revictory (only these are changed; the rest of each file stays as it is). Victory Loader uses them at its next start; Launch With Arguments does not. ||| ReVIctory 自身启动器窗口的设置，保存到 %LOCALAPPDATA%\revictory 中的 launcher.txt 和 overlay.txt（只修改这些项，文件其余内容保持不变）。Victory Loader 会在下次启动时使用它们；Launch With Arguments 不会。
-To change these settings, install ReVIctory and start it once with Victory Loader. Its settings file is created then. ||| 要修改这些设置，请安装 ReVIctory 并用 Victory Loader 启动一次。设置文件会在那时创建。
+The settings of ReVIctory's own launcher window, saved to launcher.txt and overlay.txt in %LOCALAPPDATA%\revictory (only these are changed; the rest of each file stays as it is). ReVIctory Launcher uses them at its next start; Launch With Arguments does not. ||| ReVIctory 自身启动器窗口的设置，保存到 %LOCALAPPDATA%\revictory 中的 launcher.txt 和 overlay.txt（只修改这些项，文件其余内容保持不变）。ReVIctory Launcher 会在下次启动时使用它们；Launch With Arguments 不会。
+To change these settings, install ReVIctory and start it once with ReVIctory Launcher. Its settings file is created then. ||| 要修改这些设置，请安装 ReVIctory 并用 ReVIctory Launcher 启动一次。设置文件会在那时创建。
 Open launcher.txt ||| 打开 launcher.txt
 The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first. ||| 此运行器加载的存档：你自己的存档，或用 Auto Save 安装的存档。“加载存档”会把它放入存档文件夹；你自己的存档会保留，当前存档会先备份。
 Load save ||| 加载存档
@@ -1026,7 +1026,7 @@ Deletes everything inside ReVIctory's mods folder. The folder itself stays. ||| 
 Becomes a save profile of its own in ReVIctory, used at its next start. ReVIctory's own saves stay as they are. ||| 会成为 ReVIctory 中一个独立的存档配置文件，在下次启动时使用。ReVIctory 自己的存档保持不变。
 ReVIctory already has a save profile named {0}. Replace it with this save? It is backed up first. No uses it as it is. ||| ReVIctory 已有名为 {0} 的存档配置文件。要用此存档替换它吗？会先备份。选“否”则按原样使用。
 Settings saved to ||| 设置已保存到
-launcher.txt does not exist yet. Start ReVIctory once with Victory Loader: it creates the file. ||| launcher.txt 还不存在。用 Victory Loader 启动一次 ReVIctory：它会创建该文件。
+launcher.txt does not exist yet. Start ReVIctory once with ReVIctory Launcher: it creates the file. ||| launcher.txt 还不存在。用 ReVIctory Launcher 启动一次 ReVIctory：它会创建该文件。
 installed save ||| 已安装的存档
 Start {0} once first, so its saves folder is created. ||| 请先启动一次 {0}，以便创建其存档文件夹。
 Loading the save failed: ||| 加载存档失败：
@@ -1043,8 +1043,8 @@ Default (your own saves) ||| Default（你自己的存档）
 Your own saves ||| 你自己的存档
 {0} now loads {1}. ||| {0} 现在加载 {1}。
 {0} loads your own saves again. ||| {0} 重新加载你自己的存档。
-Saved. ReVIctory is running: close it, then start it again with Victory Loader. ||| 已保存。ReVIctory 正在运行：请关闭它，然后用 Victory Loader 重新启动。
-Saved. Victory Loader uses them at its next start. ||| 已保存。Victory Loader 会在下次启动时使用它们。
+Saved. ReVIctory is running: close it, then start it again with ReVIctory Launcher. ||| 已保存。ReVIctory 正在运行：请关闭它，然后用 ReVIctory Launcher 重新启动。
+Saved. ReVIctory Launcher uses them at its next start. ||| 已保存。ReVIctory Launcher 会在下次启动时使用它们。
 Default save ||| 默认存档
 Loading a save ||| 加载存档
 Output resolution ||| 输出分辨率
@@ -1176,5 +1176,24 @@ Save Garage could not finish: ||| Save Garage 无法完成：
 Arguments cannot contain & | < > ^ or line breaks. ||| 参数不能包含 & | < > ^ 或换行。
 A quote (") is not closed. ||| 引号 (") 未闭合。
 Too long (the limit is 4,096 characters). ||| 太长（上限为 4,096 个字符）。
+Standalone program. Opens its repository on git.gtahub.st. ||| 独立程序。打开它在 git.gtahub.st 上的仓库。
+Open site ↗ ||| 打开网站 ↗
+Screen effects ||| 屏幕效果
+Vignette ||| 暗角
+The picture's own vignette. Off removes it. On is the game's own. Needs a restart. ||| 画面自带的暗角。关闭会移除它。开启为游戏原样。需要重启。
+Aim and speed vignette ||| 瞄准和高速暗角
+The darker vignette when aiming or moving fast. Off removes it; the exposure metering then stays as it is in those moments. On is the game's own. Needs a restart. ||| 瞄准或快速移动时更暗的暗角。关闭会移除它；此时曝光测光保持不变。开启为游戏原样。需要重启。
+Dark screen edges ||| 屏幕边缘变暗
+The darkening at the top, bottom and sides. Off removes it. On is the game's own. Needs a restart. ||| 顶部、底部和两侧的变暗。关闭会移除它。开启为游戏原样。需要重启。
+Screen overlay ||| 屏幕叠加层
+The full-screen texture over the picture. Off removes it. On is the game's own. Needs a restart. ||| 覆盖在画面上的全屏纹理。关闭会移除它。开启为游戏原样。需要重启。
+Lens flare ||| 镜头光晕
+Lens flare. Off removes it. Patches the 1.0.2.1 executable; another build is left alone. On is the game's own. Needs a restart. ||| 镜头光晕。关闭会移除它。会修补 1.0.2.1 可执行文件；其他版本保持不变。开启为游戏原样。需要重启。
+Depth of field ||| 景深
+The blur of what is nearer or farther than the focus. Off removes it. On is the game's own. Needs a restart. ||| 比焦点更近或更远处的模糊。关闭会移除它。开启为游戏原样。需要重启。
+ASPECT RATIO (Series X 1440p picture) ||| 宽高比（Series X 1440p 画面）
+Change folder ||| 更改文件夹
+Pick the folder where darner.exe is (the folder with the game's exe). Nothing is downloaded. ||| 选择 darner.exe 所在的文件夹（包含游戏 exe 的文件夹）。不会下载任何内容。
+No darner.exe is in that folder yet. Click Install to download it there. ||| 该文件夹中还没有 darner.exe。点击“安装”将其下载到那里。
 """;
 }
