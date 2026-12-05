@@ -63,14 +63,15 @@ internal static class Program
                 using var reader = new BinaryReader(iconStream, System.Text.Encoding.UTF8, leaveOpen: true);
                 Check(reader.ReadUInt16() == 0 && reader.ReadUInt16() == 1, "Invalid Windows icon header: " + resource);
                 var count = reader.ReadUInt16();
-                Check(count == 8, "Expected eight icon resolutions: " + resource);
+                // The tray icon has eight sizes; the app icon adds 40, 72 and 96 px for 125-200 % display scaling.
+                Check(count == (resource == "SimpLoaderVI.Icon" ? 11 : 8), "Unexpected number of icon resolutions: " + resource);
                 var sizes = new List<int>();
                 for (var i = 0; i < count; i++)
                 {
                     var size = reader.ReadByte(); sizes.Add(size == 0 ? 256 : size);
                     reader.ReadBytes(15);
                 }
-                foreach (var wanted in new[] { 16, 20, 24, 32, 48, 64, 128, 256 })
+                foreach (var wanted in resource == "SimpLoaderVI.Icon" ? new[] { 16, 20, 24, 32, 40, 48, 64, 72, 96, 128, 256 } : new[] { 16, 20, 24, 32, 48, 64, 128, 256 })
                     Check(sizes.Contains(wanted), $"Missing {wanted}px frame: {resource}");
                 iconStream.Position = 0;
                 using var icon = new System.Drawing.Icon(iconStream, 32, 32);
@@ -109,7 +110,7 @@ internal static class Program
             Check(ThemeCatalog.NormalizePreset("Hot Pink") == "Pink & Blue" && ThemeCatalog.NormalizePreset("Nope") == ThemeCatalog.DefaultPreset, "Retired or unknown presets must map to a current one.");
 
             // Background pictures: each loads, and page text over the dimmed picture stays readable in every palette and mode.
-            Check(ThemeCatalog.Backgrounds.Count == 12 && ThemeCatalog.NormalizeBackground("Nope") == ThemeCatalog.NoBackground, "Background list or fallback is wrong.");
+            Check(ThemeCatalog.Backgrounds.Count == 13 && ThemeCatalog.NormalizeBackground("Nope") == ThemeCatalog.NoBackground, "Background list or fallback is wrong.");
             foreach (var (name, _) in ThemeCatalog.Backgrounds)
             {
                 var image = ThemeService.BackgroundImage(name) as System.Windows.Media.Imaging.BitmapSource;
@@ -214,14 +215,15 @@ internal static class Program
             Check(translatedBoth && linkRun.Text == "Based on Americas Launcher" && laterLabel.Text == "Save and launch",
                 "Switching back to English must restore the link and every control after it.");
 
-            // Runners: the removed XCL and CGBJ (their repositories are gone) stay out, and the default runner exists.
+            // Runners: the removed XCL and CGBJ (their repositories are gone) stay out, Darner is the default and ReVIctory has its own page.
             var runnersFile = Path.Combine(AppContext.BaseDirectory, "Data", "runners.json");
             for (var dir = new DirectoryInfo(AppContext.BaseDirectory); !File.Exists(runnersFile) && dir != null; dir = dir.Parent)
                 runnersFile = Path.Combine(dir.FullName, "src", "AmericasLauncher", "Data", "runners.json");
             var profiles = System.Text.Json.JsonSerializer.Deserialize<List<RunnerProfile>>(File.ReadAllText(runnersFile))!;
             Check(!profiles.Any(p => p.Id is "xcl" or "cgbj"), "XCL and CGBJ must stay removed: their repositories were taken down or deleted.");
             Check(profiles.Where(p => !string.IsNullOrEmpty(p.GitUrl)).All(p => RunnerService.ProblemWithGitUrl(p.GitUrl!) == null), "Every built-in runner address must be a valid repository address.");
-            Check(profiles.Any(p => p.Id == new AppConfig().SelectedRunnerId && p.Id != "nvidia"), "The default runner must be one of the Launch page's runners.");
+            Check(new AppConfig().SelectedRunnerId == "nvidia" && profiles.Any(p => p.Id == "nvidia"), "Darner (nvidia) must be the default runner and stay in the runner list.");
+            Check(!profiles.Any(p => p.Id == "revictory"), "ReVIctory has its own page (Launch > ReVIctory), not a runner card.");
 
             // Darner Upscale box: the sizes Darner draws and shows.
             static bool Sizes((string Input, string Output, string Note) r, string input, string output) => r.Input == input && r.Output == output;

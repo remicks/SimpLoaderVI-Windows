@@ -811,5 +811,76 @@ Off (copies) ||| Выкл. (копии)
 Part ||| Частично
 Part and buffers ||| Частично и буферы
 version unknown ||| версия неизвестна
+Upscaling and frame generation ||| Масштабирование и генерация кадров
+Console and resolution ||| Консоль и разрешение
+Display and controls ||| Экран и управление
+TEXTURE QUALITY ||| КАЧЕСТВО ТЕКСТУР
+Lower uses less video memory. Needs a restart. Loading screens and menu art stay at full resolution on every setting. ||| Ниже — меньше видеопамяти. Нужен перезапуск. Экраны загрузки и картинки меню остаются в полном разрешении при любом значении.
+2. Settings ||| 2. Настройки
+Advanced ||| Дополнительно
+Recommended runners for now ||| Рекомендуемые раннеры на сейчас
+Files ||| Файлы
+Runs next to the game. Install downloads victory.exe into the folder with the game's exe; Launch ReVIctory starts it with that game. Its output is in the Activity panel's ReVIctory tab. ||| Работает рядом с игрой. «Установить» скачивает victory.exe в папку с exe игры; «Запустить ReVIctory» запускает его с этой игрой. Его вывод — на вкладке ReVIctory панели «Активность».
+1. Get ReVIctory ||| 1. Получить ReVIctory
+Install latest downloads the newest victory.exe. Other versions lets you pick any release. ||| «Установить последнюю» скачивает самый новый victory.exe. «Другие версии» позволяет выбрать любой релиз.
+Downloads the newest victory.exe into the game exe's folder. ||| Скачивает самый новый victory.exe в папку с exe игры.
+Pick any ReVIctory release. ||| Выберите любой релиз ReVIctory.
+Show log ||| Показать журнал
+Launch ReVIctory ||| Запустить ReVIctory
+Starts victory.exe with the game exe chosen at install. ||| Запускает victory.exe с exe игры, выбранным при установке.
+For Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched. ||| Только для Darner. «Установить» и «Обновить» кладут vicex.dll и папку vicex в папку модов Darner; другие моды не затрагиваются.
+For Darner and the Victory-based runners. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched. ||| Для Darner и раннеров на базе Victory. «Установить» и «Обновить» кладут worldsmith.dll в выбранные папки модов; другие моды не затрагиваются.
+Asks which runners to install it for. Run it again to add another runner or update. ||| Спрашивает, для каких раннеров установить. Запустите снова, чтобы добавить другой раннер или обновить.
+Warning: this applies to every mod here, and to mods you add yourself. Mods are the responsibility of their authors. Check each project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check mods for safety. ||| Внимание: это относится ко всем модам здесь и к модам, которые вы добавляете сами. За моды отвечают их авторы. Сами проверьте страницу каждого проекта и убедитесь, что доверяете моду, прежде чем устанавливать или обновлять его. SimpLoaderVI не проверяет безопасность модов.
+Add mods... ||| Добавить моды...
+Copies the mod files you choose (.dll and the like) into Darner's mods folder. ||| Копирует выбранные файлы модов (.dll и т. п.) в папку модов Darner.
+Add folder... ||| Добавить папку...
+Copies a mod's folder into Darner's mods folder. ||| Копирует папку мода в папку модов Darner.
+Or drop mod files and folders onto this card. They are copied; the originals stay where they are. ||| Или перетащите файлы и папки модов на эту карточку. Они копируются; оригиналы остаются на месте.
+Copies the mod files you choose (.dll and the like) into the Victory-based runners' mods folder. ||| Копирует выбранные файлы модов (.dll и т. п.) в папку модов раннеров на базе Victory.
+Copies a mod's folder into the Victory-based runners' mods folder. ||| Копирует папку мода в папку модов раннеров на базе Victory.
+this mods folder cannot be used: ||| эту папку модов нельзя использовать:
+invalid path. ||| недопустимый путь.
+not found. ||| не найдено.
+links and shortcuts to folders are not copied. ||| ссылки и ярлыки на папки не копируются.
+it is already in the mods folder (or contains it). ||| он уже в папке модов (или содержит её).
+it is larger than 4 GB. ||| он больше 4 ГБ.
+the folder has more than 20,000 files. ||| в папке больше 20 000 файлов.
+the folder is larger than 4 GB. ||| папка больше 4 ГБ.
+Choose mod files to add ||| Выберите файлы модов для добавления
+All files ||| Все файлы
+Choose mod folders to add ||| Выберите папки модов для добавления
+Mods cannot be added to this folder: ||| В эту папку нельзя добавить моды:
+These are already in the mods folder: ||| Они уже есть в папке модов:
+Replace them? No keeps the old ones and adds the rest. ||| Заменить их? «Нет» оставит старые и добавит остальное.
+Added to {0}: ||| Добавлено в {0}:
+Kept as they were: ||| Оставлены как были:
+Not added: ||| Не добавлено:
+Running... ||| Работает...
+Installed: ||| Установлено:
+release ||| релиз
+Could not load the ReVIctory releases: ||| Не удалось загрузить релизы ReVIctory:
+No releases with a victory.exe were found. ||| Релизы с victory.exe не найдены.
+Choose a ReVIctory release to download: ||| Выберите релиз ReVIctory для загрузки:
+victory.exe must be downloaded into the folder where your game files and the game's exe are (the folder that contains game_scarlett_master.exe). ||| victory.exe нужно скачать в папку, где лежат файлы игры и её exe (папка с game_scarlett_master.exe).
+Next, choose the game's exe. ||| Далее выберите exe игры.
+Choose the game exe (game_scarlett_master.exe) ||| Выберите exe игры (game_scarlett_master.exe)
+Downloading victory.exe... ||| Загрузка victory.exe...
+The newest release has no victory.exe. ||| В самом новом релизе нет victory.exe.
+Latest release: ||| Последний релиз:
+Click Install to download it. ||| Нажмите «Установить», чтобы скачать его.
+Click Install to update. ||| Нажмите «Установить», чтобы обновить.
+The game exe chosen at install was not found. Click Install and choose it again. ||| Exe игры, выбранный при установке, не найден. Нажмите «Установить» и выберите его снова.
+victory.exe exited with code {0}. ||| victory.exe завершился с кодом {0}.
+Stopped. ||| Остановлено.
+Installed for: ||| Установлено для:
+the newest release has no worldsmith.dll. ||| в самом новом релизе нет worldsmith.dll.
+Could not read the World Smith Trainer VI release page: ||| Не удалось прочитать страницу релизов World Smith Trainer VI:
+Delete worldsmith.dll from: {0}? Other mods are not touched. ||| Удалить worldsmith.dll из: {0}? Другие моды не затрагиваются.
+Could not delete everything: ||| Не удалось удалить всё:
+Victory-based runners ||| Раннеры на базе Victory
+Install worldsmith.dll into: ||| Установить worldsmith.dll в:
+Downloading worldsmith.dll... ||| Загрузка worldsmith.dll...
+Could not install World Smith Trainer VI: ||| Не удалось установить World Smith Trainer VI:
 """;
 }

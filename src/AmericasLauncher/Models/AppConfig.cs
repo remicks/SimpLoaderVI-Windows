@@ -23,6 +23,14 @@ public sealed class AppConfig
     /// <summary>FoxHound page: the release tag of the FoxHound zip that was unpacked.</summary>
     public string FoxHoundTag { get; set; } = "";
 
+    /// <summary>ReVIctory page: the folder victory.exe was downloaded to (the game exe's folder), the game exe and the release tag.</summary>
+    public string ReVIctoryFolder { get; set; } = "";
+    public string ReVIctoryGameExe { get; set; } = "";
+    public string ReVIctoryTag { get; set; } = "";
+
+    /// <summary>Mods > World Smith Trainer VI: runner key ("Darner", "VIctory") -> installed release tag.</summary>
+    public Dictionary<string, string> WorldSmithInstalled { get; set; } = new();
+
     /// <summary>Darner page: the release tag of the darner.exe that was downloaded.</summary>
     public string NvidiaTag { get; set; } = "";
 
@@ -40,7 +48,7 @@ public sealed class AppConfig
 
     public string GameFolder { get; set; } = "";
     public string GameExe { get; set; } = "";
-    public string SelectedRunnerId { get; set; } = "revictory";
+    public string SelectedRunnerId { get; set; } = "nvidia";   // Darner, the default runner (it has its own page)
     /// <summary>Apply each runner's recommended settings when it starts (your own Launch Options win over them).</summary>
     public bool UseRecommended { get; set; } = true;
     public bool AutoUpdate { get; set; } = false;

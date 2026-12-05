@@ -21,7 +21,7 @@ public static class ThemeCatalog
     /// colour, so the pages stay readable in every palette; see THIRD-PARTY-NOTICES.md for where each one comes from.
     /// </summary>
     public static IReadOnlyList<(string Name, string File)> Backgrounds { get; } = Array.AsReadOnly(new[] {
-        ("Sunset Grid", "09-sunset-grid.jpg"), ("Neon Skyline", "10-neon-skyline.jpg"), ("Palm Coast", "11-palm-coast.jpg"),
+        ("Sad Puppy", "13-sad-puppy.jpg"), ("Sunset Grid", "09-sunset-grid.jpg"), ("Neon Skyline", "10-neon-skyline.jpg"), ("Palm Coast", "11-palm-coast.jpg"),
         ("Wireframe Mountains", "12-wireframe-mountains.jpg"), ("Neon Highway", "01-neon-grid-sunset.jpg"), ("Pink Clouds", "02-retro-cloudy-sunset.jpg"),
         ("Island Dusk", "03-retro-sunrise-lake.jpg"), ("Low Sun", "04-sunset-3.jpg"), ("Night Drive", "05-retro-car-sunset.jpg"),
         ("Tropical Beach", "06-tropical-beach.jpg"), ("Palm Silhouettes", "07-palms-purple.jpg"), ("Boulevard Palms", "08-evening-palms.jpg") });

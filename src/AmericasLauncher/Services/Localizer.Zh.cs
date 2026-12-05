@@ -847,5 +847,76 @@ Off (copies) ||| 关闭（副本）
 Part ||| 部分
 Part and buffers ||| 部分及缓冲区
 version unknown ||| 版本未知
+Upscaling and frame generation ||| 超分辨率与帧生成
+Console and resolution ||| 主机与分辨率
+Display and controls ||| 显示与控制
+TEXTURE QUALITY ||| 纹理质量
+Lower uses less video memory. Needs a restart. Loading screens and menu art stay at full resolution on every setting. ||| 越低占用的显存越少。需要重启。加载画面和菜单图片在任何设置下都保持全分辨率。
+2. Settings ||| 2. 设置
+Advanced ||| 高级
+Recommended runners for now ||| 目前推荐的运行器
+Files ||| 文件
+Runs next to the game. Install downloads victory.exe into the folder with the game's exe; Launch ReVIctory starts it with that game. Its output is in the Activity panel's ReVIctory tab. ||| 在游戏旁运行。“安装”会把 victory.exe 下载到游戏 exe 所在的文件夹；“启动 ReVIctory”会用该游戏启动它。其输出在“活动”面板的 ReVIctory 标签页中。
+1. Get ReVIctory ||| 1. 获取 ReVIctory
+Install latest downloads the newest victory.exe. Other versions lets you pick any release. ||| “安装最新版”会下载最新的 victory.exe。“其他版本”可选择任意发布版本。
+Downloads the newest victory.exe into the game exe's folder. ||| 将最新的 victory.exe 下载到游戏 exe 所在的文件夹。
+Pick any ReVIctory release. ||| 选择任意 ReVIctory 发布版本。
+Show log ||| 显示日志
+Launch ReVIctory ||| 启动 ReVIctory
+Starts victory.exe with the game exe chosen at install. ||| 使用安装时选择的游戏 exe 启动 victory.exe。
+For Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched. ||| 仅适用于 Darner。“安装”和“更新”会把 vicex.dll 和 vicex 文件夹放入 Darner 的 mods 文件夹；其他模组不受影响。
+For Darner and the Victory-based runners. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched. ||| 适用于 Darner 和基于 Victory 的运行器。“安装”和“更新”会把 worldsmith.dll 放入你选择的 mods 文件夹；其他模组不受影响。
+Asks which runners to install it for. Run it again to add another runner or update. ||| 询问要为哪些运行器安装。再次使用可添加其他运行器或更新。
+Warning: this applies to every mod here, and to mods you add yourself. Mods are the responsibility of their authors. Check each project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check mods for safety. ||| 警告：这适用于此处的每个模组，以及你自己添加的模组。模组由其作者负责。在安装或更新之前，请自行查看每个项目页面并确认你信任该模组。SimpLoaderVI 不会检查模组的安全性。
+Add mods... ||| 添加模组...
+Copies the mod files you choose (.dll and the like) into Darner's mods folder. ||| 将你选择的模组文件（.dll 等）复制到 Darner 的 mods 文件夹。
+Add folder... ||| 添加文件夹...
+Copies a mod's folder into Darner's mods folder. ||| 将模组的文件夹复制到 Darner 的 mods 文件夹。
+Or drop mod files and folders onto this card. They are copied; the originals stay where they are. ||| 或者将模组文件和文件夹拖放到此卡片上。它们会被复制；原文件保留在原处。
+Copies the mod files you choose (.dll and the like) into the Victory-based runners' mods folder. ||| 将你选择的模组文件（.dll 等）复制到基于 Victory 的运行器的 mods 文件夹。
+Copies a mod's folder into the Victory-based runners' mods folder. ||| 将模组的文件夹复制到基于 Victory 的运行器的 mods 文件夹。
+this mods folder cannot be used: ||| 无法使用此 mods 文件夹：
+invalid path. ||| 路径无效。
+not found. ||| 未找到。
+links and shortcuts to folders are not copied. ||| 不会复制指向文件夹的链接和快捷方式。
+it is already in the mods folder (or contains it). ||| 它已在 mods 文件夹中（或包含该文件夹）。
+it is larger than 4 GB. ||| 大于 4 GB。
+the folder has more than 20,000 files. ||| 该文件夹包含超过 20,000 个文件。
+the folder is larger than 4 GB. ||| 该文件夹大于 4 GB。
+Choose mod files to add ||| 选择要添加的模组文件
+All files ||| 所有文件
+Choose mod folders to add ||| 选择要添加的模组文件夹
+Mods cannot be added to this folder: ||| 无法向此文件夹添加模组：
+These are already in the mods folder: ||| 以下内容已在 mods 文件夹中：
+Replace them? No keeps the old ones and adds the rest. ||| 要替换它们吗？选择“否”会保留旧的并添加其余的。
+Added to {0}: ||| 已添加到 {0}：
+Kept as they were: ||| 保持原样：
+Not added: ||| 未添加：
+Running... ||| 运行中...
+Installed: ||| 已安装：
+release ||| 版本
+Could not load the ReVIctory releases: ||| 无法加载 ReVIctory 发布版本：
+No releases with a victory.exe were found. ||| 未找到包含 victory.exe 的发布版本。
+Choose a ReVIctory release to download: ||| 选择要下载的 ReVIctory 发布版本：
+victory.exe must be downloaded into the folder where your game files and the game's exe are (the folder that contains game_scarlett_master.exe). ||| victory.exe 必须下载到游戏文件和游戏 exe 所在的文件夹（即包含 game_scarlett_master.exe 的文件夹）。
+Next, choose the game's exe. ||| 接下来，选择游戏的 exe。
+Choose the game exe (game_scarlett_master.exe) ||| 选择游戏 exe（game_scarlett_master.exe）
+Downloading victory.exe... ||| 正在下载 victory.exe...
+The newest release has no victory.exe. ||| 最新发布版本中没有 victory.exe。
+Latest release: ||| 最新发布版本：
+Click Install to download it. ||| 点击“安装”下载。
+Click Install to update. ||| 点击“安装”更新。
+The game exe chosen at install was not found. Click Install and choose it again. ||| 未找到安装时选择的游戏 exe。请点击“安装”并重新选择。
+victory.exe exited with code {0}. ||| victory.exe 已退出，代码 {0}。
+Stopped. ||| 已停止。
+Installed for: ||| 已为以下项安装：
+the newest release has no worldsmith.dll. ||| 最新发布版本中没有 worldsmith.dll。
+Could not read the World Smith Trainer VI release page: ||| 无法读取 World Smith Trainer VI 的发布页面：
+Delete worldsmith.dll from: {0}? Other mods are not touched. ||| 从以下位置删除 worldsmith.dll：{0}？其他模组不受影响。
+Could not delete everything: ||| 无法全部删除：
+Victory-based runners ||| 基于 Victory 的运行器
+Install worldsmith.dll into: ||| 将 worldsmith.dll 安装到：
+Downloading worldsmith.dll... ||| 正在下载 worldsmith.dll...
+Could not install World Smith Trainer VI: ||| 无法安装 World Smith Trainer VI：
 """;
 }

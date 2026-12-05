@@ -138,12 +138,13 @@ public static class ProcessRunner
         Action<string> log, Action<Action<string>?> setInputSender,
         CancellationToken ct = default,
         IReadOnlyDictionary<string, string?>? environment = null,
-        bool closeInput = false)
+        bool closeInput = false,
+        IReadOnlyList<string>? argumentList = null)
     {
         var psi = new ProcessStartInfo
         {
             FileName = fileName,
-            Arguments = arguments,
+            Arguments = argumentList == null ? arguments : "",
             RedirectStandardInput = true,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
@@ -151,6 +152,8 @@ public static class ProcessRunner
             CreateNoWindow = true
         };
         if (!string.IsNullOrEmpty(workingDirectory)) psi.WorkingDirectory = workingDirectory;
+        // Arguments as data: each item is passed as one argument, quoted by .NET, never parsed from a joined string.
+        if (argumentList != null) foreach (var argument in argumentList) psi.ArgumentList.Add(argument);
         NoGitPrompts(psi.Environment);
         if (environment != null) LaunchOptionsService.Apply(psi.Environment, environment);
 

@@ -261,13 +261,48 @@ internal static class Program
             Throws<InvalidDataException>(() => AmericasLauncher.MainWindow.ViceXInstallInto(fixtureMods, noDllZip, homes), "A ViceX zip without vicex.dll must be refused.");
             Check(File.ReadAllText(Path.Combine(fixtureMods, "vicex.dll")) == "new-dll", "A ViceX zip without vicex.dll must leave the installed one.");
 
+            // Own mods (Add mods... / drag and drop): copies files and folders in, originals stay, links are not followed,
+            // an existing mod is replaced only when asked, nothing outside a game home is written.
+            var importSrc = Path.Combine(outsideHome, "downloads");
+            Directory.CreateDirectory(Path.Combine(importSrc, "coolmod", "assets"));
+            File.WriteAllText(Path.Combine(importSrc, "coolmod", "assets", "tex.bin"), "tex");
+            File.WriteAllText(Path.Combine(importSrc, "my.dll"), "mine");
+            File.WriteAllText(Path.Combine(importSrc, "keep.dll"), "replacement");
+            var conflicts = AmericasLauncher.MainWindow.ModImportConflicts(fixtureMods, new[] { Path.Combine(importSrc, "my.dll"), Path.Combine(importSrc, "keep.dll") });
+            Check(conflicts.Count == 1 && conflicts[0] == "keep.dll", "Only names already in the mods folder are conflicts.");
+            var imported = AmericasLauncher.MainWindow.ImportMods(fixtureMods,
+                new[] { Path.Combine(importSrc, "my.dll"), Path.Combine(importSrc, "coolmod"), Path.Combine(importSrc, "keep.dll") }, replaceExisting: false, homes);
+            Check(imported.Errors.Count == 0 && imported.Added.Count == 2 && imported.Skipped.SequenceEqual(new[] { "keep.dll" }), "Import must add new mods and skip existing ones when not replacing.");
+            Check(File.ReadAllText(Path.Combine(fixtureMods, "my.dll")) == "mine" && File.ReadAllText(Path.Combine(fixtureMods, "coolmod", "assets", "tex.bin")) == "tex"
+                  && File.ReadAllText(Path.Combine(fixtureMods, "keep.dll")) == "keep", "Import must copy files and folders and keep the existing mod.");
+            Check(File.Exists(Path.Combine(importSrc, "my.dll")) && File.Exists(Path.Combine(importSrc, "coolmod", "assets", "tex.bin")), "Import must copy, not move, the originals.");
+            imported = AmericasLauncher.MainWindow.ImportMods(fixtureMods, new[] { Path.Combine(importSrc, "keep.dll") }, replaceExisting: true, homes);
+            Check(imported.Added.Count == 1 && File.ReadAllText(Path.Combine(fixtureMods, "keep.dll")) == "replacement", "Import must replace an existing mod when asked.");
+            imported = AmericasLauncher.MainWindow.ImportMods(fixtureMods, new[] { Path.Combine(fixtureMods, "my.dll"), gameHome }, replaceExisting: true, homes);
+            Check(imported.Added.Count == 0 && imported.Errors.Count == 2 && File.Exists(Path.Combine(fixtureMods, "my.dll")), "Import must refuse the mods folder's own items and its parents.");
+            imported = AmericasLauncher.MainWindow.ImportMods(Path.Combine(outsideHome, "mods"), new[] { Path.Combine(importSrc, "my.dll") }, replaceExisting: true, homes);
+            Check(imported.Added.Count == 0 && imported.Errors.Count == 1 && !Directory.Exists(Path.Combine(outsideHome, "mods")), "Import must refuse a mods folder outside the game homes.");
+            imported = AmericasLauncher.MainWindow.ImportMods(fixtureMods, new[] { Path.Combine(importSrc, "missing.dll") }, replaceExisting: true, homes);
+            Check(imported.Errors.Count == 1, "Import must report a missing source.");
+            if (MakeJunction(Path.Combine(importSrc, "coolmod", "escape"), outsideHome) && MakeJunction(Path.Combine(importSrc, "linkedmod"), outsideHome))
+            {
+                imported = AmericasLauncher.MainWindow.ImportMods(fixtureMods, new[] { Path.Combine(importSrc, "coolmod"), Path.Combine(importSrc, "linkedmod") }, replaceExisting: true, homes);
+                Check(imported.Added.SequenceEqual(new[] { "coolmod" }) && imported.Errors.Count == 1 && !Directory.Exists(Path.Combine(fixtureMods, "linkedmod")),
+                    "Import must refuse a linked folder.");
+                Check(!Directory.Exists(Path.Combine(fixtureMods, "coolmod", "escape")) && File.Exists(Path.Combine(fixtureMods, "coolmod", "assets", "tex.bin")),
+                    "Import must skip links inside a mod folder.");
+                SafeStorage.DeleteGameData(Path.Combine(importSrc, "coolmod", "escape"), new[] { outsideHome });
+                SafeStorage.DeleteGameData(Path.Combine(importSrc, "linkedmod"), new[] { outsideHome });
+            }
+            Check(!Directory.EnumerateDirectories(fixtureMods, ".import-*").Any(), "Import must not leave staging folders.");
+
             // Clear all mods / Delete everything: each entry, then the whole home, through the game data rules.
             foreach (var entry in Directory.EnumerateFileSystemEntries(fixtureMods).ToList()) SafeStorage.DeleteGameData(entry, homes);
             Check(Directory.Exists(fixtureMods) && !Directory.EnumerateFileSystemEntries(fixtureMods).Any(), "Clear all mods must empty the folder and keep it.");
             SafeStorage.DeleteGameData(gameHome, homes);
             Check(!Directory.Exists(gameHome) && Directory.Exists(outsideHome), "Deleting the game home must remove only it.");
 
-            Console.WriteLine($"PASS: {_checks} storage checks (save import/restore transactions, ownership-checked deletion, link safety, folder validation, settings recovery, game data deletes, ViceX unpack).");
+            Console.WriteLine($"PASS: {_checks} storage checks (save import/restore transactions, ownership-checked deletion, link safety, folder validation, settings recovery, game data deletes, ViceX unpack, own-mod import).");
             return 0;
         }
         catch (Exception ex)

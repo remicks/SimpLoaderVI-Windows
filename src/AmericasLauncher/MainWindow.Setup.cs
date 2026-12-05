@@ -152,8 +152,10 @@ public partial class MainWindow
         var list = new ListBox
         {
             ItemsSource = _profiles.ToList(), DisplayMemberPath = "Name", Background = Hex("#131823"), Foreground = Hex("#F8FAFC"),
-            BorderBrush = Hex("#2E3A52"), FontSize = 13, Height = 260, SelectedIndex = 0
+            BorderBrush = Hex("#2E3A52"), FontSize = 13, Height = 260
         };
+        // The default runner (Darner) is picked first.
+        list.SelectedItem = _profiles.FirstOrDefault(p => p.Id == new AppConfig().SelectedRunnerId) ?? _profiles.FirstOrDefault();
         RunnerProfile? picked = null;
         var win = NewDialog("New Setup", 460, 440);
         var next = new Button { Content = "Next", Style = (Style)FindResource("PrimaryActionButton"), Padding = new Thickness(22, 8, 22, 8), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };

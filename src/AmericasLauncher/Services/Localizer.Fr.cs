@@ -811,5 +811,76 @@ Off (copies) ||| Désactivé (copies)
 Part ||| Partiel
 Part and buffers ||| Partiel et tampons
 version unknown ||| version inconnue
+Upscaling and frame generation ||| Mise à l'échelle et génération d'images
+Console and resolution ||| Console et résolution
+Display and controls ||| Affichage et commandes
+TEXTURE QUALITY ||| QUALITÉ DES TEXTURES
+Lower uses less video memory. Needs a restart. Loading screens and menu art stay at full resolution on every setting. ||| Plus bas utilise moins de mémoire vidéo. Nécessite un redémarrage. Les écrans de chargement et les images des menus restent en pleine résolution quel que soit le réglage.
+2. Settings ||| 2. Paramètres
+Advanced ||| Avancé
+Recommended runners for now ||| Runners recommandés pour le moment
+Files ||| Fichiers
+Runs next to the game. Install downloads victory.exe into the folder with the game's exe; Launch ReVIctory starts it with that game. Its output is in the Activity panel's ReVIctory tab. ||| S'exécute à côté du jeu. Installer télécharge victory.exe dans le dossier de l'exe du jeu ; Lancer ReVIctory le démarre avec ce jeu. Sa sortie est dans l'onglet ReVIctory du panneau Activité.
+1. Get ReVIctory ||| 1. Obtenir ReVIctory
+Install latest downloads the newest victory.exe. Other versions lets you pick any release. ||| Installer la dernière télécharge le victory.exe le plus récent. Autres versions permet de choisir n'importe quelle version.
+Downloads the newest victory.exe into the game exe's folder. ||| Télécharge le victory.exe le plus récent dans le dossier de l'exe du jeu.
+Pick any ReVIctory release. ||| Choisissez n'importe quelle version de ReVIctory.
+Show log ||| Afficher le journal
+Launch ReVIctory ||| Lancer ReVIctory
+Starts victory.exe with the game exe chosen at install. ||| Démarre victory.exe avec l'exe du jeu choisi à l'installation.
+For Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched. ||| Pour Darner uniquement. Installer et Mettre à jour placent vicex.dll et le dossier vicex dans le dossier des mods de Darner ; les autres mods ne sont pas touchés.
+For Darner and the Victory-based runners. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched. ||| Pour Darner et les runners basés sur Victory. Installer et Mettre à jour placent worldsmith.dll dans les dossiers de mods choisis ; les autres mods ne sont pas touchés.
+Asks which runners to install it for. Run it again to add another runner or update. ||| Demande pour quels runners l'installer. Relancez-le pour ajouter un autre runner ou mettre à jour.
+Warning: this applies to every mod here, and to mods you add yourself. Mods are the responsibility of their authors. Check each project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check mods for safety. ||| Attention : ceci s'applique à tous les mods ici et à ceux que vous ajoutez vous-même. Les mods sont sous la responsabilité de leurs auteurs. Vérifiez vous-même la page de chaque projet et assurez-vous de faire confiance à un mod avant de l'installer ou de le mettre à jour. SimpLoaderVI ne vérifie pas la sécurité des mods.
+Add mods... ||| Ajouter des mods...
+Copies the mod files you choose (.dll and the like) into Darner's mods folder. ||| Copie les fichiers de mod choisis (.dll et autres) dans le dossier des mods de Darner.
+Add folder... ||| Ajouter un dossier...
+Copies a mod's folder into Darner's mods folder. ||| Copie le dossier d'un mod dans le dossier des mods de Darner.
+Or drop mod files and folders onto this card. They are copied; the originals stay where they are. ||| Ou déposez des fichiers et dossiers de mods sur cette carte. Ils sont copiés ; les originaux restent où ils sont.
+Copies the mod files you choose (.dll and the like) into the Victory-based runners' mods folder. ||| Copie les fichiers de mod choisis (.dll et autres) dans le dossier des mods des runners basés sur Victory.
+Copies a mod's folder into the Victory-based runners' mods folder. ||| Copie le dossier d'un mod dans le dossier des mods des runners basés sur Victory.
+this mods folder cannot be used: ||| ce dossier de mods ne peut pas être utilisé :
+invalid path. ||| chemin non valide.
+not found. ||| introuvable.
+links and shortcuts to folders are not copied. ||| les liens et raccourcis vers des dossiers ne sont pas copiés.
+it is already in the mods folder (or contains it). ||| il est déjà dans le dossier des mods (ou le contient).
+it is larger than 4 GB. ||| il fait plus de 4 Go.
+the folder has more than 20,000 files. ||| le dossier contient plus de 20 000 fichiers.
+the folder is larger than 4 GB. ||| le dossier fait plus de 4 Go.
+Choose mod files to add ||| Choisissez les fichiers de mod à ajouter
+All files ||| Tous les fichiers
+Choose mod folders to add ||| Choisissez les dossiers de mod à ajouter
+Mods cannot be added to this folder: ||| Impossible d'ajouter des mods à ce dossier :
+These are already in the mods folder: ||| Ceux-ci sont déjà dans le dossier des mods :
+Replace them? No keeps the old ones and adds the rest. ||| Les remplacer ? Non garde les anciens et ajoute le reste.
+Added to {0}: ||| Ajouté à {0} :
+Kept as they were: ||| Laissés tels quels :
+Not added: ||| Non ajouté :
+Running... ||| En cours d'exécution...
+Installed: ||| Installé :
+release ||| version
+Could not load the ReVIctory releases: ||| Impossible de charger les versions de ReVIctory :
+No releases with a victory.exe were found. ||| Aucune version contenant un victory.exe n'a été trouvée.
+Choose a ReVIctory release to download: ||| Choisissez une version de ReVIctory à télécharger :
+victory.exe must be downloaded into the folder where your game files and the game's exe are (the folder that contains game_scarlett_master.exe). ||| victory.exe doit être téléchargé dans le dossier où se trouvent les fichiers du jeu et son exe (le dossier qui contient game_scarlett_master.exe).
+Next, choose the game's exe. ||| Ensuite, choisissez l'exe du jeu.
+Choose the game exe (game_scarlett_master.exe) ||| Choisissez l'exe du jeu (game_scarlett_master.exe)
+Downloading victory.exe... ||| Téléchargement de victory.exe...
+The newest release has no victory.exe. ||| La version la plus récente n'a pas de victory.exe.
+Latest release: ||| Dernière version :
+Click Install to download it. ||| Cliquez sur Installer pour la télécharger.
+Click Install to update. ||| Cliquez sur Installer pour mettre à jour.
+The game exe chosen at install was not found. Click Install and choose it again. ||| L'exe du jeu choisi à l'installation est introuvable. Cliquez sur Installer et choisissez-le à nouveau.
+victory.exe exited with code {0}. ||| victory.exe s'est terminé avec le code {0}.
+Stopped. ||| Arrêté.
+Installed for: ||| Installé pour :
+the newest release has no worldsmith.dll. ||| la version la plus récente n'a pas de worldsmith.dll.
+Could not read the World Smith Trainer VI release page: ||| Impossible de lire la page des versions de World Smith Trainer VI :
+Delete worldsmith.dll from: {0}? Other mods are not touched. ||| Supprimer worldsmith.dll de : {0} ? Les autres mods ne sont pas touchés.
+Could not delete everything: ||| Impossible de tout supprimer :
+Victory-based runners ||| Runners basés sur Victory
+Install worldsmith.dll into: ||| Installer worldsmith.dll dans :
+Downloading worldsmith.dll... ||| Téléchargement de worldsmith.dll...
+Could not install World Smith Trainer VI: ||| Impossible d'installer World Smith Trainer VI :
 """;
 }
