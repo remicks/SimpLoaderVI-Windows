@@ -53,8 +53,9 @@ public partial class MainWindow
                 Hide();
                 return;
             }
-            // A real exit (not hiding to the tray): only then are unsaved edits and running work asked about.
-            if (!CanExitNow()) e.Cancel = true;
+            // A real exit (not hiding to the tray): only then are unsaved edits and running work asked about. The tray's
+            // Exit asks before it calls Close (RequestExit), because a closing window cannot be shown again.
+            if (!_exitRequested && !CanExitNow(windowClosing: true)) e.Cancel = true;
         };
         Loaded += (_, _) => InitializeTray();
         App.IsFileWorkActive = () => FileWorkActive;
@@ -78,16 +79,19 @@ public partial class MainWindow
     /// Whether the launcher may close now. Never while files are being written (a half-replaced save or runner
     /// folder must not be left behind); asks first when a game or loader is running or a loader has unsaved edits.
     /// </summary>
-    private bool CanExitNow()
+    private bool CanExitNow(bool windowClosing)
     {
-        if (!IsVisible) { Show(); Activate(); }   // closing from the tray: the questions need the window
+        // Exit from the tray: the questions need the window. WPF refuses Show() on a window that is already closing
+        // (InvalidOperationException), so a hidden window is only brought back before Close() is called.
+        var gameRunning = _launchCts != null || _nvidiaRunning || _reviRunning || _localLoaderProcess != null;
+        if (!IsVisible && !windowClosing && (FileWorkActive || gameRunning || HasLocalLoaderEdits())) RestoreFromTray();
         if (FileWorkActive)
         {
             LocBox.Show(this, "A download, install or save operation is still running. Wait for it to finish, then exit.",
                 ProductInfo.Name, MessageBoxButton.OK, MessageBoxImage.Information);
             return false;
         }
-        if (_launchCts != null || _nvidiaRunning || _localLoaderProcess != null)
+        if (gameRunning)
         {
             var answer = LocBox.Show(this, "A game or loader is still running. Exit the launcher anyway?",
                 ProductInfo.Name, MessageBoxButton.YesNo, MessageBoxImage.Question);
@@ -137,6 +141,9 @@ public partial class MainWindow
         SaveShellState();
     }
     private void OpenLocalLoaders_Click(object sender, RoutedEventArgs e) => LocalLoadersNavButton.IsChecked = true;
+    private void GoDarner_Click(object sender, RoutedEventArgs e) => NvidiaNavButton.IsChecked = true;
+    private void GoFoxHound_Click(object sender, RoutedEventArgs e) => FoxHoundNavButton.IsChecked = true;
+    private void GoReVIctory_Click(object sender, RoutedEventArgs e) => ReVIctoryNavButton.IsChecked = true;
     private void ShowDarnerLog_Click(object sender, RoutedEventArgs e) => ShowActivity(1);
 
     private void ShowActivity(int tab = 0)
@@ -215,7 +222,7 @@ public partial class MainWindow
             // No release repository yet: there is nothing to check, so the menu does not offer it.
             if (ProductInfo.UpdateRepository != null)
                 Add("Check for updates", () => { RestoreFromTray(); SettingsNavButton.IsChecked = true; CheckLauncherUpdate_Click(this, new RoutedEventArgs()); });
-            Add("Exit", () => { _exitRequested = true; Close(); if (IsLoaded) _exitRequested = false; });
+            Add("Exit", RequestExit);
             _trayIcon = new Forms.NotifyIcon { Icon = _trayImage, Text = ProductInfo.Name, ContextMenuStrip = menu, Visible = true };
             _trayIcon.DoubleClick += (_, _) => Dispatcher.BeginInvoke(RestoreFromTray);
         }
@@ -233,6 +240,15 @@ public partial class MainWindow
         Show();
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
+    }
+
+    /// <summary>Exit from the tray menu: asks its questions first (the window may be hidden), then closes for real.</summary>
+    private void RequestExit()
+    {
+        if (!CanExitNow(windowClosing: false)) return;
+        _exitRequested = true;
+        Close();
+        if (IsLoaded) _exitRequested = false;   // something else cancelled the close
     }
 
     private sealed class ShellCommand(Action execute) : ICommand

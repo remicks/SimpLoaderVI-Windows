@@ -1,0 +1,246 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using AmericasLauncher.Services;
+
+namespace AmericasLauncher;
+
+/// <summary>
+/// Auto Mod Installer (Mods page): World Smith Trainer VI. Install/Update downloads worldsmith.dll from the newest
+/// GitHub release (https, size-limited, checked against the SHA-256 GitHub publishes for it) and places it in the mods
+/// folder of Darner and/or the Victory-based runners. Delete removes only worldsmith.dll.
+/// Adapted from isaac-btw/AmericasLauncher (MainWindow.WorldSmith.cs).
+/// </summary>
+public partial class MainWindow
+{
+    private const string WorldSmithApi = "https://api.github.com/repos/worldsmithh/WorldSmithTrainerVI/releases/latest";
+    private const string WorldSmithPage = "https://github.com/worldsmithh/WorldSmithTrainerVI";
+    private const string WorldSmithFile = "worldsmith.dll";
+    private const long WorldSmithMaxBytes = 256L * 1024 * 1024;
+
+    // Keys of AppConfig.WorldSmithInstalled (runner -> installed tag).
+    private const string WorldSmithKeyDarner = "Darner";
+    private const string WorldSmithKeyVictory = "VIctory";
+
+    private string? _wsLatestTag;   // null until "Check for updates" (or Install) has read the release
+    private string? _wsLatestUrl;
+    private string? _wsLatestSha256;
+    private bool _wsBusy;
+
+    private static string WorldSmithRunnerName(string key) =>
+        Localizer.T(key == WorldSmithKeyDarner ? "Darner" : "Victory-based runners");
+
+    private static string WorldSmithModsFolder(string key) =>
+        Path.Combine(key == WorldSmithKeyDarner ? DarnerHome() : VictoryBasedHome(), "mods");
+
+    /// <summary>Runners it is installed for: by this app, or a worldsmith.dll already in that mods folder (put there by hand or another launcher).</summary>
+    private List<string> WorldSmithInstalledRunners() =>
+        new[] { WorldSmithKeyDarner, WorldSmithKeyVictory }
+            .Where(k => _config.WorldSmithInstalled.ContainsKey(k) || File.Exists(Path.Combine(WorldSmithModsFolder(k), WorldSmithFile))).ToList();
+
+    /// <summary>The installed tag, or null when the copy was not installed by this app (version unknown).</summary>
+    private string? WorldSmithTag(string key) => _config.WorldSmithInstalled.TryGetValue(key, out var t) ? t : null;
+
+    private void RefreshWorldSmithPanel()
+    {
+        if (WorldSmithInstallButton == null) return;
+        var installed = WorldSmithInstalledRunners();
+        var hasUpdate = _wsLatestTag != null && installed.Any(k =>
+            !string.Equals(WorldSmithTag(k), _wsLatestTag, StringComparison.OrdinalIgnoreCase));
+
+        WorldSmithInstallButton.Content = Localizer.T(installed.Count == 0 ? "Install" : "Update");
+        // Install stays available while installed, so another runner can be added.
+        WorldSmithInstallButton.IsEnabled = !_wsBusy;
+        WorldSmithCheckButton.IsEnabled = !_wsBusy;
+        WorldSmithDeleteButton.IsEnabled = !_wsBusy && installed.Count > 0;
+
+        WorldSmithRunnersText.Text = installed.Count == 0
+            ? Localizer.T("Not installed for any runner.")
+            : Localizer.T("Installed for:") + " " + string.Join(", ", installed.Select(k => $"{WorldSmithRunnerName(k)} ({WorldSmithTag(k) ?? Localizer.T("version unknown")})"));
+
+        WorldSmithStatusText.Text = _wsBusy ? Localizer.T("Working...")
+            : _wsLatestTag == null ? ""
+            : hasUpdate ? Localizer.T("Update available:") + " " + _wsLatestTag
+            : installed.Count == 0 ? Localizer.T("Latest version:") + " " + _wsLatestTag
+            : Localizer.T("Up to date") + $" ({_wsLatestTag}).";
+    }
+
+    /// <summary>Reads the newest release. Returns false (after a message) when it cannot.</summary>
+    private async Task<bool> WorldSmithFetchLatestAsync()
+    {
+        try
+        {
+            using var resp = await NvidiaHttp.GetAsync(WorldSmithApi);
+            resp.EnsureSuccessStatusCode();
+            using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+            var release = doc.RootElement;
+            var tag = JsonText(release, "tag_name");
+            string url = "";
+            string? sha = null;
+            if (release.TryGetProperty("assets", out var assets) && assets.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var asset in assets.EnumerateArray())
+                    if (string.Equals(JsonText(asset, "name"), WorldSmithFile, StringComparison.OrdinalIgnoreCase))
+                    {
+                        url = JsonText(asset, "browser_download_url");
+                        sha = GitHubSha256(asset);
+                        break;
+                    }
+            if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException(Localizer.T("the newest release has no worldsmith.dll."));
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+                throw new InvalidOperationException(Localizer.T("the release's download link is not https."));
+            _wsLatestTag = tag;
+            _wsLatestUrl = url;
+            _wsLatestSha256 = sha;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _wsLatestTag = null;
+            _wsLatestUrl = null;
+            _wsLatestSha256 = null;
+            LocBox.Show("Could not read the World Smith Trainer VI release page: " + ex.Message, "World Smith Trainer VI", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+    }
+
+    private async void WorldSmithCheck_Click(object sender, RoutedEventArgs e)
+    {
+        if (_wsBusy) return;
+        _wsBusy = true;
+        RefreshWorldSmithPanel();
+        try { await WorldSmithFetchLatestAsync(); }
+        finally { _wsBusy = false; }
+        RefreshWorldSmithPanel();
+    }
+
+    private void WorldSmithGitHub_Click(object sender, RoutedEventArgs e) => OpenSite(WorldSmithPage);
+
+    /// <summary>Deletes only worldsmith.dll from the runners it is installed for.</summary>
+    private async void WorldSmithDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if (_wsBusy) return;
+        var installed = WorldSmithInstalledRunners();
+        if (installed.Count == 0) return;
+        if (LocBox.Show("Delete worldsmith.dll from: " + string.Join(", ", installed.Select(WorldSmithRunnerName)) + "? Other mods are not touched.",
+                "World Smith Trainer VI", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+        if (RefuseWhileStorageWorkActive("Deleting World Smith Trainer VI")) return;
+        _wsBusy = true;
+        RefreshWorldSmithPanel();
+        var errors = new List<string>();
+        foreach (var key in installed)
+        {
+            try
+            {
+                var dll = Path.Combine(WorldSmithModsFolder(key), WorldSmithFile);
+                await Task.Run(() => SafeStorage.DeleteGameData(dll));
+                _config.WorldSmithInstalled.Remove(key);
+            }
+            catch (Exception ex) { errors.Add(WorldSmithRunnerName(key) + ": " + ex.Message); }
+        }
+        _configService.Save(_config);
+        _wsBusy = false;
+        RefreshWorldSmithPanel();
+        RefreshModsPage();
+        RefreshVictoryModsPage();
+        if (errors.Count > 0)
+            LocBox.Show("Could not delete everything: " + string.Join("; ", errors), "World Smith Trainer VI", MessageBoxButton.OK, MessageBoxImage.Error);
+    }
+
+    /// <summary>Asks which runner(s) to install into. Installed runners start checked (Darner when none is).</summary>
+    private List<string>? WorldSmithAskRunners(List<string> preselected)
+    {
+        var darnerBox = new CheckBox { Content = Localizer.T("Darner"), IsChecked = preselected.Count == 0 || preselected.Contains(WorldSmithKeyDarner), Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
+        var victoryBox = new CheckBox { Content = Localizer.T("Victory-based runners"), IsChecked = preselected.Contains(WorldSmithKeyVictory), Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
+        var ok = new Button { Content = "Install", Style = (Style)FindResource("PrimaryActionButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
+        var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
+        var win = NewDialog("World Smith Trainer VI", 460, 250);
+        var picked = false;
+        ok.Click += (_, _) =>
+        {
+            if (darnerBox.IsChecked != true && victoryBox.IsChecked != true)
+            {
+                LocBox.Show(win, "Choose at least one runner.", "World Smith Trainer VI", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            picked = true;
+            win.Close();
+        };
+        win.Content = DialogLayout(new UIElement[] { Txt(Localizer.T("Install worldsmith.dll into:"), 14, "#F8FAFC"), darnerBox, victoryBox }, ok, cancel);
+        win.ShowDialog();
+        if (!picked) return null;
+
+        var chosen = new List<string>();
+        if (darnerBox.IsChecked == true) chosen.Add(WorldSmithKeyDarner);
+        if (victoryBox.IsChecked == true) chosen.Add(WorldSmithKeyVictory);
+        return chosen;
+    }
+
+    private async void WorldSmithInstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (_wsBusy) return;
+        if (_wsLatestTag == null || _wsLatestUrl == null)
+        {
+            _wsBusy = true;
+            RefreshWorldSmithPanel();
+            try { await WorldSmithFetchLatestAsync(); }
+            finally { _wsBusy = false; }
+            RefreshWorldSmithPanel();
+            if (_wsLatestTag == null || _wsLatestUrl == null) return;
+        }
+
+        var chosen = WorldSmithAskRunners(WorldSmithInstalledRunners());
+        if (chosen == null || chosen.Count == 0) return;
+        if (RefuseWhileStorageWorkActive("Installing World Smith Trainer VI")) return;
+        foreach (var key in chosen)
+            if (SafeStorage.ProblemWithGameDataDelete(WorldSmithModsFolder(key)) is { } problem)
+            {
+                LocBox.Show(WorldSmithRunnerName(key) + ": " + Localizer.T("this mods folder cannot be used:") + " " + problem, "World Smith Trainer VI", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+        var tag = _wsLatestTag!;
+        var url = _wsLatestUrl!;
+        var tempPath = Path.Combine(Path.GetTempPath(), "SimpLoaderVI-worldsmith-" + Guid.NewGuid().ToString("N") + ".dll");
+
+        _wsBusy = true;
+        RefreshWorldSmithPanel();
+        var errors = new List<string>();
+        try
+        {
+            await DownloadAsync(url, tempPath, WorldSmithMaxBytes, s => WorldSmithStatusText.Text = Localizer.T("Downloading worldsmith.dll...") + " " + s, _wsLatestSha256);
+            foreach (var key in chosen)
+            {
+                try
+                {
+                    // Update: the old worldsmith.dll goes (only that file, never through a link), then the new one is placed.
+                    var mods = WorldSmithModsFolder(key);
+                    await Task.Run(() =>
+                    {
+                        Directory.CreateDirectory(mods);
+                        var target = Path.Combine(mods, WorldSmithFile);
+                        SafeStorage.DeleteGameData(target);
+                        File.Copy(tempPath, target, overwrite: false);
+                    });
+                    _config.WorldSmithInstalled[key] = tag;
+                }
+                catch (Exception ex) { errors.Add(WorldSmithRunnerName(key) + ": " + ex.Message); }
+            }
+            _configService.Save(_config);
+        }
+        catch (Exception ex)
+        {
+            errors.Add(ex.Message);
+        }
+        finally
+        {
+            _wsBusy = false;
+            try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch (IOException) { }
+        }
+        RefreshWorldSmithPanel();
+        RefreshModsPage();
+        RefreshVictoryModsPage();
+        if (errors.Count > 0)
+            LocBox.Show("Could not install World Smith Trainer VI: " + string.Join("; ", errors), "World Smith Trainer VI", MessageBoxButton.OK, MessageBoxImage.Error);
+    }
+}

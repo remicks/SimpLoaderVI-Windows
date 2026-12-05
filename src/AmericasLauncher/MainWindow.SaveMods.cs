@@ -129,6 +129,7 @@ public partial class MainWindow
     {
         if (ModsPathBox == null) return;
         RefreshViceXPanel();
+        RefreshWorldSmithPanel();
         _modsFolder = Path.Combine(DarnerHome(), "mods");
         try { Directory.CreateDirectory(_modsFolder); }
         catch (Exception ex)
@@ -215,14 +216,22 @@ public partial class MainWindow
     private async void ModsClear_Click(object sender, RoutedEventArgs e)
     {
         if (await ClearModsFolderAsync(Path.Combine(DarnerHome(), "mods"), "Darner"))
+        {
             _config.ViceXInstalled.Remove(ViceXKeyDarner);
+            _config.WorldSmithInstalled.Remove(WorldSmithKeyDarner);
+        }
         _configService.Save(_config);
         RefreshModsPage();
     }
 
     private async void ModsVicClear_Click(object sender, RoutedEventArgs e)
     {
-        await ClearModsFolderAsync(Path.Combine(VictoryBasedHome(), "mods"), "Victory-based runners");
+        if (await ClearModsFolderAsync(Path.Combine(VictoryBasedHome(), "mods"), "Victory-based runners"))
+        {
+            _config.WorldSmithInstalled.Remove(WorldSmithKeyVictory);
+            _configService.Save(_config);
+        }
+        RefreshWorldSmithPanel();
         RefreshVictoryModsPage();
     }
 

@@ -801,5 +801,76 @@ Off (copies) ||| Kapalı (kopyalar)
 Part ||| Kısmi
 Part and buffers ||| Kısmi ve arabellekler
 version unknown ||| sürüm bilinmiyor
+Upscaling and frame generation ||| Ölçekleme ve kare oluşturma
+Console and resolution ||| Konsol ve çözünürlük
+Display and controls ||| Ekran ve kontroller
+TEXTURE QUALITY ||| DOKU KALİTESİ
+Lower uses less video memory. Needs a restart. Loading screens and menu art stay at full resolution on every setting. ||| Düşük olan daha az video belleği kullanır. Yeniden başlatma gerekir. Yükleme ekranları ve menü görselleri her ayarda tam çözünürlükte kalır.
+2. Settings ||| 2. Ayarlar
+Advanced ||| Gelişmiş
+Recommended runners for now ||| Şimdilik önerilen runner'lar
+Files ||| Dosyalar
+Runs next to the game. Install downloads victory.exe into the folder with the game's exe; Launch ReVIctory starts it with that game. Its output is in the Activity panel's ReVIctory tab. ||| Oyunun yanında çalışır. Yükle, victory.exe'yi oyunun exe dosyasının klasörüne indirir; ReVIctory'yi Başlat onu bu oyunla başlatır. Çıktısı Etkinlik panelinin ReVIctory sekmesindedir.
+1. Get ReVIctory ||| 1. ReVIctory'yi edinin
+Install latest downloads the newest victory.exe. Other versions lets you pick any release. ||| En sonuncuyu yükle en yeni victory.exe'yi indirir. Diğer sürümler istediğiniz sürümü seçmenizi sağlar.
+Downloads the newest victory.exe into the game exe's folder. ||| En yeni victory.exe'yi oyunun exe klasörüne indirir.
+Pick any ReVIctory release. ||| İstediğiniz ReVIctory sürümünü seçin.
+Show log ||| Günlüğü göster
+Launch ReVIctory ||| ReVIctory'yi başlat
+Starts victory.exe with the game exe chosen at install. ||| victory.exe'yi kurulumda seçilen oyun exe'siyle başlatır.
+For Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched. ||| Yalnızca Darner için. Yükle ve Güncelle, vicex.dll'yi ve vicex klasörünü Darner'ın mod klasörüne koyar; diğer modlara dokunulmaz.
+For Darner and the Victory-based runners. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched. ||| Darner ve Victory tabanlı runner'lar için. Yükle ve Güncelle, worldsmith.dll'yi seçtiğiniz mod klasörlerine koyar; diğer modlara dokunulmaz.
+Asks which runners to install it for. Run it again to add another runner or update. ||| Hangi runner'lar için kurulacağını sorar. Başka bir runner eklemek veya güncellemek için tekrar çalıştırın.
+Warning: this applies to every mod here, and to mods you add yourself. Mods are the responsibility of their authors. Check each project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check mods for safety. ||| Uyarı: bu, buradaki her mod ve kendi eklediğiniz modlar için geçerlidir. Modlar yazarlarının sorumluluğundadır. Her projenin sayfasını kendiniz kontrol edin ve yüklemeden veya güncellemeden önce moda güvendiğinizden emin olun. SimpLoaderVI modların güvenliğini kontrol etmez.
+Add mods... ||| Mod ekle...
+Copies the mod files you choose (.dll and the like) into Darner's mods folder. ||| Seçtiğiniz mod dosyalarını (.dll ve benzerleri) Darner'ın mod klasörüne kopyalar.
+Add folder... ||| Klasör ekle...
+Copies a mod's folder into Darner's mods folder. ||| Bir modun klasörünü Darner'ın mod klasörüne kopyalar.
+Or drop mod files and folders onto this card. They are copied; the originals stay where they are. ||| Ya da mod dosyalarını ve klasörlerini bu karta bırakın. Kopyalanırlar; orijinaller yerinde kalır.
+Copies the mod files you choose (.dll and the like) into the Victory-based runners' mods folder. ||| Seçtiğiniz mod dosyalarını (.dll ve benzerleri) Victory tabanlı runner'ların mod klasörüne kopyalar.
+Copies a mod's folder into the Victory-based runners' mods folder. ||| Bir modun klasörünü Victory tabanlı runner'ların mod klasörüne kopyalar.
+this mods folder cannot be used: ||| bu mod klasörü kullanılamaz:
+invalid path. ||| geçersiz yol.
+not found. ||| bulunamadı.
+links and shortcuts to folders are not copied. ||| klasör bağlantıları ve kısayolları kopyalanmaz.
+it is already in the mods folder (or contains it). ||| zaten mod klasöründe (ya da onu içeriyor).
+it is larger than 4 GB. ||| 4 GB'tan büyük.
+the folder has more than 20,000 files. ||| klasörde 20.000'den fazla dosya var.
+the folder is larger than 4 GB. ||| klasör 4 GB'tan büyük.
+Choose mod files to add ||| Eklenecek mod dosyalarını seçin
+All files ||| Tüm dosyalar
+Choose mod folders to add ||| Eklenecek mod klasörlerini seçin
+Mods cannot be added to this folder: ||| Bu klasöre mod eklenemez:
+These are already in the mods folder: ||| Bunlar zaten mod klasöründe:
+Replace them? No keeps the old ones and adds the rest. ||| Değiştirilsin mi? Hayır eskileri korur ve gerisini ekler.
+Added to {0}: ||| {0} için eklendi:
+Kept as they were: ||| Olduğu gibi bırakıldı:
+Not added: ||| Eklenmedi:
+Running... ||| Çalışıyor...
+Installed: ||| Yüklü:
+release ||| sürüm
+Could not load the ReVIctory releases: ||| ReVIctory sürümleri yüklenemedi:
+No releases with a victory.exe were found. ||| victory.exe içeren sürüm bulunamadı.
+Choose a ReVIctory release to download: ||| İndirilecek ReVIctory sürümünü seçin:
+victory.exe must be downloaded into the folder where your game files and the game's exe are (the folder that contains game_scarlett_master.exe). ||| victory.exe, oyun dosyalarınızın ve oyunun exe dosyasının bulunduğu klasöre (game_scarlett_master.exe'yi içeren klasör) indirilmelidir.
+Next, choose the game's exe. ||| Ardından oyunun exe dosyasını seçin.
+Choose the game exe (game_scarlett_master.exe) ||| Oyunun exe dosyasını seçin (game_scarlett_master.exe)
+Downloading victory.exe... ||| victory.exe indiriliyor...
+The newest release has no victory.exe. ||| En yeni sürümde victory.exe yok.
+Latest release: ||| En son sürüm:
+Click Install to download it. ||| İndirmek için Yükle'ye tıklayın.
+Click Install to update. ||| Güncellemek için Yükle'ye tıklayın.
+The game exe chosen at install was not found. Click Install and choose it again. ||| Kurulumda seçilen oyun exe'si bulunamadı. Yükle'ye tıklayıp yeniden seçin.
+victory.exe exited with code {0}. ||| victory.exe {0} koduyla kapandı.
+Stopped. ||| Durduruldu.
+Installed for: ||| Şunlar için yüklü:
+the newest release has no worldsmith.dll. ||| en yeni sürümde worldsmith.dll yok.
+Could not read the World Smith Trainer VI release page: ||| World Smith Trainer VI sürüm sayfası okunamadı:
+Delete worldsmith.dll from: {0}? Other mods are not touched. ||| worldsmith.dll şuradan silinsin mi: {0}? Diğer modlara dokunulmaz.
+Could not delete everything: ||| Her şey silinemedi:
+Victory-based runners ||| Victory tabanlı runner'lar
+Install worldsmith.dll into: ||| worldsmith.dll'yi şuraya yükle:
+Downloading worldsmith.dll... ||| worldsmith.dll indiriliyor...
+Could not install World Smith Trainer VI: ||| World Smith Trainer VI yüklenemedi:
 """;
 }

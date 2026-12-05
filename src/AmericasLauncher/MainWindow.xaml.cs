@@ -86,7 +86,7 @@ public partial class MainWindow : Window
 
         // A runner that no longer exists (XCL and CGBJ were removed: their repositories are gone) falls back to the default one.
         RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == _config.SelectedRunnerId)
-            ?? _launchProfiles.FirstOrDefault(p => p.Id == new AppConfig().SelectedRunnerId) ?? _launchProfiles.FirstOrDefault();
+            ?? _launchProfiles.FirstOrDefault(p => !p.IsCustom) ?? _launchProfiles.FirstOrDefault();   // Darner (the default) has its own page
         GameFolderBox.Text = _config.GameFolder;
         GameExeBox.Text = _config.GameExe;
         AutoUpdateToggle.IsChecked = _config.AutoUpdate;
@@ -174,6 +174,7 @@ public partial class MainWindow : Window
             if (dropped > 0) LogBox.AppendLines(new[] { $"[..] {dropped} lines were skipped (output was faster than the log)." });
             FlushLog(_logQueue, LogBox);
             FlushLog(_nvidiaLogQueue, NvidiaLogBox);
+            FlushLog(_reviLogQueue, ReVIctoryLogBox);
         };
         _logTimer.Start();
         Closed += (_, _) => _logTimer!.Stop();
@@ -382,7 +383,7 @@ public partial class MainWindow : Window
     /// </summary>
     private bool StorageWorkActive =>
         _mainBusy || _storageBusy || _launchCts != null || _autoSaveBusy || _foxBusy || _leilaBusy ||
-        _nvidiaBusy || _nvidiaRunning || _localLoaderProcess != null || FoxHoundRunning;
+        _nvidiaBusy || _nvidiaRunning || _localLoaderProcess != null || FoxHoundRunning || _reviBusy || _reviRunning || _viceXBusy || _wsBusy || _modsImportBusy;
 
     private bool _mainBusy;
     private bool _storageBusy;
@@ -392,7 +393,7 @@ public partial class MainWindow : Window
     /// <see cref="StorageWorkActive"/> a running game or loader does not count, since it only reads.
     /// </summary>
     private bool FileWorkActive =>
-        _mainBusy || _storageBusy || _autoSaveBusy || _foxBusy || _leilaBusy || _nvidiaBusy;
+        _mainBusy || _storageBusy || _autoSaveBusy || _foxBusy || _leilaBusy || _nvidiaBusy || _reviBusy || _viceXBusy || _wsBusy || _modsImportBusy;
 
     /// <summary>Shows a message and returns true when another job is writing files, so the caller stops.</summary>
     private bool RefuseWhileFileWorkActive(string action)
@@ -1089,19 +1090,19 @@ public partial class MainWindow : Window
     /// <summary>Builds the controls of every F1 menu setting that has no control of its own above.</summary>
     private void BuildNvOtherSettings()
     {
-        var gray = ThemeService.Brush("MutedBrush");
+        // Each group: its title, then its dropdowns and text fields, then its on/off switches in rows of their own,
+        // so switches never sit beside a labelled field at a different height. Groups are split by a line.
+        var first = true;
         foreach (var group in NvOtherSettings.All.GroupBy(d => d.Group))
         {
-            NvOtherPanel.Children.Add(new System.Windows.Controls.TextBlock
-            {
-                Text = group.Key,
-                FontSize = 12.5,
-                FontWeight = FontWeights.Bold,
-                Margin = new Thickness(0, 8, 0, 8)
-            });
-            var wrap = new System.Windows.Controls.WrapPanel();
-            foreach (var def in group) wrap.Children.Add(BuildNvOtherRow(def, gray));
-            NvOtherPanel.Children.Add(wrap);
+            if (!first) NvOtherPanel.Children.Add(new System.Windows.Controls.Border { Style = (Style)FindResource("SettingDivider") });
+            first = false;
+            NvOtherPanel.Children.Add(new System.Windows.Controls.TextBlock { Text = group.Key, Style = (Style)FindResource("SettingGroupTitle") });
+            var fields = new System.Windows.Controls.WrapPanel();
+            var switches = new System.Windows.Controls.WrapPanel();
+            foreach (var def in group) (NvIsSwitch(def) ? switches : fields).Children.Add(BuildNvOtherRow(def));
+            if (fields.Children.Count > 0) NvOtherPanel.Children.Add(fields);
+            if (switches.Children.Count > 0) NvOtherPanel.Children.Add(switches);
         }
     }
 
@@ -1109,7 +1110,7 @@ public partial class MainWindow : Window
         !def.IsText && def.Values.Length == 2 &&
         def.Values.Any(v => v.Label == "On") && def.Values.Any(v => v.Label == "Off");
 
-    private FrameworkElement BuildNvOtherRow(NvOtherSetting def, Brush labelBrush)
+    private FrameworkElement BuildNvOtherRow(NvOtherSetting def)
     {
         if (NvIsSwitch(def))
         {
@@ -1117,9 +1118,7 @@ public partial class MainWindow : Window
             {
                 Content = def.Label,
                 ToolTip = def.Hint,
-                Width = 270,
-                Margin = new Thickness(0, 0, 24, 10),
-                FontSize = 13
+                Style = (Style)FindResource("SettingSwitchCell")
             };
             box.Checked += NvSetting_Changed;
             box.Unchecked += NvSetting_Changed;
@@ -1127,36 +1126,30 @@ public partial class MainWindow : Window
             return box;
         }
 
-        var panel = new System.Windows.Controls.StackPanel { Margin = new Thickness(0, 0, 24, 12), Width = 270 };
+        var panel = new System.Windows.Controls.StackPanel { Style = (Style)FindResource("SettingCell") };
         panel.Children.Add(new System.Windows.Controls.TextBlock
         {
             Text = def.Label.ToUpperInvariant(),
-            FontSize = 11.5,
-            FontWeight = FontWeights.SemiBold,
-            Foreground = labelBrush,
-            TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(0, 0, 0, 4),
+            Style = (Style)FindResource("SettingLabel"),
             ToolTip = def.Hint
         });
 
         if (def.IsText)
         {
+            // Same height, padding and font as the dropdowns beside it; the gap under it matches theirs too.
             var text = new System.Windows.Controls.TextBox
             {
-                Width = 260,
-                HorizontalAlignment = HorizontalAlignment.Left,
                 ToolTip = def.Hint,
-                FontSize = 13
+                Style = (Style)FindResource("ModernTextBox"),
+                Margin = new Thickness(0, 6, 0, 14)
             };
-            if (TryFindResource("ModernTextBox") is Style textStyle) text.Style = textStyle;
             text.TextChanged += (_, _) => { if (!_nvLoading && IsLoaded) _nvDirty = true; };
             _nvOtherControls[def.Key] = text;
             panel.Children.Add(text);
             return panel;
         }
 
-        var combo = new System.Windows.Controls.ComboBox { Width = 260, HorizontalAlignment = HorizontalAlignment.Left, ToolTip = def.Hint };
-        if (TryFindResource("ModernComboBox") is Style comboStyle) combo.Style = comboStyle;
+        var combo = new System.Windows.Controls.ComboBox { ToolTip = def.Hint, Style = (Style)FindResource("ModernComboBox") };
         foreach (var (value, label) in def.Values)
             combo.Items.Add(new System.Windows.Controls.ComboBoxItem { Tag = value, Content = label });
         combo.SelectedIndex = 0;
@@ -1399,7 +1392,7 @@ public partial class MainWindow : Window
 
     private async void Nav_Checked(object sender, RoutedEventArgs e)
     {
-        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || HomeView == null || SaveView == null || ModsView == null || LocalLoadersView == null) return;
+        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || ReVIctoryView == null || HomeView == null || SaveView == null || ModsView == null || LocalLoadersView == null) return;
         LocalLoadersView.Visibility = LocalLoadersNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
         HomeView.Visibility = HomeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -1413,6 +1406,8 @@ public partial class MainWindow : Window
         if (NvidiaNavButton.IsChecked == true) { UpdateNvidiaState(); LoadNvidiaSettings(); }
         FoxHoundView.Visibility = FoxHoundNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (FoxHoundNavButton.IsChecked == true) { UpdateFoxHoundState(); LoadFoxSettings(); }
+        ReVIctoryView.Visibility = ReVIctoryNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        if (ReVIctoryNavButton.IsChecked == true) UpdateReVIctoryState();
         PortStatusView.Visibility = PortStatusNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         RunnersView.Visibility = RunnersNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = SettingsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;

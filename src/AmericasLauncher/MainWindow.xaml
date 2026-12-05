@@ -166,7 +166,7 @@
         
 
         <!-- Modern Dark TextBox -->
-        <Style x:Key="ModernTextBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Margin" Value="0" /><Setter Property="Padding" Value="10,8" /></Style>
+        <Style x:Key="ModernTextBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Margin" Value="0" /></Style>
 
         <!-- Small icon button on a runner card (opens that runner's launch options); hidden until installed -->
         <Style x:Key="CardIconButton" TargetType="Button">
@@ -260,6 +260,12 @@
             <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
             <Setter Property="Margin" Value="0,0,0,6" />
         </Style>
+        <!-- Settings pages (Darner, FoxHound): one cell size, labels above fields, switches in their own rows, groups split by a line -->
+        <Style x:Key="SettingCell" TargetType="StackPanel"><Setter Property="Width" Value="260" /><Setter Property="Margin" Value="0,0,20,0" /></Style>
+        <Style x:Key="SettingLabel" TargetType="TextBlock"><Setter Property="FontSize" Value="11.5" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Foreground" Value="{DynamicResource MutedBrush}" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="TextTrimming" Value="CharacterEllipsis" /></Style>
+        <Style x:Key="SettingGroupTitle" TargetType="TextBlock"><Setter Property="FontSize" Value="13.5" /><Setter Property="FontWeight" Value="Bold" /><Setter Property="Foreground" Value="{DynamicResource TextBrush}" /><Setter Property="Margin" Value="0,0,0,8" /></Style>
+        <Style x:Key="SettingSwitchCell" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Setter Property="Width" Value="260" /><Setter Property="Margin" Value="0,0,20,4" /><Setter Property="FontSize" Value="13" /></Style>
+        <Style x:Key="SettingDivider" TargetType="Border"><Setter Property="Height" Value="1" /><Setter Property="Background" Value="{DynamicResource SubtleBorderBrush}" /><Setter Property="Margin" Value="0,10,0,14" /></Style>
 
         <!-- Modern Dark ComboBox (matches ModernTextBox) -->
         <Style x:Key="ModernComboBox" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}" />
@@ -393,6 +399,9 @@
 
                         <!-- FoxHound: a sub-page of Launch (standalone program) -->
                         <RadioButton x:Name="FoxHoundNavButton" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Margin="22,-2,0,4" Height="38" FontSize="13" Checked="Nav_Checked" ToolTip="FoxHound"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" /><TextBlock Grid.Column="1" Text="FoxHound" Tag="NavLabel" Margin="8,0,0,0" VerticalAlignment="Center" /></Grid></RadioButton>
+
+                        <!-- ReVIctory: a sub-page of Launch (victory.exe next to the game exe) -->
+                        <RadioButton x:Name="ReVIctoryNavButton" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Margin="22,-2,0,4" Height="38" FontSize="13" Checked="Nav_Checked" ToolTip="ReVIctory"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE768;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" /><TextBlock Grid.Column="1" Text="ReVIctory" Tag="NavLabel" Margin="8,0,0,0" VerticalAlignment="Center" /></Grid></RadioButton>
 
                         <RadioButton x:Name="LocalLoadersNavButton" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked" ToolTip="Local Loaders"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" /><TextBlock Grid.Column="1" Text="Local Loaders" Tag="NavLabel" Margin="8,0,0,0" VerticalAlignment="Center" /></Grid></RadioButton>
 
@@ -686,6 +695,16 @@
                                     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">
                                         <StackPanel><TextBlock Text="Your own loaders" FontSize="18" FontWeight="SemiBold" /><TextBlock Text="Add an existing .bat, .cmd, or .exe file. Save its arguments and working folder, then launch it whenever you need it." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,16" /><Button Content="Open Local Loaders" Style="{StaticResource PrimaryActionButton}" Click="OpenLocalLoaders_Click" HorizontalAlignment="Left" /></StackPanel>
                                     </Border>
+                                    <!-- Recommended runners (from upstream 2.2.6); each name opens its page -->
+                                    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Recommended runners for now" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                                            <TextBlock Text="NVIDIA" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,10,0,4" />
+                                            <TextBlock FontSize="12.5" Foreground="{DynamicResource MutedBrush}">•  <Hyperlink Foreground="{DynamicResource AccentTextBrush}" Click="GoDarner_Click">Darner</Hyperlink>  ·  <Hyperlink Foreground="{DynamicResource AccentTextBrush}" Click="GoFoxHound_Click">FoxHound</Hyperlink></TextBlock>
+                                            <TextBlock Text="AMD" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,10,0,4" />
+                                            <TextBlock FontSize="12.5" Foreground="{DynamicResource MutedBrush}">•  <Hyperlink Foreground="{DynamicResource AccentTextBrush}" Click="GoReVIctory_Click">ReVIctory</Hyperlink>  ·  <Hyperlink Foreground="{DynamicResource AccentTextBrush}" Click="GoFoxHound_Click">FoxHound</Hyperlink></TextBlock>
+                                        </StackPanel>
+                                    </Border>
                                 </StackPanel>
                                 <StackPanel x:Name="ReleaseNotesColumn" Grid.Column="2">
                                     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14,8">
@@ -743,10 +762,12 @@
                                     <TextBlock Text="The same settings as the game's F1 menu, saved to darner-settings.txt (only these are changed; the rest of the file stays as it is). Applies at the next start." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
                                     <TextBlock x:Name="NvSettingsLockText" Visibility="Collapsed" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,0,0,12" Text="To change these settings, install the Darner runner and run the game once. The settings file is created automatically when it runs." />
                                     <StackPanel x:Name="NvSettingsBody">
+                                <!-- Upscaling and frame generation -->
+                                <TextBlock Text="Upscaling and frame generation" Style="{StaticResource SettingGroupTitle}" />
                                 <WrapPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="DLSS" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="NvDlssBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvDlss_Changed">
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="DLSS" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="NvDlssBox" Style="{StaticResource ModernComboBox}" SelectedIndex="0" SelectionChanged="NvDlss_Changed">
                                             <ComboBoxItem Tag="quality" Content="Quality" />
                                             <ComboBoxItem Tag="balanced" Content="Balanced" />
                                             <ComboBoxItem Tag="performance" Content="Performance" />
@@ -755,100 +776,9 @@
                                             <ComboBoxItem Tag="off" Content="Off" />
                                         </ComboBox>
                                     </StackPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="FRAME GENERATION" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="NvFramegenBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
-                                            <ComboBoxItem Tag="0" Content="Off" />
-                                            <ComboBoxItem Tag="2" Content="2x" />
-                                            <ComboBoxItem Tag="3" Content="3x" />
-                                            <ComboBoxItem Tag="4" Content="4x" />
-                                            <ComboBoxItem Tag="5" Content="5x" />
-                                            <ComboBoxItem Tag="6" Content="6x (most)" />
-                                        </ComboBox>
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="FRAME GEN TYPE" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="NvFgTypeBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
-                                            <ComboBoxItem Tag="auto" Content="Auto" />
-                                            <ComboBoxItem Tag="dlss" Content="DLSS" />
-                                            <ComboBoxItem Tag="fsr" Content="FSR 3 (older cards)" />
-                                            <ComboBoxItem Tag="fsr4" Content="FSR 4 (experimental)" />
-                                        </ComboBox>
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="FRAME RATE CAP" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="NvFpsBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
-                                            <ComboBoxItem Tag="1000" Content="None" />
-                                            <ComboBoxItem Tag="120" Content="120" />
-                                            <ComboBoxItem Tag="60" Content="60" />
-                                            <ComboBoxItem Tag="30" Content="30 (the game)" />
-                                        </ComboBox>
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="NVIDIA REFLEX" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="NvReflexBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed" ToolTip="Lowers input lag on NVIDIA cards. Boost also keeps the card's clocks up.">
-                                            <ComboBoxItem Tag="" Content="Off" />
-                                            <ComboBoxItem Tag="on" Content="On" />
-                                            <ComboBoxItem Tag="boost" Content="On + Boost" />
-                                        </ComboBox>
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="CONSOLE" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="NvConsoleBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvConsole_Changed">
-                                            <ComboBoxItem Tag="series-x" Content="Series X" />
-                                            <ComboBoxItem Tag="series-s" Content="Series S (faster)" />
-                                        </ComboBox>
-                                    </StackPanel>
-                                    <StackPanel x:Name="NvXInputRow" Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="SERIES X INPUT (sets the DLSS mode)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="NvXInputBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="2" SelectionChanged="NvXInput_Changed">
-                                            <ComboBoxItem Tag="off" Content="Off (no DLSS)" />
-                                            <ComboBoxItem Tag="dlaa" Content="DLAA (native)" />
-                                            <ComboBoxItem Tag="quality" Content="Quality" />
-                                            <ComboBoxItem Tag="balanced" Content="Balanced" />
-                                            <ComboBoxItem Tag="performance" Content="Performance" />
-                                            <ComboBoxItem Tag="ultraperformance" Content="Ultra Performance" />
-                                        </ComboBox>
-                                    </StackPanel>
-                                    <StackPanel x:Name="NvXResRow" Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="SERIES X OUTPUT" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="NvXResBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
-                                            <ComboBoxItem Tag="1440" Content="2560x1440" />
-                                            <ComboBoxItem Tag="1080to1440" Content="1080p to 1440p" />
-                                            <ComboBoxItem Tag="4k" Content="3840x2160" />
-                                        </ComboBox>
-                                    </StackPanel>
-                                    <StackPanel x:Name="NvSResRow" Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="SERIES S INPUT (sets the DLSS mode)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="NvSResBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="2" SelectionChanged="NvSRes_Changed">
-                                            <ComboBoxItem Tag="off" Content="Off (no DLSS): 1280x720" />
-                                            <ComboBoxItem Tag="dlaa" Content="DLAA: 1920x1080 (not supported on Series S)" IsEnabled="False" />
-                                            <ComboBoxItem Tag="quality" Content="Quality: 1280x720" />
-                                            <ComboBoxItem Tag="balanced" Content="Balanced: 1113x626" />
-                                            <ComboBoxItem Tag="performance" Content="Performance: 960x540" />
-                                            <ComboBoxItem Tag="ultraperformance" Content="Ultra Performance: 640x360" />
-                                        </ComboBox>
-                                    </StackPanel>
-                                    <StackPanel x:Name="NvSOutRow" Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="SERIES S OUTPUT" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="NvSOutBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
-                                            <ComboBoxItem Tag="" Content="1920x1080 (the game's)" />
-                                            <ComboBoxItem Tag="1440" Content="2560x1440 (experimental)" />
-                                            <ComboBoxItem Tag="4k" Content="3840x2160 (experimental, 8 GB cards may run out of memory)" />
-                                        </ComboBox>
-                                        <TextBlock Text="Needs DLSS on, or FSR 4 as the frame generation type." FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                    <Border x:Name="UpscaleBox" Margin="0,0,24,12" Width="260" Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10" VerticalAlignment="Top" HorizontalAlignment="Left">
-                                        <StackPanel>
-                                            <TextBlock Text="UPSCALE" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,6" />
-                                            <TextBlock x:Name="UpscaleInputText" Text="" FontSize="13" Foreground="{DynamicResource TextBrush}" />
-                                            <TextBlock x:Name="UpscaleOutputText" Text="" FontSize="13" Foreground="{DynamicResource SuccessBrush}" FontWeight="SemiBold" Margin="0,3,0,0" />
-                                            <TextBlock x:Name="UpscaleNoteText" Text="" FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0" />
-                                        </StackPanel>
-                                    </Border>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="DLSS MODEL" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="NvModelBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="DLSS MODEL" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="NvModelBox" Style="{StaticResource ModernComboBox}" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
                                             <ComboBoxItem Tag="" Content="Default" />
                                             <ComboBoxItem Tag="auto" Content="Auto (by mode)" />
                                             <ComboBoxItem Tag="k" Content="K" />
@@ -857,9 +787,119 @@
                                             <ComboBoxItem Tag="l" Content="L" />
                                         </ComboBox>
                                     </StackPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="TEXTURE QUALITY (lower uses less video memory)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="NvTexQualityBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed" ToolTip="Needs a restart. Loading screens and menu art stay at full resolution on every setting.">
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="NVIDIA REFLEX" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="NvReflexBox" Style="{StaticResource ModernComboBox}" SelectedIndex="0" SelectionChanged="NvSetting_Changed" ToolTip="Lowers input lag on NVIDIA cards. Boost also keeps the card's clocks up.">
+                                            <ComboBoxItem Tag="" Content="Off" />
+                                            <ComboBoxItem Tag="on" Content="On" />
+                                            <ComboBoxItem Tag="boost" Content="On + Boost" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="FRAME GENERATION" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="NvFramegenBox" Style="{StaticResource ModernComboBox}" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                            <ComboBoxItem Tag="0" Content="Off" />
+                                            <ComboBoxItem Tag="2" Content="2x" />
+                                            <ComboBoxItem Tag="3" Content="3x" />
+                                            <ComboBoxItem Tag="4" Content="4x" />
+                                            <ComboBoxItem Tag="5" Content="5x" />
+                                            <ComboBoxItem Tag="6" Content="6x (most)" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="FRAME GEN TYPE" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="NvFgTypeBox" Style="{StaticResource ModernComboBox}" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                            <ComboBoxItem Tag="auto" Content="Auto" />
+                                            <ComboBoxItem Tag="dlss" Content="DLSS" />
+                                            <ComboBoxItem Tag="fsr" Content="FSR 3 (older cards)" />
+                                            <ComboBoxItem Tag="fsr4" Content="FSR 4 (experimental)" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="FRAME RATE CAP" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="NvFpsBox" Style="{StaticResource ModernComboBox}" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                            <ComboBoxItem Tag="1000" Content="None" />
+                                            <ComboBoxItem Tag="120" Content="120" />
+                                            <ComboBoxItem Tag="60" Content="60" />
+                                            <ComboBoxItem Tag="30" Content="30 (the game)" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                </WrapPanel>
+                                <WrapPanel>
+                                    <CheckBox x:Name="NvMfgCheck" Style="{StaticResource SettingSwitchCell}" Content="MFG Unlocker (mod, RTX 20/30)" ToolTip="A mod, not from this project: DLSS frame generation on RTX 20 and 30 cards." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed" />
+                                </WrapPanel>
+
+                                <!-- Console and resolution -->
+                                <Border Style="{StaticResource SettingDivider}" />
+                                <TextBlock Text="Console and resolution" Style="{StaticResource SettingGroupTitle}" />
+                                <WrapPanel>
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="CONSOLE" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="NvConsoleBox" Style="{StaticResource ModernComboBox}" SelectedIndex="0" SelectionChanged="NvConsole_Changed">
+                                            <ComboBoxItem Tag="series-x" Content="Series X" />
+                                            <ComboBoxItem Tag="series-s" Content="Series S (faster)" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel x:Name="NvXInputRow" Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="SERIES X INPUT (sets the DLSS mode)" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="NvXInputBox" Style="{StaticResource ModernComboBox}" SelectedIndex="2" SelectionChanged="NvXInput_Changed">
+                                            <ComboBoxItem Tag="off" Content="Off (no DLSS)" />
+                                            <ComboBoxItem Tag="dlaa" Content="DLAA (native)" />
+                                            <ComboBoxItem Tag="quality" Content="Quality" />
+                                            <ComboBoxItem Tag="balanced" Content="Balanced" />
+                                            <ComboBoxItem Tag="performance" Content="Performance" />
+                                            <ComboBoxItem Tag="ultraperformance" Content="Ultra Performance" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel x:Name="NvXResRow" Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="SERIES X OUTPUT" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="NvXResBox" Style="{StaticResource ModernComboBox}" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                            <ComboBoxItem Tag="1440" Content="2560x1440" />
+                                            <ComboBoxItem Tag="1080to1440" Content="1080p to 1440p" />
+                                            <ComboBoxItem Tag="4k" Content="3840x2160" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel x:Name="NvSResRow" Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="SERIES S INPUT (sets the DLSS mode)" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="NvSResBox" Style="{StaticResource ModernComboBox}" SelectedIndex="2" SelectionChanged="NvSRes_Changed">
+                                            <ComboBoxItem Tag="off" Content="Off (no DLSS): 1280x720" />
+                                            <ComboBoxItem Tag="dlaa" Content="DLAA: 1920x1080 (not supported on Series S)" IsEnabled="False" />
+                                            <ComboBoxItem Tag="quality" Content="Quality: 1280x720" />
+                                            <ComboBoxItem Tag="balanced" Content="Balanced: 1113x626" />
+                                            <ComboBoxItem Tag="performance" Content="Performance: 960x540" />
+                                            <ComboBoxItem Tag="ultraperformance" Content="Ultra Performance: 640x360" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel x:Name="NvSOutRow" Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="SERIES S OUTPUT" Style="{StaticResource SettingLabel}" ToolTip="Needs DLSS on, or FSR 4 as the frame generation type." />
+                                        <ComboBox x:Name="NvSOutBox" Style="{StaticResource ModernComboBox}" SelectedIndex="0" SelectionChanged="NvSetting_Changed" ToolTip="Needs DLSS on, or FSR 4 as the frame generation type.">
+                                            <ComboBoxItem Tag="" Content="1920x1080 (the game's)" />
+                                            <ComboBoxItem Tag="1440" Content="2560x1440 (experimental)" />
+                                            <ComboBoxItem Tag="4k" Content="3840x2160 (experimental, 8 GB cards may run out of memory)" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                </WrapPanel>
+                                <Border x:Name="UpscaleBox" HorizontalAlignment="Left" MinWidth="540" Margin="0,0,0,4" Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <TextBlock Text="UPSCALE" Style="{StaticResource SettingLabel}" VerticalAlignment="Top" Margin="0,2,16,0" />
+                                        <StackPanel Grid.Column="1">
+                                            <WrapPanel>
+                                                <TextBlock x:Name="UpscaleInputText" Text="" FontSize="13" Foreground="{DynamicResource TextBrush}" Margin="0,0,18,0" />
+                                                <TextBlock x:Name="UpscaleOutputText" Text="" FontSize="13" Foreground="{DynamicResource SuccessBrush}" FontWeight="SemiBold" />
+                                            </WrapPanel>
+                                            <TextBlock x:Name="UpscaleNoteText" Text="" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Display and controls -->
+                                <Border Style="{StaticResource SettingDivider}" />
+                                <TextBlock Text="Display and controls" Style="{StaticResource SettingGroupTitle}" />
+                                <WrapPanel>
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="TEXTURE QUALITY" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="NvTexQualityBox" Style="{StaticResource ModernComboBox}" SelectedIndex="0" SelectionChanged="NvSetting_Changed" ToolTip="Lower uses less video memory. Needs a restart. Loading screens and menu art stay at full resolution on every setting.">
                                             <ComboBoxItem Tag="full" Content="Full (default)" />
                                             <ComboBoxItem Tag="high" Content="High" />
                                             <ComboBoxItem Tag="medium" Content="Medium" />
@@ -868,17 +908,17 @@
                                         </ComboBox>
                                     </StackPanel>
                                 </WrapPanel>
-                                <WrapPanel Margin="0,2,0,0">
-                                    <CheckBox x:Name="NvMfgCheck" Content="MFG Unlocker (mod, RTX 20/30)" Foreground="{DynamicResource TextBrush}" FontSize="13" Margin="0,0,24,10" Width="270" ToolTip="A mod, not from this project: DLSS frame generation on RTX 20 and 30 cards." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed" />
-                                    <CheckBox x:Name="NvFpsLineCheck" Content="FPS at the top" Foreground="{DynamicResource TextBrush}" FontSize="13" Margin="0,0,24,10" Width="270" ToolTip="Shows the frame rate at the top of the picture." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed" />
-                                    <CheckBox x:Name="NvPanelCheck" Content="Stats panel (F3)" Foreground="{DynamicResource TextBrush}" FontSize="13" Margin="0,0,24,10" Width="270" ToolTip="The stats panel in the game." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed" />
-                                    <CheckBox x:Name="NvFullscreenCheck" Content="Fullscreen (no border)" Foreground="{DynamicResource TextBrush}" FontSize="13" Margin="0,0,24,10" Width="270" ToolTip="" Checked="NvSetting_Changed" Unchecked="NvSetting_Changed" />
-                                    <CheckBox x:Name="NvMouseCheck" Content="Mouse capture" Foreground="{DynamicResource TextBrush}" FontSize="13" Margin="0,0,24,10" Width="270" ToolTip="" Checked="NvSetting_Changed" Unchecked="NvSetting_Changed" />
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,24,10" Width="270">
-                                        <CheckBox x:Name="NvMnkCheck" Content="Mouse and keyboard" Foreground="{DynamicResource TextBrush}" FontSize="13" VerticalAlignment="Center" ToolTip="Plays with mouse and keyboard (F1 &gt; KEY BINDINGS in the game changes the keys)." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed" />
-                                        <Button Content="Keybinds" Style="{StaticResource SecondaryButton}" Padding="12,3" Margin="12,0,0,0" Click="NvKeybinds_Click" />
-                                    </StackPanel>
-                                    <CheckBox x:Name="NvPreloadCheck" Content="Preload shaders (next start only)" Foreground="{DynamicResource TextBrush}" FontSize="13" Margin="0,0,24,10" Width="270" ToolTip="Makes every shader before the game starts: takes a while, maybe a long time. Done once, at the next Play with Framegen." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed" />
+                                <WrapPanel>
+                                    <CheckBox x:Name="NvFullscreenCheck" Style="{StaticResource SettingSwitchCell}" Content="Fullscreen (no border)" Checked="NvSetting_Changed" Unchecked="NvSetting_Changed" />
+                                    <CheckBox x:Name="NvFpsLineCheck" Style="{StaticResource SettingSwitchCell}" Content="FPS at the top" ToolTip="Shows the frame rate at the top of the picture." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed" />
+                                    <CheckBox x:Name="NvPanelCheck" Style="{StaticResource SettingSwitchCell}" Content="Stats panel (F3)" ToolTip="The stats panel in the game." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed" />
+                                    <CheckBox x:Name="NvMouseCheck" Style="{StaticResource SettingSwitchCell}" Content="Mouse capture" Checked="NvSetting_Changed" Unchecked="NvSetting_Changed" />
+                                    <Grid Width="260" Margin="0,0,20,4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <CheckBox x:Name="NvMnkCheck" Content="Mouse and keyboard" FontSize="13" Margin="0" VerticalAlignment="Center" ToolTip="Plays with mouse and keyboard (F1 &gt; KEY BINDINGS in the game changes the keys)." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed" />
+                                        <Button Grid.Column="1" Content="Keybinds" Style="{StaticResource SecondaryButton}" Padding="12,3" Margin="8,0,0,0" VerticalAlignment="Center" Click="NvKeybinds_Click" />
+                                    </Grid>
+                                    <CheckBox x:Name="NvPreloadCheck" Style="{StaticResource SettingSwitchCell}" Content="Preload shaders (next start only)" ToolTip="Makes every shader before the game starts: takes a while, maybe a long time. Done once, at the next Play with Framegen." Checked="NvSetting_Changed" Unchecked="NvSetting_Changed" />
                                 </WrapPanel>
                                 <Border Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,8,0,14">
                                     <Expander x:Name="NvOtherExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
@@ -1109,8 +1149,13 @@
                     </ScrollViewer>
                 </Grid>
 
-                <!-- VIEW: FOXHOUND (a sub-page of Launch; a standalone program with its own settings window) -->
-                <ScrollViewer x:Name="FoxHoundView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <!-- VIEW: FOXHOUND (a sub-page of Launch; a standalone program with its own settings window). Same layout as Darner: cards that scroll, the launch bar at the bottom. -->
+                <Grid x:Name="FoxHoundView" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel>
                         <TextBlock VerticalAlignment="Center">
                             <Run Text="FoxHound" FontSize="22" FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
@@ -1130,93 +1175,97 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
-                            <StackPanel>
-                                <TextBlock Text="2. Play" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                <WrapPanel Margin="0,8,0,0">
-                                    <Button x:Name="FoxHoundOpenButton" Style="{StaticResource AccentActionButton}" Content="Open FoxHound" Margin="0,0,10,0" ToolTip="Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window." Click="FoxHoundOpen_Click" />
-                                </WrapPanel>
-                            </StackPanel>
-                        </Border>
-
                         <!-- FoxHound settings: the same values as its launcher window, written to launcher.ini -->
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
                             <Expander x:Name="FoxSettingsExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
                                 <Expander.Header>
-                                    <TextBlock Text="3. Settings" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                                    <TextBlock Text="2. Settings" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 </Expander.Header>
                             <StackPanel Margin="0,8,0,0">
                                 <TextBlock x:Name="FoxSettingsInfo" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
-                                <StackPanel HorizontalAlignment="Left">
-                                    <StackPanel Margin="0,0,0,12" Width="560" HorizontalAlignment="Left">
-                                        <TextBlock Text="GAME EXE (game_scarlett_master.exe)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <DockPanel>
-                                            <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Browse..." Padding="12,6" Margin="8,0,0,0" Click="FoxBrowseExe_Click" />
-                                            <TextBox x:Name="FoxGameExeBox" Style="{StaticResource ModernTextBox}" />
-                                        </DockPanel>
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,0,12" Width="560" HorizontalAlignment="Left">
-                                        <TextBlock Text="STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <DockPanel>
-                                            <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Browse..." Padding="12,6" Margin="8,0,0,0" Click="FoxBrowseStreamline_Click" />
-                                            <TextBox x:Name="FoxStreamlineBox" Style="{StaticResource ModernTextBox}" />
-                                        </DockPanel>
-                                    </StackPanel>
+
+                                <TextBlock Text="Files" Style="{StaticResource SettingGroupTitle}" />
+                                <StackPanel MaxWidth="820" HorizontalAlignment="Left" Width="820">
+                                    <TextBlock Text="GAME EXE (game_scarlett_master.exe)" Style="{StaticResource SettingLabel}" />
+                                    <DockPanel Margin="0,6,0,14">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Browse..." Padding="14,0" Margin="8,0,0,0" Click="FoxBrowseExe_Click" />
+                                        <TextBox x:Name="FoxGameExeBox" Style="{StaticResource ModernTextBox}" />
+                                    </DockPanel>
+                                    <TextBlock Text="STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK)" Style="{StaticResource SettingLabel}" />
+                                    <DockPanel Margin="0,6,0,14">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Browse..." Padding="14,0" Margin="8,0,0,0" Click="FoxBrowseStreamline_Click" />
+                                        <TextBox x:Name="FoxStreamlineBox" Style="{StaticResource ModernTextBox}" />
+                                    </DockPanel>
                                 </StackPanel>
+
+                                <Border Style="{StaticResource SettingDivider}" />
+                                <TextBlock Text="Picture" Style="{StaticResource SettingGroupTitle}" />
                                 <WrapPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="RESOLUTION" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="FoxResBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" />
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="RESOLUTION" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="FoxResBox" Style="{StaticResource ModernComboBox}" />
                                     </StackPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="DLSS" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="FoxDlssBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" />
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="DISPLAY" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="FoxDisplayBox" Style="{StaticResource ModernComboBox}" />
                                     </StackPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="FRAME GENERATION" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="FoxFramegenBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" />
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="FRAME RATE" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="FoxFpsBox" Style="{StaticResource ModernComboBox}" />
                                     </StackPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="DISPLAY" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="FoxDisplayBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" />
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="DLSS" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="FoxDlssBox" Style="{StaticResource ModernComboBox}" />
                                     </StackPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="FRAME RATE" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="FoxFpsBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" />
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="FRAME GENERATION" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="FoxFramegenBox" Style="{StaticResource ModernComboBox}" />
                                     </StackPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="TEXTURE LOADING" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="FoxTexBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" />
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="PROCESS PRIORITY" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="FoxPriorityBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" />
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="PROFILE" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <ComboBox x:Name="FoxProfileBox" Style="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" />
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="VRAM LIMIT (GB, or auto)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <TextBox x:Name="FoxVramBox" Style="{StaticResource ModernTextBox}" Width="260" HorizontalAlignment="Left" />
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="DARK AREAS (number, e.g. 0.8)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <TextBox x:Name="FoxAmbientBox" Style="{StaticResource ModernTextBox}" Width="260" HorizontalAlignment="Left" />
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="WATER (value from launcher.ini)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <TextBox x:Name="FoxWaterBox" Style="{StaticResource ModernTextBox}" Width="260" HorizontalAlignment="Left" ToolTip="Written as it is. Use the value your launcher.ini already has." />
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,24,12" Width="270">
-                                        <TextBlock Text="LOG (e.g. warn)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
-                                        <TextBox x:Name="FoxLogBox" Style="{StaticResource ModernTextBox}" Width="260" HorizontalAlignment="Left" />
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="DARK AREAS (number, e.g. 0.8)" Style="{StaticResource SettingLabel}" />
+                                        <TextBox x:Name="FoxAmbientBox" Style="{StaticResource ModernTextBox}" Margin="0,6,0,14" />
                                     </StackPanel>
                                 </WrapPanel>
-                                <WrapPanel Margin="0,6,0,0">
+
+                                <Border Style="{StaticResource SettingDivider}" />
+                                <TextBlock Text="Performance" Style="{StaticResource SettingGroupTitle}" />
+                                <WrapPanel>
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="TEXTURE LOADING" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="FoxTexBox" Style="{StaticResource ModernComboBox}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="VRAM LIMIT (GB, or auto)" Style="{StaticResource SettingLabel}" />
+                                        <TextBox x:Name="FoxVramBox" Style="{StaticResource ModernTextBox}" Margin="0,6,0,14" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="PROCESS PRIORITY" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="FoxPriorityBox" Style="{StaticResource ModernComboBox}" />
+                                    </StackPanel>
+                                </WrapPanel>
+
+                                <Border Style="{StaticResource SettingDivider}" />
+                                <TextBlock Text="Advanced" Style="{StaticResource SettingGroupTitle}" />
+                                <WrapPanel>
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="PROFILE" Style="{StaticResource SettingLabel}" />
+                                        <ComboBox x:Name="FoxProfileBox" Style="{StaticResource ModernComboBox}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="WATER (value from launcher.ini)" Style="{StaticResource SettingLabel}" />
+                                        <TextBox x:Name="FoxWaterBox" Style="{StaticResource ModernTextBox}" Margin="0,6,0,14" ToolTip="Written as it is. Use the value your launcher.ini already has." />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource SettingCell}">
+                                        <TextBlock Text="LOG (e.g. warn)" Style="{StaticResource SettingLabel}" />
+                                        <TextBox x:Name="FoxLogBox" Style="{StaticResource ModernTextBox}" Margin="0,6,0,14" />
+                                    </StackPanel>
+                                </WrapPanel>
+
+                                <Grid Margin="0,6,0,0">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                     <Button x:Name="FoxSaveButton" Style="{StaticResource PrimaryActionButton}" Content="Save settings" Margin="0,0,12,0" Click="FoxSave_Click" />
-                                    <TextBlock x:Name="FoxSettingsStatus" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                                </WrapPanel>
+                                    <TextBlock x:Name="FoxSettingsStatus" Grid.Column="1" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                </Grid>
                             </StackPanel>
                             </Expander>
                         </Border>
@@ -1225,7 +1274,47 @@
                             <TextBlock Text="Tip: once you are inside the game, press F1 to open the game's own settings menu (DLSS, frame generation, frame rate cap and more)." FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" TextWrapping="Wrap" />
                         </Border>
                     </StackPanel>
-                </ScrollViewer>
+                    </ScrollViewer>
+                    <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,12" Margin="0,8,0,0">
+                        <Button x:Name="FoxHoundOpenButton" HorizontalAlignment="Right" Style="{StaticResource AccentActionButton}" Content="Open FoxHound" FontSize="15" FontWeight="Bold" Padding="34,13" ToolTip="Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window." Click="FoxHoundOpen_Click" />
+                    </Border>
+                </Grid>
+
+                <!-- VIEW: REVICTORY (MainWindow.ReVIctory.cs) -->
+                <Grid x:Name="ReVIctoryView" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <TextBlock VerticalAlignment="Center">
+                            <Run Text="ReVIctory" FontSize="22" FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
+                            <Run Text="  by ReTerryDavis" FontSize="11.5" FontWeight="Normal" Foreground="{DynamicResource MutedBrush}" />
+                        </TextBlock>
+                        <TextBlock Text="Runs next to the game. Install downloads victory.exe into the folder with the game's exe; Launch ReVIctory starts it with that game. Its output is in the Activity panel's ReVIctory tab." FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
+
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="1. Get ReVIctory" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                                <TextBlock x:Name="ReVIctoryStatusText" Text="" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                                <WrapPanel>
+                                    <Button x:Name="ReVIctoryInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install ▾" Margin="0,0,10,0" ToolTip="Install latest downloads the newest victory.exe. Other versions lets you pick any release." Click="ReVIctoryInstall_Click"><Button.ContextMenu><ContextMenu x:Name="ReVIctoryInstallMenu" Placement="Bottom"><MenuItem Header="Install latest" ToolTip="Downloads the newest victory.exe into the game exe's folder." Click="ReVIctoryInstallLast_Click" /><MenuItem Header="Other versions…" ToolTip="Pick any ReVIctory release." Click="ReVIctoryInstallOld_Click" /></ContextMenu></Button.ContextMenu></Button>
+                                    <Button x:Name="ReVIctoryCheckButton" Style="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,10,0" Click="ReVIctoryCheck_Click" />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Releases page" Margin="0,0,10,0" Click="ReVIctoryReleases_Click" />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Show log" Margin="0,0,10,0" Click="ShowReVIctoryLog_Click" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    </ScrollViewer>
+                    <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,12" Margin="0,8,0,0">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button x:Name="ReVIctoryStopButton" Style="{StaticResource SecondaryButton}" Content="Stop" Margin="0,0,12,0" IsEnabled="False" Click="ReVIctoryStop_Click" />
+                            <Button x:Name="ReVIctoryPlayButton" Style="{StaticResource AccentActionButton}" Content="Launch ReVIctory" FontSize="15" FontWeight="Bold" Padding="34,13" ToolTip="Starts victory.exe with the game exe chosen at install." Click="ReVIctoryPlay_Click" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
 
                 <!-- VIEW: SAVE (Darner & Victory Based Runners in one page) -->
                 <ScrollViewer x:Name="SaveView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -1236,7 +1325,7 @@
                             <StackPanel>
                                 <TextBlock Text="Darner saves folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock Text="Found automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
-                                <TextBox x:Name="SavePathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" FontSize="12.5" Margin="0,0,0,10" />
+                                <TextBox x:Name="SavePathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" />
                                 <WrapPanel Margin="0,0,0,8">
                                     <Button x:Name="SaveOpenButton" Style="{StaticResource PrimaryActionButton}" Content="Open save folder" Margin="0,0,10,0" Click="SaveOpen_Click" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Click="SaveRefresh_Click" />
@@ -1249,7 +1338,7 @@
                             <StackPanel>
                                 <TextBlock Text="Victory-based runners saves folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock Text="Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
-                                <TextBox x:Name="SaveVicPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" FontSize="12.5" Margin="0,0,0,10" />
+                                <TextBox x:Name="SaveVicPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" />
                                 <WrapPanel Margin="0,0,0,8">
                                     <Button x:Name="SaveVicOpenButton" Style="{StaticResource PrimaryActionButton}" Content="Open save folder" Margin="0,0,10,0" Click="SaveVicOpen_Click" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Click="SaveVicRefresh_Click" />
@@ -1288,11 +1377,12 @@
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" MaxWidth="820" HorizontalAlignment="Stretch">
                         <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Mods" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,12" />
-                        <!-- Auto Mod Installer: ViceX-Darner is the first mod (MainWindow.ViceX.cs) -->
+                        <!-- Auto Mod Installer: ViceX-Darner (MainWindow.ViceX.cs) and World Smith Trainer VI (MainWindow.WorldSmith.cs) -->
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                             <StackPanel>
                                 <TextBlock Text="Auto Mod Installer" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                <TextBlock Text="ViceX-Darner, for Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                                <TextBlock Text="ViceX-Darner" Style="{StaticResource SettingGroupTitle}" Margin="0,10,0,0" />
+                                <TextBlock Text="For Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
                                 <WrapPanel>
                                     <Button x:Name="ViceXInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install" Margin="0,0,10,8" Click="ViceXInstall_Click" />
                                     <Button x:Name="ViceXCheckButton" Style="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,10,8" Click="ViceXCheck_Click" />
@@ -1301,39 +1391,56 @@
                                 </WrapPanel>
                                 <TextBlock x:Name="ViceXRunnersText" FontSize="12" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,2,0,0" Text="Not installed for any runner." />
                                 <TextBlock x:Name="ViceXStatusText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                                <TextBlock FontSize="14" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" Margin="0,12,0,0" Text="Warning: mods are the responsibility of their authors. Check the project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check them for safety, and their releases publish no checksum to verify." />
+                                <Border Style="{StaticResource SettingDivider}" />
+                                <TextBlock Text="World Smith Trainer VI" Style="{StaticResource SettingGroupTitle}" />
+                                <TextBlock Text="For Darner and the Victory-based runners. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                                <WrapPanel>
+                                    <Button x:Name="WorldSmithInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install" Margin="0,0,10,8" Click="WorldSmithInstall_Click" ToolTip="Asks which runners to install it for. Run it again to add another runner or update." />
+                                    <Button x:Name="WorldSmithCheckButton" Style="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,10,8" Click="WorldSmithCheck_Click" />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Open project page" Margin="0,0,10,8" Click="WorldSmithGitHub_Click" ToolTip="https://github.com/worldsmithh/WorldSmithTrainerVI" />
+                                    <Button x:Name="WorldSmithDeleteButton" Style="{StaticResource DangerButton}" Content="Delete" Margin="0,0,10,8" Click="WorldSmithDelete_Click" />
+                                </WrapPanel>
+                                <TextBlock x:Name="WorldSmithRunnersText" FontSize="12" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,2,0,0" Text="Not installed for any runner." />
+                                <TextBlock x:Name="WorldSmithStatusText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                <TextBlock FontSize="14" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" Margin="0,14,0,0" Text="Warning: this applies to every mod here, and to mods you add yourself. Mods are the responsibility of their authors. Check each project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check mods for safety." />
                             </StackPanel>
                         </Border>
-                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
+                        <Border x:Name="ModsCard" AllowDrop="True" PreviewDragEnter="ModsCard_PreviewDragEnter" PreviewDragOver="ModsCard_PreviewDragOver" PreviewDragLeave="ModsCard_PreviewDragLeave" PreviewDrop="ModsCard_PreviewDrop" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                             <StackPanel>
                                 <TextBlock Text="Darner mods folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock Text="%LOCALAPPDATA%\darner\mods. The launcher creates it if it is missing. The runner loads every .dll in it at the next start. The folder cannot be changed here." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
-                                <TextBox x:Name="ModsPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" FontSize="12.5" Margin="0,0,0,10" />
+                                <TextBox x:Name="ModsPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" />
                                 <WrapPanel Margin="0,0,0,12">
-                                    <Button x:Name="ModsOpenButton" Style="{StaticResource PrimaryActionButton}" Content="Open mods folder" Margin="0,0,10,0" Click="ModsOpen_Click" />
+                                    <Button Style="{StaticResource PrimaryActionButton}" Content="Add mods..." Margin="0,0,10,0" Click="ModsAddFiles_Click" ToolTip="Copies the mod files you choose (.dll and the like) into Darner's mods folder." />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Add folder..." Margin="0,0,10,0" Click="ModsAddFolder_Click" ToolTip="Copies a mod's folder into Darner's mods folder." />
+                                    <Button x:Name="ModsOpenButton" Style="{StaticResource SecondaryButton}" Content="Open mods folder" Margin="0,0,10,0" Click="ModsOpen_Click" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Margin="0,0,10,0" Click="ModsRefresh_Click" />
                                     <Button Style="{StaticResource DangerButton}" Content="Clear all mods" Click="ModsClear_Click" ToolTip="Deletes everything inside Darner's mods folder. The folder itself stays." />
                                 </WrapPanel>
+                                <TextBlock Text="Or drop mod files and folders onto this card. They are copied; the originals stay where they are." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
                                 <TextBlock x:Name="ModsInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
                                 <Border Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4">
-                                    <TextBox x:Name="ModsListBox" IsReadOnly="True" Height="110" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}" FontFamily="Consolas" FontSize="12.5" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
+                                    <TextBox x:Name="ModsListBox" IsReadOnly="True" Height="110" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}" FontSize="13" VerticalContentAlignment="Top" Padding="2,0" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
                                 </Border>
                             </StackPanel>
                         </Border>
 
-                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16">
+                        <Border x:Name="ModsVicCard" AllowDrop="True" PreviewDragEnter="ModsCard_PreviewDragEnter" PreviewDragOver="ModsCard_PreviewDragOver" PreviewDragLeave="ModsCard_PreviewDragLeave" PreviewDrop="ModsCard_PreviewDrop" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16">
                             <StackPanel>
                                 <TextBlock Text="Victory-based runners mods folder" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock Text="%LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
-                                <TextBox x:Name="ModsVicPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" FontSize="12.5" Margin="0,0,0,10" />
+                                <TextBox x:Name="ModsVicPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" />
                                 <WrapPanel Margin="0,0,0,12">
-                                    <Button x:Name="ModsVicOpenButton" Style="{StaticResource PrimaryActionButton}" Content="Open mods folder" Margin="0,0,10,0" Click="ModsVicOpen_Click" />
+                                    <Button Style="{StaticResource PrimaryActionButton}" Content="Add mods..." Margin="0,0,10,0" Click="ModsVicAddFiles_Click" ToolTip="Copies the mod files you choose (.dll and the like) into the Victory-based runners' mods folder." />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Add folder..." Margin="0,0,10,0" Click="ModsVicAddFolder_Click" ToolTip="Copies a mod's folder into the Victory-based runners' mods folder." />
+                                    <Button x:Name="ModsVicOpenButton" Style="{StaticResource SecondaryButton}" Content="Open mods folder" Margin="0,0,10,0" Click="ModsVicOpen_Click" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Margin="0,0,10,0" Click="ModsVicRefresh_Click" />
                                     <Button Style="{StaticResource DangerButton}" Content="Clear all mods" Click="ModsVicClear_Click" ToolTip="Deletes everything inside the Victory-based runners' mods folder. The folder itself stays." />
                                 </WrapPanel>
+                                <TextBlock Text="Or drop mod files and folders onto this card. They are copied; the originals stay where they are." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
                                 <TextBlock x:Name="ModsVicInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
                                 <Border Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4">
-                                    <TextBox x:Name="ModsVicListBox" IsReadOnly="True" Height="110" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}" FontFamily="Consolas" FontSize="12.5" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
+                                    <TextBox x:Name="ModsVicListBox" IsReadOnly="True" Height="110" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}" FontSize="13" VerticalContentAlignment="Top" Padding="2,0" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
                                 </Border>
                             </StackPanel>
                         </Border>
@@ -1349,7 +1456,7 @@
                         <TextBlock Text="Appearance, game folder, runner settings and launch options, storage and cleanup." FontSize="13" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,20" />
 
                         <!-- Launcher Updates Card -->
-                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16"><StackPanel><TextBlock Text="Appearance and tray" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,14" /><WrapPanel><StackPanel Width="160" Margin="0,0,14,12"><Label Content="Theme mode" Target="{Binding ElementName=AppearanceModeBox}" /><ComboBox x:Name="AppearanceModeBox" /></StackPanel><StackPanel Width="190" Margin="0,0,14,12"><Label Content="Accent palette" Target="{Binding ElementName=AppearanceAccentBox}" /><ComboBox x:Name="AppearanceAccentBox" /></StackPanel><StackPanel Width="160" Margin="0,0,14,12"><Label Content="Custom accent" Target="{Binding ElementName=AppearanceHexBox}" /><TextBox x:Name="AppearanceHexBox" MaxLength="7" Style="{StaticResource ModernTextBox}" /></StackPanel><StackPanel Width="190" Margin="0,0,14,12"><Label Content="Interface font" Target="{Binding ElementName=AppearanceFontBox}" /><ComboBox x:Name="AppearanceFontBox" /></StackPanel><StackPanel Width="190" Margin="0,0,14,12"><Label Content="Heading font" Target="{Binding ElementName=AppearanceHeadingFontBox}" /><ComboBox x:Name="AppearanceHeadingFontBox" /></StackPanel><StackPanel Width="190" Margin="0,0,0,12"><Label Content="Background" Target="{Binding ElementName=AppearanceBackgroundBox}" /><ComboBox x:Name="AppearanceBackgroundBox" ToolTip="A picture behind the pages. It is dimmed so text stays readable." /></StackPanel></WrapPanel><TextBlock x:Name="HeadingFontHint" Text="" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,8" Visibility="Collapsed" /><TextBlock Text="Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,12" /><CheckBox x:Name="MinimizeToTrayCheck" Content="Minimize to the system tray" Margin="0,0,0,10" /><CheckBox x:Name="CloseToTrayCheck" Content="Close to the system tray (use Exit to quit)" Margin="0,0,0,14" /><WrapPanel><Button Content="Save appearance and tray settings" Style="{StaticResource PrimaryActionButton}" Click="SaveAppearance_Click" /><TextBlock x:Name="ThemeSettingsStatus" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="8,8,0,0" /></WrapPanel></StackPanel></Border><Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16">
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16"><StackPanel><TextBlock Text="Appearance and tray" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,14" /><WrapPanel><StackPanel Width="160" Margin="0,0,14,12"><Label Content="Theme mode" Target="{Binding ElementName=AppearanceModeBox}" /><ComboBox x:Name="AppearanceModeBox" /></StackPanel><StackPanel Width="190" Margin="0,0,14,12"><Label Content="Accent palette" Target="{Binding ElementName=AppearanceAccentBox}" /><ComboBox x:Name="AppearanceAccentBox" /></StackPanel><StackPanel Width="160" Margin="0,0,14,12"><Label Content="Custom accent" Target="{Binding ElementName=AppearanceHexBox}" /><TextBox x:Name="AppearanceHexBox" MaxLength="7" Style="{StaticResource ModernTextBox}" Margin="0,6,0,14" /></StackPanel><StackPanel Width="190" Margin="0,0,14,12"><Label Content="Interface font" Target="{Binding ElementName=AppearanceFontBox}" /><ComboBox x:Name="AppearanceFontBox" /></StackPanel><StackPanel Width="190" Margin="0,0,14,12"><Label Content="Heading font" Target="{Binding ElementName=AppearanceHeadingFontBox}" /><ComboBox x:Name="AppearanceHeadingFontBox" /></StackPanel><StackPanel Width="190" Margin="0,0,0,12"><Label Content="Background" Target="{Binding ElementName=AppearanceBackgroundBox}" /><ComboBox x:Name="AppearanceBackgroundBox" ToolTip="A picture behind the pages. It is dimmed so text stays readable." /></StackPanel></WrapPanel><TextBlock x:Name="HeadingFontHint" Text="" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,8" Visibility="Collapsed" /><TextBlock Text="Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,12" /><CheckBox x:Name="MinimizeToTrayCheck" Content="Minimize to the system tray" Margin="0,0,0,10" /><CheckBox x:Name="CloseToTrayCheck" Content="Close to the system tray (use Exit to quit)" Margin="0,0,0,14" /><WrapPanel><Button Content="Save appearance and tray settings" Style="{StaticResource PrimaryActionButton}" Click="SaveAppearance_Click" /><TextBlock x:Name="ThemeSettingsStatus" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="8,8,0,0" /></WrapPanel></StackPanel></Border><Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="210" />
@@ -1448,7 +1555,7 @@
                                     <TextBlock Text="Recommended settings" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,8" />
                                     <CheckBox x:Name="UseRecommendedToggle" Style="{StaticResource SettingSwitch}" Content="Use the recommended settings" HorizontalAlignment="Left" Checked="UseRecommended_Changed" Unchecked="UseRecommended_Changed" />
                                     <TextBlock x:Name="RecommendedTitleText" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,14,0,6" />
-                                    <TextBox x:Name="RecommendedBodyText" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" Padding="10,8" MaxHeight="260" VerticalScrollBarVisibility="Auto" />
+                                    <TextBox x:Name="RecommendedBodyText" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" Padding="10,8" VerticalContentAlignment="Top" MaxHeight="260" VerticalScrollBarVisibility="Auto" />
 
                                     <Border Height="1" Background="{DynamicResource SubtleBorderBrush}" Margin="0,18,0,16" />
 
@@ -1457,7 +1564,7 @@
                                     <ComboBox x:Name="LaunchOptionsRunnerBox" Style="{StaticResource ModernComboBox}" DisplayMemberPath="Name" AutomationProperties.Name="Runner" Margin="0,0,0,16" SelectionChanged="LaunchOptionsRunner_SelectionChanged" />
 
                                     <TextBlock Text="EXTRA ARGUMENTS" Style="{StaticResource FieldLabel}" />
-                                    <TextBox x:Name="LaunchOptionsArgsBox" Style="{StaticResource ModernTextBox}" FontFamily="Consolas" AutomationProperties.Name="Extra arguments" ToolTip="Added after the runner's own arguments, e.g. --console series-s" Margin="0,0,0,16" TextChanged="LaunchOptionsArgs_TextChanged" />
+                                    <TextBox x:Name="LaunchOptionsArgsBox" Style="{StaticResource ModernTextBox}" AutomationProperties.Name="Extra arguments" ToolTip="Added after the runner's own arguments, e.g. --console series-s" Margin="0,0,0,16" TextChanged="LaunchOptionsArgs_TextChanged" />
 
                                     <TextBlock Text="ENVIRONMENT VARIABLES" Style="{StaticResource FieldLabel}" />
 
@@ -1659,6 +1766,22 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBox x:Name="NvidiaInputBox" Grid.Column="0" Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource TextBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" FontFamily="Consolas" FontSize="12.5" Padding="8,5" KeyDown="NvidiaInputBox_KeyDown" />
                                 <Button Grid.Column="1" Content="Send" Style="{StaticResource PrimaryActionButton}" Padding="14,5" Margin="8,0,0,0" Click="NvidiaInputSend_Click" />
+                            </Grid>
+                        </Grid>
+                    </Border></TabItem><TabItem Header="ReVIctory"><Border Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <controls:AnsiLogBox x:Name="ReVIctoryLogBox" Grid.Row="0" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="0" IsReadOnly="True" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12.5" Padding="10" />
+                            <Grid Grid.Row="1" Margin="6,4,6,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="ReVIctoryInputBox" Grid.Column="0" Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource TextBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" FontFamily="Consolas" FontSize="12.5" Padding="8,5" KeyDown="ReVIctoryInputBox_KeyDown" />
+                                <Button Grid.Column="1" Content="Send" Style="{StaticResource PrimaryActionButton}" Padding="14,5" Margin="8,0,0,0" Click="ReVIctorySend_Click" />
                             </Grid>
                         </Grid>
                     </Border></TabItem></TabControl></Grid></Border></Grid>
