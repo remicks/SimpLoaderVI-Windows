@@ -53,6 +53,9 @@ public sealed class AppConfig
     public bool UseRecommended { get; set; } = true;
     public bool AutoUpdate { get; set; } = false;
 
+    /// <summary>When the launcher last asked GitHub for a new version (UTC); the quiet start-up check runs at most every 20 hours.</summary>
+    public DateTime LastLauncherUpdateCheck { get; set; } = DateTime.MinValue;
+
     /// <summary>Launcher language: "en", "ru", "es", "fr", "tr", "pl" or "pt".</summary>
     public string Language { get; set; } = "en";
 
@@ -86,4 +89,7 @@ public sealed class AppConfig
 
     /// <summary>Auto Save: runner label ("Darner" or "VIctory") -> the name of the save installed there.</summary>
     public Dictionary<string, string> AutoSaveInstalled { get; set; } = new();
+
+    /// <summary>Saves: runner label ("Darner" or "VIctory") -> the TITLE_ID folder the user chose, when there is more than one.</summary>
+    public Dictionary<string, string> SaveTitle { get; set; } = new();
 }

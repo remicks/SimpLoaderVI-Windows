@@ -52,9 +52,8 @@ internal static class Program
                 Check(Descendants(expander).Contains(header), "Expander must display the actual header, not its type name.");
             }
             Check(Path.GetFileName(Paths.Root) == ProductInfo.Name, "This app must use its own data directory.");
-            Check(!LauncherUpdateService.CanSelfUpdate, "Unconfigured fork must not self-update from upstream.");
-            var update = new LauncherUpdateService().CheckForUpdateAsync().GetAwaiter().GetResult();
-            Check(!update.HasRelease && update.DownloadUrl == null, "Unconfigured update check must not offer a download.");
+            Check(ProductInfo.UpdateRepository == "remicks/SimpLoaderVI-Windows", "Updates must come from this app's own release repository, never upstream.");
+            Check(!LauncherUpdateService.CanSelfUpdate, "A development build (these checks run from bin\\Release) must not update itself.");
             foreach (var resource in new[] { "SimpLoaderVI.Icon", "SimpLoaderVI.TrayIcon" })
             {
                 using var iconStream = typeof(ProductInfo).Assembly.GetManifestResourceStream(resource);

@@ -210,7 +210,7 @@ Report a test ||| 报告测试结果
 Failed to load: {0} ||| 加载失败：{0}
 All Victory-based runners support this page. ||| 所有基于 Victory 的运行器都支持此页面。
 Save folder ||| 存档文件夹
-Found automatically: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动查找：%LOCALAPPDATA%\darner\data\<TITLE_ID>\saves。每台电脑的标题 ID 不同，因此启动器会为你查找。此处无法更改文件夹。
+Found automatically: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| 自动查找：%LOCALAPPDATA%\darner\data\<TITLE_ID>\saves。每台电脑的标题 ID 不同，因此启动器会为你查找。如果有多个，你可以选择要使用的标题。
 Open save folder ||| 打开存档文件夹
 No save folder yet. Install the Darner runner and run the game once; the folder is created automatically. ||| 还没有存档文件夹。请安装 Darner 运行器并运行一次游戏；文件夹会自动创建。
 Only works with the Darner based runner. ||| 仅适用于基于 Darner 的运行器。
@@ -474,6 +474,29 @@ Update failed: ||| 更新失败：
 Checking the download... ||| 正在校验下载文件…
 Downloading update... {0}% ||| 正在下载更新… {0}%
 Installing update... ||| 正在安装更新…
+Restore previous version ||| 恢复上一版本
+Puts back the version you had before the last update and restarts. ||| 恢复上次更新前的版本并重新启动。
+Restore v{0} ||| 恢复 v{0}
+Updated from v{0} to v{1}. ||| 已从 v{0} 更新到 v{1}。
+Updated to v{0}. ||| 已更新到 v{0}。
+Put SimpLoaderVI v{0} back and restart? ||| 恢复 SimpLoaderVI v{0} 并重新启动？
+Restore failed: {0} ||| 恢复失败：{0}
+Install SimpLoaderVI {0} now? ||| 现在安装 SimpLoaderVI {0}？
+SimpLoaderVI downloads and checks the installer, closes, installs it silently and opens again. ||| SimpLoaderVI 会下载并校验安装程序，然后关闭、静默安装并重新打开。
+SimpLoaderVI downloads and checks the update, replaces its program files and restarts. The current version is kept so you can restore it. ||| SimpLoaderVI 会下载并校验更新，替换程序文件后重新启动。当前版本会被保留，以便恢复。
+Your settings, loaders, saves and mods are not changed. ||| 你的设置、加载器、存档和模组不会改变。
+Update SimpLoaderVI ||| 更新 SimpLoaderVI
+Updating SimpLoaderVI ||| 更新 SimpLoaderVI
+Restoring the previous version ||| 恢复上一版本
+Updating to {0}... SimpLoaderVI restarts by itself. ||| 正在更新到 {0}... SimpLoaderVI 会自动重新启动。
+it took too long. Nothing was installed. ||| 耗时过长。未安装任何内容。
+GitHub did not answer in time. ||| GitHub 未及时响应。
+Update available: {0} (current: v{1}). Its download is not ready yet. ||| 有可用更新：{0}（当前：v{1}）。其下载尚未就绪。
+Checking the release checksums... ||| 正在校验版本的校验和...
+Unpacking the update... ||| 正在解压更新...
+Starting the installer... ||| 正在启动安装程序...
+GitHub is limiting update checks right now. Try again later. ||| GitHub 目前正在限制更新检查。请稍后再试。
+This copy of SimpLoaderVI cannot update itself. Download the new version from the release page. ||| 此 SimpLoaderVI 副本无法自行更新。请从发布页面下载新版本。
 Launch options could not be opened ({0}). Changes will not be saved until the launcher is restarted. ||| 无法打开启动选项（{0}）。重启启动器之前，所做的更改不会保存。
 Launch options could not be read ({0}). Changes will not be saved until the launcher is restarted. ||| 无法读取启动选项（{0}）。重启启动器之前，所做的更改不会保存。
 Launch options could not be read ({0}). The file was kept as {1}. ||| 无法读取启动选项（{0}）。原文件已保留为 {1}。
@@ -549,7 +572,7 @@ Darner Mods ||| Darner 模组
 VIctory Based Runners Mods ||| 基于 VIctory 的运行器模组
 Works with the Victory based runners. ||| 适用于基于 Victory 的运行器。
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| 尚无存档文件夹。运行一次基于 Victory 的运行器，文件夹会自动创建。
-Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动查找：%LOCALAPPDATA%\victory\data\<TITLE_ID>\saves。每台电脑的 title ID 不同，启动器会为您查找。此处无法更改该文件夹。
+Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| 自动查找：%LOCALAPPDATA%\victory\data\<TITLE_ID>\saves。每台电脑的 title ID 不同，启动器会为您查找。如果有多个，你可以选择要使用的标题。
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods。缺失时启动器会自动创建。此处无法更改该文件夹。
 # ---- pages and messages added in 2.2.2
 Toggle navigation (Ctrl+B) ||| 显示或隐藏导航 (Ctrl+B)
@@ -660,17 +683,13 @@ Victory-based runners saves folder ||| 基于 Victory 的运行器存档文件�
 Darner mods folder ||| Darner 模组文件夹
 Victory-based runners mods folder ||| 基于 Victory 的运行器模组文件夹
 Auto Save ||| Auto Save
-Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. The saves you had before your first install are kept, so you can restore them. ||| 来自 github.com/isaac-btw/AmericasLauncher 的 saves 文件夹的现成存档。“安装所选存档”会将其放入 Darner、基于 Victory 的运行器或两者。首次安装前的存档会被保留，可随时恢复。
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. ||| 来自 github.com/isaac-btw/AmericasLauncher 的 saves 文件夹的现成存档。“安装所选存档”会将其放入 Darner、基于 Victory 的运行器或两者。每次安装前都会备份当前存档（保留最新的 5 份），你可以选择其中一份恢复。
 Install selected save ||| 安装所选存档
 Restore previous saves ||| 恢复之前的存档
-Puts back the saves you had before the last install. ||| 恢复上次安装前的存档。
 Loading saves... ||| 正在加载存档...
 No saves in the list yet. ||| 列表中还没有存档。
 Could not load the saves list: {0} ||| 无法加载存档列表：{0}
 Choose a save in the list first. ||| 请先在列表中选择一个存档。
-Could not make the saves.old backup: {0} ||| 无法创建 saves.old 备份：{0}
-Your current save was kept in a backup folder called saves.old, next to the saves folder, for: {0}. ||| 你当前的存档已保存在 saves 文件夹旁名为 saves.old 的备份文件夹中，适用于：{0}。
-This backup stays the same from now on, however often you install. To bring your current save back, press Restore previous saves. ||| 此备份从此不再变化，无论安装多少次。要找回当前存档，请点击“恢复之前的存档”。
 VIctory Based Runners ||| 基于 VIctory 的运行器
 Install save ||| 安装存档
 Choose at least one runner. ||| 请至少选择一个运行器。
@@ -679,10 +698,25 @@ Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. No
 Installing {0}... ||| 正在安装 {0}...
 Downloading ||| 正在下载
 Installed {0} into {1}. ||| 已将 {0} 安装到 {1}。
-There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| 还没有可恢复的 saves.old 备份。第一次点击“安装”时会创建备份。
-This brings back the saves you had before your first install, for: {0}. The current saves folder is deleted. Continue? ||| 这会恢复首次安装前的存档，适用于：{0}。当前的存档文件夹将被删除。继续吗？
 Previous saves restored: {0}. ||| 已恢复之前的存档：{0}。
 Restoring the previous saves failed: {0} ||| 恢复之前的存档失败：{0}
+Choose title ||| 选择标题
+More than one title folder was found. Choose which one the launcher uses. ||| 找到了多个标题文件夹。请选择启动器使用哪一个。
+Choose a backup of your saves to bring back. ||| 选择要恢复的存档备份。
+last changed ||| 修改于
+Several title folders were found for {0}. Choose the one whose saves you want to use: ||| 为 {0} 找到了多个标题文件夹。请选择要使用其存档的那个：
+Use this title ||| 使用此标题
+{n0} title folders were found. Using {1}. Press Choose title to use another. ||| 找到 {n0} 个标题文件夹。正在使用 {1}。点击“选择标题”可改用其他文件夹。
+Your current saves are backed up first, so you can restore them later. ||| 会先备份当前存档，以便之后恢复。
+Some old backups could not be removed: ||| 部分旧备份无法删除：
+Backed up your saves, then installed {0} into {1}. ||| 已备份存档，然后将 {0} 安装到 {1}。
+Looking for backups... ||| 正在查找备份...
+There is no backup to bring back yet. A backup is made each time you press Install. ||| 还没有可恢复的备份。每次点击“安装”都会创建一个备份。
+original backup ||| 原始备份
+{n0} files ||| {n0} 个文件
+Choose the backup to bring back. Your current saves are backed up first, so you can undo this. ||| 选择要恢复的备份。会先备份当前存档，因此可以撤销。
+Restore ||| 恢复
+Replace the current {0} saves with the backup from {1}? ||| 用 {1} 的备份替换当前的 {0} 存档？
 Appearance, game folder, runner settings and launch options, storage and cleanup. ||| 外观、游戏文件夹、运行器设置和启动选项、存储与清理。
 Appearance and tray ||| 外观和托盘
 Theme mode ||| 主题模式

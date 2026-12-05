@@ -3,6 +3,6 @@ namespace AmericasLauncher.Services;
 public static class ProductInfo
 {
     public const string Name = "SimpLoaderVI";
-    // Set only when this app has its own release repository. Upstream releases must not replace this fork.
-    public static string? UpdateRepository { get; } = null;
+    // This app's own release repository. Never upstream: its releases must not replace this fork.
+    public static string? UpdateRepository { get; } = "remicks/SimpLoaderVI-Windows";
 }

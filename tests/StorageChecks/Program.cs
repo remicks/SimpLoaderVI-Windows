@@ -302,7 +302,23 @@ internal static class Program
             SafeStorage.DeleteGameData(gameHome, homes);
             Check(!Directory.Exists(gameHome) && Directory.Exists(outsideHome), "Deleting the game home must remove only it.");
 
-            Console.WriteLine($"PASS: {_checks} storage checks (save import/restore transactions, ownership-checked deletion, link safety, folder validation, settings recovery, game data deletes, ViceX unpack, own-mod import).");
+            // ---- Save titles and rotating backups ----
+            SaveBackupChecks.Run(root, Check, (action, type, message) =>
+            {
+                try { action(); }
+                catch (Exception ex) when (type.IsInstanceOfType(ex)) { _checks++; return; }
+                throw new Exception(message);
+            });
+
+            // ---- Launcher updater (offline parts) ----
+            UpdateChecks.Run(Path.Combine(root, "updater"), Check, (action, type, message) =>
+            {
+                try { action(); }
+                catch (Exception ex) when (type.IsInstanceOfType(ex)) { _checks++; return; }
+                throw new Exception(message);
+            });
+
+            Console.WriteLine($"PASS: {_checks} storage checks (save import/restore transactions, ownership-checked deletion, link safety, folder validation, settings recovery, game data deletes, ViceX unpack, own-mod import, save titles and rotating backups, updater packages and portable swap).");
             return 0;
         }
         catch (Exception ex)
