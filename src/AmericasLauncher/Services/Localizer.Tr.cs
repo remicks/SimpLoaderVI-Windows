@@ -906,5 +906,61 @@ Victory-based runners ||| Victory tabanlı runner'lar
 Install worldsmith.dll into: ||| worldsmith.dll'yi şuraya yükle:
 Downloading worldsmith.dll... ||| worldsmith.dll indiriliyor...
 Could not install World Smith Trainer VI: ||| World Smith Trainer VI yüklenemedi:
+Appearance ||| Görünüm
+Save appearance ||| Görünümü kaydet
+Appearance saved. ||| Görünüm kaydedildi.
+Startup, window and tray ||| Başlangıç, pencere ve tepsi
+Startup ||| Başlangıç
+Start SimpLoaderVI with Windows ||| SimpLoaderVI'yi Windows ile başlat
+Starts when you sign in to Windows (this Windows account only). ||| Windows'ta oturum açtığınızda başlar (yalnızca bu Windows hesabı).
+Start minimized to the tray ||| Tepsiye küçültülmüş başlat
+When Windows starts SimpLoaderVI, it opens only as the tray icon. Click the icon to open it. ||| Windows SimpLoaderVI'yi başlattığında yalnızca tepsi simgesi olarak açılır. Açmak için simgeye tıklayın.
+Windows starts a SimpLoaderVI from another folder. Turn the switch off and on to use this copy. ||| Windows başka bir klasördeki SimpLoaderVI'yi başlatıyor. Bu kopyayı kullanmak için anahtarı kapatıp açın.
+Window and tray ||| Pencere ve tepsi
+Minimize to the tray ||| Tepsiye küçült
+Minimizing hides the window; click the tray icon to open it again. ||| Küçültmek pencereyi gizler; yeniden açmak için tepsi simgesine tıklayın.
+Close to the tray (use Exit to quit) ||| Tepsiye kapat (çıkmak için Çıkış'ı kullanın)
+The window's close button hides it. Right-click the tray icon and choose Exit to quit. ||| Pencerenin kapatma düğmesi onu gizler. Çıkmak için tepsi simgesine sağ tıklayıp Çıkış'ı seçin.
+Show SimpLoaderVI on the taskbar ||| SimpLoaderVI'yi görev çubuğunda göster
+When off, only the tray icon shows, and minimizing always goes to the tray. ||| Kapalıyken yalnızca tepsi simgesi görünür ve küçültme her zaman tepsiye gider.
+Ask before exiting ||| Çıkmadan önce sor
+SimpLoaderVI always asks when a game, loader or download is still running. ||| SimpLoaderVI, bir oyun, loader veya indirme hâlâ sürüyorsa her zaman sorar.
+Remember window size and position ||| Pencere boyutunu ve konumunu hatırla
+Opens where you left it, on a screen that is still connected. ||| Bıraktığınız yerde, hâlâ bağlı bir ekranda açılır.
+Show tray notifications ||| Tepsi bildirimlerini göster
+A reminder the first time the window hides to the tray, and a note when an update is found while it is hidden. ||| Pencere ilk kez tepsiye gizlendiğinde bir hatırlatma ve gizliyken güncelleme bulunduğunda bir not.
+Only one SimpLoaderVI runs at a time: opening it again brings the running one to the front. One click on the tray icon opens or hides it. ||| Aynı anda yalnızca bir SimpLoaderVI çalışır: yeniden açmak çalışanı öne getirir. Tepsi simgesine tek tıklama onu açar veya gizler.
+Exit SimpLoaderVI? ||| SimpLoaderVI'den çıkılsın mı?
+SimpLoaderVI is still running in the tray. Click its icon to open it, or right-click it for Exit. ||| SimpLoaderVI hâlâ tepside çalışıyor. Açmak için simgesine tıklayın ya da Çıkış için sağ tıklayın.
+Could not change starting with Windows: ||| Windows ile başlatma değiştirilemedi:
+Saved. ||| Kaydedildi.
+SimpLoaderVI starts with Windows, in the tray. ||| SimpLoaderVI Windows ile tepside başlar.
+SimpLoaderVI starts with Windows. ||| SimpLoaderVI Windows ile başlar.
+SimpLoaderVI does not start with Windows. ||| SimpLoaderVI Windows ile başlamaz.
+SimpLoaderVI {0} is available. Open Settings to update. ||| SimpLoaderVI {0} kullanılabilir. Güncellemek için Ayarlar'ı açın.
+Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. Victory Loader starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab. ||| Oyunun yanında çalışır. Yükle, victory.exe'yi Ayarlar'daki oyun klasörüne indirir. Victory Loader onu tek başına başlatır; Launch With Arguments oyunun exe'siyle başlatır. Çıktısı Etkinlik panelinin ReVIctory sekmesindedir.
+Pick a victory.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown. ||| Kendiniz yerleştirdiğiniz bir victory.exe seçin. Sürümü SHA-256 ile bulunur; bulunamazsa sürüm bilinmiyor olarak gösterilir.
+Delete victory.exe in folder ||| Klasördeki victory.exe'yi sil
+Deletes the victory.exe in the game folder. ||| Oyun klasöründeki victory.exe'yi siler.
+Delete everything about ReVIctory ||| ReVIctory ile ilgili her şeyi sil
+Deletes victory.exe and the revictory folder in %LOCALAPPDATA% (settings, cache and saves). ||| victory.exe'yi ve %LOCALAPPDATA% içindeki revictory klasörünü (ayarlar, önbellek ve kayıtlar) siler.
+Starts victory.exe run <Game Exe> --execute, with the Game Exe from Settings. ||| victory.exe run <Game Exe> --execute komutunu Ayarlar'daki oyun exe'siyle başlatır.
+Starts victory.exe on its own, with no arguments. ||| victory.exe'yi argümansız, tek başına başlatır.
+Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| Önce Ayarlar'da oyun klasörünü ayarlayın. victory.exe oraya indirilir.
+Launch With Arguments needs the game exe. Set the Game Exe in Settings (game_scarlett_master.exe). ||| Launch With Arguments için oyunun exe'si gerekir. Ayarlar'da ayarlayın (game_scarlett_master.exe).
+Wait until victory.exe has finished. ||| victory.exe bitene kadar bekleyin.
+Choose the victory.exe you added yourself ||| Kendiniz eklediğiniz victory.exe'yi seçin
+The file must be victory.exe. ||| Dosya victory.exe olmalıdır.
+Checking victory.exe against all releases... ||| victory.exe tüm sürümlerle karşılaştırılıyor...
+Stop the game before deleting victory.exe. ||| victory.exe'yi silmeden önce oyunu durdurun.
+There is no victory.exe to delete yet. Install it first. ||| Henüz silinecek bir victory.exe yok. Önce yükleyin.
+Delete victory.exe from {0}? ||| victory.exe {0} konumundan silinsin mi?
+Your game files stay. Install it again from the Install menu. ||| Oyun dosyalarınız kalır. Yükle menüsünden yeniden yükleyin.
+Could not delete victory.exe: ||| victory.exe silinemedi:
+Stop the game before deleting ReVIctory. ||| ReVIctory'yi silmeden önce oyunu durdurun.
+There is nothing to delete yet. Install it first. ||| Henüz silinecek bir şey yok. Önce yükleyin.
+ReVIctory's folder {0} cannot be deleted from here: {1} ||| ReVIctory klasörü {0} buradan silinemez: {1}
+This permanently deletes victory.exe and the whole folder {0}, including its settings, cache and saves. It cannot be undone. Continue? ||| Bu, victory.exe'yi ve ayarları, önbelleği ve kayıtlarıyla birlikte {0} klasörünün tamamını kalıcı olarak siler. Geri alınamaz. Devam edilsin mi?
+Could not delete everything about ReVIctory: ||| ReVIctory ile ilgili her şey silinemedi:
 """;
 }

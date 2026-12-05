@@ -916,5 +916,61 @@ Victory-based runners ||| Runner basati su Victory
 Install worldsmith.dll into: ||| Installa worldsmith.dll in:
 Downloading worldsmith.dll... ||| Download di worldsmith.dll...
 Could not install World Smith Trainer VI: ||| Impossibile installare World Smith Trainer VI:
+Appearance ||| Aspetto
+Save appearance ||| Salva aspetto
+Appearance saved. ||| Aspetto salvato.
+Startup, window and tray ||| Avvio, finestra e area di notifica
+Startup ||| Avvio
+Start SimpLoaderVI with Windows ||| Avvia SimpLoaderVI con Windows
+Starts when you sign in to Windows (this Windows account only). ||| Si avvia quando accedi a Windows (solo questo account Windows).
+Start minimized to the tray ||| Avvia ridotto nell'area di notifica
+When Windows starts SimpLoaderVI, it opens only as the tray icon. Click the icon to open it. ||| Quando Windows avvia SimpLoaderVI, si apre solo come icona nell'area di notifica. Fai clic sull'icona per aprirlo.
+Windows starts a SimpLoaderVI from another folder. Turn the switch off and on to use this copy. ||| Windows avvia un SimpLoaderVI da un'altra cartella. Disattiva e riattiva l'interruttore per usare questa copia.
+Window and tray ||| Finestra e area di notifica
+Minimize to the tray ||| Riduci nell'area di notifica
+Minimizing hides the window; click the tray icon to open it again. ||| Ridurre nasconde la finestra; fai clic sull'icona nell'area di notifica per riaprirla.
+Close to the tray (use Exit to quit) ||| Chiudi nell'area di notifica (usa Esci per uscire)
+The window's close button hides it. Right-click the tray icon and choose Exit to quit. ||| Il pulsante di chiusura nasconde la finestra. Fai clic destro sull'icona nell'area di notifica e scegli Esci per uscire.
+Show SimpLoaderVI on the taskbar ||| Mostra SimpLoaderVI sulla barra delle applicazioni
+When off, only the tray icon shows, and minimizing always goes to the tray. ||| Se disattivato, si vede solo l'icona nell'area di notifica e ridurre manda sempre lì.
+Ask before exiting ||| Chiedi prima di uscire
+SimpLoaderVI always asks when a game, loader or download is still running. ||| SimpLoaderVI chiede sempre quando un gioco, un loader o un download è ancora in corso.
+Remember window size and position ||| Ricorda dimensioni e posizione della finestra
+Opens where you left it, on a screen that is still connected. ||| Si apre dove l'hai lasciata, su uno schermo ancora collegato.
+Show tray notifications ||| Mostra le notifiche dell'area di notifica
+A reminder the first time the window hides to the tray, and a note when an update is found while it is hidden. ||| Un promemoria la prima volta che la finestra si nasconde nell'area di notifica e un avviso quando viene trovato un aggiornamento mentre è nascosta.
+Only one SimpLoaderVI runs at a time: opening it again brings the running one to the front. One click on the tray icon opens or hides it. ||| Funziona un solo SimpLoaderVI alla volta: riaprirlo porta in primo piano quello già aperto. Un clic sull'icona nell'area di notifica lo apre o lo nasconde.
+Exit SimpLoaderVI? ||| Uscire da SimpLoaderVI?
+SimpLoaderVI is still running in the tray. Click its icon to open it, or right-click it for Exit. ||| SimpLoaderVI è ancora in esecuzione nell'area di notifica. Fai clic sulla sua icona per aprirlo, o clic destro per Esci.
+Could not change starting with Windows: ||| Impossibile modificare l'avvio con Windows:
+Saved. ||| Salvato.
+SimpLoaderVI starts with Windows, in the tray. ||| SimpLoaderVI si avvia con Windows, nell'area di notifica.
+SimpLoaderVI starts with Windows. ||| SimpLoaderVI si avvia con Windows.
+SimpLoaderVI does not start with Windows. ||| SimpLoaderVI non si avvia con Windows.
+SimpLoaderVI {0} is available. Open Settings to update. ||| SimpLoaderVI {0} è disponibile. Apri Impostazioni per aggiornare.
+Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. Victory Loader starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab. ||| Funziona accanto al gioco. Installa scarica victory.exe nella cartella del gioco impostata in Impostazioni. Victory Loader lo avvia da solo; Launch With Arguments lo avvia con l'exe del gioco. Il suo output è nella scheda ReVIctory del pannello Attività.
+Pick a victory.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown. ||| Scegli un victory.exe che hai messo tu. La sua release viene trovata tramite SHA-256; altrimenti la versione risulta sconosciuta.
+Delete victory.exe in folder ||| Elimina victory.exe dalla cartella
+Deletes the victory.exe in the game folder. ||| Elimina il victory.exe nella cartella del gioco.
+Delete everything about ReVIctory ||| Elimina tutto di ReVIctory
+Deletes victory.exe and the revictory folder in %LOCALAPPDATA% (settings, cache and saves). ||| Elimina victory.exe e la cartella revictory in %LOCALAPPDATA% (impostazioni, cache e salvataggi).
+Starts victory.exe run <Game Exe> --execute, with the Game Exe from Settings. ||| Avvia victory.exe run <Game Exe> --execute, con l'exe del gioco impostato in Impostazioni.
+Starts victory.exe on its own, with no arguments. ||| Avvia victory.exe da solo, senza argomenti.
+Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| Imposta prima la cartella del gioco in Impostazioni. victory.exe viene scaricato lì.
+Launch With Arguments needs the game exe. Set the Game Exe in Settings (game_scarlett_master.exe). ||| Launch With Arguments richiede l'exe del gioco. Impostalo in Impostazioni (game_scarlett_master.exe).
+Wait until victory.exe has finished. ||| Attendi che victory.exe abbia finito.
+Choose the victory.exe you added yourself ||| Scegli il victory.exe che hai aggiunto tu
+The file must be victory.exe. ||| Il file deve essere victory.exe.
+Checking victory.exe against all releases... ||| Controllo di victory.exe con tutte le release...
+Stop the game before deleting victory.exe. ||| Ferma il gioco prima di eliminare victory.exe.
+There is no victory.exe to delete yet. Install it first. ||| Non c'è ancora nessun victory.exe da eliminare. Installalo prima.
+Delete victory.exe from {0}? ||| Eliminare victory.exe da {0}?
+Your game files stay. Install it again from the Install menu. ||| I file del gioco restano. Reinstallalo dal menu Installa.
+Could not delete victory.exe: ||| Impossibile eliminare victory.exe:
+Stop the game before deleting ReVIctory. ||| Ferma il gioco prima di eliminare ReVIctory.
+There is nothing to delete yet. Install it first. ||| Non c'è ancora niente da eliminare. Installalo prima.
+ReVIctory's folder {0} cannot be deleted from here: {1} ||| La cartella di ReVIctory {0} non può essere eliminata da qui: {1}
+This permanently deletes victory.exe and the whole folder {0}, including its settings, cache and saves. It cannot be undone. Continue? ||| Questo elimina definitivamente victory.exe e l'intera cartella {0}, con impostazioni, cache e salvataggi. Non si può annullare. Continuare?
+Could not delete everything about ReVIctory: ||| Impossibile eliminare tutto di ReVIctory:
 """;
 }

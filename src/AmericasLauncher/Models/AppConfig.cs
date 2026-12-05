@@ -17,6 +17,18 @@ public sealed class AppConfig
     public bool MinimizeToTray { get; set; }
     public bool CloseToTray { get; set; }
 
+    /// <summary>Settings > Startup, window and tray (starting with Windows itself is the HKCU Run value, not stored here).</summary>
+    public bool StartInTray { get; set; } = true;
+    public bool ShowInTaskbar { get; set; } = true;
+    public bool ConfirmExit { get; set; }
+    public bool RememberWindow { get; set; } = true;
+    public bool TrayNotifications { get; set; } = true;
+    public double WindowLeft { get; set; }
+    public double WindowTop { get; set; }
+    public double WindowWidth { get; set; }
+    public double WindowHeight { get; set; }
+    public bool WindowMaximized { get; set; }
+
     /// <summary>Darner page: the folder darner.exe was downloaded to (next to the game files and exe).</summary>
     public string NvidiaFolder { get; set; } = "";
 

@@ -952,5 +952,61 @@ Victory-based runners ||| 基于 Victory 的运行器
 Install worldsmith.dll into: ||| 将 worldsmith.dll 安装到：
 Downloading worldsmith.dll... ||| 正在下载 worldsmith.dll...
 Could not install World Smith Trainer VI: ||| 无法安装 World Smith Trainer VI：
+Appearance ||| 外观
+Save appearance ||| 保存外观
+Appearance saved. ||| 外观已保存。
+Startup, window and tray ||| 启动、窗口与托盘
+Startup ||| 启动
+Start SimpLoaderVI with Windows ||| 随 Windows 启动 SimpLoaderVI
+Starts when you sign in to Windows (this Windows account only). ||| 登录 Windows 时启动（仅限此 Windows 帐户）。
+Start minimized to the tray ||| 启动时最小化到托盘
+When Windows starts SimpLoaderVI, it opens only as the tray icon. Click the icon to open it. ||| 当 Windows 启动 SimpLoaderVI 时，它只以托盘图标打开。点击图标即可打开。
+Windows starts a SimpLoaderVI from another folder. Turn the switch off and on to use this copy. ||| Windows 启动的是另一个文件夹中的 SimpLoaderVI。关闭再打开此开关即可使用这份副本。
+Window and tray ||| 窗口与托盘
+Minimize to the tray ||| 最小化到托盘
+Minimizing hides the window; click the tray icon to open it again. ||| 最小化会隐藏窗口；点击托盘图标可再次打开。
+Close to the tray (use Exit to quit) ||| 关闭到托盘（使用“退出”来退出）
+The window's close button hides it. Right-click the tray icon and choose Exit to quit. ||| 窗口的关闭按钮会隐藏窗口。右键点击托盘图标并选择“退出”即可退出。
+Show SimpLoaderVI on the taskbar ||| 在任务栏上显示 SimpLoaderVI
+When off, only the tray icon shows, and minimizing always goes to the tray. ||| 关闭后只显示托盘图标，最小化总是进入托盘。
+Ask before exiting ||| 退出前询问
+SimpLoaderVI always asks when a game, loader or download is still running. ||| 当游戏、加载器或下载仍在运行时，SimpLoaderVI 总会询问。
+Remember window size and position ||| 记住窗口大小和位置
+Opens where you left it, on a screen that is still connected. ||| 在你上次离开的位置打开（限仍连接的屏幕）。
+Show tray notifications ||| 显示托盘通知
+A reminder the first time the window hides to the tray, and a note when an update is found while it is hidden. ||| 窗口第一次隐藏到托盘时提醒一次，隐藏期间发现更新时也会通知。
+Only one SimpLoaderVI runs at a time: opening it again brings the running one to the front. One click on the tray icon opens or hides it. ||| 同一时间只运行一个 SimpLoaderVI：再次打开会把正在运行的那个带到前台。单击托盘图标即可打开或隐藏它。
+Exit SimpLoaderVI? ||| 退出 SimpLoaderVI？
+SimpLoaderVI is still running in the tray. Click its icon to open it, or right-click it for Exit. ||| SimpLoaderVI 仍在托盘中运行。点击其图标即可打开，右键点击可选择“退出”。
+Could not change starting with Windows: ||| 无法更改随 Windows 启动：
+Saved. ||| 已保存。
+SimpLoaderVI starts with Windows, in the tray. ||| SimpLoaderVI 随 Windows 在托盘中启动。
+SimpLoaderVI starts with Windows. ||| SimpLoaderVI 随 Windows 启动。
+SimpLoaderVI does not start with Windows. ||| SimpLoaderVI 不随 Windows 启动。
+SimpLoaderVI {0} is available. Open Settings to update. ||| SimpLoaderVI {0} 已可用。打开设置即可更新。
+Runs next to the game. Install downloads victory.exe into the Game Folder from Settings. Victory Loader starts it on its own; Launch With Arguments starts it with the Game Exe. Its output is in the Activity panel's ReVIctory tab. ||| 在游戏旁运行。“安装”会把 victory.exe 下载到设置中的游戏文件夹。Victory Loader 单独启动它；Launch With Arguments 会带上游戏 exe 启动它。其输出在“活动”面板的 ReVIctory 标签页中。
+Pick a victory.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown. ||| 选择你自己放置的 victory.exe。会通过 SHA-256 查找其版本；找不到则显示为未知。
+Delete victory.exe in folder ||| 删除文件夹中的 victory.exe
+Deletes the victory.exe in the game folder. ||| 删除游戏文件夹中的 victory.exe。
+Delete everything about ReVIctory ||| 删除 ReVIctory 的全部内容
+Deletes victory.exe and the revictory folder in %LOCALAPPDATA% (settings, cache and saves). ||| 删除 victory.exe 以及 %LOCALAPPDATA% 中的 revictory 文件夹（设置、缓存和存档）。
+Starts victory.exe run <Game Exe> --execute, with the Game Exe from Settings. ||| 以设置中的游戏 exe 运行 victory.exe run <Game Exe> --execute。
+Starts victory.exe on its own, with no arguments. ||| 不带任何参数单独启动 victory.exe。
+Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| 请先在设置中设定游戏文件夹。victory.exe 会下载到其中。
+Launch With Arguments needs the game exe. Set the Game Exe in Settings (game_scarlett_master.exe). ||| Launch With Arguments 需要游戏 exe。请在设置中设定（game_scarlett_master.exe）。
+Wait until victory.exe has finished. ||| 请等待 victory.exe 结束。
+Choose the victory.exe you added yourself ||| 选择你自己添加的 victory.exe
+The file must be victory.exe. ||| 文件必须是 victory.exe。
+Checking victory.exe against all releases... ||| 正在将 victory.exe 与所有发布版本比对...
+Stop the game before deleting victory.exe. ||| 删除 victory.exe 前请先停止游戏。
+There is no victory.exe to delete yet. Install it first. ||| 还没有可删除的 victory.exe。请先安装。
+Delete victory.exe from {0}? ||| 从 {0} 删除 victory.exe？
+Your game files stay. Install it again from the Install menu. ||| 游戏文件会保留。可从“安装”菜单重新安装。
+Could not delete victory.exe: ||| 无法删除 victory.exe：
+Stop the game before deleting ReVIctory. ||| 删除 ReVIctory 前请先停止游戏。
+There is nothing to delete yet. Install it first. ||| 还没有可删除的内容。请先安装。
+ReVIctory's folder {0} cannot be deleted from here: {1} ||| 无法在此删除 ReVIctory 的文件夹 {0}：{1}
+This permanently deletes victory.exe and the whole folder {0}, including its settings, cache and saves. It cannot be undone. Continue? ||| 这将永久删除 victory.exe 以及整个文件夹 {0}，包括其设置、缓存和存档。无法撤销。是否继续？
+Could not delete everything about ReVIctory: ||| 无法删除 ReVIctory 的全部内容：
 """;
 }
