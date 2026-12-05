@@ -962,5 +962,106 @@ There is nothing to delete yet. Install it first. ||| Henüz silinecek bir şey 
 ReVIctory's folder {0} cannot be deleted from here: {1} ||| ReVIctory klasörü {0} buradan silinemez: {1}
 This permanently deletes victory.exe and the whole folder {0}, including its settings, cache and saves. It cannot be undone. Continue? ||| Bu, victory.exe'yi ve ayarları, önbelleği ve kayıtlarıyla birlikte {0} klasörünün tamamını kalıcı olarak siler. Geri alınamaz. Devam edilsin mi?
 Could not delete everything about ReVIctory: ||| ReVIctory ile ilgili her şey silinemedi:
+The settings of ReVIctory's own launcher window, saved to launcher.txt and overlay.txt in %LOCALAPPDATA%\revictory (only these are changed; the rest of each file stays as it is). Victory Loader uses them at its next start; Launch With Arguments does not. ||| ReVIctory'nin kendi penceresinin ayarları, %LOCALAPPDATA%\revictory içindeki launcher.txt ve overlay.txt dosyalarına kaydedilir (yalnızca bunlar değişir; dosyaların geri kalanı olduğu gibi kalır). Victory Loader bunları bir sonraki başlatmada kullanır; Launch With Arguments kullanmaz.
+To change these settings, install ReVIctory and start it once with Victory Loader. Its settings file is created then. ||| Bu ayarları değiştirmek için ReVIctory'yi yükleyin ve Victory Loader ile bir kez başlatın. Ayar dosyası o zaman oluşturulur.
+Open launcher.txt ||| launcher.txt'yi aç
+The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first. ||| Bu runner'ın yüklediği kayıt: kendi kayıtlarınız veya Auto Save ile yüklenen bir kayıt. Kaydı yükle onu kayıt klasörüne koyar; kendi kayıtlarınız saklanır ve mevcut olanlar önce yedeklenir.
+Load save ||| Kaydı yükle
+ReVIctory saves folder ||| ReVIctory kayıt klasörü
+Found automatically: %LOCALAPPDATA%\revictory\data\<TITLE_ID>\saves, or save-profiles\<NAME> for the save profile ReVIctory starts with. If there is more than one title, you can choose which one to use. ||| Otomatik bulunur: %LOCALAPPDATA%\revictory\data\<TITLE_ID>\saves veya ReVIctory'nin başladığı kayıt profili için save-profiles\<NAME>. Birden fazla başlık varsa hangisinin kullanılacağını seçebilirsiniz.
+The save profile ReVIctory starts with: Default (your own saves), a profile made in ReVIctory, or a save installed with Auto Save (it becomes a profile). Nothing is overwritten. ||| ReVIctory'nin başladığı kayıt profili: Default (kendi kayıtlarınız), ReVIctory'de oluşturulan bir profil veya Auto Save ile yüklenen bir kayıt (profil olur). Hiçbir şeyin üzerine yazılmaz.
+Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so each saves card can load one again as its default save. ||| github.com/isaac-btw/AmericasLauncher saves klasöründen hazır kayıtlar. Seçili kaydı yükle, seçileni Darner'a, Victory tabanlı runner'lara veya ReVIctory'ye (kendi kayıt profili olarak) koyar. Mevcut kayıtlarınız her yüklemeden önce yedeklenir (en yeni 5'i saklanır), böylece geri yüklemek için birini seçebilirsiniz. Yüklenen kayıtlar saklanır, böylece her kayıt kartı birini yeniden varsayılan kayıt olarak yükleyebilir.
+For Darner, the Victory-based runners and ReVIctory. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched. ||| Darner, Victory tabanlı runner'lar ve ReVIctory için. Yükle ve Güncelle, worldsmith.dll'yi seçtiğiniz mod klasörlerine koyar; diğer modlara dokunulmaz.
+ReVIctory mods folder ||| ReVIctory mod klasörü
+%LOCALAPPDATA%\revictory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\revictory\mods. Yoksa başlatıcı oluşturur. Klasör burada değiştirilemez.
+Copies the mod files you choose (.dll and the like) into ReVIctory's mods folder. ||| Seçtiğiniz mod dosyalarını (.dll vb.) ReVIctory'nin mod klasörüne kopyalar.
+Copies a mod's folder into ReVIctory's mods folder. ||| Bir modun klasörünü ReVIctory'nin mod klasörüne kopyalar.
+Deletes everything inside ReVIctory's mods folder. The folder itself stays. ||| ReVIctory'nin mod klasöründeki her şeyi siler. Klasörün kendisi kalır.
+Becomes a save profile of its own in ReVIctory, used at its next start. ReVIctory's own saves stay as they are. ||| ReVIctory'de kendi kayıt profili olur ve bir sonraki başlatmada kullanılır. ReVIctory'nin kendi kayıtları olduğu gibi kalır.
+ReVIctory already has a save profile named {0}. Replace it with this save? It is backed up first. No uses it as it is. ||| ReVIctory'de zaten {0} adlı bir kayıt profili var. Bu kayıtla değiştirilsin mi? Önce yedeklenir. Hayır, olduğu gibi kullanır.
+Settings saved to ||| Ayarlar şuraya kaydedildi:
+launcher.txt does not exist yet. Start ReVIctory once with Victory Loader: it creates the file. ||| launcher.txt henüz yok. ReVIctory'yi Victory Loader ile bir kez başlatın: dosyayı oluşturur.
+installed save ||| yüklü kayıt
+Start {0} once first, so its saves folder is created. ||| Önce {0} uygulamasını bir kez başlatın ki kayıt klasörü oluşsun.
+Loading the save failed: ||| Kayıt yüklenemedi:
+No copy of your own saves was kept, so there is nothing to bring back. Restore previous saves lists every backup. ||| Kendi kayıtlarınızın kopyası saklanmadı, geri getirilecek bir şey yok. Önceki kayıtları geri yükle tüm yedekleri listeler.
+Bring your own saves back into {0}? ||| Kendi kayıtlarınız {0} içine geri getirilsin mi?
+The saves there now are backed up first, so you can restore them later. ||| Oradaki mevcut kayıtlar önce yedeklenir, böylece daha sonra geri yükleyebilirsiniz.
+This save is no longer kept. Install it again from the Auto Save list. ||| Bu kayıt artık saklanmıyor. Auto Save listesinden yeniden yükleyin.
+Load "{0}" into {1}? ||| "{0}" {1} içine yüklensin mi?
+Your own saves are kept, so you can bring them back here. The saves there now are backed up first. ||| Kendi kayıtlarınız saklanır, buradan geri getirebilirsiniz. Oradaki mevcut kayıtlar önce yedeklenir.
+ReVIctory starts with the {0} save profile next time. If its window is open, close it first. ||| ReVIctory bir dahaki sefere {0} kayıt profiliyle başlar. Penceresi açıksa önce kapatın.
+No save folder yet. Run ReVIctory once; the folder is created automatically. ||| Henüz kayıt klasörü yok. ReVIctory'yi bir kez çalıştırın; klasör otomatik oluşturulur.
+{0} already loads this save. ||| {0} zaten bu kaydı yüklüyor.
+Default (your own saves) ||| Default (kendi kayıtlarınız)
+Your own saves ||| Kendi kayıtlarınız
+{0} now loads {1}. ||| {0} artık {1} kaydını yüklüyor.
+{0} loads your own saves again. ||| {0} yeniden kendi kayıtlarınızı yüklüyor.
+Saved. ReVIctory is running: close it, then start it again with Victory Loader. ||| Kaydedildi. ReVIctory çalışıyor: kapatın, sonra Victory Loader ile yeniden başlatın.
+Saved. Victory Loader uses them at its next start. ||| Kaydedildi. Victory Loader bunları bir sonraki başlatmada kullanır.
+Default save ||| Varsayılan kayıt
+Loading a save ||| Kayıt yükleme
+Output resolution ||| Çıkış çözünürlüğü
+The size of the picture the game makes. Native uses your main monitor's size. ||| Oyunun ürettiği görüntünün boyutu. Yerel, ana monitörünüzün boyutunu kullanır.
+Frame cap ||| Kare sınırı
+The highest frame rate the game runs at. ||| Oyunun çalıştığı en yüksek kare hızı.
+Series S mode ||| Series S modu
+Runs the game as an Xbox Series S: 1920×1080 at most and lighter settings. For cards with 8 GB of memory or less. ||| Oyunu Xbox Series S gibi çalıştırır: en fazla 1920×1080 ve daha hafif ayarlar. 8 GB veya daha az belleğe sahip kartlar için.
+Ultrawide (Hor+) ||| Ultra geniş (Hor+)
+Shows more at the sides on a wide screen instead of stretching the picture. ||| Geniş ekranda görüntüyü germek yerine yanlarda daha fazlasını gösterir.
+Runs the game in a window without borders that fills the screen. ||| Oyunu ekranı dolduran kenarlıksız bir pencerede çalıştırır.
+Builds the ray tracing the game uses. Slower and needs more card memory. ||| Oyunun kullandığı ışın izlemeyi oluşturur. Daha yavaştır ve daha fazla kart belleği gerektirir.
+PC quality ||| PC kalitesi
+Lighter shadows, fog, water and detail than the console's, for a higher frame rate. ||| Daha yüksek kare hızı için konsoldakinden daha hafif gölgeler, sis, su ve ayrıntı.
+Upscaler ||| Ölçekleyici
+AMD FSR upscaling. Off keeps the game's own upscaler. ||| AMD FSR ölçekleme. Kapalı, oyunun kendi ölçekleyicisini korur.
+FSR version ||| FSR sürümü
+FSR 4 looks better on cards that offer it. FSR 3.1 works on more cards. ||| FSR 4, onu sunan kartlarda daha iyi görünür. FSR 3.1 daha fazla kartta çalışır.
+FSR frame generation ||| FSR kare oluşturma
+Adds generated frames between the game's own for a smoother picture. ||| Daha akıcı bir görüntü için oyunun karelerinin arasına üretilmiş kareler ekler.
+Use FSR 3.1 frame generation ||| FSR 3.1 kare oluşturmayı kullan
+Frame generation by FSR 3.1 even where FSR 4's is offered. ||| FSR 4'ünki sunulsa bile FSR 3.1 ile kare oluşturma.
+NVIDIA DLSS upscaling in place of FSR. NVIDIA cards only. ||| FSR yerine NVIDIA DLSS ölçekleme. Yalnızca NVIDIA kartlar.
+DLSS frame generation ||| DLSS kare oluşturma
+NVIDIA DLSS frame generation. Off uses AMD FSR frame generation. NVIDIA cards only. ||| NVIDIA DLSS kare oluşturma. Kapalı, AMD FSR kare oluşturmayı kullanır. Yalnızca NVIDIA kartlar.
+NVIDIA compatibility mode ||| NVIDIA uyumluluk modu
+Settings that NVIDIA cards need. ReVIctory turns this on by itself when it finds an NVIDIA card. ||| NVIDIA kartların ihtiyaç duyduğu ayarlar. ReVIctory bir NVIDIA kart bulduğunda bunu kendisi açar.
+Worker threads ||| Çalışan iş parçacıkları
+How many CPU threads the game's work is spread over. Auto fits your CPU. ||| Oyunun işinin kaç CPU iş parçacığına dağıtılacağı. Otomatik, CPU'nuza uyar.
+In-place memory ||| Yerinde bellek
+Keeps game memory in place instead of copying it. Windows + buffers is faster but can crash on some cards. ||| Oyun belleğini kopyalamak yerine yerinde tutar. Pencereler + arabellekler daha hızlıdır ama bazı kartlarda çökebilir.
+GPU (exact name) ||| GPU (tam adı)
+Which graphics card runs the game, on a PC with more than one. Empty lets Windows pick. ||| Birden fazla kartı olan bir PC'de oyunu hangi ekran kartının çalıştıracağı. Boş bırakılırsa Windows seçer.
+Fast path ||| Hızlı yol
+ReVIctory's faster ways of sending work to the card. ||| ReVIctory'nin karta iş göndermenin daha hızlı yolları.
+Faster streaming ||| Daha hızlı akış
+Loads the world's textures sooner. ||| Dünyanın dokularını daha erken yükler.
+Soft pages ||| Esnek sayfalar
+Lets the game's memory grow as it needs it. ||| Oyunun belleğinin ihtiyaç duydukça büyümesine izin verir.
+GPU optimizations ||| GPU iyileştirmeleri
+Faster shaders and fewer waits on the card. ||| Daha hızlı gölgelendiriciler ve kartta daha az bekleme.
+Other ||| Diğer
+Button prompts ||| Düğme ipuçları
+Which buttons the game shows in its hints. ||| Oyunun ipuçlarında hangi düğmeleri gösterdiği.
+Extra settings ||| Ek ayarlar
+NAME=value settings with ; between them. They go over all the others. For testing. ||| ; ile ayrılmış AD=değer ayarları. Diğer tüm ayarların üzerine geçer. Test içindir.
+Skip intro movie ||| Giriş videosunu atla
+Skips the game's startup movie. Cutscenes still play. ||| Oyunun başlangıç videosunu atlar. Ara sahneler yine oynatılır.
+Prepare before each start ||| Her başlatmadan önce hazırla
+Translates shaders and warms the game's pipelines before every start. Slower to start, fewer stutters. ||| Her başlatmadan önce gölgelendiricileri çevirir ve oyunun hatlarını ısıtır. Başlangıç daha yavaş, takılmalar daha az.
+Write a log ||| Günlük yaz
+Writes the play log in the logs folder. ||| Oyun günlüğünü logs klasörüne yazar.
+3840×2160 (4K, default) ||| 3840×2160 (4K, varsayılan)
+Native (monitor) ||| Yerel (monitör)
+Uncapped ||| Sınırsız
+Game's own upscaler ||| Oyunun kendi ölçekleyicisi
+Quality (1440p to 4K) ||| Kalite (1440p'den 4K'ya)
+Balanced (1270p to 4K) ||| Dengeli (1270p'den 4K'ya)
+Performance (1080p to 4K) ||| Performans (1080p'den 4K'ya)
+Ultra Performance (720p to 4K) ||| Ultra performans (720p'den 4K'ya)
+Native (100% native AA) ||| Yerel (%100 yerel AA)
+Windows + buffers ||| Pencereler + arabellekler
+Xbox (default) ||| Xbox (varsayılan)
+Off (FSR) ||| Kapalı (FSR)
 """;
 }

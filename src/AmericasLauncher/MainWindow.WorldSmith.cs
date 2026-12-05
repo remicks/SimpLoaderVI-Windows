@@ -22,6 +22,8 @@ public partial class MainWindow
     // Keys of AppConfig.WorldSmithInstalled (runner -> installed tag).
     private const string WorldSmithKeyDarner = "Darner";
     private const string WorldSmithKeyVictory = "VIctory";
+    private const string WorldSmithKeyReVIctory = "ReVIctory";
+    private static readonly string[] WorldSmithKeys = { WorldSmithKeyDarner, WorldSmithKeyVictory, WorldSmithKeyReVIctory };
 
     private string? _wsLatestTag;   // null until "Check for updates" (or Install) has read the release
     private string? _wsLatestUrl;
@@ -29,14 +31,14 @@ public partial class MainWindow
     private bool _wsBusy;
 
     private static string WorldSmithRunnerName(string key) =>
-        Localizer.T(key == WorldSmithKeyDarner ? "Darner" : "Victory-based runners");
+        Localizer.T(key switch { WorldSmithKeyDarner => "Darner", WorldSmithKeyReVIctory => "ReVIctory", _ => "Victory-based runners" });
 
     private static string WorldSmithModsFolder(string key) =>
-        Path.Combine(key == WorldSmithKeyDarner ? DarnerHome() : VictoryBasedHome(), "mods");
+        ModsFolderFor(key);
 
     /// <summary>Runners it is installed for: by this app, or a worldsmith.dll already in that mods folder (put there by hand or another launcher).</summary>
     private List<string> WorldSmithInstalledRunners() =>
-        new[] { WorldSmithKeyDarner, WorldSmithKeyVictory }
+        WorldSmithKeys
             .Where(k => _config.WorldSmithInstalled.ContainsKey(k) || File.Exists(Path.Combine(WorldSmithModsFolder(k), WorldSmithFile))).ToList();
 
     /// <summary>The installed tag, or null when the copy was not installed by this app (version unknown).</summary>
@@ -153,13 +155,14 @@ public partial class MainWindow
     {
         var darnerBox = new CheckBox { Content = Localizer.T("Darner"), IsChecked = preselected.Count == 0 || preselected.Contains(WorldSmithKeyDarner), Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
         var victoryBox = new CheckBox { Content = Localizer.T("Victory-based runners"), IsChecked = preselected.Contains(WorldSmithKeyVictory), Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
+        var reviBox = new CheckBox { Content = "ReVIctory", IsChecked = preselected.Contains(WorldSmithKeyReVIctory), Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
         var ok = new Button { Content = "Install", Style = (Style)FindResource("PrimaryActionButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        var win = NewDialog("World Smith Trainer VI", 460, 250);
+        var win = NewDialog("World Smith Trainer VI", 460, 285);
         var picked = false;
         ok.Click += (_, _) =>
         {
-            if (darnerBox.IsChecked != true && victoryBox.IsChecked != true)
+            if (darnerBox.IsChecked != true && victoryBox.IsChecked != true && reviBox.IsChecked != true)
             {
                 LocBox.Show(win, "Choose at least one runner.", "World Smith Trainer VI", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
@@ -167,13 +170,14 @@ public partial class MainWindow
             picked = true;
             win.Close();
         };
-        win.Content = DialogLayout(new UIElement[] { Txt(Localizer.T("Install worldsmith.dll into:"), 14, "#F8FAFC"), darnerBox, victoryBox }, ok, cancel);
+        win.Content = DialogLayout(new UIElement[] { Txt(Localizer.T("Install worldsmith.dll into:"), 14, "#F8FAFC"), darnerBox, victoryBox, reviBox }, ok, cancel);
         win.ShowDialog();
         if (!picked) return null;
 
         var chosen = new List<string>();
         if (darnerBox.IsChecked == true) chosen.Add(WorldSmithKeyDarner);
         if (victoryBox.IsChecked == true) chosen.Add(WorldSmithKeyVictory);
+        if (reviBox.IsChecked == true) chosen.Add(WorldSmithKeyReVIctory);
         return chosen;
     }
 

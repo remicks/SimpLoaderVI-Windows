@@ -28,7 +28,12 @@ public partial class MainWindow
 
     /// <summary>The data folder of a runner, which holds one data\TITLE_ID\saves folder per title.</summary>
     private static string AutoSaveDataFolder(string label) =>
-        label == AutoSaveDarner ? DarnerDataFolder() : Path.Combine(VictoryBasedHome(), "data");
+        label switch
+        {
+            AutoSaveDarner => DarnerDataFolder(),
+            AutoSaveReVIctory => Path.Combine(ReVIctoryHome(), "data"),
+            _ => Path.Combine(VictoryBasedHome(), "data")
+        };
 
     /// <summary>The title a runner uses now: the one the user chose, else the most recently written one, else null.</summary>
     private SaveBackups.SaveTitle? SaveTitleFor(string label) =>
@@ -170,7 +175,8 @@ public partial class MainWindow
             var runners = new List<string>();
             if (installed.TryGetValue(AutoSaveDarner, out var d) && d == save.Name) runners.Add(AutoSaveDarner);
             if (installed.TryGetValue(AutoSaveVictory, out var v) && v == save.Name) runners.Add(AutoSaveVictory);
-            return new AutoSaveItem(save.Name, save.Url, runners.Count == 0 ? "" : "   Installed: " + string.Join(", ", runners));
+            if (installed.TryGetValue(AutoSaveReVIctory, out var r) && r == save.Name) runners.Add(AutoSaveReVIctory);
+            return new AutoSaveItem(save.Name, save.Url, runners.Count == 0 ? "" : "   " + Localizer.T("Installed:") + " " + string.Join(", ", runners.Select(SaveRunnerName)));
         }).ToList();
     }
 
@@ -194,13 +200,14 @@ public partial class MainWindow
             // 1) Which runner(s) to install the save into.
             var darnerBox = new CheckBox { Content = "Darner", IsChecked = true, Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
             var victoryBox = new CheckBox { Content = "VIctory Based Runners", IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
+            var reviBox = new CheckBox { Content = "ReVIctory", IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, ToolTip = Localizer.T("Becomes a save profile of its own in ReVIctory, used at its next start. ReVIctory's own saves stay as they are.") };
             var ok = new Button { Content = "Install", Style = (Style)FindResource("PrimaryActionButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
             var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-            var win = NewDialog("Install save", 460, 280);
+            var win = NewDialog("Install save", 460, 320);
             var picked = false;
             ok.Click += (_, _) =>
             {
-                if (darnerBox.IsChecked != true && victoryBox.IsChecked != true)
+                if (darnerBox.IsChecked != true && victoryBox.IsChecked != true && reviBox.IsChecked != true)
                 {
                     LocBox.Show(win, "Choose at least one runner.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
@@ -213,6 +220,7 @@ public partial class MainWindow
                 Txt("Install \"" + save.Name + "\" into:", 14, "#F8FAFC"),
                 darnerBox,
                 victoryBox,
+                reviBox,
                 Txt("Your current saves are backed up first, so you can restore them later.", 12)
             }, ok, cancel);
             win.ShowDialog();
@@ -221,6 +229,7 @@ public partial class MainWindow
             var labels = new List<string>();
             if (darnerBox.IsChecked == true) labels.Add(AutoSaveDarner);
             if (victoryBox.IsChecked == true) labels.Add(AutoSaveVictory);
+            if (reviBox.IsChecked == true) labels.Add(AutoSaveReVIctory);
 
             // 2) Which title folder of each runner. A runner with several asks; one without any is skipped.
             var targets = new List<(string Label, string Saves)>();
@@ -229,13 +238,13 @@ public partial class MainWindow
             {
                 var titles = SaveBackups.FindTitles(AutoSaveDataFolder(label));
                 if (titles.Count == 0) { missing.Add(label); continue; }
-                var title = ChooseSaveTitle(label, label);
+                var title = ChooseSaveTitle(label, SaveRunnerName(label));
                 if (title == null) return;   // cancelled: nothing is installed anywhere
                 targets.Add((label, title.SavesPath));
             }
             if (missing.Count > 0)
             {
-                LocBox.Show("Start " + string.Join(" and ", missing) + " once first, so its saves folder (data\\<TITLE_ID>\\saves) is created. Nothing was installed there.",
+                LocBox.Show("Start " + string.Join(" and ", missing.Select(SaveRunnerName)) + " once first, so its saves folder (data\\<TITLE_ID>\\saves) is created. Nothing was installed there.",
                     "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
                 if (targets.Count == 0) return;
             }
@@ -245,19 +254,36 @@ public partial class MainWindow
             // 3) Download the zip, back up each current saves folder, then put the zip's saves folder in its place.
             AutoSaveInfoText.Text = "Installing " + save.Name + "...";
             await DownloadAsync(save.Url, zipPath, 512L * 1024 * 1024, s => AutoSaveInfoText.Text = Localizer.T("Downloading") + " " + save.Name + "... " + s);
+            // Kept, so it can be chosen as a default save later without a download.
+            try { SaveLibrary.Keep(zipPath, save.Name); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log("Could not keep the save " + save.Name + ": " + ex.Message); }
             var pruneErrors = new List<string>();
             foreach (var (label, saves) in targets)
             {
-                await Task.Run(() =>
+                if (label == AutoSaveReVIctory)
                 {
-                    SaveBackups.Create(saves, DateTime.Now);   // throws, and nothing is installed there, when the backup fails
-                    ReplaceSavesFolder(zipPath, saves);
-                    lock (pruneErrors) pruneErrors.AddRange(SaveBackups.Prune(saves));
-                });
+                    // A profile of its own; one of that name is replaced only after asking (it is backed up first).
+                    var titleFolder = Path.GetDirectoryName(saves)!;
+                    var profile = SaveLibrary.ProfileNameFor(save.Name);
+                    if (SaveBackups.HasFiles(SaveLibrary.ProfileSaves(titleFolder, profile)))
+                    {
+                        var answer = LocBox.Show(string.Format(Localizer.T("ReVIctory already has a save profile named {0}. Replace it with this save? It is backed up first. No uses it as it is."), profile),
+                            "Auto Save", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+                        if (answer == MessageBoxResult.Cancel) continue;
+                        if (answer == MessageBoxResult.Yes) await Task.Run(() => InstallReVIctoryProfile(titleFolder, profile, zipPath));
+                    }
+                    else await Task.Run(() => InstallReVIctoryProfile(titleFolder, profile, zipPath));
+                    SetReVIctoryProfile(profile);
+                }
+                else
+                {
+                    var errors = await Task.Run(() => LoadZipIntoSaves(label, saves, zipPath));
+                    pruneErrors.AddRange(errors);
+                }
                 _config.AutoSaveInstalled[label] = save.Name;
                 done.Add(label);
             }
-            AutoSaveInfoText.Text = "Backed up your saves, then installed " + save.Name + " into " + string.Join(", ", done) + ".";
+            AutoSaveInfoText.Text = "Backed up your saves, then installed " + save.Name + " into " + string.Join(", ", done.Select(SaveRunnerName)) + ".";
             if (pruneErrors.Count > 0)
                 LocBox.Show("Some old backups could not be removed:\n" + string.Join("\n", pruneErrors), "Auto Save", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
@@ -272,6 +298,8 @@ public partial class MainWindow
             _autoSaveBusy = false;
             UpdateAutoSaveButtons();
             RebuildAutoSaveList();
+            RefreshSavePage();
+            RefreshVictorySavePage();
         }
     }
 

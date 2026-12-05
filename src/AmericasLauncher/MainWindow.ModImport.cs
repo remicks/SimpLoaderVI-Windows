@@ -128,14 +128,22 @@ public partial class MainWindow
         }
     }
 
-    private static string ModsFolderFor(bool victory) => Path.Combine(victory ? VictoryBasedHome() : DarnerHome(), "mods");
+    /// <summary>A runner's mods folder; <paramref name="runner"/> is a <see cref="WorldSmithKeyDarner"/>-style key.</summary>
+    private static string ModsFolderFor(string runner) => Path.Combine(runner switch
+    {
+        WorldSmithKeyDarner => DarnerHome(),
+        WorldSmithKeyReVIctory => ReVIctoryHome(),
+        _ => VictoryBasedHome()
+    }, "mods");
 
-    private void ModsAddFiles_Click(object sender, RoutedEventArgs e) => PickModFiles(victory: false);
-    private void ModsVicAddFiles_Click(object sender, RoutedEventArgs e) => PickModFiles(victory: true);
-    private void ModsAddFolder_Click(object sender, RoutedEventArgs e) => PickModFolders(victory: false);
-    private void ModsVicAddFolder_Click(object sender, RoutedEventArgs e) => PickModFolders(victory: true);
+    private void ModsAddFiles_Click(object sender, RoutedEventArgs e) => PickModFiles(WorldSmithKeyDarner);
+    private void ModsVicAddFiles_Click(object sender, RoutedEventArgs e) => PickModFiles(WorldSmithKeyVictory);
+    private void ModsReviAddFiles_Click(object sender, RoutedEventArgs e) => PickModFiles(WorldSmithKeyReVIctory);
+    private void ModsAddFolder_Click(object sender, RoutedEventArgs e) => PickModFolders(WorldSmithKeyDarner);
+    private void ModsVicAddFolder_Click(object sender, RoutedEventArgs e) => PickModFolders(WorldSmithKeyVictory);
+    private void ModsReviAddFolder_Click(object sender, RoutedEventArgs e) => PickModFolders(WorldSmithKeyReVIctory);
 
-    private void PickModFiles(bool victory)
+    private void PickModFiles(string runner)
     {
         var dlg = new OpenFileDialog
         {
@@ -143,13 +151,13 @@ public partial class MainWindow
             Filter = Localizer.T("Mods") + " (*.dll)|*.dll|" + Localizer.T("All files") + " (*.*)|*.*",
             Multiselect = true
         };
-        if (dlg.ShowDialog(this) == true && dlg.FileNames.Length > 0) _ = ImportModsFromUiAsync(victory, dlg.FileNames);
+        if (dlg.ShowDialog(this) == true && dlg.FileNames.Length > 0) _ = ImportModsFromUiAsync(runner, dlg.FileNames);
     }
 
-    private void PickModFolders(bool victory)
+    private void PickModFolders(string runner)
     {
         var dlg = new OpenFolderDialog { Title = Localizer.T("Choose mod folders to add"), Multiselect = true };
-        if (dlg.ShowDialog(this) == true && dlg.FolderNames.Length > 0) _ = ImportModsFromUiAsync(victory, dlg.FolderNames);
+        if (dlg.ShowDialog(this) == true && dlg.FolderNames.Length > 0) _ = ImportModsFromUiAsync(runner, dlg.FolderNames);
     }
 
     private static bool IsFileDrop(DragEventArgs e) => e.Data.GetDataPresent(DataFormats.FileDrop);
@@ -176,15 +184,15 @@ public partial class MainWindow
         ModsCard_PreviewDragLeave(sender, e);
         e.Handled = true;
         if (!IsFileDrop(e) || e.Data.GetData(DataFormats.FileDrop) is not string[] paths || paths.Length == 0) return;
-        _ = ImportModsFromUiAsync(victory: ReferenceEquals(sender, ModsVicCard), paths);
+        _ = ImportModsFromUiAsync(ReferenceEquals(sender, ModsVicCard) ? WorldSmithKeyVictory : ReferenceEquals(sender, ModsReviCard) ? WorldSmithKeyReVIctory : WorldSmithKeyDarner, paths);
     }
 
     /// <summary>Checks the folder, asks before replacing, copies off the window's thread, then shows what happened.</summary>
-    private async Task ImportModsFromUiAsync(bool victory, IReadOnlyList<string> paths)
+    private async Task ImportModsFromUiAsync(string runnerKey, IReadOnlyList<string> paths)
     {
         if (_modsImportBusy) return;
-        var mods = ModsFolderFor(victory);
-        var runner = Localizer.T(victory ? "Victory-based runners" : "Darner");
+        var mods = ModsFolderFor(runnerKey);
+        var runner = WorldSmithRunnerName(runnerKey);
         if (SafeStorage.ProblemWithGameDataDelete(mods) is { } problem)
         {
             LocBox.Show(Localizer.T("Mods cannot be added to this folder:") + " " + problem, "Mods", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -208,7 +216,7 @@ public partial class MainWindow
         try { result = await Task.Run(() => ImportMods(mods, paths, replace)); }
         finally { _modsImportBusy = false; }
 
-        if (victory) RefreshVictoryModsPage(); else RefreshModsPage();
+        if (runnerKey == WorldSmithKeyDarner) RefreshModsPage(); else RefreshVictoryModsPage();
         var lines = new List<string>();
         if (result.Added.Count > 0) lines.Add(string.Format(Localizer.T("Added to {0}:"), runner) + " " + string.Join(", ", result.Added));
         if (result.Skipped.Count > 0) lines.Add(Localizer.T("Kept as they were:") + " " + string.Join(", ", result.Skipped));
