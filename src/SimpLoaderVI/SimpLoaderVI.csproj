@@ -9,7 +9,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>SimpLoaderVI</AssemblyName>
     <RootNamespace>SimpLoaderVI</RootNamespace>
-    <Version>2.3.1</Version>
+    <Version>2.3.2</Version>
     <ApplicationIcon>assets\simp-loader-vi.ico</ApplicationIcon>
     <!-- The app ships its own translations; framework resource folders for other languages are not needed. -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

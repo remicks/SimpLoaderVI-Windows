@@ -1,10 +1,17 @@
 # Current handoff
 
+## v2.3.2 local - installer appearance refresh
+
+Setup now uses the app’s Vice Nights surfaces, approved VI master and Bowlby One wordmark, a sunset accent stripe, and a compact four-stage rail with a cyan active marker. Native headings and body text are larger; welcome/finish copy is shorter; installation details move from a separate information page into Welcome. Header bounds were corrected after native inspection exposed clipping, and custom label/review backgrounds retain dark contrast. Native navigation, focus, file/folder selection, license, installation identity, shortcuts, permissions, registry cleanup and silent updater handoff are preserved. Small branding assets are reproducible with scripts/Build-Installer-Art.ps1.
+
+Validation: installer and portable v2.3.2 packages compiled without warnings using Inno Setup 7. Live native preview checks covered Welcome, destination, shortcut selection, Ready, and the real finish-page controls in a simulated finish state. The preview was compiled from the production script with installation and post-install launch disabled; its Ready action was verified to remain on the review page. No actual installation, upgrade, uninstall or user game/config changes were performed. High contrast, mixed-DPI and multi-monitor behavior remain unverified. The redesigned installer is local and unpublished; v2.3.1 is published.
+
+
 ## v2.3.1 local hotfix - true tray startup
 
 Removed the Show/off-screen/Loaded/Hide startup sequence. TrayStartup creates the tray first and leaves the main WPF window unshown (no native main-window surface) when either the saved preference or startup arguments request it. Remembered placement/maximized state is deferred until explicitly opening the tray window. A failed tray icon falls back to a reachable window. The start-to-tray setting is also selectable without enabling Windows autostart and applies to manual fresh launches; opening another instance still reveals the existing one. Quiet update/health/version checks run once independently of Loaded, while visible dialogs and detached Activity wait for the first explicit opening.
 
-Validation: 320 shell checks passed, including real WPF fixture windows confirming no native main-window handle at tray startup, deferred maximized preparation, explicit opening/hiding, normal startup and tray-failure fallback. No real startup registry value, user installation, game or saves were changed. Actual Windows sign-in and the user’s desktop compositor were not exercised. The self-contained installer and portable packages built without warnings in build/startup-tray-v2.3.1. This hotfix is not yet committed or published.
+Validation: 320 shell checks passed, including real WPF fixture windows confirming no native main-window handle at tray startup, deferred maximized preparation, explicit opening/hiding, normal startup and tray-failure fallback. No real startup registry value, user installation, game or saves were changed. Actual Windows sign-in and the user’s desktop compositor were not exercised. The self-contained installer and portable packages built without warnings in build/startup-tray-v2.3.1. Published as v2.3.1 (commit de3440b); GitHub release checks succeeded and installer/portable/checksums are available.
 
 
 ## v2.3.0 - Home favorites and game profiles
