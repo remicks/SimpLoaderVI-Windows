@@ -99,16 +99,10 @@ public static class DownloadService
     /// <summary>The most an API answer (a release list, a status reply) may be: far above any real one.</summary>
     public const long MaxApiAnswer = 4L << 20;
 
-    public static async Task<string> GetApiTextAsync(string url, CancellationToken ct = default)
-    {
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var address) || address.Scheme != Uri.UriSchemeHttps)
-            throw new InvalidOperationException("Only https API addresses are allowed.");
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromSeconds(30));
-        using var response = await Api.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
-        response.EnsureSuccessStatusCode();
-        return await ReadApiTextAsync(response.Content, timeout.Token);
-    }
+    private static readonly ReleaseCache Metadata = new(Api);
+    public static void RequestMetadataRefresh() => Metadata.RequestRefresh();
+    public static Task<string> GetApiTextAsync(string url, CancellationToken ct = default, bool refresh = false) =>
+        Metadata.GetAsync(url, ct, refresh);
 
     /// <summary>Reads a response body, refusing one larger than <paramref name="maximum"/> bytes instead of filling memory.</summary>
     public static async Task<byte[]> ReadBoundedAsync(HttpContent content, long maximum, CancellationToken ct = default)

@@ -77,6 +77,7 @@ public sealed class LauncherUpdateService
     public static string? UpdatedFrom { get; private set; }
 
     private static readonly HttpClient Http = CreateClient();
+    private static readonly ReleaseCache Metadata = new(Http);
 
     private static HttpClient CreateClient()
     {
@@ -130,18 +131,15 @@ public sealed class LauncherUpdateService
 
     private static string LatestReleaseApi => $"https://api.github.com/repos/{ProductInfo.UpdateRepository}/releases/latest";
 
-    public async Task<LauncherUpdateResult> CheckForUpdateAsync(CancellationToken ct = default)
+    public async Task<LauncherUpdateResult> CheckForUpdateAsync(CancellationToken ct = default, bool refresh = false)
     {
         if (ProductInfo.UpdateRepository == null)
             return new(false, false, null, null, null, null,
                 "Update checks will be available when a SimpLoaderVI release repository is configured.");
-        using var resp = await Http.GetAsync(LatestReleaseApi, HttpCompletionOption.ResponseHeadersRead, ct);
-        if (resp.StatusCode == HttpStatusCode.NotFound)
-            return new(false, false, null, null, null, null, $"No releases published yet (current: v{CurrentVersionString}).");
-        if (resp.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
-            throw new IOException("GitHub is limiting update checks right now. Try again later.");
-        resp.EnsureSuccessStatusCode();
-        var json = System.Text.Encoding.UTF8.GetString(await DownloadService.ReadBoundedAsync(resp.Content, 4L * 1024 * 1024, ct));
+        string json;
+        try { json = await Metadata.GetAsync(LatestReleaseApi, ct, refresh); }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+        { return new(false, false, null, null, null, null, $"No releases published yet (current: v{CurrentVersionString})."); }
         return ParseRelease(json, Version.Parse(CurrentVersionString), InstallKind, ProductInfo.UpdateRepository);
     }
 

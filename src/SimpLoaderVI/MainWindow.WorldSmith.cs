@@ -124,6 +124,7 @@ public partial class MainWindow
 
     private async void WorldSmithCheck_Click(object sender, RoutedEventArgs e)
     {
+        DownloadService.RequestMetadataRefresh();
         if (_wsBusy) return;
         _wsBusy = true;
         RefreshWorldSmithPanel();

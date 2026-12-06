@@ -28,7 +28,7 @@ public partial class MainWindow
     private Action<string>? _reviSend;
     private readonly System.Collections.Concurrent.ConcurrentQueue<string> _reviLogQueue = new();
 
-    private void ReVIctoryLog(string msg) => _reviLogQueue.Enqueue(msg);
+    private void ReVIctoryLog(string msg) => EnqueueLog(_reviLogQueue, msg);
 
     private string ReVIctoryExe => string.IsNullOrWhiteSpace(_config.ReVIctoryFolder) ? "" : Path.Combine(_config.ReVIctoryFolder, ReVIctoryExeName);
 
@@ -215,6 +215,7 @@ public partial class MainWindow
 
     private async void ReVIctoryCheck_Click(object sender, RoutedEventArgs e)
     {
+        DownloadService.RequestMetadataRefresh();
         if (_reviBusy || _reviRunning) return;
         _reviBusy = true;
         _reviNote = Localizer.T("Checking for updates...");
@@ -277,15 +278,16 @@ public partial class MainWindow
         _reviNote = null;
         ShowActivity(2);
         UpdateReVIctoryState();
+        var diagnosis = new LaunchDiagnosis();
         ReVIctoryLog("> " + exe + string.Concat(arguments.Select(x => x.Contains(' ') ? $" \"{x}\"" : " " + x)));
         try
         {
             var code = await ProcessRunner.RunInteractiveAsync(
-                exe, "", Path.GetDirectoryName(exe), ReVIctoryLog,
+                exe, "", Path.GetDirectoryName(exe), line => { diagnosis.Observe(line); ReVIctoryLog(line); },
                 send => { _reviSend = send; },
                 cts.Token, argumentList: arguments);
             // Like Darner: the exit goes to the log; the status line keeps showing what is installed.
-            ReVIctoryLog(string.Format(Localizer.T("victory.exe exited with code {0}."), code));
+            ReVIctoryLog("victory.exe: " + diagnosis.Explain(code));
         }
         catch (OperationCanceledException)
         {

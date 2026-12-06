@@ -66,15 +66,12 @@ public static class ProcessRunner
     private static async Task<int> RunCoreAsync(ProcessStartInfo psi, Action<string> log, CancellationToken ct)
     {
         using var process = new Process { StartInfo = psi };
-        process.OutputDataReceived += (_, e) => { if (e.Data != null) log(e.Data); };
-        process.ErrorDataReceived += (_, e) => { if (e.Data != null) log(e.Data); };
-
         process.Start();
-        process.BeginOutputReadLine();
-        process.BeginErrorReadLine();
+        var pumps = new[] { Task.Run(() => PumpAsync(process.StandardOutput, log)), Task.Run(() => PumpAsync(process.StandardError, log)) };
         try
         {
             await process.WaitForExitAsync(ct);
+            await Task.WhenAny(Task.WhenAll(pumps), Task.Delay(2000, CancellationToken.None));
         }
         catch (OperationCanceledException)
         {

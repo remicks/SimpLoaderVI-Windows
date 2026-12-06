@@ -173,7 +173,7 @@ public partial class MainWindow
             UpdateLocalLoaderControls();
             LocalLoaderStatus.Text = $"Running {_editingLocalLoader.Name}. Stop Loader stops this process and its attached children. Closing the launcher leaves it running.";
             await process.WaitForExitAsync();
-            LocalLoaderStatus.Text = $"Loader exited with code {process.ExitCode}. Programs it started separately may still be running.";
+            LocalLoaderStatus.Text = $"{LaunchDiagnosis.Describe(process.ExitCode)} Programs it started separately may still be running.";
         }
         catch (Exception ex)
         {

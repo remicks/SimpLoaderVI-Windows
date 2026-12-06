@@ -193,17 +193,17 @@ public partial class MainWindow
         SetLaunchUi(true);
         try
         {
-            var process = Process.Start(new ProcessStartInfo(LeilaExe)
+            var process = new Process { EnableRaisingEvents = true, StartInfo = new ProcessStartInfo(LeilaExe)
             {
                 WorkingDirectory = _config.LeilaFolder,
                 UseShellExecute = false
-            }) ?? throw new InvalidOperationException("leila.exe did not start");
-            process.EnableRaisingEvents = true;
+            } };
             process.Exited += (_, _) =>
             {
-                try { Dispatcher.Invoke(() => EndLaunch(cts)); }
+                try { Log("leila.exe: " + LaunchDiagnosis.Describe(process.ExitCode)); Dispatcher.BeginInvoke(() => EndLaunch(cts)); }
                 catch { /* the window is closing */ }
             };
+            if (!process.Start()) { process.Dispose(); throw new InvalidOperationException("leila.exe did not start"); }
             _runningProcess = process;
             Log("Started leila.exe.");
         }

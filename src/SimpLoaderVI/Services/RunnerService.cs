@@ -146,8 +146,8 @@ public sealed class RunnerService
         }
 
         var lines = new List<string>();
-        var code = await ProcessRunner.RunAsync(
-            "git", ["ls-remote", "--", gitUrl.Trim(), "HEAD"], null,
+        var code = await GitRecovery.RunAsync(
+            ["ls-remote", "--", gitUrl.Trim(), "HEAD"], null,
             s => { lock (lines) lines.Add(s); }, ct);
         if (code != 0) return null;
 
@@ -374,6 +374,7 @@ public sealed class RunnerService
         var before = "";
         if (HasSource(p))
         {
+            if (GitRecovery.LockProblem(dir) is { } lockProblem) { log("[!!] " + lockProblem); return false; }
             var changes = new List<string>();
             var status = await ProcessRunner.RunAsync("git", ["status", "--porcelain", "--untracked-files=normal"], dir,
                 s => { lock (changes) changes.Add(s); }, ct);
@@ -396,7 +397,7 @@ public sealed class RunnerService
             before = await GetHeadAsync(dir, ct, full: true);
             log(reviewStep ? "=== Updating source (download only, nothing is built) ===" : "=== Updating source ===");
             // A fast-forward preserves local commits; rebased/diverged sources require an explicit user decision.
-            if (await ProcessRunner.RunAsync("git", ["fetch", "--prune", "origin"], dir, log, ct) != 0)
+            if (await GitRecovery.RunAsync(["fetch", "--progress", "--prune", "origin"], dir, log, ct) != 0)
             {
                 log("[!!] git fetch failed.");
                 return false;
@@ -407,7 +408,7 @@ public sealed class RunnerService
             // Only a remote-tracking branch name is used; anything else falls back to the remote's default branch.
             if (!upstream.StartsWith("origin/", StringComparison.Ordinal) || upstream.Any(c => char.IsWhiteSpace(c)))
                 upstream = "origin/HEAD";
-            if (await ProcessRunner.RunAsync("git", ["merge", "--ff-only", "--", upstream], dir, log, ct) != 0)
+            if (await GitRecovery.RunAsync(["merge", "--ff-only", "--", upstream], dir, log, ct) != 0)
             {
                 log("[!!] Source could not be fast-forwarded. Your local work was kept; resolve the source branches before trying again.");
                 return false;
@@ -433,7 +434,7 @@ public sealed class RunnerService
                 return false;
             }
             Directory.CreateDirectory(Path.GetDirectoryName(dir)!);
-            if (await ProcessRunner.RunAsync("git", ["clone", "--depth", "1", "--", p.GitUrl.Trim(), dir], null, log, ct) != 0)
+            if (await GitRecovery.RunAsync(["clone", "--progress", "--depth", "1", "--", p.GitUrl.Trim(), dir], null, log, ct) != 0)
             {
                 log("[!!] git clone failed.");
                 log("If it says the repository was not found, the runner may have been deleted or the URL is wrong " +

@@ -30,6 +30,8 @@ public static class ReadinessService
                 : p.Id == "leila" ? (string.IsNullOrWhiteSpace(config.LeilaFolder) ? "" : Path.Combine(config.LeilaFolder, "leila.exe")) : RunnerService.ExePath(p);
             rows.Add(new(p.Name, File.Exists(path) ? "Ready" : "Missing", path));
             if (!tools["git"] || !RunnerService.HasSource(p)) continue;
+            if (GitRecovery.LockProblem(RunnerService.SourceDir(p)) is { } lockProblem)
+            { rows.Add(new(p.Name + " source", "Needs attention", lockProblem)); continue; }
             var changes = new List<string>();
             var code = await ProcessRunner.RunAsync("git", ["status", "--porcelain", "--untracked-files=normal"], RunnerService.SourceDir(p),
                 s => { lock (changes) changes.Add(s); }, ct, new Dictionary<string, string?> { ["GIT_OPTIONAL_LOCKS"] = "0" });

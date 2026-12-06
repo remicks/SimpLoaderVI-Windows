@@ -104,6 +104,7 @@ public partial class MainWindow
 
     private async void ViceXCheck_Click(object sender, RoutedEventArgs e)
     {
+        DownloadService.RequestMetadataRefresh();
         if (_viceXBusy) return;
         _viceXBusy = true;
         RefreshViceXPanel();

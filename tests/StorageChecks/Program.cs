@@ -58,6 +58,8 @@ internal static class Program
 
     public static int Main(string[] args)
     {
+        if (args.FirstOrDefault() == "--progress-child")
+        { Console.Write("Receiving objects: 42% (42/100)\r"); Console.Write(new string('x', 20000)); Console.WriteLine(); return 7; }
         if (args.FirstOrDefault() == "--relay-child") { Console.WriteLine("relay:" + args[1]); return 7; }
         var root = Path.Combine(Path.GetTempPath(), "SimpLoaderVI-StorageChecks-" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(root);
@@ -465,6 +467,8 @@ internal static class Program
             });
 
             // ---- Problem reports, checked backups, previous build, build leftovers, launch presets ----
+            ReleaseReliabilityChecks.Run(Path.Combine(root, "reliability"), Check).GetAwaiter().GetResult();
+
             SafetyFeatureChecks.Run(Path.Combine(root, "safety"), Check, (action, type, message) =>
             {
                 try { action(); }

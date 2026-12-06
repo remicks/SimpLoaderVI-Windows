@@ -167,8 +167,13 @@ public partial class MainWindow : Window
     private const int MaxQueuedLogLines = 20_000;
     private int _droppedLogLines;
 
+    private OperationProgress? _pendingProgress;
+    private DateTime _progressAt;
+    private DateTime _progressRenderedAt;
+
     private void EnqueueLog(ConcurrentQueue<string> queue, string msg)
     {
+        if (OperationProgress.Parse(msg) is { } phase) Interlocked.Exchange(ref _pendingProgress, phase);
         if (msg.Length > LogRelay.MaxChunkChars) msg = "[..] " + msg[^LogRelay.MaxChunkChars..];
         queue.Enqueue(msg);
         if (queue.Count > MaxQueuedLogLines && queue.TryDequeue(out _))
@@ -183,6 +188,23 @@ public partial class MainWindow : Window
         {
             var dropped = Interlocked.Exchange(ref _droppedLogLines, 0);
             if (dropped > 0) LogBox.AppendLines(new[] { $"[..] {dropped} lines were skipped (output was faster than the log)." });
+            if (DateTime.UtcNow - _progressRenderedAt >= TimeSpan.FromMilliseconds(150) && Interlocked.Exchange(ref _pendingProgress, null) is { } phase)
+            {
+                _progressAt = _progressRenderedAt = DateTime.UtcNow;
+                OperationPhase.Text = phase.Phase + ": " + phase.Detail;
+                if (_mainBusy || _launchCts != null)
+                {
+                    Progress.IsIndeterminate = phase.Percent == null;
+                    Progress.Value = phase.Percent ?? 0;
+                    Progress.ToolTip = OperationPhase.Text;
+                }
+            }
+            else if (DateTime.UtcNow - _progressAt > TimeSpan.FromSeconds(5))
+            {
+                OperationPhase.Text = "";
+                Progress.IsIndeterminate = _mainBusy || _launchCts != null;
+                Progress.Value = 0;
+            }
             FlushLog(_logQueue, LogBox);
             FlushLog(_nvidiaLogQueue, NvidiaLogBox);
             FlushLog(_reviLogQueue, ReVIctoryLogBox);
@@ -904,6 +926,7 @@ public partial class MainWindow : Window
 
     private async void NvidiaCheck_Click(object sender, RoutedEventArgs e)
     {
+        DownloadService.RequestMetadataRefresh();
         _nvidiaBusy = true;
         UpdateNvidiaState();
         NvidiaStatusText.Text = "Checking for updates...";
@@ -952,15 +975,16 @@ public partial class MainWindow : Window
         _nvidiaRunning = true;
         ShowActivity(1);
         UpdateNvidiaState();
+        var diagnosis = new LaunchDiagnosis();
         NvidiaLog(command == null ? $"> {exe}" : $"> {exe} {command}");
         try
         {
             var code = await ProcessRunner.RunInteractiveAsync(
-                exe, command ?? "", Path.GetDirectoryName(exe), NvidiaLog,
+                exe, command ?? "", Path.GetDirectoryName(exe), line => { diagnosis.Observe(line); NvidiaLog(line); },
                 send => { _nvidiaSend = send; },
                 cts.Token,
                 environment);
-            NvidiaLog($"darner.exe exited with code {code}.");
+            NvidiaLog($"darner.exe: {diagnosis.Explain(code)}");
         }
         catch (OperationCanceledException)
         {
@@ -2054,7 +2078,7 @@ public partial class MainWindow : Window
         try
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-            var res = await _launcherUpdates.CheckForUpdateAsync(timeout.Token);
+            var res = await _launcherUpdates.CheckForUpdateAsync(timeout.Token, refresh: true);
             _config.LastLauncherUpdateCheck = DateTime.UtcNow;
             _configService.Save(_config);
             ShowUpdateResult(res);
@@ -2491,6 +2515,14 @@ public partial class MainWindow : Window
         IsCustomId(profile.Id) &&
         string.IsNullOrWhiteSpace(CustomUrl(profile.Id));
 
+    private void ResetOperationProgress()
+    {
+        Interlocked.Exchange(ref _pendingProgress, null);
+        OperationPhase.Text = "";
+        Progress.ToolTip = null;
+        Progress.Value = 0;
+    }
+
     private void SetBusy(bool busy)
     {
         _mainBusy = busy;
@@ -2502,6 +2534,7 @@ public partial class MainWindow : Window
         LaunchButton.IsEnabled = !busy && !missingCustom;
         RunnerBox.IsEnabled = !busy;
         RestorePreviousButton.IsEnabled = !busy;
+        ResetOperationProgress();
         Progress.IsIndeterminate = busy;
         UpdateLeilaButtons();
     }
@@ -2517,6 +2550,7 @@ public partial class MainWindow : Window
         InstallButton.IsEnabled = !active && !isBroken && !missingCustom;
         RestorePreviousButton.IsEnabled = !active;
         RunnerBox.IsEnabled = !active;
+        ResetOperationProgress();
         Progress.IsIndeterminate = active;
         UpdateLeilaButtons();
     }
@@ -2620,10 +2654,10 @@ public partial class MainWindow : Window
         };
 
         var missingCustom = IsMissingCustomUrl(profile);
-        var enabled = profile.HealthState != RunnerHealthState.Broken && !Progress.IsIndeterminate && !missingCustom;
+        var enabled = profile.HealthState != RunnerHealthState.Broken && !(_mainBusy || _launchCts != null) && !missingCustom;
         UpdateSourceButton.IsEnabled = enabled;
         InstallButton.IsEnabled = enabled;
-        LaunchButton.IsEnabled = !Progress.IsIndeterminate && !missingCustom;
+        LaunchButton.IsEnabled = _launchCts != null || (!_mainBusy && !missingCustom);
     }
 
     private void BrowseFolder_Click(object sender, RoutedEventArgs e)

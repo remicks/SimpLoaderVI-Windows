@@ -99,6 +99,7 @@ public sealed class LaunchService
         psi.Environment["AL_LOG"] = GameLogPath;
 
         var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
+        var diagnosis = new LaunchDiagnosis();
         var tailDone = new CancellationTokenSource();
         Task? tail = null;
         process.Exited += (_, _) =>
@@ -107,7 +108,7 @@ public sealed class LaunchService
             {
                 tailDone.Cancel();
                 tail?.Wait(2000);
-                log($"Process exited with code {process.ExitCode}.");
+                log(diagnosis.Explain(process.ExitCode));
             }
             catch { /* ignore if window already closed */ }
 
@@ -121,7 +122,7 @@ public sealed class LaunchService
             throw new InvalidOperationException("Failed to start the process.");
         }
 
-        tail = Task.Run(() => TailAsync(GameLogPath, log, tailDone.Token));
+        tail = Task.Run(() => TailAsync(GameLogPath, line => { diagnosis.Observe(line); log(line); }, tailDone.Token));
         return process;
     }
 

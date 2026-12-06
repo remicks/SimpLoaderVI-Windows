@@ -223,6 +223,7 @@ public partial class MainWindow
 
     private async void FoxHoundCheck_Click(object sender, RoutedEventArgs e)
     {
+        DownloadService.RequestMetadataRefresh();
         if (_foxBusy) return;
         _foxBusy = true;
         _foxNote = null;
@@ -257,13 +258,14 @@ public partial class MainWindow
             if (process != null)
             {
                 _foxProcess = process;
-                process.EnableRaisingEvents = true;
                 process.Exited += (_, _) => Dispatcher.BeginInvoke(() =>
                 {
+                    Log("Foxhound.exe: " + LaunchDiagnosis.Describe(process.ExitCode));
                     if (ReferenceEquals(_foxProcess, process)) _foxProcess = null;
                     process.Dispose();
                     UpdateFoxHoundState();
                 });
+                process.EnableRaisingEvents = true;
                 UpdateFoxHoundState();
             }
         }
