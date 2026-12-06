@@ -6,6 +6,10 @@ public static partial class Localizer
     // New workflow labels, in Russian, Spanish, French, Turkish, Polish, Portuguese, Chinese and Italian.
     private static readonly Dictionary<string, string[]> ReviewTranslations = new()
     {
+        ["Graphics adapter"] = ["Графический адаптер", "Adaptador gráfico", "Carte graphique", "Grafik bağdaştırıcısı", "Karta graficzna", "Adaptador gráfico", "图形适配器", "Scheda grafica"],
+        ["All detected adapters"] = ["Все обнаруженные адаптеры", "Todos los adaptadores detectados", "Toutes les cartes détectées", "Algılanan tüm bağdaştırıcılar", "Wszystkie wykryte karty", "Todos os adaptadores detectados", "所有检测到的适配器", "Tutte le schede rilevate"],
+        ["Supported"] = ["Поддерживается", "Compatible", "Pris en charge", "Destekleniyor", "Obsługiwane", "Compatível", "支持", "Supportato"],
+        ["Unsupported"] = ["Не поддерживается", "No compatible", "Non pris en charge", "Desteklenmiyor", "Nieobsługiwane", "Não compatível", "不支持", "Non supportato"],
         ["Check readiness"] = ["Проверить готовность", "Comprobar preparación", "Vérifier la préparation", "Hazır olma durumunu denetle", "Sprawdź gotowość", "Verificar preparação", "检查就绪状态", "Verifica preparazione"],
         ["Readiness report"] = ["Отчёт о готовности", "Informe de preparación", "Rapport de préparation", "Hazırlık raporu", "Raport gotowości", "Relatório de preparação", "就绪报告", "Rapporto di preparazione"],
         ["Browse backups"] = ["Просмотр резервных копий", "Explorar copias de seguridad", "Parcourir les sauvegardes", "Yedeklere göz at", "Przeglądaj kopie zapasowe", "Explorar cópias de segurança", "浏览备份", "Sfoglia backup"],

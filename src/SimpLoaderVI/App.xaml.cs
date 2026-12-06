@@ -8,6 +8,8 @@ public partial class App : Application
 {
     public App()
     {
+        // Even an unhandled native driver fault in the helper must not invoke the launcher's crash-file/dialog path.
+        if (Services.GraphicsCapabilities.IsProbeInvocation(Environment.GetCommandLineArgs().Skip(1).ToArray())) return;
         DispatcherUnhandledException += (_, e) =>
         {
             ReportCrash(e.Exception);
@@ -27,6 +29,19 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        // Native driver queries never initialize the launcher, settings, tray, updater or single-instance listener.
+        if (Services.GraphicsCapabilities.IsProbeInvocation(e.Args))
+        {
+            try
+            {
+                var result = Services.NativeGraphicsProbe.Inspect();
+                using var output = new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true };
+                output.Write(System.Text.Json.JsonSerializer.Serialize(result));
+                Shutdown(0);
+            }
+            catch { Shutdown(1); }
+            return;
+        }
         if (e.Args.FirstOrDefault() == Services.LogRelay.Switch)
         {
             try { Shutdown(Task.Run(() => Services.LogRelay.RunAsync(e.Args)).GetAwaiter().GetResult()); }

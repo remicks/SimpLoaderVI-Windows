@@ -25,6 +25,7 @@ internal static class Program
         string ColorOf(string key) => ((SolidColorBrush)ThemeService.Brush(key)).Color.ToString()[3..].Insert(0, "#");
         try
         {
+            GraphicsReportChecks.Run(Check);
             foreach (var mode in new[] { "Dark", "Light" })
             foreach (var preset in ThemeCatalog.Presets)
             {

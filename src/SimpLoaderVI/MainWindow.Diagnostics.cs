@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-only
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using SimpLoaderVI.Services;
@@ -19,13 +18,27 @@ public partial class MainWindow
         try
         {
             var rows = await ReadinessService.InspectAsync(_config, _profiles, StorageWorkActive, cts.Token);
-            var text = new StringBuilder();
-            foreach (var row in rows) text.AppendLine($"{Localizer.T(row.Item)}: {Localizer.T(row.Status)}\n{Localizer.T(row.Detail)}\n");
-            ShowTextPreview("Readiness report", text.ToString(), editable: false);
+            var graphics = await GraphicsCapabilities.InspectAsync(cts.Token);
+            ShowReadinessReport(rows, graphics);
         }
         catch (OperationCanceledException) { Log("Readiness check cancelled."); }
         catch (Exception ex) { LocBox.Show(this, ex.Message, "Readiness report", MessageBoxButton.OK, MessageBoxImage.Warning); }
         finally { _readinessCts = null; ReadinessButton.Content = Localizer.T("Check readiness"); }
+    }
+
+    private void ShowReadinessReport(List<ReadinessItem> localRows, GraphicsProbeResult graphics)
+    {
+        var win = NewDialog("Readiness report", 780, 650);
+        var panel = new Controls.ReadinessReportPanel(localRows, graphics);
+        var copy = new Button { Content = "Copy", Style = (Style)FindResource("SecondaryButton"), Margin = new Thickness(0, 0, 8, 0) };
+        copy.Click += (_, _) =>
+        {
+            try { Clipboard.SetText(Redact.Text(panel.Report.Text)); copy.Content = Localizer.T("Copied"); }
+            catch (System.Runtime.InteropServices.ExternalException) { copy.Content = Localizer.T("The clipboard is busy. Try again."); }
+        };
+        var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), IsCancel = true };
+        win.Content = DialogLayout([panel], copy, close);
+        win.ShowDialog();
     }
 
     /// <summary>Local review first. Only explicitly copied text leaves via the clipboard, after redaction.</summary>

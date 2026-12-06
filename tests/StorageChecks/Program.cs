@@ -58,6 +58,11 @@ internal static class Program
 
     public static int Main(string[] args)
     {
+        if (args.FirstOrDefault() == "--graphics-valid-child")
+        { Console.Write(System.Text.Json.JsonSerializer.Serialize(new GraphicsProbeResult([new(0, "Fixture GPU", 0x1002, 16UL << 30, true, 0x66, true, false, "fixture")], "fixture"))); return 0; }
+        if (args.FirstOrDefault() == "--graphics-malformed-child") { Console.Write("not JSON"); return 0; }
+        if (args.FirstOrDefault() == "--graphics-hang-child")
+        { File.WriteAllText(args[1], Environment.ProcessId.ToString()); Thread.Sleep(30000); return 0; }
         if (args.FirstOrDefault() == "--progress-child")
         { Console.Write("Receiving objects: 42% (42/100)\r"); Console.Write(new string('x', 20000)); Console.WriteLine(); return 7; }
         if (args.FirstOrDefault() == "--relay-child") { Console.WriteLine("relay:" + args[1]); return 7; }
@@ -467,6 +472,7 @@ internal static class Program
             });
 
             // ---- Problem reports, checked backups, previous build, build leftovers, launch presets ----
+            GraphicsCapabilityChecks.Run(Path.Combine(root, "graphics"), Check).GetAwaiter().GetResult();
             ReleaseReliabilityChecks.Run(Path.Combine(root, "reliability"), Check).GetAwaiter().GetResult();
 
             SafetyFeatureChecks.Run(Path.Combine(root, "safety"), Check, (action, type, message) =>
