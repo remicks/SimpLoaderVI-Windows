@@ -18,7 +18,7 @@ public static class SettingsTransfer
     public const string ConfigName = "config.json";
     public const string LaunchOptionsName = "launch-options.json";
     public const int Format = 2;
-    public sealed record ExportOptions(bool IncludePaths = false, bool IncludeLoaders = false, bool IncludeLaunchOptions = false);
+    public sealed record ExportOptions(bool IncludePaths = false, bool IncludeLoaders = false, bool IncludeLaunchOptions = false, bool IncludeGameLibrary = false);
     private const long MaxEntryBytes = 4L << 20;
     private const int MaxEntries = 16;
 
@@ -50,7 +50,7 @@ public static class SettingsTransfer
         ConfigService.Normalize(JsonSerializer.Deserialize<AppConfig>(JsonSerializer.Serialize(config)) ?? new AppConfig());
 
     /// <summary>Writes the export zip (to a temporary name first). <paramref name="launchOptionsFile"/> may be missing.</summary>
-    public static void Export(AppConfig config, string launchOptionsFile, string zipPath, ExportOptions? selection = null)
+    public static void Export(AppConfig config, string launchOptionsFile, string zipPath, ExportOptions? selection = null, string? libraryFile = null)
     {
         selection ??= new ExportOptions(true, true, true); // compatibility for existing service callers
         var copy = Clone(config);
@@ -71,6 +71,8 @@ public static class SettingsTransfer
                 {
                     Product = ProductInfo.Name, Format = Format, Version = LauncherUpdateService.CurrentVersionString, Created = DateTimeOffset.Now, IncludedProperties = included
                 }, new JsonSerializerOptions { WriteIndented = true }));
+                if (selection.IncludeGameLibrary && File.Exists(libraryFile ?? GameLibraryStore.FilePath))
+                    Write(zip, "game-library.json", GameLibraryStore.Serialize(GameLibraryStore.Parse(GameLibraryStore.ReadBounded(libraryFile ?? GameLibraryStore.FilePath))));
                 Write(zip, ConfigName, JsonSerializer.Serialize(copy, new JsonSerializerOptions { WriteIndented = true }));
                 if (selection.IncludeLaunchOptions && File.Exists(launchOptionsFile))
                 {
@@ -94,7 +96,7 @@ public static class SettingsTransfer
     }
 
     /// <summary>What an import would change: the merged settings, the launch options file's text, and what was left out.</summary>
-    public sealed record ImportResult(AppConfig Config, string? LaunchOptionsJson, int Loaders, List<string> SkippedPaths, int LoadersWithMissingFiles, string Version);
+    public sealed record ImportResult(AppConfig Config, string? LaunchOptionsJson, int Loaders, List<string> SkippedPaths, int LoadersWithMissingFiles, string Version, string? GameLibraryJson = null);
 
     /// <summary>
     /// Reads an export and merges it into a copy of <paramref name="current"/> (which is not changed): every exported
@@ -105,6 +107,7 @@ public static class SettingsTransfer
     {
         string manifestText, configText;
         string? launchText = null;
+        string? libraryText = null;
         try
         {
             using var zip = ZipFile.OpenRead(zipPath);
@@ -112,6 +115,8 @@ public static class SettingsTransfer
             manifestText = ReadEntry(zip, ManifestName) ?? throw new InvalidDataException("This is not a SimpLoaderVI settings file.");
             configText = ReadEntry(zip, ConfigName) ?? throw new InvalidDataException("The settings file has no settings in it.");
             launchText = ReadEntry(zip, LaunchOptionsName);
+            libraryText = ReadEntry(zip, "game-library.json");
+            if (libraryText != null) libraryText = GameLibraryStore.Serialize(GameLibraryStore.Parse(libraryText));
         }
         catch (InvalidDataException) { throw; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
@@ -156,7 +161,7 @@ public static class SettingsTransfer
             else merged.LocalLoaders.Add(loader);
         }
         var missing = loaders.Count(l => !File.Exists(l.FilePath));
-        return new ImportResult(merged, launchText, loaders.Count, skipped, missing, manifest.Version ?? "");
+        return new ImportResult(merged, launchText, loaders.Count, skipped, missing, manifest.Version ?? "", libraryText);
     }
 
     private static string? ReadEntry(ZipArchive zip, string name)

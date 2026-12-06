@@ -16,12 +16,13 @@ public partial class MainWindow
         var paths = new CheckBox { Content = "Include game and runner paths", Margin = new Thickness(0, 8, 0, 8) };
         var loaders = new CheckBox { Content = "Include local loaders, their paths and arguments", Margin = new Thickness(0, 8, 0, 8) };
         var launch = new CheckBox { Content = "Include launch options and presets", Margin = new Thickness(0, 8, 0, 8) };
-        var win = NewDialog("Export settings", 640, 400);
+        var library = new CheckBox { Content = "Include game profiles and favorites (paths and launch options)", Margin = new Thickness(0, 8, 0, 8) };
+        var win = NewDialog("Export settings", 640, 460);
         SettingsTransfer.ExportOptions? selected = null;
         var next = new Button { Content = "Continue", Style = (Style)FindResource("PrimaryActionButton"), Margin = new Thickness(0, 0, 8, 0) };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), IsCancel = true };
-        next.Click += (_, _) => { selected = new(paths.IsChecked == true, loaders.IsChecked == true, launch.IsChecked == true); win.Close(); };
-        win.Content = DialogLayout([Txt("Appearance and general preferences are included. Choose optional sections below before saving the file."), paths, loaders, launch,
+        next.Click += (_, _) => { selected = new(paths.IsChecked == true, loaders.IsChecked == true, launch.IsChecked == true, library.IsChecked == true); win.Close(); };
+        win.Content = DialogLayout([Txt("Appearance and general preferences are included. Choose optional sections below before saving the file."), paths, loaders, launch, library,
             Txt("Paths may contain your user name. Arguments and environment variables may contain secrets. Include them only for your own backup or after checking them carefully. Trust approvals, installed versions, saves, mods and logs are never exported.")], next, cancel);
         win.ShowDialog();
         if (selected == null) return;
@@ -34,7 +35,7 @@ public partial class MainWindow
             SettingsTransfer.Export(_config, LaunchOptionsStore.FilePath, dialog.FileName, selected);
             SettingsTransferStatus.Text = string.Format(Localizer.T("Settings exported to {0}."), Path.GetFileName(dialog.FileName));
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or JsonException)
         { LocBox.Show(this, ex.Message, "Export settings", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
 
@@ -54,7 +55,9 @@ public partial class MainWindow
             var source = Path.Combine(work, "incoming.json"); File.WriteAllText(source, incoming);
             var imported = LaunchOptionsStore.Load(source);
             if (imported.LoadProblem != null) throw new InvalidDataException(imported.LoadProblem);
-            foreach (var (id, options) in imported.All) merged.Set(id, options);
+            using var entries = JsonDocument.Parse(incoming);
+            foreach (var entry in entries.RootElement.GetProperty("runners").EnumerateObject())
+                merged.Set(entry.Name, imported.Get(entry.Name) ?? new SimpLoaderVI.Models.RunnerLaunchOptions());
             if (merged.Save(target) is { } error) throw new IOException(error);
             return File.ReadAllText(target);
         }
@@ -72,7 +75,11 @@ public partial class MainWindow
         {
             var result = SettingsTransfer.Import(dialog.FileName, _config);
             var launch = result.LaunchOptionsJson == null ? null : MergeImportedLaunchOptions(result.LaunchOptionsJson);
+            var currentLibrary = new GameLibraryStore();
+            if (result.GameLibraryJson != null && currentLibrary.Problem != null) throw new IOException(currentLibrary.Problem);
+            var library = result.GameLibraryJson == null ? null : GameLibraryStore.Serialize(GameLibraryStore.Merge(currentLibrary.Data, GameLibraryStore.Parse(result.GameLibraryJson)));
             var preview = new StringBuilder();
+            preview.AppendLine(library == null ? "Game profiles and favorites: unchanged." : "Game profiles and favorites: merge by ID. No profile is activated and nothing is launched.");
             preview.AppendLine("Review before importing. The launcher restarts after applying these settings.");
             preview.AppendLine($"\nLocal loaders added or replaced: {result.Loaders}. Missing loader files: {result.LoadersWithMissingFiles}.");
             preview.AppendLine(launch == null ? "Launch options: unchanged." : "Launch options: incoming runners merge with the existing file.");
@@ -86,15 +93,17 @@ public partial class MainWindow
                 if (before != after) preview.AppendLine($"\n{label}: {before}\n  → {after}");
             if (result.SkippedPaths.Count > 0) preview.AppendLine("\nPaths that do not exist here were skipped:\n" + string.Join("\n", result.SkippedPaths));
             if (ShowTextPreview("Import settings", preview.ToString(), false, "Import and restart") == null) return;
-            SettingsTransaction.Commit(Paths.Root, result.Config, launch);
+            SettingsTransaction.Commit(Paths.Root, result.Config, launch, library);
             SettingsTransfer.CopyInto(result.Config, _config);
             _launchStore = LaunchOptionsStore.Load();
+            _gameLibrary = new GameLibraryStore(); // Also use imported metadata if automatic restart is unavailable.
+            RefreshGameLibrary();
             ApplyBackupRetention();
             try { LauncherUpdateService.Restart(); _exitRequested = true; Application.Current.Shutdown(); }
-            catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
+            catch (Exception ex) when (ex is InvalidDataException or IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
             { SettingsTransferStatus.Text = Localizer.T("Settings imported. Close and start SimpLoaderVI again to use them all."); }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
+        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
         { LocBox.Show(this, ex.Message, "Import settings", MessageBoxButton.OK, MessageBoxImage.Warning); }
         finally { _storageBusy = false; }
     }

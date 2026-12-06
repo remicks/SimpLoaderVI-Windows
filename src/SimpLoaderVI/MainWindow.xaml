@@ -686,6 +686,27 @@
                                         </Grid>
                                     </Border>
                                     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Favorites" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                                            <ComboBox SelectionChanged="LibrarySelectionChanged" x:Name="FavoritesBox" Tag="UserContent" AutomationProperties.Name="Favorites" Margin="0,8,0,8" />
+                                            <WrapPanel>
+                                                <Button x:Name="PlayFavoriteButton" IsEnabled="False" Content="Play" Style="{StaticResource AccentActionButton}" Click="PlayFavorite_Click" Margin="0,0,8,8" />
+                                                <Button Content="Add favorite" Style="{StaticResource SecondaryButton}" Click="AddFavorite_Click" Margin="0,0,8,8" />
+                                                <Button x:Name="RemoveFavoriteButton" IsEnabled="False" Content="Remove" Style="{StaticResource SecondaryButton}" Click="RemoveFavorite_Click" Margin="0,0,8,8" />
+                                            </WrapPanel>
+                                            <TextBlock Text="Game profiles" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,8,0,0" />
+                                            <ComboBox SelectionChanged="LibrarySelectionChanged" x:Name="GameProfilesBox" Tag="UserContent" AutomationProperties.Name="Game profiles" Margin="0,8,0,8" />
+                                            <WrapPanel>
+                                                <Button x:Name="UseProfileButton" IsEnabled="False" Content="Use profile" Style="{StaticResource SecondaryButton}" Click="UseGameProfile_Click" Margin="0,0,8,8" />
+                                                <Button x:Name="PlayProfileButton" IsEnabled="False" Content="Play profile" Style="{StaticResource AccentActionButton}" Click="PlayGameProfile_Click" Margin="0,0,8,8" />
+                                                <Button Content="Save current setup" Style="{StaticResource SecondaryButton}" Click="SaveGameProfile_Click" Margin="0,0,8,8" />
+                                                <Button x:Name="DeleteProfileButton" IsEnabled="False" Content="Delete profile" Style="{StaticResource SecondaryButton}" Click="DeleteGameProfile_Click" Margin="0,0,8,8" />
+                                            </WrapPanel>
+                                            <TextBlock x:Name="GameLibraryStatus" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">
                                         <StackPanel><TextBlock Text="Your own loaders" FontSize="18" FontWeight="SemiBold" /><TextBlock Text="Add an existing .bat, .cmd, or .exe file. Save its arguments and working folder, then launch it whenever you need it." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,16" /><Button Content="Open Local Loaders" Style="{StaticResource PrimaryActionButton}" Click="OpenLocalLoaders_Click" HorizontalAlignment="Left" /></StackPanel>
                                     </Border>
                                     <!-- Recommended runners (from upstream 2.2.6); each name opens its page -->

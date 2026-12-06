@@ -5,6 +5,7 @@
 A .NET 10 Windows launcher for existing local loaders and supported compatibility runners.
 
 - Add `.bat`, `.cmd`, and `.exe` loaders with saved arguments, working folders, and console options.
+- Pin runners and local loaders as Home favorites; save named game setups for runners that use the shared game paths.
 - Check local readiness from Home, preview save-backup differences, and choose backup retention limits.
 - Preview settings imports and choose which private sections to include in exports.
 - Use a clean RMPCS-style interface with light, dark, and system modes, accent palettes, custom colors, and font choices.

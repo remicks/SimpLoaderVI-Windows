@@ -116,7 +116,7 @@ public partial class MainWindow : Window
         EnsureLogTimer();
 
 
-        Loaded += (_, _) => { LoadReleaseNotes(); UpdateOneClickState(); Localizer.ApplyAll(); };   // the launcher opens on Home
+        Loaded += (_, _) => { LoadReleaseNotes(); RefreshGameLibrary(); UpdateOneClickState(); Localizer.ApplyAll(); };   // the launcher opens on Home
         Loaded += (_, _) => OfferRestoreAfterInterruptedUpdate();
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
@@ -1484,7 +1484,7 @@ public partial class MainWindow : Window
         LocalLoadersView.Visibility = LocalLoadersNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
         HomeView.Visibility = HomeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (HomeNavButton.IsChecked == true) { LoadReleaseNotes(); UpdateOneClickState(); }
+        if (HomeNavButton.IsChecked == true) { LoadReleaseNotes(); RefreshGameLibrary(); UpdateOneClickState(); }
         SaveView.Visibility = SaveNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (SaveNavButton.IsChecked == true) { RefreshSavePage(); _ = RefreshAutoSaveListAsync(); }
         ModsView.Visibility = ModsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;

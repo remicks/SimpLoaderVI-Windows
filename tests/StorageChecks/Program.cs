@@ -64,6 +64,7 @@ internal static class Program
         try
         {
             ReviewRegressionChecks.Run(Path.Combine(root, "review-regressions"), Check);
+            GameLibraryChecks.Run(Path.Combine(root, "game-library"), Check);
             DiagnosticsBackupChecks.Run(Path.Combine(root, "diagnostics-backups"), Check);
             // ---- Save replacement ----
             var title = Path.Combine(root, "data", "TITLE");

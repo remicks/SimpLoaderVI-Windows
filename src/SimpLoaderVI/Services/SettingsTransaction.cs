@@ -17,7 +17,7 @@ public static class SettingsTransaction
         public List<string> Files { get; set; } = [];
         public List<string> OriginallyPresent { get; set; } = [];
     }
-    private static readonly string[] Allowed = ["config.json", "launch-options.json"];
+    private static readonly string[] Allowed = ["config.json", "launch-options.json", "game-library.json"];
     public static bool HasPending(string root) => Directory.Exists(Path.Combine(root, WorkName));
 
     private sealed class Lease(Mutex mutex) : IDisposable
@@ -64,7 +64,7 @@ public static class SettingsTransaction
             // No journal means preparation never reached a destructive step; originals have not changed.
             if (!File.Exists(journalFile)) { SafeStorage.DeleteOwnedDirectory(work, root); return null; }
             var journal = JsonSerializer.Deserialize<Journal>(File.ReadAllText(journalFile)) ?? throw new IOException("The import journal is empty.");
-            if (journal.Format != 1 || journal.Files == null || journal.OriginallyPresent == null || journal.Files.Count is < 1 or > 2
+            if (journal.Format != 1 || journal.Files == null || journal.OriginallyPresent == null || (journal.Files.Count < 1 || journal.Files.Count > Allowed.Length)
                 || !journal.Files.Contains("config.json") || journal.Files.Distinct().Count() != journal.Files.Count || journal.Files.Any(n => !Allowed.Contains(n))
                 || journal.OriginallyPresent.Any(n => !journal.Files.Contains(n))) throw new IOException("The import journal is invalid.");
             if (!journal.Committed)
@@ -84,7 +84,7 @@ public static class SettingsTransaction
         { return "Settings import recovery could not finish. Keep " + work + ". " + ex.Message; }
     }
 
-    public static void Commit(string root, AppConfig config, string? launchJson)
+    public static void Commit(string root, AppConfig config, string? launchJson, string? libraryJson = null)
     {
         using var lease = TryEnter(root);
         if (lease == null) throw new IOException("Settings are being changed by another window.");
@@ -94,7 +94,7 @@ public static class SettingsTransaction
         var work = Path.Combine(root, WorkName);
         Directory.CreateDirectory(work);
         AtomicWrite(Path.Combine(work, "owner.txt"), System.Text.Encoding.UTF8.GetBytes(Owner));
-        var journal = new Journal { Format = 1, Files = launchJson == null ? ["config.json"] : [.. Allowed] };
+        var journal = new Journal { Format = 1, Files = ["config.json", .. launchJson == null ? Array.Empty<string>() : new[] { "launch-options.json" }, .. libraryJson == null ? Array.Empty<string>() : new[] { "game-library.json" }] };
         var marked = false;
         try
         {
@@ -108,7 +108,7 @@ public static class SettingsTransaction
                     journal.OriginallyPresent.Add(name);
                 }
                 var bytes = name == "config.json" ? JsonSerializer.SerializeToUtf8Bytes(config, new JsonSerializerOptions { WriteIndented = true })
-                    : System.Text.Encoding.UTF8.GetBytes(launchJson!);
+                    : System.Text.Encoding.UTF8.GetBytes(name == "launch-options.json" ? launchJson! : libraryJson!);
                 using (JsonDocument.Parse(bytes)) { }
                 AtomicWrite(Path.Combine(work, name + ".after"), bytes);
             }

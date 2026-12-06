@@ -71,9 +71,11 @@ public partial class MainWindow
     }
 
     /// <summary>Starts the chosen runner like its own button does. Not installed: its page opens so it can be installed.</summary>
-    private void TrayLaunch()
+    private void TrayLaunch() => LaunchTarget(_config.TrayRunnerId);
+
+    private void LaunchTarget(string id)
     {
-        var id = _config.TrayRunnerId;
+        if (RefuseWhileStorageWorkActive("Launch")) return;
         if (id == TrayFoxHound)
         {
             if (!FoxHoundInstalled) { RestoreFromTray(); FoxHoundNavButton.IsChecked = true; return; }

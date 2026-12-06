@@ -1,5 +1,14 @@
 # Current handoff
 
+## v2.3.0 - Home favorites and game profiles
+
+Favorites resolve stable runner/loader IDs through existing guarded launch handlers. Named profiles capture general game paths, save-title choices and saved active runner options; Use profile applies a recoverable config/launch-options transaction and Play profile explicitly starts the runner afterwards. Existing launch preset definitions are retained. Darner and standalone tools keep their own internal game configuration, so they are available as favorites rather than profile targets. Current setups are never migrated or activated automatically. Profiles are stored separately in versioned game-library.json; unreadable/newer formats stay read-only and original files are preserved. Previous good library contents survive normal replacements. Private profile/favorite export is opt-in; imports validate and merge metadata without starting anything.
+
+Validation: 333 storage, 60 loader and 309 shell checks passed. Both self-contained release packages compiled without warnings. The 66 isolated dark/light/Spanish page renders were regenerated, and minimum-size Home views were visually checked. The new card sits below Quick Play so the primary workflow stays visible; imported profile metadata is refreshed even if restart is unavailable. Runtime profile/dialog interaction, real game launches, installer upgrades/uninstall, tray and mixed-DPI checks remain unverified. All storage exercises used disposable fixtures.
+
+Next priorities: interactive installation/tray/game validation; publisher-verifiable metadata for runner releases that still lack it; an explicit shared operation coordinator if async workflow complexity grows. These remain follow-ups, not claims of completed runtime verification.
+
+
 ## v2.2.21 — diagnostics, sharing and backup controls
 
 Home's Check readiness runs cancellable local file/tool/source checks without installing or fetching runners. Reports are editable and omit recent logs unless added; the final shared text is redacted again. Export has explicit optional private sections, and import previews paths/sources before a recoverable multi-file settings transaction. Settings writes share a mutex and refuse unresolved import recovery. Save backups now verify copied files, expose file-change previews and count/space retention controls, and list ReVIctory profile backups with their exact restore destinations. Kept/original/recovery copies and the newest rotating copy are protected. Dialog bodies scroll while action buttons remain reachable on smaller displays; new primary workflow labels and accessible names participate in language switching.
