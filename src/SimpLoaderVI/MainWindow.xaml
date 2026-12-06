@@ -1529,7 +1529,7 @@
                                 <TextBlock Text="Startup" Style="{StaticResource SettingGroupTitle}" />
                                 <WrapPanel Margin="0,6,0,0">
                                     <CheckBox x:Name="StartWithWindowsCheck" Style="{StaticResource SettingSwitch}" Width="380" Margin="0,0,20,6" Content="Start SimpLoaderVI with Windows" ToolTip="Starts when you sign in to Windows (this Windows account only)." Checked="StartupSetting_Changed" Unchecked="StartupSetting_Changed" />
-                                    <CheckBox x:Name="StartInTrayCheck" Style="{StaticResource SettingSwitch}" Width="380" Margin="0,0,20,6" Content="Start minimized to the tray" ToolTip="When Windows starts SimpLoaderVI, it opens only as the tray icon. Click the icon to open it." Checked="StartupSetting_Changed" Unchecked="StartupSetting_Changed" />
+                                    <CheckBox x:Name="StartInTrayCheck" Style="{StaticResource SettingSwitch}" Width="380" Margin="0,0,20,6" Content="Start minimized to the tray" ToolTip="Start SimpLoaderVI as a tray icon, including when opened manually. Click the icon to open its window." Checked="StartupSetting_Changed" Unchecked="StartupSetting_Changed" />
                                 </WrapPanel>
                                 <TextBlock x:Name="StartupMovedText" Visibility="Collapsed" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" Text="Windows starts a SimpLoaderVI from another folder. Turn the switch off and on to use this copy." />
                                 <Border Style="{StaticResource SettingDivider}" />

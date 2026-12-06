@@ -1,5 +1,12 @@
 # Current handoff
 
+## v2.3.1 local hotfix - true tray startup
+
+Removed the Show/off-screen/Loaded/Hide startup sequence. TrayStartup creates the tray first and leaves the main WPF window unshown (no native main-window surface) when either the saved preference or startup arguments request it. Remembered placement/maximized state is deferred until explicitly opening the tray window. A failed tray icon falls back to a reachable window. The start-to-tray setting is also selectable without enabling Windows autostart and applies to manual fresh launches; opening another instance still reveals the existing one. Quiet update/health/version checks run once independently of Loaded, while visible dialogs and detached Activity wait for the first explicit opening.
+
+Validation: 320 shell checks passed, including real WPF fixture windows confirming no native main-window handle at tray startup, deferred maximized preparation, explicit opening/hiding, normal startup and tray-failure fallback. No real startup registry value, user installation, game or saves were changed. Actual Windows sign-in and the user’s desktop compositor were not exercised. The self-contained installer and portable packages built without warnings in build/startup-tray-v2.3.1. This hotfix is not yet committed or published.
+
+
 ## v2.3.0 - Home favorites and game profiles
 
 Favorites resolve stable runner/loader IDs through existing guarded launch handlers. Named profiles capture general game paths, save-title choices and saved active runner options; Use profile applies a recoverable config/launch-options transaction and Play profile explicitly starts the runner afterwards. Existing launch preset definitions are retained. Darner and standalone tools keep their own internal game configuration, so they are available as favorites rather than profile targets. Current setups are never migrated or activated automatically. Profiles are stored separately in versioned game-library.json; unreadable/newer formats stay read-only and original files are preserved. Previous good library contents survive normal replacements. Private profile/favorite export is opt-in; imports validate and merge metadata without starting anything.

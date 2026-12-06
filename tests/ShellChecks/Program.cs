@@ -11,7 +11,7 @@ internal static class Program
     [STAThread]
     public static void Main()
     {
-        var app = new Application();
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/SimpLoaderVI;component/Themes/ThemeStyles.xaml") });
         var checks = 0;
         void Check(bool value, string message) { if (!value) throw new Exception(message); checks++; }
@@ -180,6 +180,31 @@ internal static class Program
                 && SimpLoaderVI.MainWindow.SeriesSOutputLabel(true, "native", "Native", 3440, 1440).Contains("on Series S")
                 && SimpLoaderVI.MainWindow.SeriesSOutputLabel(true, "native", "Native", 1920, 1080) == "Native"
                 && SimpLoaderVI.MainWindow.SeriesSOutputLabel(true, "1280x720", "720p", 2560, 1440) == "720p", "Series S must relabel only sizes above 1920×1080.");
+
+            // Real WPF fixture windows, without MainWindow/config/registry/game initialization.
+            foreach (var (requested, preference) in new[] { (true, false), (false, true), (true, true) })
+            {
+                var fixture = new Window { Width = 200, Height = 120, ShowInTaskbar = false };
+                var nativeCreated = false; var prepared = false;
+                fixture.SourceInitialized += (_, _) => nativeCreated = true;
+                var hidden = TrayStartup.Open(fixture, requested, preference, () => true, () => { prepared = true; fixture.WindowState = WindowState.Maximized; });
+                Check(hidden && !fixture.IsVisible && !nativeCreated && !prepared && new System.Windows.Interop.WindowInteropHelper(fixture).Handle == IntPtr.Zero,
+                    "A tray launch must create no native main-window surface, including with the saved preference alone.");
+                // Explicitly opening it later must still create a usable window.
+                fixture.Show();
+                Check(fixture.IsVisible && nativeCreated, "A hidden startup window must open on explicit request.");
+                fixture.Hide(); Check(!fixture.IsVisible, "The restored fixture must hide completely again."); fixture.Close();
+            }
+            foreach (var trayAvailable in new[] { false, true })
+            {
+                var fallback = new Window { Width = 200, Height = 120, ShowInTaskbar = false };
+                var prepared = false; var trayAttempted = false;
+                var hidden = TrayStartup.Open(fallback, requested: !trayAvailable, preference: false,
+                    () => { trayAttempted = true; return trayAvailable; }, () => prepared = true);
+                Check(!hidden && fallback.IsVisible && prepared && trayAttempted == !trayAvailable,
+                    "Normal launch must show normally; a failed tray start must fall back to a visible window.");
+                fallback.Close();
+            }
 
             var startCmd = WindowsStartup.Command(@"C:\Apps\SimpLoaderVI\SimpLoaderVI.exe", inTray: true);
             Check(startCmd == @"""C:\Apps\SimpLoaderVI\SimpLoaderVI.exe"" --startup --tray","The Run command must quote the exe and add --startup --tray.");

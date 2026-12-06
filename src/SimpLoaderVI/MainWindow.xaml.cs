@@ -118,9 +118,7 @@ public partial class MainWindow : Window
 
         Loaded += (_, _) => { LoadReleaseNotes(); RefreshGameLibrary(); UpdateOneClickState(); Localizer.ApplyAll(); };   // the launcher opens on Home
         Loaded += (_, _) => OfferRestoreAfterInterruptedUpdate();
-        Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
-        Loaded += async (_, _) => await CheckAllRunnersHealthAsync();
         UpdateRunnerLegendAndButtons(Selected);
 
         // Attached after the initial selection so it does not fire during setup.
@@ -137,7 +135,6 @@ public partial class MainWindow : Window
             UpdateLeilaButtons();
             await RefreshVersionAsync();
         };
-        Loaded += async (_, _) => await RefreshVersionAsync();
         Closing += (_, _) => FlushLaunchOptionsSave();   // a launch-options edit made just before closing is saved
         Closed += (_, _) => _readinessCts?.Cancel();
         Closed += (_, _) => StopSaveGarageOnExit();       // the Save Garage this app started ends with it

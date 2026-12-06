@@ -70,7 +70,7 @@ public partial class MainWindow
         Loaded += (_, _) =>
         {
             InitializeTray();
-            FinishTrayStart();
+            ShowInTaskbar = _config.ShowInTaskbar || _trayIcon == null;
             // Activity was open last time: make room for it the same way as when it is opened.
             if (_config.ActivityVisible && _config.ActivityDetached) { if (!_startingInTray) DetachActivity(); }
             else if (_config.ActivityVisible && !_startingInTray) { GrowForActivity(); UpdateShellLayout(); }
@@ -328,6 +328,7 @@ public partial class MainWindow
 
     private void RestoreFromTray()
     {
+        if (_startingInTray) PrepareFirstShow();
         Show();
         if (_config.ActivityVisible) _activityWindow?.Show();
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;

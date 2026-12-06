@@ -17,40 +17,31 @@ public partial class MainWindow
     private bool _hideReminderShown;
     private bool _loadingWindowSettings;
 
-    /// <summary>Called once by App: shows the window, or keeps it in the tray when Windows started it that way.</summary>
+    /// <summary>Called once by App: honors both the saved tray preference and Windows startup arguments.</summary>
     public void Open(bool startInTray)
     {
-        ApplyRememberedBounds();
-        if (startInTray)
-        {
-            // The window must load once (it sets up the tray icon); it does so off screen, then hides.
-            _startingInTray = true;
-            WindowStartupLocation = WindowStartupLocation.Manual;
-            Left = Top = -32000;
-            ShowInTaskbar = false;
-            ShowActivated = false;
-        }
-        Show();
+        _startingInTray = TrayStartup.Open(this, startInTray, _config.StartInTray,
+            () => { InitializeTray(); return _trayIcon != null; }, PrepareFirstShow);
+        BeginBackgroundStartupChecks();
     }
 
     /// <summary>Another copy was started: bring this one to the front.</summary>
     public void ShowFromOtherInstance() => RestoreFromTray();
 
-    /// <summary>After the tray icon is set up: a tray start hides now (or shows normally when there is no tray icon).</summary>
-    private void FinishTrayStart()
+    private void PrepareFirstShow()
     {
-        if (!_startingInTray) return;
         _startingInTray = false;
-        if (_trayIcon != null) Hide();
-        ShowActivated = true;
+        ApplyRememberedBounds();
         ShowInTaskbar = _config.ShowInTaskbar || _trayIcon == null;
-        if (!ApplyRememberedBounds())
-        {
-            var area = SystemParameters.WorkArea;
-            Left = area.Left + Math.Max(0, (area.Width - Width) / 2);
-            Top = area.Top + Math.Max(0, (area.Height - Height) / 2);
-        }
-        if (_trayIcon == null) Activate();
+    }
+
+    private bool _backgroundStartupStarted;
+    private async void BeginBackgroundStartupChecks()
+    {
+        if (_backgroundStartupStarted) return;
+        _backgroundStartupStarted = true;
+        // Quiet checks still run when no Window.Loaded event will occur until the user opens the tray.
+        await Task.WhenAll(AutoCheckUpdateAsync(), CheckAllRunnersHealthAsync(), RefreshVersionAsync());
     }
 
     /// <summary>Puts the window where it was last time, when that is still on a screen. True when it did.</summary>
@@ -145,9 +136,10 @@ public partial class MainWindow
         try
         {
             var (enabled, inTray, thisExe) = WindowsStartup.Read();
+            if (enabled) _config.StartInTray = inTray; // Keep the launch preference consistent with the setting shown.
             StartWithWindowsCheck.IsChecked = enabled;
             StartInTrayCheck.IsChecked = enabled ? inTray : _config.StartInTray;
-            StartInTrayCheck.IsEnabled = enabled;
+            StartInTrayCheck.IsEnabled = true;
             StartupMovedText.Visibility = enabled && !thisExe ? Visibility.Visible : Visibility.Collapsed;
             MinimizeToTrayCheck.IsChecked = _config.MinimizeToTray;
             CloseToTrayCheck.IsChecked = _config.CloseToTray;
