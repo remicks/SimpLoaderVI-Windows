@@ -676,6 +676,7 @@
                                                     <Button x:Name="OneClickCheckButton" Style="{StaticResource PrimaryActionButton}" Content="Check for updates" Margin="0,0,10,8" Click="OneClickCheck_Click" />
                                                     <Button x:Name="OneClickBuildButton" Style="{StaticResource SecondaryButton}" Content="Build" Margin="0,0,10,8" Click="OneClickBuild_Click" />
                                                     <Button x:Name="OneClickPlayButton" Style="{StaticResource AccentActionButton}" Content="Play" Margin="0,0,10,8" Click="OneClickPlay_Click" />
+                                                    <Button x:Name="ReadinessButton" Style="{StaticResource SecondaryButton}" Content="Check readiness" Margin="0,0,10,8" Click="CheckReadiness_Click" />
                                                 </WrapPanel>
                                                 <TextBlock x:Name="OneClickStatusText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
                                             </StackPanel>
@@ -1397,6 +1398,8 @@
                                     <WrapPanel Margin="0,0,0,8">
                                         <Button x:Name="AutoSaveInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install selected save" Margin="0,0,10,0" Click="AutoSaveInstall_Click" />
                                         <Button x:Name="AutoSaveReSaveButton" Style="{StaticResource SecondaryButton}" Content="Restore previous saves" IsEnabled="False" ToolTip="Choose a backup of your saves to bring back." Click="AutoSaveReSave_Click" />
+                                        <Button Style="{StaticResource SecondaryButton}" Content="Browse backups" Margin="10,0,0,0" Click="BrowseBackups_Click" />
+                                        <Button Style="{StaticResource SecondaryButton}" Content="Backup limits" Margin="10,0,0,0" Click="BackupLimits_Click" />
                                     </WrapPanel>
                                     <TextBlock x:Name="AutoSaveInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,8" />
                                 </StackPanel>

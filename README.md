@@ -5,6 +5,8 @@
 A .NET 10 Windows launcher for existing local loaders and supported compatibility runners.
 
 - Add `.bat`, `.cmd`, and `.exe` loaders with saved arguments, working folders, and console options.
+- Check local readiness from Home, preview save-backup differences, and choose backup retention limits.
+- Preview settings imports and choose which private sections to include in exports.
 - Use a clean RMPCS-style interface with light, dark, and system modes, accent palettes, custom colors, and font choices.
 - Collapse navigation with **Ctrl+B** and toggle the right-side activity drawer with **Ctrl+J**.
 - Use the Bowlby One "VI" application/tray icon throughout the app and installer. The tray menu offers Show/Hide, Local Loaders, Activity, Check for updates, and Exit.

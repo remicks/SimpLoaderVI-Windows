@@ -71,6 +71,7 @@ public static partial class Localizer
             if (at < 0) continue;
             Add(line[..at], line[(at + 5)..]);
         }
+        foreach (var (english, translations) in ReviewTranslations) Add(english, translations[ReviewLanguageIndex]);
     }
 
     private static void Add(string english, string translation)
@@ -164,7 +165,7 @@ public static partial class Localizer
     // ---------------------------------------------------------------- the screen
 
     private sealed class Slot { public string? Original; public string? Shown; }
-    private sealed class Entry { public readonly Slot[] Slots = { new(), new(), new(), new(), new() }; }
+    private sealed class Entry { public readonly Slot[] Slots = { new(), new(), new(), new(), new(), new() }; }
 
     private static readonly ConditionalWeakTable<object, Entry> Entries = new();
     private static DispatcherTimer? _timer;
@@ -290,6 +291,11 @@ public static partial class Localizer
             var t = Next(fe, 2, tip);
             if (t != null) fe.SetCurrentValue(FrameworkElement.ToolTipProperty, t);
         }
+        if (d.GetValue(System.Windows.Automation.AutomationProperties.NameProperty) is string name && name.Length > 0)
+        {
+            var t = Next(d, 5, name);
+            if (t != null) d.SetCurrentValue(System.Windows.Automation.AutomationProperties.NameProperty, t);
+        }
     }
 
     private static readonly MethodInfo? UpdateSelectionBoxItem =
@@ -328,6 +334,11 @@ public static partial class Localizer
                     map.TryAdd(translated, english);
                     englishKeys.Add(english);
                 }
+            foreach (var (english, translations) in ReviewTranslations)
+            {
+                foreach (var translated in translations) map.TryAdd(translated, english);
+                englishKeys.Add(english);
+            }
             // A translation that is itself English text ("Saves" in Portuguese) must not turn real English into another label.
             foreach (var english in englishKeys) map.Remove(english);
             _toEnglish = map;

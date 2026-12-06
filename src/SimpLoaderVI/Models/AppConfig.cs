@@ -27,6 +27,8 @@ public sealed class AppConfig
     public List<string> TrustedSources { get; set; } = new();
     /// <summary>Back up a runner's saves (and check the copy) before it is updated or rolled back; the update stops if that fails.</summary>
     public bool BackupSavesBeforeUpdate { get; set; }
+    public int BackupKeepCount { get; set; } = 5;
+    public int BackupBudgetMiB { get; set; }
     public bool MinimizeToTray { get; set; }
     public bool CloseToTray { get; set; }
 

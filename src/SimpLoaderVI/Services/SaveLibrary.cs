@@ -163,11 +163,41 @@ public static class SaveLibrary
         var saves = ProfileSaves(titleFolder, profile);
         if (!SaveBackups.HasFiles(saves)) return null;
         var root = Path.Combine(titleFolder, ProfileBackupsFolder, IsValidProfileName(profile) ? profile : "Default");
+        if (SafeStorage.HasReparsePoint(root)) throw new IOException("Linked backup folder refused.");
         Directory.CreateDirectory(root);
         var target = Path.Combine(root, now.ToUnixTimeMilliseconds().ToString("D13", System.Globalization.CultureInfo.InvariantCulture));
         for (var n = 1; Directory.Exists(target); n++)
             target = Path.Combine(root, (now.ToUnixTimeMilliseconds() + n).ToString("D13", System.Globalization.CultureInfo.InvariantCulture));
         SafeStorage.CopyTreeTo(saves, target);
+        if (SaveBackups.DifferenceBetween(saves, target) is { } difference) throw new InvalidDataException("Profile backup does not match: " + difference);
         return target;
+    }
+
+    public static List<(SaveBackups.SaveTitle Title, SaveBackups.SaveBackup Backup)> ProfileBackups(string data)
+    {
+        var found = new List<(SaveBackups.SaveTitle, SaveBackups.SaveBackup)>();
+        if (!Directory.Exists(data) || SafeStorage.HasReparsePoint(data)) return found;
+        try
+        {
+            foreach (var title in Directory.EnumerateDirectories(data))
+            {
+                var root = Path.Combine(title, ProfileBackupsFolder);
+                if (!Directory.Exists(root) || SafeStorage.HasReparsePoint(root)) continue;
+                foreach (var profileFolder in Directory.EnumerateDirectories(root))
+                {
+                    var profile = Path.GetFileName(profileFolder);
+                    if (profile != "Default" && !IsValidProfileName(profile) || SafeStorage.HasReparsePoint(profileFolder)) continue;
+                    foreach (var backup in Directory.EnumerateDirectories(profileFolder))
+                    {
+                        if (SafeStorage.HasReparsePoint(backup) || !long.TryParse(Path.GetFileName(backup), out var stamp) || stamp is < 0 or > 253402300799999) continue;
+                        var saves = ProfileSaves(title, profile);
+                        found.Add((new SaveBackups.SaveTitle(Path.GetFileName(title) + " / " + profile, saves, Directory.GetLastWriteTimeUtc(backup)),
+                            new SaveBackups.SaveBackup(backup, saves, DateTimeOffset.FromUnixTimeMilliseconds(stamp).LocalDateTime, false, true, title, profile)));
+                    }
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* return readable backups only */ }
+        return found;
     }
 }

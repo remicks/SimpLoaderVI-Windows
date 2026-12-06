@@ -53,7 +53,7 @@ public partial class MainWindow
             var made = await Task.Run(() =>
             {
                 var count = 0;
-                foreach (var title in SaveBackups.FindTitles(AutoSaveDataFolder(label)))
+                foreach (var title in SaveBackups.FindTitles(AutoSaveDataFolder(label), strict: true))
                 {
                     if (SaveBackups.CreateVerified(title.SavesPath, DateTime.Now) == null) continue;
                     SaveBackups.Prune(title.SavesPath);
@@ -132,11 +132,12 @@ public partial class MainWindow
         catch (Exception ex) { support = ProductInfo.Name + " " + LauncherUpdateService.CurrentVersionString + " (" + ex.Message + ")"; }
         var log = CurrentActivityText(out var tabName);
         var title = Redact.Text($"[{ProductInfo.Name} {LauncherUpdateService.CurrentVersionString}] Problem with {tabName}");
-        var body = ProblemReportBody(support, tabName, log);
+        var body = ProblemReportBody(support, tabName, "");
+        body = body[..body.IndexOf("**Activity log", StringComparison.Ordinal)].TrimEnd();
 
         var preview = new TextBox
         {
-            Text = body, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontFamily = new System.Windows.Media.FontFamily("Consolas"),
+            Text = body, IsReadOnly = false, AcceptsReturn = true, MaxLength = 32000, Tag = "UserContent", TextWrapping = TextWrapping.Wrap, FontFamily = new System.Windows.Media.FontFamily("Consolas"),
             FontSize = 11.5, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Height = 300, Padding = new Thickness(8),
             Background = ThemeService.Brush("SurfaceBrush"), Foreground = ThemeService.Brush("TextBrush"), BorderBrush = ThemeService.Brush("BorderBrush")
         };
@@ -149,7 +150,10 @@ public partial class MainWindow
         var win = NewDialog("Report a problem", 680, 560);
         open.Click += (_, _) =>
         {
-            try { Process.Start(new ProcessStartInfo(ProblemReportUrl(title, body)) { UseShellExecute = true }); win.Close(); }
+            var shared = Redact.Text(preview.Text);
+            if (Uri.EscapeDataString(shared).Length > 6500)
+            { LocBox.Show(win, "This report is too long for a browser address. Use Copy, or shorten the preview.", "Report a problem", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+            try { Process.Start(new ProcessStartInfo(ProblemReportUrl(title, shared)) { UseShellExecute = true }); win.Close(); }
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
             {
                 LocBox.Show(win, Localizer.T("The browser could not be opened. Use Copy and paste the text into a new issue.") + "\n\n" + ex.Message,
@@ -158,13 +162,22 @@ public partial class MainWindow
         };
         copy.Click += (_, _) =>
         {
-            try { Clipboard.SetText(body); copy.Content = Localizer.T("Copied"); }
+            try { Clipboard.SetText(Redact.Text(preview.Text)); copy.Content = Localizer.T("Copied"); }
             catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or System.Runtime.InteropServices.ExternalException) { copy.Content = Localizer.T("The clipboard is busy. Try again."); }
+        };
+        var include = new Button { Content = "Add recent Activity output", Style = (Style)FindResource("SecondaryButton"), Margin = new Thickness(0, 0, 0, 8) };
+        include.Click += (_, _) =>
+        {
+            var lines = Redact.Text(log).Split('\n').ToList();
+            while (lines.Count > 0 && Uri.EscapeDataString(string.Join("\n", lines)).Length > 3000) lines.RemoveAt(0);
+            preview.AppendText("\n\n**Recent Activity output**\n\n```\n" + string.Join("\n", lines) + "\n```\n");
+            include.IsEnabled = false;
         };
         win.Content = DialogLayout(new UIElement[]
         {
             Txt(Localizer.T("This opens a new issue on GitHub with the text below. Folders, user and computer names, MAC addresses and Steam IDs are hidden. Opening GitHub sends this preview to GitHub. Review it for private details before continuing; you choose whether to submit the issue."), 13, "#CBD5E1"),
-            preview
+            Txt("Edit the preview before sharing. Recent Activity output is excluded unless you add it."),
+            include, preview
         }, open, copy, cancel);
         win.ShowDialog();
     }

@@ -65,7 +65,8 @@ public partial class MainWindow
     {
         var win = new Window
         {
-            Title = title, Owner = this, Width = width, Height = height, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Title = title, Owner = this, Width = Math.Min(width, Math.Max(320, SystemParameters.WorkArea.Width - 40)),
+            Height = Math.Min(height, Math.Max(240, SystemParameters.WorkArea.Height - 40)), WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Background = Hex("#191E29"), Foreground = Hex("#F8FAFC"), Icon = Icon, ShowInTaskbar = false, ResizeMode = ResizeMode.CanResize
         };
         win.Loaded += (_, _) => Localizer.Apply(win);   // the launcher language
@@ -79,7 +80,7 @@ public partial class MainWindow
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var stack = new StackPanel();
         foreach (var e in body) stack.Children.Add(e);
-        grid.Children.Add(stack);
+        grid.Children.Add(new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
         var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
         foreach (var b in buttons) bar.Children.Add(b);
         Grid.SetRow(bar, 1);

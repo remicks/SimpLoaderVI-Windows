@@ -17,7 +17,8 @@ public static class SettingsTransfer
     public const string ManifestName = "simploadervi-settings.json";
     public const string ConfigName = "config.json";
     public const string LaunchOptionsName = "launch-options.json";
-    public const int Format = 1;
+    public const int Format = 2;
+    public sealed record ExportOptions(bool IncludePaths = false, bool IncludeLoaders = false, bool IncludeLaunchOptions = false);
     private const long MaxEntryBytes = 4L << 20;
     private const int MaxEntries = 16;
 
@@ -49,12 +50,17 @@ public static class SettingsTransfer
         ConfigService.Normalize(JsonSerializer.Deserialize<AppConfig>(JsonSerializer.Serialize(config)) ?? new AppConfig());
 
     /// <summary>Writes the export zip (to a temporary name first). <paramref name="launchOptionsFile"/> may be missing.</summary>
-    public static void Export(AppConfig config, string launchOptionsFile, string zipPath)
+    public static void Export(AppConfig config, string launchOptionsFile, string zipPath, ExportOptions? selection = null)
     {
+        selection ??= new ExportOptions(true, true, true); // compatibility for existing service callers
         var copy = Clone(config);
         var defaults = new AppConfig();
         foreach (var p in typeof(AppConfig).GetProperties().Where(p => p.CanRead && p.CanWrite && MachineOnly.Contains(p.Name)))
             p.SetValue(copy, p.GetValue(defaults));
+        var privateSetup = new HashSet<string> { nameof(AppConfig.CustomRunnerGitUrl), nameof(AppConfig.CustomRunner2GitUrl), nameof(AppConfig.CustomRunner3GitUrl), nameof(AppConfig.CustomRunnerNames) };
+        var included = Settings.Where(p => selection.IncludePaths || !PathSettings.Contains(p.Name) && !privateSetup.Contains(p.Name))
+            .Where(p => selection.IncludeLoaders || p.Name != nameof(AppConfig.LocalLoaders)).Select(p => p.Name).ToList();
+        foreach (var p in Settings.Where(p => !included.Contains(p.Name))) p.SetValue(copy, p.GetValue(defaults));
 
         var temp = zipPath + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
         try
@@ -63,10 +69,10 @@ public static class SettingsTransfer
             {
                 Write(zip, ManifestName, JsonSerializer.Serialize(new Manifest
                 {
-                    Product = ProductInfo.Name, Format = Format, Version = LauncherUpdateService.CurrentVersionString, Created = DateTimeOffset.Now
+                    Product = ProductInfo.Name, Format = Format, Version = LauncherUpdateService.CurrentVersionString, Created = DateTimeOffset.Now, IncludedProperties = included
                 }, new JsonSerializerOptions { WriteIndented = true }));
                 Write(zip, ConfigName, JsonSerializer.Serialize(copy, new JsonSerializerOptions { WriteIndented = true }));
-                if (File.Exists(launchOptionsFile))
+                if (selection.IncludeLaunchOptions && File.Exists(launchOptionsFile))
                 {
                     var text = File.ReadAllText(launchOptionsFile);
                     using (JsonDocument.Parse(text)) { }   // a damaged file is not exported
@@ -120,6 +126,8 @@ public static class SettingsTransfer
             manifest = JsonSerializer.Deserialize<Manifest>(manifestText) ?? throw new InvalidDataException("This is not a SimpLoaderVI settings file.");
             if (manifest.Product != ProductInfo.Name) throw new InvalidDataException("This is not a SimpLoaderVI settings file.");
             if (manifest.Format > Format) throw new InvalidDataException("This settings file was made by a newer SimpLoaderVI (" + manifest.Version + "). Update first.");
+            if (manifest.Format < 1 || manifest.Format >= 2 && (manifest.IncludedProperties == null || manifest.IncludedProperties.Count > 256))
+                throw new InvalidDataException("The settings export description is invalid.");
             imported = ConfigService.Normalize(JsonSerializer.Deserialize<AppConfig>(configText) ?? throw new InvalidDataException("The settings in the file are empty."));
             if (launchText != null) using (JsonDocument.Parse(launchText)) { }
         }
@@ -130,6 +138,7 @@ public static class SettingsTransfer
         foreach (var p in Settings)
         {
             if (p.Name == nameof(AppConfig.LocalLoaders)) continue;
+            if (manifest.IncludedProperties != null && !manifest.IncludedProperties.Contains(p.Name)) continue;
             var value = p.GetValue(imported);
             if (PathSettings.Contains(p.Name))
             {
@@ -139,14 +148,15 @@ public static class SettingsTransfer
             }
             p.SetValue(merged, value);
         }
-        foreach (var loader in imported.LocalLoaders)
+        var loaders = manifest.IncludedProperties == null || manifest.IncludedProperties.Contains(nameof(AppConfig.LocalLoaders)) ? imported.LocalLoaders : [];
+        foreach (var loader in loaders)
         {
             var at = merged.LocalLoaders.FindIndex(l => string.Equals(l.Id, loader.Id, StringComparison.OrdinalIgnoreCase));
             if (at >= 0) merged.LocalLoaders[at] = loader;
             else merged.LocalLoaders.Add(loader);
         }
-        var missing = imported.LocalLoaders.Count(l => !File.Exists(l.FilePath));
-        return new ImportResult(merged, launchText, imported.LocalLoaders.Count, skipped, missing, manifest.Version ?? "");
+        var missing = loaders.Count(l => !File.Exists(l.FilePath));
+        return new ImportResult(merged, launchText, loaders.Count, skipped, missing, manifest.Version ?? "");
     }
 
     private static string? ReadEntry(ZipArchive zip, string name)
@@ -173,5 +183,6 @@ public static class SettingsTransfer
         public int Format { get; set; }
         public string? Version { get; set; }
         public DateTimeOffset Created { get; set; }
+        public List<string>? IncludedProperties { get; set; }
     }
 }

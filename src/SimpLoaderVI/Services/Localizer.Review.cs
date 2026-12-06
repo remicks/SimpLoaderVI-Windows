@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: GPL-3.0-only
+namespace SimpLoaderVI.Services;
+
+public static partial class Localizer
+{
+    // New workflow labels, in Russian, Spanish, French, Turkish, Polish, Portuguese, Chinese and Italian.
+    private static readonly Dictionary<string, string[]> ReviewTranslations = new()
+    {
+        ["Check readiness"] = ["Проверить готовность", "Comprobar preparación", "Vérifier la préparation", "Hazır olma durumunu denetle", "Sprawdź gotowość", "Verificar preparação", "检查就绪状态", "Verifica preparazione"],
+        ["Readiness report"] = ["Отчёт о готовности", "Informe de preparación", "Rapport de préparation", "Hazırlık raporu", "Raport gotowości", "Relatório de preparação", "就绪报告", "Rapporto di preparazione"],
+        ["Browse backups"] = ["Просмотр резервных копий", "Explorar copias de seguridad", "Parcourir les sauvegardes", "Yedeklere göz at", "Przeglądaj kopie zapasowe", "Explorar cópias de segurança", "浏览备份", "Sfoglia backup"],
+        ["Backup limits"] = ["Ограничения резервных копий", "Límites de copias", "Limites des sauvegardes", "Yedek sınırları", "Limity kopii zapasowych", "Limites das cópias", "备份限制", "Limiti dei backup"],
+        ["Backup file changes"] = ["Изменения файлов копии", "Cambios en los archivos", "Modifications des fichiers", "Yedek dosya değişiklikleri", "Zmiany plików kopii", "Alterações nos arquivos", "备份文件更改", "Modifiche ai file del backup"],
+        ["Preview changes"] = ["Просмотреть изменения", "Vista previa de cambios", "Aperçu des modifications", "Değişiklikleri önizle", "Podgląd zmian", "Visualizar alterações", "预览更改", "Anteprima modifiche"],
+        ["Include game and runner paths"] = ["Включить пути игры и раннеров", "Incluir rutas del juego y runners", "Inclure les chemins du jeu et des runners", "Oyun ve çalıştırıcı yollarını ekle", "Dołącz ścieżki gry i runnerów", "Incluir caminhos do jogo e runners", "包含游戏和运行器路径", "Includi percorsi di gioco e runner"],
+        ["Include local loaders, their paths and arguments"] = ["Включить локальные загрузчики, пути и аргументы", "Incluir loaders locales, rutas y argumentos", "Inclure les loaders locaux, chemins et arguments", "Yerel yükleyicileri, yollarını ve bağımsız değişkenlerini ekle", "Dołącz lokalne loadery, ścieżki i argumenty", "Incluir loaders locais, caminhos e argumentos", "包含本地加载器、路径和参数", "Includi loader locali, percorsi e argomenti"],
+        ["Include launch options and presets"] = ["Включить параметры запуска и пресеты", "Incluir opciones de inicio y preajustes", "Inclure les options et préréglages de lancement", "Başlatma seçeneklerini ve ön ayarları ekle", "Dołącz opcje uruchamiania i ustawienia", "Incluir opções de inicialização e predefinições", "包含启动选项和预设", "Includi opzioni e preimpostazioni di avvio"],
+        ["Import and restart"] = ["Импортировать и перезапустить", "Importar y reiniciar", "Importer et redémarrer", "İçe aktar ve yeniden başlat", "Importuj i uruchom ponownie", "Importar e reiniciar", "导入并重启", "Importa e riavvia"],
+        ["Add recent Activity output"] = ["Добавить недавний журнал", "Añadir actividad reciente", "Ajouter l’activité récente", "Son etkinlik çıktısını ekle", "Dodaj ostatni dziennik aktywności", "Adicionar atividade recente", "添加最近的活动输出", "Aggiungi attività recente"],
+        ["Game profiles"] = ["Профили игр", "Perfiles de juego", "Profils de jeu", "Oyun profilleri", "Profile gier", "Perfis de jogo", "游戏配置", "Profili di gioco"],
+        ["Favorites"] = ["Избранное", "Favoritos", "Favoris", "Favoriler", "Ulubione", "Favoritos", "收藏夹", "Preferiti"],
+        ["Add favorite"] = ["Добавить в избранное", "Añadir favorito", "Ajouter un favori", "Favori ekle", "Dodaj do ulubionych", "Adicionar favorito", "添加收藏", "Aggiungi preferito"],
+        ["Use profile"] = ["Использовать профиль", "Usar perfil", "Utiliser le profil", "Profili kullan", "Użyj profilu", "Usar perfil", "使用配置", "Usa profilo"],
+        ["Save current setup"] = ["Сохранить текущую настройку", "Guardar configuración actual", "Enregistrer la configuration", "Geçerli kurulumu kaydet", "Zapisz bieżącą konfigurację", "Salvar configuração atual", "保存当前设置", "Salva configurazione attuale"],
+        ["Delete profile"] = ["Удалить профиль", "Eliminar perfil", "Supprimer le profil", "Profili sil", "Usuń profil", "Excluir perfil", "删除配置", "Elimina profilo"],
+        ["Launch preset"] = ["Пресет запуска", "Preajuste de inicio", "Préréglage de lancement", "Başlatma ön ayarı", "Ustawienie uruchamiania", "Predefinição de inicialização", "启动预设", "Preimpostazione di avvio"],
+        ["No preset"] = ["Без пресета", "Sin preajuste", "Aucun préréglage", "Ön ayar yok", "Bez ustawienia", "Sem predefinição", "无预设", "Nessuna preimpostazione"],
+        ["Ready"] = ["Готово", "Listo", "Prêt", "Hazır", "Gotowe", "Pronto", "就绪", "Pronto"],
+        ["Missing"] = ["Отсутствует", "Falta", "Manquant", "Eksik", "Brak", "Ausente", "缺失", "Mancante"],
+        ["Busy"] = ["Занято", "Ocupado", "Occupé", "Meşgul", "Zajęte", "Ocupado", "忙碌", "Occupato"],
+        ["Unknown"] = ["Неизвестно", "Desconocido", "Inconnu", "Bilinmiyor", "Nieznane", "Desconhecido", "未知", "Sconosciuto"],
+        ["Local edits"] = ["Локальные изменения", "Cambios locales", "Modifications locales", "Yerel değişiklikler", "Lokalne zmiany", "Alterações locais", "本地更改", "Modifiche locali"],
+        ["Edit the preview before sharing. Recent Activity output is excluded unless you add it."] = ["Проверьте текст перед отправкой. Недавний журнал не включён, пока вы его не добавите.", "Edita la vista previa antes de compartir. La actividad reciente se excluye hasta que la añadas.", "Modifiez l’aperçu avant de partager. L’activité récente est exclue sauf si vous l’ajoutez.", "Paylaşmadan önce önizlemeyi düzenleyin. Siz eklemedikçe son etkinlik çıktısı dahil edilmez.", "Edytuj podgląd przed udostępnieniem. Ostatni dziennik nie zostanie dołączony, dopóki go nie dodasz.", "Edite a prévia antes de compartilhar. A atividade recente só será incluída se você a adicionar.", "分享前请编辑预览。除非主动添加，否则不会包含最近的活动输出。", "Modifica l’anteprima prima di condividere. L’attività recente è esclusa finché non la aggiungi."],
+    };
+
+    private static int ReviewLanguageIndex => Language switch
+    { Spanish => 1, French => 2, Turkish => 3, Polish => 4, Portuguese => 5, SimplifiedChinese => 6, Italian => 7, _ => 0 };
+}

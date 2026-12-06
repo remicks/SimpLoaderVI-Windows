@@ -20,27 +20,36 @@ public static class SaveBackups
     public const string OriginalBackupName = "saves.old";
     public const string StampFormat = "yyyyMMdd-HHmmss";
     public const int DefaultKeep = 5;
+    public static int RetentionCount { get; set; } = DefaultKeep;
+    public static long RetentionBytes { get; set; }
 
     /// <summary>One title folder that has a saves folder.</summary>
     public sealed record SaveTitle(string TitleId, string SavesPath, DateTime LastWriteUtc);
 
     /// <summary>One backup beside a saves folder. <see cref="CreatedLocal"/> comes from the name, or the folder time for saves.old.</summary>
-    public sealed record SaveBackup(string Path, string SavesPath, DateTime CreatedLocal, bool IsOriginal, bool IsPinned = false);
+    public sealed record SaveBackup(string Path, string SavesPath, DateTime CreatedLocal, bool IsOriginal, bool IsPinned = false,
+        string? ProfileTitle = null, string? ProfileName = null);
 
     /// <summary>Every data\&lt;TITLE_ID&gt;\saves folder in <paramref name="data"/>, the most recently written first.</summary>
-    public static List<SaveTitle> FindTitles(string data)
+    public static List<SaveTitle> FindTitles(string data, bool strict = false)
     {
+        bool Exists(string folder)
+        {
+            if (!strict) return Directory.Exists(folder);
+            try { return File.GetAttributes(folder).HasFlag(FileAttributes.Directory); }
+            catch (Exception ex) when (ex is DirectoryNotFoundException or FileNotFoundException) { return false; }
+        }
         try
         {
-            if (!Directory.Exists(data)) return new();
+            if (!Exists(data)) return new();
             return Directory.EnumerateDirectories(data)
                 .Select(d => (Title: d, Saves: Path.Combine(d, SavesFolderName)))
-                .Where(t => Directory.Exists(t.Saves))
+                .Where(t => Exists(t.Saves))
                 .Select(t => new SaveTitle(Path.GetFileName(t.Title), t.Saves, Directory.GetLastWriteTimeUtc(t.Saves)))
                 .OrderByDescending(t => t.LastWriteUtc)
                 .ToList();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return new(); }
+        catch (Exception ex) when (!strict && (ex is IOException or UnauthorizedAccessException)) { return new(); }
     }
 
     /// <summary>
@@ -114,7 +123,7 @@ public static class SaveBackups
         try
         {
             return Directory.Exists(folder) && Directory.EnumerateFiles(folder, "*",
-                new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint }).Any();
+                new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint, IgnoreInaccessible = false }).Any();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
     }
@@ -144,9 +153,12 @@ public static class SaveBackups
     public static string? Create(string saves, DateTime nowLocal)
     {
         if (SafeStorage.HasReparsePoint(saves)) throw new InvalidOperationException("Refusing to back up a linked folder: " + saves);
-        if (!HasFiles(saves)) return null;
+        if (!Directory.Exists(saves)) return null;
+        if (!Directory.EnumerateFiles(saves, "*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint, IgnoreInaccessible = false }).Any()) return null;
         var target = NewBackupPath(saves, nowLocal);
         SafeStorage.CopyTreeTo(saves, target);
+        if (DifferenceBetween(saves, target) is { } difference)
+            throw new InvalidDataException("The save backup does not match the saves: " + difference);
         return target;
     }
 
@@ -157,11 +169,7 @@ public static class SaveBackups
     /// </summary>
     public static string? CreateVerified(string saves, DateTime nowLocal)
     {
-        var backup = Create(saves, nowLocal);
-        if (backup == null) return null;
-        if (DifferenceBetween(saves, backup) is { } difference)
-            throw new InvalidDataException("The save backup does not match the saves (" + difference + "). Close the game and try again.");
-        return backup;
+        return Create(saves, nowLocal);
     }
 
     /// <summary>The first difference between two folders (a missing, extra or changed file), or null when they match.</summary>
@@ -169,7 +177,7 @@ public static class SaveBackups
     {
         static Dictionary<string, string> Hashes(string root)
         {
-            var options = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
+            var options = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint, IgnoreInaccessible = false };
             var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (var file in Directory.EnumerateFiles(root, "*", options))
             {
@@ -212,22 +220,55 @@ public static class SaveBackups
     /// <paramref name="keepAlso"/> are never removed. Returns the folders that could not be removed, with the reason.
     /// <paramref name="homes"/> replaces the real game homes for checks that use disposable fixture folders.
     /// </summary>
-    public static List<string> Prune(string saves, int keep = DefaultKeep, string? keepAlso = null, IReadOnlyList<string>? homes = null)
+    public static List<string> Prune(string saves, int? keep = null, string? keepAlso = null, IReadOnlyList<string>? homes = null)
     {
         var errors = new List<string>();
-        var old = List(saves)
-            .Where(b => !b.IsOriginal && !b.IsPinned)
-            .Skip(Math.Max(0, keep))
-            .Where(b => keepAlso == null || !string.Equals(SafeStorage.Normalize(b.Path), SafeStorage.Normalize(keepAlso), StringComparison.OrdinalIgnoreCase));
-        foreach (var b in old)
+        var backups = List(saves).Where(b => !b.IsOriginal && !b.IsPinned && !IsInterruptedSwap(Path.GetFileName(b.Path))
+            && (keepAlso == null || !string.Equals(SafeStorage.Normalize(b.Path), SafeStorage.Normalize(keepAlso), StringComparison.OrdinalIgnoreCase))).ToList();
+        var count = backups.Count;
+        var sizes = backups.ToDictionary(b => b.Path, b => Measure(b.Path).Bytes);
+        var total = sizes.Values.Sum();
+        foreach (var b in backups.AsEnumerable().Reverse())
         {
-            try { SafeStorage.DeleteGameData(b.Path, homes); }
+            if (count <= Math.Max(0, keep ?? RetentionCount) && (keep != null || RetentionBytes <= 0 || total <= RetentionBytes)) break;
+            if (keep == null && b == backups.FirstOrDefault()) continue;
+            if (keepAlso != null && string.Equals(SafeStorage.Normalize(b.Path), SafeStorage.Normalize(keepAlso), StringComparison.OrdinalIgnoreCase)) continue;
+            try { SafeStorage.DeleteGameData(b.Path, homes); count--; total -= sizes[b.Path]; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
             {
                 errors.Add(Path.GetFileName(b.Path) + ": " + ex.Message);
             }
         }
         return errors;
+    }
+
+    public static List<string> DescribeChanges(string backup, string current, CancellationToken ct, int maximum = 200)
+    {
+        Dictionary<string, string> Files(string root)
+        {
+            var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (!Directory.Exists(root)) return result;
+            if (SafeStorage.HasReparsePoint(root)) throw new IOException("Linked save folder refused.");
+            foreach (var file in Directory.EnumerateFiles(root, "*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint, IgnoreInaccessible = false }))
+            { ct.ThrowIfCancellationRequested(); result[Path.GetRelativePath(root, file)] = file; }
+            return result;
+        }
+        var old = Files(backup); var now = Files(current); var changes = new List<string>();
+        foreach (var name in old.Keys.Union(now.Keys, StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase))
+        {
+            ct.ThrowIfCancellationRequested();
+            if (!old.ContainsKey(name)) changes.Add("Only in current saves: " + name);
+            else if (!now.ContainsKey(name)) changes.Add("Only in backup: " + name);
+            else
+            {
+                using var a = File.OpenRead(old[name]); using var b = File.OpenRead(now[name]);
+                if (a.Length != b.Length || !System.Security.Cryptography.SHA256.HashData(a).SequenceEqual(System.Security.Cryptography.SHA256.HashData(b)))
+                    changes.Add("Changed: " + name);
+            }
+            if (changes.Count >= maximum) { changes.Add("More changes may exist; preview limit reached."); break; }
+        }
+        if (changes.Count == 0) changes.Add("The files match.");
+        return changes;
     }
 
     /// <summary>

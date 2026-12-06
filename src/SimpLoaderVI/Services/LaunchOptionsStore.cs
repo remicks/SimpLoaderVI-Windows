@@ -88,6 +88,10 @@ public sealed class LaunchOptionsStore
 
     public string? Save(string path)
     {
+        var root = Path.GetDirectoryName(Path.GetFullPath(path))!;
+        using var lease = SettingsTransaction.TryEnter(root);
+        if (lease == null) return "Settings are being changed by another window. Try saving again.";
+        if (SettingsTransaction.HasPending(root) && SettingsTransaction.Recover(root) is { } recoveryError) return recoveryError;
         if (!CanSave) return LoadProblem ?? "launch options are read-only until the launcher is restarted.";
 
         Dictionary<string, RunnerLaunchOptions> merged;

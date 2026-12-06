@@ -1,5 +1,11 @@
 # Current handoff
 
+## v2.2.21 — diagnostics, sharing and backup controls
+
+Home's Check readiness runs cancellable local file/tool/source checks without installing or fetching runners. Reports are editable and omit recent logs unless added; the final shared text is redacted again. Export has explicit optional private sections, and import previews paths/sources before a recoverable multi-file settings transaction. Settings writes share a mutex and refuse unresolved import recovery. Save backups now verify copied files, expose file-change previews and count/space retention controls, and list ReVIctory profile backups with their exact restore destinations. Kept/original/recovery copies and the newest rotating copy are protected. Dialog bodies scroll while action buttons remain reachable on smaller displays; new primary workflow labels and accessible names participate in language switching.
+
+The Windows workspace disconnected during the original final check. On resume, all saved changes were present and the latest storage suite passed 317 checks, including locked-file rollback, selective export, invalid recovery journals, budget protection and ReVIctory profile backup/restore fixtures. Loader 60 and shell 309 checks also passed. Both self-contained packages built without warnings and 66 isolated page renders completed; representative dark/light minimum-size views were inspected. Real game, tray, installer, mixed-DPI and end-to-end update interactions remain unverified.
+
 ## v2.2.20 — preservation, feedback and VI branding
 
 Implemented the December 5 review's source-preservation, portable-journal, backup-reservation, owned-process, save/preset feedback, report-redaction, local trust, bounded API, offline/prebuilt, accessible-name and preview-contrast fixes. VI is now the title-bar/sidebar/installer art as well as the native app/tray icon; Sad Puppy remains an optional background. Game output uses an independent owned log relay with 8K character chunks, a bounded queue and three logs of at most 16 MiB each. The relay's native argument/exit-code path was exercised on a disposable child process.

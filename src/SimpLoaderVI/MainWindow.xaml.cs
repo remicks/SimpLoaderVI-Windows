@@ -60,6 +60,7 @@ public partial class MainWindow : Window
             if (error != null) Log("[!!] Settings not saved: " + error);
         };
         ThemeService.Apply(_config);
+        ApplyBackupRetention();
         InitializeLocalLoaders();
         InitializeShell();
         _profiles = ConfigService.LoadProfiles();
@@ -138,6 +139,7 @@ public partial class MainWindow : Window
         };
         Loaded += async (_, _) => await RefreshVersionAsync();
         Closing += (_, _) => FlushLaunchOptionsSave();   // a launch-options edit made just before closing is saved
+        Closed += (_, _) => _readinessCts?.Cancel();
         Closed += (_, _) => StopSaveGarageOnExit();       // the Save Garage this app started ends with it
         StateChanged += (_, _) =>
         {
@@ -1520,7 +1522,7 @@ public partial class MainWindow : Window
     private DateTime _storageCountedAt = DateTime.MinValue;
 
     // Settings > Launch Options: the runner shown in the editor and its variable rows. Changes save automatically.
-    private readonly LaunchOptionsStore _launchStore;
+    private LaunchOptionsStore _launchStore;
     private RunnerProfile? _launchOptionsRunner;   // the runner whose rows the editor shows
     private RunnerProfile? _launchOptionsTarget;   // set by a card's gear: show this one next
     private readonly System.Collections.ObjectModel.ObservableCollection<EnvVarRow> _envRows = new();

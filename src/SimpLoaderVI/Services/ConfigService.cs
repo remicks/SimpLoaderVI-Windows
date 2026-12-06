@@ -22,10 +22,11 @@ public sealed class ConfigService
     public ConfigService() : this(Paths.ConfigFile) { }
 
     /// <summary>For checks: a settings file somewhere other than the real one.</summary>
-    public ConfigService(string file) => _file = file;
+    public ConfigService(string file) => _file = Path.GetFullPath(file);
 
     /// <summary>What went wrong reading the settings, or null. Shown once at startup.</summary>
     public string? LoadProblem { get; private set; }
+    public bool CanSave => !_saveBlocked;
 
     /// <summary>
     /// Reads the settings. Nothing here throws: a damaged file is copied aside (config.json.damaged-...) and the defaults
@@ -36,6 +37,11 @@ public sealed class ConfigService
     {
         LoadProblem = null;
         _saveBlocked = false;
+        if (SettingsTransaction.Recover(Path.GetDirectoryName(_file)!) is { } recoveryProblem)
+        {
+            _saveBlocked = true;
+            LoadProblem = recoveryProblem;
+        }
         if (!File.Exists(_file)) return new AppConfig();
         string text;
         try { text = File.ReadAllText(_file); }
@@ -78,6 +84,8 @@ public sealed class ConfigService
                 foreach (var key in map.Keys.Cast<object>().Where(k => map[k] == null).ToList()) map.Remove(key);
         }
         config.LocalLoaders.RemoveAll(l => l == null);
+        config.BackupKeepCount = Math.Clamp(config.BackupKeepCount, 1, 100);
+        config.BackupBudgetMiB = Math.Clamp(config.BackupBudgetMiB, 0, 1048576);
         foreach (var loader in config.LocalLoaders)
         {
             if (string.IsNullOrWhiteSpace(loader.Id)) loader.Id = Guid.NewGuid().ToString("N");
@@ -101,6 +109,19 @@ public sealed class ConfigService
     /// </summary>
     public bool Save(AppConfig config)
     {
+        using var lease = SettingsTransaction.TryEnter(Path.GetDirectoryName(_file)!);
+        if (lease == null)
+        {
+            LastSaveError = "Settings are being changed by another window. Try saving again.";
+            SaveCompleted?.Invoke(LastSaveError);
+            return false;
+        }
+        var root = Path.GetDirectoryName(_file)!;
+        if (SettingsTransaction.HasPending(root) && SettingsTransaction.Recover(root) is { } recoveryError)
+        {
+            LastSaveError = recoveryError; _saveBlocked = true;
+            SaveCompleted?.Invoke(LastSaveError); return false;
+        }
         if (_saveBlocked)
         {
             LastSaveError = LoadProblem ?? "Settings are read-only until the app restarts.";

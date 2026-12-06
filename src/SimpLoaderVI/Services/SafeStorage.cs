@@ -369,15 +369,16 @@ public static class SafeStorage
     /// <summary>Copies a folder tree into a new folder beside it, under a temporary name first so a half copy never looks finished.</summary>
     public static void CopyTreeTo(string source, string destination)
     {
+        if (HasReparsePoint(source) || HasReparsePoint(destination)) throw new IOException("Refusing to copy through a linked folder.");
         if (Directory.Exists(destination)) throw new IOException("The destination already exists: " + destination);
         var temp = UniqueSibling(destination, "tmp");
         try
         {
             Directory.CreateDirectory(temp);
             var src = Normalize(source);
-            foreach (var dir in Directory.EnumerateDirectories(src, "*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint }))
+            foreach (var dir in Directory.EnumerateDirectories(src, "*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint, IgnoreInaccessible = false }))
                 Directory.CreateDirectory(Path.Combine(temp, Path.GetRelativePath(src, dir)));
-            foreach (var file in Directory.EnumerateFiles(src, "*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint }))
+            foreach (var file in Directory.EnumerateFiles(src, "*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint, IgnoreInaccessible = false }))
                 File.Copy(file, Path.Combine(temp, Path.GetRelativePath(src, file)), overwrite: false);
             Directory.Move(temp, destination);
         }

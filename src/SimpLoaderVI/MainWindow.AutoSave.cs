@@ -132,12 +132,17 @@ public partial class MainWindow
     }
 
     /// <summary>Every backup of every title of both runners, newest first.</summary>
-    private List<(string Label, SaveBackups.SaveTitle Title, SaveBackups.SaveBackup Backup)> AllSaveBackups() =>
-        new[] { AutoSaveDarner, AutoSaveVictory }
+    private List<(string Label, SaveBackups.SaveTitle Title, SaveBackups.SaveBackup Backup)> AllSaveBackups()
+    {
+        var normal =
+        new[] { AutoSaveDarner, AutoSaveVictory, AutoSaveReVIctory }
             .SelectMany(label => SaveBackups.FindTitles(AutoSaveDataFolder(label)).Select(t => (Label: label, Title: t)))
             .SelectMany(x => SaveBackups.List(x.Title.SavesPath).Select(b => (x.Label, x.Title, Backup: b)))
             .OrderByDescending(x => x.Backup.CreatedLocal)
             .ToList();
+        normal.AddRange(SaveLibrary.ProfileBackups(AutoSaveDataFolder(AutoSaveReVIctory)).Select(x => (AutoSaveReVIctory, x.Title, x.Backup)));
+        return normal.OrderByDescending(x => x.Backup.CreatedLocal).ToList();
+    }
 
     /// <summary>True when any runner has a backup, so Restore previous saves has something to bring back.</summary>
     private bool AutoSaveHasBackup() => AllSaveBackups().Count > 0;
@@ -365,6 +370,7 @@ public partial class MainWindow
             var (label, saveTitle, backup) = choice;
             if (togglePin)
             {
+                if (backup.ProfileTitle != null) { LocBox.Show(this, "ReVIctory profile backups are retained separately and are not removed by the rotating backup limits.", "Restore previous saves", MessageBoxButton.OK, MessageBoxImage.Information); return; }
                 if (backup.IsOriginal)
                 {
                     LocBox.Show("The original backup is always kept.", "Restore previous saves", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -385,6 +391,12 @@ public partial class MainWindow
             // 3) Copy it into place (the backup stays), then drop backups beyond the newest few, never the one just used.
             var pruneErrors = await Task.Run(() =>
             {
+                if (backup.ProfileTitle != null && backup.ProfileName != null)
+                {
+                    SaveLibrary.BackupProfile(backup.ProfileTitle, backup.ProfileName, DateTimeOffset.Now);
+                    SaveLibrary.CopySaves(backup.Path, saveTitle.SavesPath);
+                    return new List<string>();
+                }
                 SaveBackups.Restore(backup.Path, saveTitle.SavesPath, DateTime.Now);
                 return SaveBackups.Prune(saveTitle.SavesPath, keepAlso: backup.Path);
             });
