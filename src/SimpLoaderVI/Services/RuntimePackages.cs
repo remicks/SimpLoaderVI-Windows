@@ -29,7 +29,7 @@ public static class RuntimePackages
         if (!File.Exists(path)) return null;
         if (SafeStorage.HasReparsePoint(path) || new FileInfo(path).Length > 8L << 20) throw new InvalidDataException("Invalid runtime manifest.");
         var value = JsonSerializer.Deserialize<Manifest>(File.ReadAllText(path));
-        if (value is not { Schema: 1 } || value.Files == null || value.Files.Count > FolderSnapshots.MaxFiles || !value.Exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Invalid runtime manifest.");
+        if (value is not { Schema: 1 } || value.Files == null || value.Files.Count > FolderSnapshots.MaxFiles || string.IsNullOrWhiteSpace(value.Exe) || !value.Exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Invalid runtime manifest.");
         FolderSnapshots.Resolve(directory, value.Exe);
         foreach (var file in value.Files) FolderSnapshots.Resolve(directory, file);
         return value;

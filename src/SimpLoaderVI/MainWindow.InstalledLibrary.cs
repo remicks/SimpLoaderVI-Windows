@@ -22,7 +22,7 @@ public partial class MainWindow
         try
         {
             var entries = InstalledRunnerLibrary.Build(_config, _profiles, RunnerInstalled,
-                NvidiaInstalled, FoxHoundInstalled, ReVIctoryInstalled, File.Exists);
+                InstalledRunnerLibrary.Available(() => NvidiaInstalled), InstalledRunnerLibrary.Available(() => FoxHoundInstalled), InstalledRunnerLibrary.Available(() => ReVIctoryInstalled), File.Exists);
             foreach (var (button, key) in new[] { (NvidiaNavButton, "runner:nvidia"), (FoxHoundNavButton, "tool:foxhound"), (ReVIctoryNavButton, "tool:revictory") })
             {
                 button.Visibility = entries.Any(x => x.Key == key) ? Visibility.Visible : Visibility.Collapsed;

@@ -23,6 +23,28 @@ internal static class InstalledLibraryChecks
             check(false, "A native repository must never enter the generic launch path.");
         }
         catch (InvalidOperationException) { check(true, "Native repository launch guard."); }
+        var rootForRuntime = Path.Combine(Path.GetTempPath(), "SimpLoaderVI-runtime-evidence-" + Guid.NewGuid().ToString("N"));
+        var previousRoot = RunnerService.CustomRunnersRoot;
+        RunnerService.CustomRunnersRoot = rootForRuntime;
+        var damaged = new RunnerProfile { Id = "custom-damaged", Name = "Damaged runtime", Exe = @"target\release\victory.exe" };
+        var runtimeFolder = RuntimePackages.DirectoryFor(damaged); Directory.CreateDirectory(runtimeFolder);
+        var manifest = Path.Combine(runtimeFolder, ".simploader-runtime.json");
+        try
+        {
+            foreach (var content in new[] { "{broken", "{\"Schema\":1,\"Exe\":null,\"Version\":\"test\",\"Files\":[]}", "{\"Schema\":1,\"Exe\":\"victory.exe\",\"Version\":\"test\",\"Files\":[]}" })
+            {
+                File.WriteAllText(manifest, content);
+                check(!InstalledRunnerLibrary.Available(() => new RunnerService().IsInstalled(damaged)), "Damaged/incomplete runtime metadata must not crash installation detection.");
+            }
+            var healthy = new RunnerProfile { Id = "custom-healthy", Name = "Healthy fixture" };
+            var projected = InstalledRunnerLibrary.Build(new AppConfig(), new[] { damaged, healthy }, p => p == healthy || new RunnerService().IsInstalled(p), false, false, false, _ => false);
+            check(projected.Count == 1 && projected.Single().Profile == healthy, "One damaged runtime must not hide or break unrelated installed entries.");
+        }
+        finally
+        {
+            RunnerService.CustomRunnersRoot = previousRoot;
+            File.Delete(manifest); Directory.Delete(runtimeFolder); Directory.Delete(Path.GetDirectoryName(runtimeFolder)!); Directory.Delete(rootForRuntime);
+        }
         var config = new AppConfig();
         var source = new RunnerProfile { Id = "sandbar", Name = "SandBar" };
         var custom = new RunnerProfile { Id = "custom-test", Name = "My runner" };

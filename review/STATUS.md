@@ -6,7 +6,7 @@ New custom repositories inspect bounded Cargo manifests for VIctory or CNF/Larp,
 
 The authorized review fixes reject cross-runner saves/mods/derived-disabled overlaps on registration/import and guard existing configurations at mod operation boundaries. Preferences transfers exclude local mod sets and search/selection history (including importing older exports), preserving existing metadata. Icon imports merge choices by stable ID. Narrow Add runners uses a compact selector and one scroll area; Save actions remain fixed.
 
-Validation: Release build zero warnings/errors; 72 loader, 1330 shell and 507 storage checks passed locally (1909 total). Shell rendered 168 production-XAML images; actual disposable script/executable fixtures passed. NuGet reported no known vulnerable packages. Native desktop automation was unavailable, and local junction fixtures were skipped. See V3_1_0_VALIDATION.md for precise coverage/publication evidence and OPT_REVIEW_2026-12-07.md for the review, reproduced fixes and remaining prioritized findings.
+Validation: Release build zero warnings/errors; 72 loader, 1334 shell and 507 storage checks passed locally (1913 total). Shell rendered 168 production-XAML images; actual disposable script/executable fixtures passed. NuGet reported no known vulnerable packages. Native desktop automation was unavailable, and local junction fixtures were skipped. See V3_1_0_VALIDATION.md for precise coverage/publication evidence and OPT_REVIEW_2026-12-07.md for the review, reproduced fixes and remaining prioritized findings.
 
 ---
 

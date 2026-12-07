@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 using SimpLoaderVI.Models;
+using System.IO;
+using System.Text.Json;
 
 namespace SimpLoaderVI.Services;
 
@@ -30,6 +32,11 @@ public sealed record InstalledRunnerEntry(string Key, string Name, string IconId
 /// <summary>Projects local installation evidence only; never downloads, starts a process or scans recursively.</summary>
 public static class InstalledRunnerLibrary
 {
+    public static bool Available(Func<bool> inspect)
+    {
+        try { return inspect(); }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException or ArgumentException or JsonException or System.Security.SecurityException) { return false; }
+    }
     public static List<InstalledRunnerEntry> Build(AppConfig config, IEnumerable<RunnerProfile> profiles,
         Func<RunnerProfile, bool> installed, bool darner, bool foxhound, bool revictory,
         Func<string, bool> fileExists)
@@ -46,7 +53,7 @@ public static class InstalledRunnerLibrary
         if (foxhound) Add("tool:foxhound", "FoxHound");
         if (revictory) Add("tool:revictory", "ReVIctory");
         foreach (var profile in profiles.Where(x => x.Id != "nvidia"))
-            if (installed(profile)) Add(RunnerRegistry.Key(profile), profile.Name, profile);
+            if (Available(() => installed(profile))) Add(RunnerRegistry.Key(profile), profile.Name, profile);
         foreach (var loader in config.LocalLoaders)
             if (fileExists(loader.FilePath)) Add(RunnerRegistry.LoaderKey(loader.Id), loader.Name,
                 new RunnerProfile { Id = "local-" + loader.Id, Name = loader.Name, LocalLoader = loader });
