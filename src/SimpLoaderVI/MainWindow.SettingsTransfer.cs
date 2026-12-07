@@ -97,6 +97,7 @@ public partial class MainWindow
             if (!CanDiscardLocalLoaderEdits() || !CanDiscardEditorChanges()) return;
             SettingsTransaction.Commit(Paths.Root, result.Config, launch, library);
             SettingsTransfer.CopyInto(result.Config, _config);
+            ApplyRegistryDataProtection(); // protections also apply if automatic restart is unavailable
             _launchStore = LaunchOptionsStore.Load();
             _gameLibrary = new GameLibraryStore(); // Also use imported metadata if automatic restart is unavailable.
             RefreshGameLibrary();

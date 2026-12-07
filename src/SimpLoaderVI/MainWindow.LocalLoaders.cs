@@ -42,6 +42,7 @@ public partial class MainWindow
         LocalLarpConsoleBox.SelectedIndex = loader?.ConsoleModel == "series-x" ? 1 : 0;
         LocalLarpFrameBox.Text = (loader?.FrameRate ?? 30).ToString();
         UpdateLocalLoaderControls();
+        UpdateLocalRuntimeMode();
         EditorCheckpoint("local");
     }
 
@@ -93,9 +94,28 @@ public partial class MainWindow
             Multiselect = false
         };
         if (dialog.ShowDialog(this) != true) return;
+        var previousFolder = Path.GetDirectoryName(LocalLoaderPathBox.Text);
+        if (string.IsNullOrWhiteSpace(LocalLoaderFolderBox.Text) || string.Equals(LocalLoaderFolderBox.Text, previousFolder, StringComparison.OrdinalIgnoreCase))
+            LocalLoaderFolderBox.Text = ""; // use the newly chosen script/program's own folder
         LocalLoaderPathBox.Text = dialog.FileName;
         if (string.IsNullOrWhiteSpace(LocalLoaderNameBox.Text))
             LocalLoaderNameBox.Text = Path.GetFileNameWithoutExtension(dialog.FileName);
+    }
+
+    private void LocalRuntimeMode_Changed(object sender, RoutedEventArgs e) => UpdateLocalRuntimeMode();
+    private void UpdateLocalRuntimeMode()
+    {
+        if (LocalLarpBox == null || LocalLarpDirectFields == null || LocalScriptHint == null) return;
+        ApplyLocalRuntimeMode(LocalLoaderPathBox.Text, LocalLarpBox, LocalLarpDirectFields, LocalScriptHint);
+    }
+    public static void ApplyLocalRuntimeMode(string path, CheckBox direct, FrameworkElement fields, FrameworkElement hint)
+    {
+        var extension = Path.GetExtension(path);
+        var script = extension.Equals(".cmd", StringComparison.OrdinalIgnoreCase) || extension.Equals(".bat", StringComparison.OrdinalIgnoreCase);
+        if (script) direct.IsChecked = false;
+        direct.IsEnabled = !script;
+        hint.Visibility = script || string.IsNullOrWhiteSpace(path) ? Visibility.Visible : Visibility.Collapsed;
+        fields.Visibility = direct.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void BrowseLocalLoaderFolder_Click(object sender, RoutedEventArgs e)

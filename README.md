@@ -13,7 +13,7 @@ A .NET 10 Windows launcher for existing local loaders and supported compatibilit
 - Collapse navigation with **Ctrl+B** and toggle the right-side activity drawer with **Ctrl+J**.
 - Save named mod sets or Clean selections, preview enablement changes and recover interrupted moves without overwriting conflicts.
 - Save actions stay visible in fixed page and dialog footers while settings and editor content scrolls; Activity docks beside the page without covering its actions.
-- Use the Bowlby One "VI" application/tray icon throughout the app and installer. The tray menu offers Show/Hide, Local Loaders, Activity, Check for updates, and Exit.
+- Use the Bowlby One "VI" application/tray icon throughout the app and installer. The tray menu offers Show/Hide, Add runners, Activity, Check for updates, and Exit.
 - Minimize-to-tray and close-to-tray are optional settings; save them in **Settings > Appearance and tray**.
 
 This working copy has its own `%LOCALAPPDATA%\SimpLoaderVI` settings directory. Settings > Check for updates installs new SimpLoaderVI releases from this repository (silently through Setup for installed copies, in place with a restore option for portable copies) and restarts the app; upstream Americas Launcher releases can never replace it.
@@ -27,9 +27,9 @@ Download the per-user installer or self-contained portable ZIP from [GitHub Rele
 Licensed under the [GNU GPL v3](LICENSE) (`GPL-3.0-only`), like upstream. Based on [isaac-btw/AmericasLauncher](https://github.com/isaac-btw/AmericasLauncher). Original documentation is preserved in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md). Shared control and theme resources were adapted from the user's RMPCS/RustyLlama apps; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). No Degenerates Inc. branding appears in the application interface or icon.
 
 
-## Runner library (v3)
+## Add runners and Library (v3.1)
 
-Other runners and Local loaders now share **Runner library**. Add any number of custom HTTPS repositories or local `.exe`/`.bat`/`.cmd` registrations, search/filter them, and edit the selected entry in place. Existing configured custom slots retain their IDs, source folders, favorites, trust and launch settings. Removing an entry keeps its files. A pre-v3 settings copy is retained before migration saves.
+**Add runners**, directly below Home, manages repositories and local loaders. **Library** lists installed standalone runners, source builds and available local loader files automatically. Each entry offers **Choose icon** in its context menu, with a saved choice from the built-in icon set. Home keeps Quick Play, collapsible Favorites, game profiles and release notes. Add custom HTTPS repositories or local `.exe`/`.bat`/`.cmd` registrations, search/filter them, and edit the selected entry in place. New repositories can inspect Cargo manifests through the public GitHub or git.gtahub.st API to distinguish VIctory from CNF/Larp, with explicit manual choices on unknown, offline or mixed repositories. Detection is read-only and never bypasses source trust approval. Larp source builds still need a complete runtime package for direct launch. Existing configured custom slots retain their IDs, source folders, favorites, trust and launch settings. Removing an entry keeps its files. A pre-v3 settings copy is retained before migration saves.
 
 Choose an entry's actual saves and mods subfolders to use them in **Saves** and **Mods**. Registered saves support verified backups, restore with a before-restore backup, ZIP import/export and copying; copying does not convert incompatible save formats. Mods support existing file/folder import and enable/disable controls. No generic custom entry silently uses another runner's data folder.
 

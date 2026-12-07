@@ -40,7 +40,7 @@ public partial class MainWindow
     public static ModImportResult ImportMods(string mods, IEnumerable<string> sources, bool replaceExisting, IReadOnlyList<string>? homes = null)
     {
         var result = new ModImportResult(new(), new(), new());
-        if (SafeStorage.ProblemWithGameDataDelete(mods, homes) is { } problem)
+        if ((SafeStorage.ProblemWithModFolder(mods) ?? SafeStorage.ProblemWithGameDataDelete(mods, homes)) is { } problem)
         {
             result.Errors.Add(Localizer.T("this mods folder cannot be used:") + " " + problem);
             return result;

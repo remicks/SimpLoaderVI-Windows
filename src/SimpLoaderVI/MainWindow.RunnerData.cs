@@ -91,7 +91,7 @@ public partial class MainWindow
         SaveOpenButton.IsEnabled = Directory.Exists(_savesFolder);
         SaveCopyButton.IsEnabled = Directory.Exists(_savesFolder) && SaveBackups.HasFiles(_savesFolder) && !_backupBusy;
         SaveInfoText.Visibility = Visibility.Visible;
-        SaveInfoText.Text = _savesFolder.Length == 0 ? "Choose this entry's saves folder in Runner library first. No other runner's folder is used as a fallback."
+        SaveInfoText.Text = _savesFolder.Length == 0 ? "Choose this entry's saves folder in Add runners first. No other runner's folder is used as a fallback."
             : $"{FolderSnapshots.List(RegisteredBackupRoot(key)).Count} backup record(s) (verified again before restore). Close the game before backing up or changing saves.";
         return true;
     }

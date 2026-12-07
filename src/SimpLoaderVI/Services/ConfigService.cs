@@ -99,6 +99,7 @@ public sealed class ConfigService
             if (value is System.Collections.IDictionary map)
                 foreach (var key in map.Keys.Cast<object>().Where(k => map[k] == null).ToList()) map.Remove(key);
         }
+        config.RunnerIcons = config.RunnerIcons.Where(x => x.Key.Length <= 120 && RunnerIcons.Choices.Any(c => c.Id == x.Value)).Take(1000).ToDictionary();
         config.LibrarySearch = config.LibrarySearch[..Math.Min(200, config.LibrarySearch.Length)];
         config.LibraryKind = Math.Clamp(config.LibraryKind, 0, 3);
         config.ExpandedSections = config.ExpandedSections.Where(x => x.Key.Length <= 100).Take(100).ToDictionary();

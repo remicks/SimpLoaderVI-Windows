@@ -288,7 +288,7 @@ public partial class MainWindow
                 if (IsRegisteredRunner(label))
                 {
                     var folder = RegisteredFolder(label, true);
-                    if (!Directory.Exists(folder)) throw new IOException("A registered saves destination is no longer available. Choose it again in Runner library.");
+                    if (!Directory.Exists(folder)) throw new IOException("A registered saves destination is no longer available. Choose it again in Add runners.");
                     targets.Add((label, folder));
                     continue;
                 }

@@ -41,6 +41,7 @@ public partial class MainWindow
     /// <summary>Leila shows "Install ▾" (Install latest / Other versions…) in place of Install / Update.</summary>
     private void UpdateLeilaButtons()
     {
+        RefreshInstalledNavigation();
         if (LeilaInstallButton == null) return;
         var leila = Selected is { } p && IsLeila(p);
         InstallButton.Visibility = leila ? Visibility.Collapsed : Visibility.Visible;

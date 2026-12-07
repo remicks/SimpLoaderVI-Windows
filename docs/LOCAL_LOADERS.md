@@ -1,11 +1,15 @@
 # Local Loaders
 
-The Local Loaders sidebar page accepts existing `.bat`, `.cmd`, and `.exe` files. These entries are independent of the three Git-based Custom Runner slots, which retain their existing behavior.
+Open **Add runners** beneath Home. Choose **Add local runner** to register an existing `.bat`, `.cmd`, or `.exe` file. Registered files appear under **Library** while present on disk. Custom repositories have no fixed slot limit and stay in Add runners even before they are installed.
 
-1. Choose **Add Loader**, browse to a file, and give it a name.
-2. Optionally set a working folder. Blank uses the loader's folder.
-3. Enter one argument per line. Spaces within a line are preserved; surrounding quotes are unnecessary. Blank lines are ignored.
-4. Choose **Save Loader**, then **Launch Saved Loader**. Save subsequent edits before launching.
+1. Browse to the script or program you normally start and give it a name.
+2. Optionally set a working folder. Blank uses that script/program's folder.
+3. Add arguments only if your launcher needs them, one per line.
+4. Choose **Save Loader**, or **Save and launch** to save and start it immediately.
+
+For a Larp `.cmd` or `.bat` launcher already set up with `configure.cmd`, choose that launch script. It uses its existing game location and setup. Leave **Advanced: direct Larp launch** off; SimpLoader does not need another game, data or cache path. Direct mode is unavailable while a script is selected.
+
+`larp.exe` means the actual Larp program file inside the downloaded runtime package, often in its `bin` folder. The optional advanced mode starts this program **instead of** your launch script, so its game/data/cache fields apply only to this direct mode. Complete the package's setup yourself first. SimpLoader never runs `configure.cmd` automatically. A compiled `larp.exe` on its own lacks the full package's DLLs and shader files.
 
 Settings persist in the existing launcher configuration. No loader is launched on startup. Removing an entry does not delete its files. The file and working folder are checked when saving and again before launching. Move a file using Explorer, then browse to its new location in the editor.
 
@@ -21,7 +25,7 @@ The editor warns before discarding edits when selecting another entry, starting 
 
 Native Larp profiles require the full runtime: a nonempty SDL3.dll and compiled .dxil files in shader-replace beside larp.exe. The launcher checks known package locations without executing setup scripts or changing caches. Shader, DLSS and FSR folders use explicit absolute paths when present, so a different working folder does not redirect their lookup. These checks detect missing files; they do not certify package authenticity or game compatibility. First launch can compile pipelines for several minutes before accepting input.
 
-After registering a runner's actual saves folder in Runner library, Auto Save offers that entry as an explicit destination. Saves also offers Load kept save for offline loading of an already-kept archive. Each replacement first makes a verified snapshot available through Restore backup. Choose only compatible save formats: only the selected saves folder is replaced, with no conversion or transfer of a separate storage folder. Missing or overlapping selected destinations are refused.
+After registering a runner's actual saves folder in Add runners, Auto Save offers that entry as an explicit destination. Saves also offers Load kept save for offline loading of an already-kept archive. Each replacement first makes a verified snapshot available through Restore backup. Choose only compatible save formats: only the selected saves folder is replaced, with no conversion or transfer of a separate storage folder. Missing or overlapping selected destinations are refused.
 
 - Configuration saves now write a temporary file in the same directory and replace the destination after serialization succeeds, reducing partial-write corruption.
 - Sidebar navigation scrolls when space is limited. The local loader editor scrolls independently, and action buttons remain outside the editor's scroll area.

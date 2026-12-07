@@ -53,7 +53,7 @@ public partial class MainWindow
         var stage = mods + ".new-" + Guid.NewGuid().ToString("N");
         try
         {
-            if (SafeStorage.ProblemWithGameDataDelete(mods) is { } problem) throw new InvalidOperationException(problem);
+            if ((SafeStorage.ProblemWithModFolder(mods) ?? SafeStorage.ProblemWithGameDataDelete(mods)) is { } problem) throw new InvalidOperationException(problem);
             Directory.CreateDirectory(work);
             ModCatalogStatus.Text = "Reading Kerosene release…";
             var package = ModCatalog.ReadKeroseneRelease(await DownloadService.GetApiTextAsync("https://api.github.com/repos/ACDevkit/Kerosene/releases/latest"));
@@ -107,7 +107,7 @@ public partial class MainWindow
         if (!accepted || box.SelectedIndex < 0 || RefuseWhileStorageWorkActive("Restoring mods")) return;
         _modsImportBusy = true; ShowCatalogSelection();
         var snapshot = backups[box.SelectedIndex].Path;
-        try { await Task.Run(() => FolderSnapshots.Restore(snapshot, mods)); ModCatalogStatus.Text = "Mods restored."; }
+        try { if (SafeStorage.ProblemWithModFolder(mods) is { } overlap) throw new InvalidOperationException(overlap); await Task.Run(() => FolderSnapshots.Restore(snapshot, mods)); ModCatalogStatus.Text = "Mods restored."; }
         catch (Exception ex) { ModCatalogStatus.Text = "Restore failed: " + ex.Message; }
         finally { _modsImportBusy = false; RefreshModsPage(); }
     }

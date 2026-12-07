@@ -33,6 +33,7 @@ public partial class MainWindow
     /// <summary>Puts <paramref name="newDll"/> in place of mods\worldsmith.dll: copied beside it first, then swapped in one step.</summary>
     public static void ReplaceWorldSmithDll(string mods, string newDll, IReadOnlyList<string>? homes = null)
     {
+        if (SafeStorage.ProblemWithModFolder(mods) is { } overlap) throw new InvalidOperationException(overlap);
         Directory.CreateDirectory(mods);
         var target = Path.Combine(mods, WorldSmithFile);
         if (SafeStorage.ProblemWithGameDataDelete(target, homes) is { } problem) throw new InvalidOperationException(problem);
@@ -154,6 +155,7 @@ public partial class MainWindow
         {
             try
             {
+                if (SafeStorage.ProblemWithModFolder(WorldSmithModsFolder(key)) is { } overlap) throw new InvalidOperationException(overlap);
                 var dll = Path.Combine(WorldSmithModsFolder(key), WorldSmithFile);
                 await Task.Run(() => SafeStorage.DeleteGameData(dll));
                 _config.WorldSmithInstalled.Remove(key);

@@ -50,6 +50,17 @@ internal static class SaveActionLayoutChecks
             ((UIElement)root.FindName("ActivityPanel")).Visibility = drawer ? Visibility.Visible : Visibility.Collapsed;
             System.Windows.Documents.TextElement.SetForeground(root, ThemeService.Brush("TextBrush")); root.SetResourceReference(Control.FontFamilyProperty, "UiFontFamily");
             foreach (var name in new[] { "NvSettingsExpander", "FoxSettingsExpander", "ReviSettingsExpander", "RunnerSettingsExpander" }) if (root.FindName(name) is Expander expander) expander.IsExpanded = true;
+            var installedNav = (StackPanel)root.FindName("InstalledRunnerNavigation");
+            var fixtureEntry = new InstalledRunnerEntry("loader:fixture", "My local runner with a long display name", "star", RunnerIcons.Choices.First(x => x.Id == "star").Glyph);
+            var fixtureNav = SimpLoaderVI.MainWindow.CreateInstalledRunnerButton(fixtureEntry, (Style)root.FindResource("NavRadioStyle"));
+            installedNav.Children.Add(fixtureNav);
+            ((TextBlock)root.FindName("InstalledLibraryEmpty")).Visibility = Visibility.Collapsed;
+            if (scenario.View == "LaunchView")
+            {
+                var choices = new[] { new RunnerProfile { Id = "fixture-source", Name = "VIctory fixture" }, new RunnerProfile { Id = "fixture-local", Name = "Configured Larp script" } };
+                ((ListBox)root.FindName("RunnerBox")).ItemsSource = choices;
+                ((ListBox)root.FindName("RunnerBox")).SelectedItem = choices[0];
+            }
             if (scenario.View == "LaunchView") { ((UIElement)root.FindName("LocalRunnerDetails")).Visibility = Visibility.Visible; ((UIElement)root.FindName("SourceRunnerDetails")).Visibility = Visibility.Collapsed; }
             var navName = scenario.View switch { "NvidiaView" => "NvidiaNavButton", "FoxHoundView" => "FoxHoundNavButton", "ReVIctoryView" => "ReVIctoryNavButton", "LaunchView" => "LaunchNavButton", "SettingsView" => "SettingsNavButton", "SaveView" => "SaveNavButton", "ModsView" => "ModsNavButton", "RunnersView" => "RunnersNavButton", "PortStatusView" => "PortStatusNavButton", _ => "HomeNavButton" };
             ((RadioButton)root.FindName(navName)).IsChecked = true;
@@ -61,6 +72,11 @@ internal static class SaveActionLayoutChecks
                 if (scenario.View == "LaunchView") { SimpLoaderVI.MainWindow.ArrangeRunnerLibrary((Grid)root.FindName("RunnerLibraryBody"), (ScrollViewer)root.FindName("RunnerLibraryDetailsScroll")); root.UpdateLayout(); }
             }
             Layout();
+            check(fixtureNav.ActualWidth > 30 && fixtureNav.ActualHeight > 20, "Installed runner navigation must render in the production sidebar.");
+            check(System.Windows.Automation.AutomationProperties.GetName(fixtureNav) == fixtureEntry.Name, "Truncated runner names must remain available to screen readers.");
+            var sidebar = (StackPanel)root.FindName("SidebarNavigation");
+            check(sidebar.Children.IndexOf((UIElement)root.FindName("LaunchNavButton")) == sidebar.Children.IndexOf((UIElement)root.FindName("HomeNavButton")) + 1, "Add runners must appear directly beneath Home.");
+            if (scenario.View == "LaunchView") check(((ScrollViewer)root.FindName("RunnerLibraryDetailsScroll")).ActualHeight >= 160, "Add runners editor must retain usable space beside Activity.");
             var page = (FrameworkElement)root.FindName(scenario.View);
             var viewBounds = page.TransformToAncestor(root).TransformBounds(new Rect(page.RenderSize));
             if (scenario.View == "HomeView")
@@ -74,6 +90,28 @@ internal static class SaveActionLayoutChecks
                 var bitmap = new RenderTargetBitmap(size.Width, size.Height, 96, 96, PixelFormats.Pbgra32); bitmap.Render(root);
                 var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap));
                 using var file = File.Create(Path.Combine(output, $"{scenario.View}-{mode}-{size.Width}{(drawer ? "-activity" : "")}{suffix}.png")); encoder.Save(file);
+            }
+            if (scenario.View == "LaunchView")
+            {
+                var list = (ListBox)root.FindName("RunnerBox");
+                var compact = (ComboBox)root.FindName("RunnerCompactBox");
+                check(ReferenceEquals(compact.SelectedItem, list.SelectedItem), "Compact and full runner selectors must agree.");
+                compact.SelectedItem = list.Items[1]; Layout();
+                check(ReferenceEquals(compact.SelectedItem, list.SelectedItem), "Selecting a compact runner must update the existing selection binding.");
+                var direct = (CheckBox)root.FindName("LocalLarpBox");
+                var fields = (FrameworkElement)root.FindName("LocalLarpDirectFields");
+                var hint = (FrameworkElement)root.FindName("LocalScriptHint");
+                direct.IsChecked = true;
+                SimpLoaderVI.MainWindow.ApplyLocalRuntimeMode(@"C:\fixture\start.cmd", direct, fields, hint);
+                check(direct.IsChecked == false && !direct.IsEnabled && fields.Visibility == Visibility.Collapsed && hint.Visibility == Visibility.Visible, "Configured scripts must hide duplicate game/data fields and disable direct mode.");
+                direct.IsChecked = true;
+                SimpLoaderVI.MainWindow.ApplyLocalRuntimeMode(@"C:\fixture\larp.exe", direct, fields, hint);
+                check(direct.IsEnabled && fields.Visibility == Visibility.Visible && hint.Visibility == Visibility.Collapsed, "Direct program launch must reveal its own explicit configuration fields.");
+                ((Expander)root.FindName("LocalLarpExpander")).IsExpanded = true;
+                Layout(); Render("-direct-larp");
+                direct.IsChecked = false;
+                SimpLoaderVI.MainWindow.ApplyLocalRuntimeMode(@"C:\fixture\start.cmd", direct, fields, hint);
+                Layout();
             }
             Render("-top");
             var before = new Dictionary<string, Rect>();

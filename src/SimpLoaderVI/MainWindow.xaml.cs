@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Navigation;
 using System.Windows.Threading;
@@ -120,6 +121,7 @@ public partial class MainWindow : Window
         {
             if (!AcceptRunnerLibrarySelection()) return;
             ShowRunnerLibrarySelection();
+            ScrollToRunnerEditor();
             if (Selected is { } profile)
             {
                 _config.SelectedRunnerId = profile.Id;
@@ -617,6 +619,7 @@ public partial class MainWindow : Window
 
     private void UpdateNvidiaState()
     {
+        RefreshInstalledNavigation();
         if (NvidiaStatusText == null) return;
         var installed = NvidiaInstalled;
         if (!_nvidiaBusy)
@@ -1434,6 +1437,7 @@ public partial class MainWindow : Window
     private async void Nav_Checked(object sender, RoutedEventArgs e)
     {
         if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || ReVIctoryView == null || HomeView == null || SaveView == null || ModsView == null) return;
+        if (!AcceptInstalledNavigation(sender)) return;
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
         HomeView.Visibility = HomeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (HomeNavButton.IsChecked == true) { LoadReleaseNotes(); RefreshGameLibrary(); UpdateOneClickState(); }
@@ -1441,7 +1445,8 @@ public partial class MainWindow : Window
         if (SaveNavButton.IsChecked == true) { RefreshSavePage(); _ = RefreshAutoSaveListAsync(); }
         ModsView.Visibility = ModsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (ModsNavButton.IsChecked == true) RefreshModsPage();
-        LaunchView.Visibility = LaunchNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        LaunchView.Visibility = (LaunchNavButton.IsChecked == true || sender is RadioButton { Tag: InstalledRunnerEntry }) ? Visibility.Visible : Visibility.Collapsed;
+        if (ReferenceEquals(sender, LaunchNavButton)) RunnerLibraryDetailsScroll.ScrollToTop();
         NvidiaView.Visibility = NvidiaNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (NvidiaNavButton.IsChecked == true) { UpdateNvidiaState(); LoadNvidiaSettings(); }
         FoxHoundView.Visibility = FoxHoundNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -1455,6 +1460,8 @@ public partial class MainWindow : Window
         PortStatusView.Visibility = PortStatusNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         RunnersView.Visibility = RunnersNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = SettingsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        _lastNavigationButton = sender as RadioButton;
+        RefreshInstalledNavigation();
         if (Localizer.Translating) Localizer.ApplyAll();
 
         if (PortStatusNavButton.IsChecked == true && !_portLoadedOnce)
@@ -2346,6 +2353,7 @@ public partial class MainWindow : Window
 
     private async Task RefreshVersionAsync()
     {
+        RefreshInstalledNavigation();
         var ticket = ++_refreshCounter;   // ignore results if the selection changed meanwhile
         UpdateRestorePreviousButton();
 
@@ -2592,6 +2600,7 @@ public partial class MainWindow : Window
             _ => review ? "Black: Runner is not built yet." : "Black: Runner is not installed yet."
         };
 
+        LaunchButton.Content = profile.IsNativeRepository ? "Set up native runtime" : _launchCts != null ? "Stop Game" : "▶  Launch Game";
         var missingCustom = IsMissingCustomUrl(profile);
         var enabled = profile.HealthState != RunnerHealthState.Broken && (!_mainBusy || _operations.HasWork) && _launchCts == null && !missingCustom;
         UpdateSourceButton.IsEnabled = enabled;
@@ -2711,7 +2720,7 @@ public partial class MainWindow : Window
             return true;
         }
         if (profile.IsCustom) {
-            if (_config.BackupSavesBeforeUpdate) log("[Saves] No saves location is registered for " + profile.Name + ". Choose its actual saves folder in Runner library to include it in automatic backups.");
+            if (_config.BackupSavesBeforeUpdate) log("[Saves] No saves location is registered for " + profile.Name + ". Choose its actual saves folder in Add runners to include it in automatic backups.");
             return true; // No implicit VIctory data mapping for unregistered custom sources.
         }
         return await BackupSavesBeforeUpdateAsync(AutoSaveVictory, profile.Name, log);
@@ -2731,6 +2740,8 @@ public partial class MainWindow : Window
         // runs at a time (two copies would write the same saves).
         if (RefuseWhileStorageWorkActive("Starting the game")) return;
         FlushLaunchOptionsSave();
+
+        if (profile.IsNativeRepository) { ConfigureNativeRepository(profile); return; }
 
         if (IsLeila(profile))
         {

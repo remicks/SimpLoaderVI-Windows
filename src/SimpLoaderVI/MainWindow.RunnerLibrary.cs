@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 using System.IO;
+using System.Net.Http;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
@@ -19,7 +21,9 @@ public partial class MainWindow
         columns[0].MinWidth = narrow ? 0 : 220; columns[2].MinWidth = narrow ? 0 : 280;
         columns[0].Width = new GridLength(narrow ? 1 : .9, GridUnitType.Star);
         columns[1].Width = new GridLength(narrow ? 0 : 14); columns[2].Width = narrow ? new GridLength(0) : new GridLength(1.6, GridUnitType.Star);
-        rows[0].Height = narrow ? new GridLength(Math.Clamp(body.ActualHeight * .32, 80, 170)) : new GridLength(1, GridUnitType.Star);
+        if (body.Children.OfType<ComboBox>().FirstOrDefault(x => x.Name == "RunnerCompactBox") is { } compact) compact.Visibility = narrow ? Visibility.Visible : Visibility.Collapsed;
+        if (body.Children.OfType<ListBox>().FirstOrDefault() is { } list) list.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
+        rows[0].Height = narrow ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
         rows[1].Height = new GridLength(narrow ? 10 : 0); rows[2].Height = narrow ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
         Grid.SetColumn(details, narrow ? 0 : 2); Grid.SetRow(details, narrow ? 2 : 0);
     }
@@ -37,6 +41,7 @@ public partial class MainWindow
             : _librarySelection != null ? RunnerRegistry.Key(_librarySelection)
             : RunnerBox.SelectedItem is RunnerProfile current ? RunnerRegistry.Key(current) : null;
         var all = RunnerRegistry.LibraryProfiles(_launchProfiles, _config.LocalLoaders);
+        foreach (var profile in all) profile.IconGlyph = RunnerIcons.Resolve(_config, RunnerRegistry.Key(profile)).Glyph;
         var query = RunnerLibrarySearch.Text.Trim();
         var kind = RunnerLibraryKindBox.SelectedIndex;
         var visible = all.Where(p => (query.Length == 0 || p.Name.Contains(query, StringComparison.OrdinalIgnoreCase) || (p.Notes ?? "").Contains(query, StringComparison.OrdinalIgnoreCase)) &&
@@ -54,6 +59,7 @@ public partial class MainWindow
         else if (selectLocal != null || selectProfile != null)
             _librarySelection = all.FirstOrDefault(p => RunnerRegistry.Key(p) == selectedKey);
         ShowRunnerLibrarySelection();
+        RefreshInstalledNavigation();
     }
 
     private bool AcceptRunnerLibrarySelection()
@@ -78,6 +84,7 @@ public partial class MainWindow
         _librarySelection = entry;
         if (entry is { IsLocalLoader: false }) UpdateMissingPathsBanner(); else MissingPathsBanner.Visibility = Visibility.Collapsed;
         if (entry != null) RunnerColorLegendTitle.Text = entry.Name;
+        LibraryIconButton.Visibility = entry != null ? Visibility.Visible : Visibility.Collapsed;
         LibraryEditRepositoryButton.IsEnabled = LibraryRemoveRepositoryButton.IsEnabled = entry?.IsCustom == true;
         SourceRunnerDetails.Visibility = entry is { IsLocalLoader: false } ? Visibility.Visible : Visibility.Collapsed;
         LocalRunnerDetails.Visibility = entry?.IsLocalLoader == true ? Visibility.Visible : Visibility.Collapsed;
@@ -102,7 +109,13 @@ public partial class MainWindow
         LocalRunnerDetails.Visibility = Visibility.Visible;
         RunnerDataDetails.Visibility = Visibility.Collapsed;
         RunnerLibraryEmpty.Visibility = Visibility.Collapsed;
+        ScrollToRunnerEditor();
     }
+
+    private void ScrollToRunnerEditor() => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(() =>
+    {
+        if (LaunchView.Visibility == Visibility.Visible) RunnerLibraryDetailsScroll.ScrollToVerticalOffset(RunnerAddTools.ActualHeight + 10);
+    }));
 
     private void AddRepository_Click(object sender, RoutedEventArgs e)
     {
@@ -115,8 +128,8 @@ public partial class MainWindow
     {
         if (RefuseWhileStorageWorkActive("Editing a repository")) return false;
         if (profile != null && !profile.IsCustom)
-        { LocBox.Show(this, "This is a built-in runner. Use Launch options to customize it, or add your own repository entry.", "Runner library", MessageBoxButton.OK, MessageBoxImage.Information); return false; }
-        var win = NewDialog(profile == null ? "Add repository" : "Edit repository", 660, 540);
+        { LocBox.Show(this, "This is a built-in runner. Use Launch options to customize it, or add your own repository entry.", "Add runners", MessageBoxButton.OK, MessageBoxImage.Information); return false; }
+        var win = NewDialog(profile == null ? "Add repository" : "Edit repository", 660, 640);
         var name = new TextBox { Text = profile?.Name ?? "", Margin = new Thickness(0, 4, 0, 12) };
         var url = new TextBox { Text = profile?.GitUrl ?? "", Margin = new Thickness(0, 4, 0, 12) };
         var exe = new TextBox { Text = profile?.Exe ?? @"target\release\victory.exe", Margin = new Thickness(0, 4, 0, 12) };
@@ -126,19 +139,67 @@ public partial class MainWindow
         System.Windows.Automation.AutomationProperties.SetName(name, "Runner name");
         System.Windows.Automation.AutomationProperties.SetName(url, "Repository URL");
         System.Windows.Automation.AutomationProperties.SetName(exe, "Built executable relative path");
-        var accepted = false;
-        var save = new Button { Content = "Save", Style = (Style)FindResource("PrimaryActionButton"), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
-        save.Click += (_, _) =>
+        var kind = new ComboBox { ItemsSource = new[] { "Automatic detection", "VIctory", "CNF / Larp", "Keep manual configuration" }, SelectedIndex = profile == null ? 0 : 3, Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 4, 0, 8) };
+        System.Windows.Automation.AutomationProperties.SetName(kind, "Repository type");
+        var detection = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 8) };
+        var detect = new Button { Content = "Detect type", Style = (Style)FindResource("SecondaryButton") };
+        using var detectCts = new CancellationTokenSource();
+        string? detectedUrl = null;
+        RepositoryDetectionResult? result = null;
+        var detecting = false;
+        async Task<bool> Detect()
         {
+            if (detecting) return false;
+            detecting = true;
+            var requested = url.Text.Trim();
+            detect.IsEnabled = false; detection.Text = "Checking repository manifest…";
             try
             {
+                result = await RepositoryDetection.DetectAsync(requested, detectCts.Token);
+                if (url.Text.Trim() != requested || detectCts.IsCancellationRequested) { result = null; return false; }
+                detectedUrl = requested; detection.Text = result.Detail;
+                if (result.Kind == "unknown") return false;
+                exe.Text = result.Kind == "larp" ? @"target\release\larp.exe" : @"target\release\victory.exe";
+                if (string.IsNullOrWhiteSpace(name.Text)) name.Text = new Uri(requested).Segments.Last().TrimEnd('/').Replace(".git", "", StringComparison.OrdinalIgnoreCase);
+                return true;
+            }
+            catch (Exception ex) when (ex is HttpRequestException or IOException or JsonException or FormatException or OperationCanceledException or InvalidOperationException)
+            { result = null; detection.Text = "Detection unavailable. Choose a type manually. " + ex.Message; return false; }
+            finally { detecting = false; if (!detectCts.IsCancellationRequested) detect.IsEnabled = true; }
+        }
+        detect.Click += async (_, _) => await Detect();
+        kind.SelectionChanged += (_, _) =>
+        {
+            if (kind.SelectedIndex is 1 or 2) exe.Text = kind.SelectedIndex == 2 ? @"target\release\larp.exe" : @"target\release\victory.exe";
+        };
+        win.Closed += (_, _) => detectCts.Cancel();
+        var accepted = false;
+        var save = new Button { Content = "Save", Style = (Style)FindResource("PrimaryActionButton"), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
+        save.Click += async (_, _) =>
+        {
+            save.IsEnabled = false;
+            try
+            {
+                if (kind.SelectedIndex == 0 && (detectedUrl != url.Text.Trim() || result == null) && !await Detect()) return;
+                if (detectCts.IsCancellationRequested) return;
+                if (kind.SelectedIndex == 0 && result?.Kind == "unknown") { error.Text = "Choose a repository type manually."; return; }
+                if (RefuseWhileStorageWorkActive("Saving a repository")) return;
                 if (RunnerService.ProblemWithGitUrl(url.Text) is { } problem) throw new InvalidDataException(problem);
                 if (RunnerRegistry.ExecutableProblem(exe.Text.Trim()) is { } pathProblem) throw new InvalidDataException(pathProblem);
                 if (string.IsNullOrWhiteSpace(name.Text)) throw new InvalidDataException("Enter a runner name.");
                 var existing = profile;
                 var item = existing ?? RunnerRegistry.CreateCustom(ConfigService.LoadProfiles().First(p => p.IsCustom), name.Text, url.Text);
-                var old = (item.Name, item.GitUrl, item.Exe);
-                var originChanged = RunnerService.NormalizeGitUrl(item.GitUrl) != RunnerService.NormalizeGitUrl(url.Text) || item.Exe != exe.Text.Trim();
+                var old = (item.Name, item.GitUrl, item.Exe, item.RepositoryKind, item.BuildCommands, item.LaunchArgs, item.Notes);
+                var selectedKind = kind.SelectedIndex switch { 0 => result!.Kind, 1 => "victory", 2 => "larp", _ => item.RepositoryKind };
+                if (kind.SelectedIndex != 3)
+                {
+                    item.RepositoryKind = selectedKind;
+                    item.BuildCommands = [selectedKind == "larp" ? "cargo build --release --locked -p larp" : "cargo build --release --locked -p victory"];
+                    item.LaunchArgs = selectedKind == "larp" ? "" : "run \"{gameExe}\" --execute";
+                    if (selectedKind == "victory" && ConfigService.LoadProfiles().FirstOrDefault(p => !p.IsCustom && RunnerService.NormalizeGitUrl(p.GitUrl) == RunnerService.NormalizeGitUrl(url.Text)) is { } known) item.LaunchArgs = known.LaunchArgs;
+                    item.Notes = selectedKind == "larp" ? "CNF / Larp source. Build the executable, then use a complete native runtime package in Add local runner." : "VIctory source. Review launch options for this fork before first launch.";
+                }
+                var originChanged = RunnerService.NormalizeGitUrl(item.GitUrl) != RunnerService.NormalizeGitUrl(url.Text) || item.Exe != exe.Text.Trim() || old.RepositoryKind != item.RepositoryKind || !old.BuildCommands.SequenceEqual(item.BuildCommands);
                 item.Name = name.Text.Trim(); item.GitUrl = url.Text.Trim(); item.Exe = exe.Text.Trim();
                 var oldTrust = new List<string>(_config.TrustedSources);
                 var oldVersion = _config.InstalledVersions.GetValueOrDefault(item.Id);
@@ -149,7 +210,7 @@ public partial class MainWindow
                     if (existing == null) _config.CustomRunnerProfiles.Remove(item);
                     _config.TrustedSources = oldTrust;
                     if (oldVersion == null) _config.InstalledVersions.Remove(item.Id); else _config.InstalledVersions[item.Id] = oldVersion;
-                    (item.Name, item.GitUrl, item.Exe) = old;
+                    (item.Name, item.GitUrl, item.Exe, item.RepositoryKind, item.BuildCommands, item.LaunchArgs, item.Notes) = old;
                     throw new IOException(_configService.LastSaveError);
                 }
                 if (existing == null) { _profiles.Add(item); _launchProfiles.Add(item); }
@@ -158,12 +219,29 @@ public partial class MainWindow
                 accepted = true; win.Close();
             }
             catch (Exception ex) when (ex is IOException or InvalidDataException or InvalidOperationException) { error.Text = ex.Message; }
+            finally { if (!detectCts.IsCancellationRequested) save.IsEnabled = true; }
         };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), IsCancel = true };
         win.Content = DialogLayout([new TextBlock { Text = "Name" }, name, new TextBlock { Text = "HTTPS repository URL" }, url,
+            new TextBlock { Text = "Repository type" }, kind, detect, detection,
             new TextBlock { Text = "Built executable (relative to source)" }, exe, error], save, cancel);
         win.ShowDialog();
         return accepted;
+    }
+
+    private void ConfigureNativeRepository(RunnerProfile profile)
+    {
+        if (!CanDiscardLocalLoaderEdits()) return;
+        LaunchNavButton.IsChecked = true;
+        RefreshLocalLoaders(null); ShowLocalRunnerDraft();
+        LocalLoaderNameBox.Text = profile.Name;
+        LocalLoaderPathBox.Text = RunnerService.ExePath(profile);
+        LocalLoaderFolderBox.Text = System.IO.Path.GetDirectoryName(LocalLoaderPathBox.Text) ?? "";
+        LocalLarpBox.IsChecked = true;
+        LocalLarpExpander.IsExpanded = true;
+        LocalLarpGameBox.Text = _config.GameExe;
+        LocalLoaderStatus.Text = "Choose larp.exe in a complete runtime package (SDL3 and shaders included), then set separate data/cache folders and Save Loader. A source build alone does not include the full runtime.";
+        LocalLoaderPathBox.Focus();
     }
 
     private void RemoveRepository_Click(object sender, RoutedEventArgs e)
@@ -194,9 +272,9 @@ public partial class MainWindow
         var old = _config.RunnerDataLocations.GetValueOrDefault(key);
         var updated = new RunnerDataPaths { Saves = old?.Saves ?? "", Mods = old?.Mods ?? "" };
         if (saves) updated.Saves = picker.FolderName; else updated.Mods = picker.FolderName;
-        if (updated.Saves.Length > 0 && updated.Mods.Length > 0 &&
-            (SafeStorage.IsSameOrInside(updated.Saves, updated.Mods) || SafeStorage.IsSameOrInside(updated.Mods, updated.Saves)))
-        { LocBox.Show(this, "Saves and mods need separate folders that do not contain each other.", "Runner data folder", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+        var candidates = _config.RunnerDataLocations.Where(x => x.Key != key).Select(x => x.Value).Append(updated);
+        if (SafeStorage.ProblemWithRunnerDataLocations(candidates) is { } overlap)
+        { LocBox.Show(this, overlap, "Runner data folder", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
         _config.RunnerDataLocations[key] = updated;
         if (!_configService.Save(_config))
         { if (old == null) _config.RunnerDataLocations.Remove(key); else _config.RunnerDataLocations[key] = old; return; }
@@ -209,6 +287,7 @@ public partial class MainWindow
     { if (_librarySelection is { } entry) { _modsRunner = RunnerRegistry.Key(entry); ModsNavButton.IsChecked = true; RefreshModsPage(); } }
     private void ApplyRegistryDataProtection() => SafeStorage.ProtectRegisteredDataFolders(
         _config.RunnerDataLocations.Values.Where(x => x != null).SelectMany(x => new[] { x.Saves, x.Mods })
-            .Concat(_config.LocalLoaders.Where(x => x.LarpRuntime).SelectMany(x => new[] { x.DataDirectory, x.CacheDirectory })));
+            .Concat(_config.LocalLoaders.Where(x => x.LarpRuntime).SelectMany(x => new[] { x.DataDirectory, x.CacheDirectory })),
+        _config.RunnerDataLocations.Values.Where(x => x != null).Select(x => x.Saves));
 
 }

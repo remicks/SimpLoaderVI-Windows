@@ -36,6 +36,7 @@ public partial class MainWindow
 
     private void UpdateFoxHoundState()
     {
+        RefreshInstalledNavigation();
         if (FoxHoundStatusText == null) return;
         if (!_foxBusy)
         {

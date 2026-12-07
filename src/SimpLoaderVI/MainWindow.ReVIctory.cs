@@ -36,6 +36,7 @@ public partial class MainWindow
 
     private void UpdateReVIctoryState()
     {
+        RefreshInstalledNavigation();
         if (ReVIctoryStatusText == null) return;
         var installed = ReVIctoryInstalled;
         if (_reviNote != null) ReVIctoryStatusText.Text = _reviNote;

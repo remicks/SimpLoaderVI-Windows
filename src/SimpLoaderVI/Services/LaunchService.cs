@@ -17,6 +17,7 @@ public sealed class LaunchService
         Action? onExited = null, CancellationToken ct = default,
         RunnerLaunchOptions? options = null, string consoleMode = "x", string gpu = "amd", bool useRecommended = true)
     {
+        if (p.IsNativeRepository) throw new InvalidOperationException("This CNF / Larp repository needs a complete native runtime. Select Set up native runtime in Add runners, then launch its saved local runner.");
         var exe = RunnerService.ExePath(p);
         if (!File.Exists(exe)) throw new FileNotFoundException($"{p.Name} is not installed yet.", exe);
         if (!Directory.Exists(gameFolder)) throw new DirectoryNotFoundException("Game folder not found: " + gameFolder);

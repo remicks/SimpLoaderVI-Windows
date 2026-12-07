@@ -129,6 +129,7 @@ public partial class MainWindow
         if (_config == null || NavColumn == null) return;
         var collapsed = _config.SidebarCollapsed;
         NavColumn.Width = new GridLength(collapsed ? 76 : 224);
+        InstalledLibraryEmpty.Visibility = !_config.SidebarCollapsed && _installedNavigation.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         SidebarBrandBlock.Visibility = SidebarFooter.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
         // Folded: the group names give way to thin rules between the groups.
         foreach (var element in SidebarNavigation.Children.OfType<FrameworkElement>())
@@ -307,7 +308,7 @@ public partial class MainWindow
             };
             menu.Items.Add(_trayLaunchItem);
             UpdateTrayLaunchItem();
-            Add("Runner library", () => { RestoreFromTray(); LaunchNavButton.IsChecked = true; });
+            Add("Add runners", () => { RestoreFromTray(); LaunchNavButton.IsChecked = true; });
             Add("Activity", () => { RestoreFromTray(); ShowActivity(); });
             menu.Items.Add(new Forms.ToolStripSeparator());
             // No release repository yet: there is nothing to check, so the menu does not offer it.

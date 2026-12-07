@@ -285,6 +285,7 @@ public partial class MainWindow
     /// </summary>
     public static void SetModEnabled(string mods, string name, bool enabled, IReadOnlyList<string>? homes = null)
     {
+        if (SafeStorage.ProblemWithModFolder(mods) is { } overlap) throw new InvalidOperationException(overlap);
         if (name.Length == 0 || name is "." or ".." || name != Path.GetFileName(name))
             throw new InvalidOperationException("Not a mod name: " + name);
         var off = DisabledModsFolder(mods);
@@ -326,6 +327,8 @@ public partial class MainWindow
         var folder = ModsFolderFor(key);
         _modsFolder = folder;
         ModsPathBox.Text = folder;
+        if (SafeStorage.ProblemWithModFolder(folder) is { } overlap)
+        { ModsOpenButton.IsEnabled = false; ModsInfoText.Text = overlap; ModsListBox.Items.Clear(); return; }
         try { Directory.CreateDirectory(folder); }
         catch (Exception ex)
         {
@@ -404,6 +407,8 @@ public partial class MainWindow
     /// </summary>
     private async Task<bool> ClearModsFolderAsync(string folder, string runner, IReadOnlyList<string>? homes = null)
     {
+        if (SafeStorage.ProblemWithModFolder(folder) is { } overlap)
+        { LocBox.Show(this, overlap, "Mods", MessageBoxButton.OK, MessageBoxImage.Warning); return false; }
         var folders = new[] { folder, DisabledModsFolder(folder) }.Where(Directory.Exists).ToList();
         if (!folders.Any(f => Directory.EnumerateFileSystemEntries(f).Any()))
         {
@@ -422,9 +427,14 @@ public partial class MainWindow
         if (LocBox.Show(string.Format(Localizer.T("Permanently delete every mod of {0}, the ones turned off too? It cannot be undone."), runner) + "\n\n" + string.Join("\n", folders),
                 "Mods", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return false;
+        if (RefuseWhileStorageWorkActive("Clearing mods")) return false;
         var errors = new List<string>();
+        _modsImportBusy = true;
+        try
+        {
         await Task.Run(() =>
         {
+            if (SafeStorage.ProblemWithModFolder(folder) is { } changed) { errors.Add(changed); return; }
             foreach (var entry in folders.SelectMany(f => Directory.EnumerateFileSystemEntries(f).ToList()))
             {
                 try { SafeStorage.DeleteGameData(entry, homes); }
@@ -434,6 +444,8 @@ public partial class MainWindow
                 }
             }
         });
+        }
+        finally { _modsImportBusy = false; }
         if (errors.Count > 0)
             LocBox.Show("Some files could not be deleted:\n" + string.Join("\n", errors), "Mods", MessageBoxButton.OK, MessageBoxImage.Error);
         return errors.Count == 0;

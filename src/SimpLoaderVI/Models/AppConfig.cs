@@ -3,6 +3,7 @@ namespace SimpLoaderVI.Models;
 
 public sealed class AppConfig
 {
+    public Dictionary<string, string> RunnerIcons { get; set; } = new();
     public List<NamedModSet> NamedModSets { get; set; } = new();
     public List<LocalLoader> LocalLoaders { get; set; } = new();
     public List<RunnerProfile> CustomRunnerProfiles { get; set; } = new();

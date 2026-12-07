@@ -9,9 +9,10 @@ namespace SimpLoaderVI;
 public partial class MainWindow
 {
     private GameLibraryStore? _gameLibrary;
-    private sealed record FavoriteRow(string Key, string Name) { public override string ToString() => Name; }
-    private List<FavoriteRow> FavoriteChoices() => TrayLaunchChoices().Select(c => new FavoriteRow("runner:" + c.Id, c.Name))
-        .Concat(_config.LocalLoaders.Select(l => new FavoriteRow("loader:" + l.Id, l.Name))).ToList();
+    private sealed record FavoriteRow(string Key, string Name, string Glyph) { public override string ToString() => Name; }
+    private FavoriteRow Favorite(string key, string name) => new(key, name, RunnerIcons.Resolve(_config, key == "runner:tool:foxhound" ? "tool:foxhound" : key == "runner:tool:revictory" ? "tool:revictory" : key).Glyph);
+    private List<FavoriteRow> FavoriteChoices() => TrayLaunchChoices().Select(c => Favorite("runner:" + c.Id, c.Name))
+        .Concat(_config.LocalLoaders.Select(l => Favorite("loader:" + l.Id, l.Name))).ToList();
     private void RefreshGameLibrary()
     {
         if (_profiles == null || _config == null) return;
@@ -20,7 +21,9 @@ public partial class MainWindow
         GameProfilesBox.ItemsSource = _gameLibrary.Data.Profiles;
         GameProfilesBox.SelectedItem = _gameLibrary.Data.Profiles.FirstOrDefault(p => p.Id == selected) ?? _gameLibrary.Data.Profiles.FirstOrDefault();
         var choices = FavoriteChoices();
-        FavoritesBox.ItemsSource = _gameLibrary.Data.Favorites.Select(f => choices.FirstOrDefault(c => c.Key == f) ?? new FavoriteRow(f, Localizer.T("Unavailable") + ": " + f)).ToList();
+        FavoritesBox.ItemsSource = _gameLibrary.Data.Favorites.Select(f => choices.FirstOrDefault(c => c.Key == f) ?? Favorite(f, Localizer.T("Unavailable") + ": " + f)).ToList();
+        FavoritesEmptyText.Visibility = FavoritesBox.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        FavoritesBox.Visibility = FavoritesBox.Items.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         FavoritesBox.SelectedIndex = FavoritesBox.Items.Count > 0 ? 0 : -1;
         GameLibraryStatus.Text = _gameLibrary.Problem ?? (_gameLibrary.Data.Profiles.Count == 0 ? "Save the current game setup to keep separate paths and launch options for each game." : "Profiles apply game paths/options or selected runner settings. Saves and mods stay where they are.");
     }
@@ -70,7 +73,7 @@ public partial class MainWindow
         RefreshGameLibrary();
         if (_launchOptionsRunner != null && !SaveLaunchOptions()) return;
         var name = new TextBox { MaxLength = 80, Text = "My game", MinWidth = 240, Tag = "UserContent" };
-        var choices = TrayLaunchChoices().Where(c => !c.Id.StartsWith("tool:") && _profiles.Any(p => p.Id == c.Id && !IsNvidiaProfile(p))).Select(c => new FavoriteRow(c.Id, c.Name)).ToList();
+        var choices = TrayLaunchChoices().Where(c => !c.Id.StartsWith("tool:") && _profiles.Any(p => p.Id == c.Id && !IsNvidiaProfile(p))).Select(c => new FavoriteRow(c.Id, c.Name, RunnerIcons.Resolve(_config, "runner:" + c.Id).Glyph)).ToList();
         var runner = new ComboBox { ItemsSource = choices, SelectedItem = choices.FirstOrDefault(c => c.Key == _config.OneClickRunnerId) ?? choices.FirstOrDefault(c => c.Key == _config.SelectedRunnerId) ?? choices.FirstOrDefault(), Tag = "UserContent" };
         System.Windows.Automation.AutomationProperties.SetName(name, "Profile name");
         System.Windows.Automation.AutomationProperties.SetName(runner, Localizer.T("Runner"));

@@ -1,3 +1,15 @@
+# v3.1.0 - cleaner Home, installed Library and runner setup
+
+Home removes the recommended-runner and local-loader promotional cards; Favorites folds with its remembered state. Add runners is directly below Home and retains repository/local-loader management and built-in installation entry points. Library reflects installed executable/registered-loader availability. Stable runner IDs retain saved generic icon choices, also shown in Favorites and entry cards.
+
+New custom repositories inspect bounded Cargo manifests for VIctory or CNF/Larp, with explicit manual choices for unsupported/offline/mixed repositories. Detection never runs code; fixed build defaults retain trust approval. Larp source builds still require a complete native runtime package. Configured CMD/BAT launchers retain their existing configure.cmd setup; optional direct-program fields are hidden/disabled for scripts and clearly explained.
+
+The authorized review fixes reject cross-runner saves/mods/derived-disabled overlaps on registration/import and guard existing configurations at mod operation boundaries. Preferences transfers exclude local mod sets and search/selection history (including importing older exports), preserving existing metadata. Icon imports merge choices by stable ID. Narrow Add runners uses a compact selector and one scroll area; Save actions remain fixed.
+
+Validation: Release build zero warnings/errors; 72 loader, 1330 shell and 507 storage checks passed locally (1909 total). Shell rendered 168 production-XAML images; actual disposable script/executable fixtures passed. NuGet reported no known vulnerable packages. Native desktop automation was unavailable, and local junction fixtures were skipped. See V3_1_0_VALIDATION.md for precise coverage/publication evidence and OPT_REVIEW_2026-12-07.md for the review, reproduced fixes and remaining prioritized findings.
+
+---
+
 # v3.0.7 - standalone runner setup profiles
 
 Recommendation 6 implemented: each standalone runner has Runner setups for capturing its saved recognized settings. Darner, FoxHound and ReVIctory setups share the Home profile list with existing game profiles. Preview shows exact destinations and changed fields; applying never launches a runner, and Home Play is disabled for these settings-only profiles. Pending target-editor changes require explicit discard approval; unrelated drafts remain open. Save actions stay in fixed themed dialog footers.

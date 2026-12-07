@@ -28,6 +28,7 @@ public static class SettingsTransfer
     /// </summary>
     public static readonly IReadOnlySet<string> MachineOnly = new HashSet<string>(StringComparer.Ordinal)
     {
+        nameof(AppConfig.NamedModSets), nameof(AppConfig.LibrarySearch), nameof(AppConfig.LibrarySelectedKey),
         nameof(AppConfig.WindowLeft), nameof(AppConfig.WindowTop), nameof(AppConfig.WindowWidth), nameof(AppConfig.WindowHeight),
         nameof(AppConfig.WindowMaximized), nameof(AppConfig.LastLauncherUpdateCheck),
         nameof(AppConfig.ActivityWindowLeft), nameof(AppConfig.ActivityWindowTop), nameof(AppConfig.ActivityWindowWidth), nameof(AppConfig.ActivityWindowHeight),
@@ -152,6 +153,11 @@ public static class SettingsTransfer
                 if (path.Length == 0) continue;   // not set there: what is set here stays
                 if (!File.Exists(path) && !Directory.Exists(path)) { skipped.Add(path); continue; }
             }
+            if (p.Name == nameof(AppConfig.RunnerIcons))
+            {
+                foreach (var icon in imported.RunnerIcons) merged.RunnerIcons[icon.Key] = icon.Value;
+                continue;
+            }
             p.SetValue(merged, value);
         }
         var loaders = manifest.IncludedProperties == null || manifest.IncludedProperties.Contains(nameof(AppConfig.LocalLoaders)) ? imported.LocalLoaders : [];
@@ -184,8 +190,9 @@ public static class SettingsTransfer
                 var copy = new RunnerDataPaths { Saves = data.Saves ?? "", Mods = data.Mods ?? "" };
                 if (new[] { copy.Saves, copy.Mods }.Where(x => x.Length > 0).Any(x => !Directory.Exists(x) || SafeStorage.ProblemWithRegisteredDataFolder(x) != null))
                 { skipped.Add("Unavailable runner data folders: " + key); continue; }
-                if (copy.Saves.Length > 0 && copy.Mods.Length > 0 && (SafeStorage.IsSameOrInside(copy.Saves, copy.Mods) || SafeStorage.IsSameOrInside(copy.Mods, copy.Saves)))
-                { skipped.Add("Overlapping saves/mods folders: " + key); continue; }
+                var proposed = merged.RunnerDataLocations.Where(x => x.Key != key).Select(x => x.Value).Append(copy);
+                if (SafeStorage.ProblemWithRunnerDataLocations(proposed) != null)
+                { skipped.Add("Overlapping saves/mods/disabled-mod folders: " + key); continue; }
                 merged.RunnerDataLocations[key] = copy;
             }
         }

@@ -70,6 +70,7 @@ internal static class Program
         Directory.CreateDirectory(root);
         try
         {
+            RunnerDataProtectionChecks.Run(Path.Combine(root, "data-protection"), Check);
             RunnerRegistryChecks.Run(Path.Combine(root, "runner-registry"), Check);
             RegisteredSaveInstallChecks.Run(Path.Combine(root, "registered-save-installs"), Check);
             StandaloneSetupChecks.Run(root, Check);

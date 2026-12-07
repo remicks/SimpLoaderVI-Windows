@@ -20,12 +20,45 @@ public static class SafeStorage
     public const string OwnedCacheFolderName = "SimpLoaderVI-cache";
 
     private static string[] _registeredDataFolders = [];
-    public static void ProtectRegisteredDataFolders(IEnumerable<string> folders)
+    private static string[] _registeredSaveFolders = [];
+    public static void ProtectRegisteredDataFolders(IEnumerable<string> folders, IEnumerable<string>? saves = null)
     {
         var roots = new List<string>();
         foreach (var folder in folders.Where(x => !string.IsNullOrWhiteSpace(x)))
             try { if (Path.IsPathFullyQualified(folder)) roots.Add(Normalize(folder)); } catch (ArgumentException) { }
         Interlocked.Exchange(ref _registeredDataFolders, roots.Distinct(StringComparer.OrdinalIgnoreCase).ToArray());
+        var saveRoots = new List<string>();
+        foreach (var save in saves ?? [])
+            try { if (!string.IsNullOrWhiteSpace(save) && Path.IsPathFullyQualified(save)) saveRoots.Add(Normalize(save)); }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { }
+        Interlocked.Exchange(ref _registeredSaveFolders, saveRoots.Distinct(StringComparer.OrdinalIgnoreCase).ToArray());
+    }
+
+    /// <summary>Mod operations include the derived sibling mods.disabled; neither may overlap any registered saves.</summary>
+    public static string? ProblemWithModFolder(string mods, IEnumerable<string>? saves = null)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(mods)) return "Choose a dedicated mods folder first.";
+            var root = Normalize(mods);
+            foreach (var save in saves ?? Volatile.Read(ref _registeredSaveFolders))
+            {
+                if (string.IsNullOrWhiteSpace(save)) continue;
+                foreach (var folder in new[] { root, root + ".disabled" })
+                    if (IsSameOrInside(save, folder) || IsSameOrInside(folder, save))
+                        return "This mods folder or its disabled-mod folder overlaps registered saves. Choose separate folders in Add runners.";
+            }
+            return null;
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return "Invalid mods or saves folder."; }
+    }
+    public static string? ProblemWithRunnerDataLocations(IEnumerable<SimpLoaderVI.Models.RunnerDataPaths> locations)
+    {
+        var paths = locations.Where(x => x != null).ToArray();
+        var saves = paths.Select(x => x.Saves).Where(x => !string.IsNullOrWhiteSpace(x)).ToArray();
+        foreach (var mods in paths.Select(x => x.Mods).Where(x => !string.IsNullOrWhiteSpace(x)))
+            if (ProblemWithModFolder(mods, saves) is { } problem) return problem;
+        return null;
     }
 
     /// <summary>Explicit runner data locations allow real saves/mods, but never whole user/system/owned-cleanup trees.</summary>

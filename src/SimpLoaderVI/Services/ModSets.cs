@@ -25,6 +25,7 @@ public static class ModSets
     }
     private static string CheckRoot(string mods, IReadOnlyList<string>? homes)
     {
+        if (SafeStorage.ProblemWithModFolder(mods) is { } overlap) throw new InvalidOperationException(overlap);
         mods = SafeStorage.Normalize(mods);
         foreach (var path in new[] { mods, mods + ".disabled" })
         {

@@ -27,7 +27,7 @@ public partial class MainWindow
                 else { LocBox.Show(this, "Select a runner or local loader first.", "Readiness report", MessageBoxButton.OK, MessageBoxImage.Information); return; }
                 break;
         }
-        rows.Add(new("Next steps", "Information", key is "darner" or "foxhound" or "revictory" ? "Expand Game Settings on this page to review the paths/options. Install the runner only if its executable is missing." : "Edit the selected entry in Runner library. Shared game paths are in Settings."));
+        rows.Add(new("Next steps", "Information", key is "darner" or "foxhound" or "revictory" ? "Expand Game Settings on this page to review the paths/options. Install the runner only if its executable is missing." : "Edit the selected entry in Add runners. Shared game paths are in Settings."));
         var win = NewDialog("Readiness report", 720, 570);
         var body = new TextBox { Text = string.Join("\n\n", rows.Select(x => x.Item + " — " + x.Status + "\n" + x.Detail)), IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Height = 350, Tag = "UserContent", Padding = new Thickness(10) };
         body.SetResourceReference(Control.BackgroundProperty, "SurfaceBrush"); body.SetResourceReference(Control.ForegroundProperty, "TextBrush");
