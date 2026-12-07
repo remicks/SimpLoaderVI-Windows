@@ -1,5 +1,15 @@
 # v3.0.0 validation record
 
+## December 7 native review and publishing authorization
+
+The user opened the prepared isolated Debug executable. Native desktop inventory confirmed that exact executable path and its review controller. The controller reported initial main visible=False, nativeHandle=0 and tray=True; normal show/hide was observed through its production tray handler. This verifies the handler and native visibility, not a physical click on the notification-area icon.
+
+Live production UI checks passed: Activity opened; synthetic cancellable work displayed increasing progress and logs; detached Activity retained progress and cancellation; cancelling cleared the running state and disabled cancellation; redocking retained logs/controls. Three synthetic jobs exercised waiting selection, moving down/up (selected row followed the move), removal (two waiting rows became one), cancellation and advancement to the remaining job, and final cancellation to idle.
+
+The custom-source settings dialog saved, reopened and cancelled without losing its borrowed controls. Local-name edits triggered the unsaved-changes prompt on source selection; declining preserved the draft and selection, and Save Loader updated the list with success feedback. The library was resized natively to 1024x620: toolbar wrapped and lists/details scrolled; lower data-folder controls remained reachable. Maximization was observed, but the user stopped Computer Use with Escape before the maximized hide/show check completed. No further UI input was sent.
+
+The user then explicitly requested +cpr. Proceed with publication while retaining the limits: physical tray click, maximized tray transition, mixed-DPI/multi-monitor behavior, real game/mod/CNF compatibility, installer upgrade/uninstall and end-to-end self-update were not tested. All edited settings and synthetic work belonged to the disposable review root; no real game/storage operation or startup-registry write was exercised. Earlier native-launch blockers and hold instructions below are historical and are superseded by this observed review and the user's publication request.
+
 ## Implemented behavior and source locations
 
 - RunnerRegistry / RunnerLibrary: migrate configured legacy IDs only, retain raw invalid entries for recovery, hide unused stock templates, unlimited GUID registrations, single virtualized projection, search/filter, draft protection, explicit metadata removal without file deletion. MainWindow.Setup restores borrowed settings controls in finally.
