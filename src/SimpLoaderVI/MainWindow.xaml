@@ -1381,6 +1381,7 @@
                                     <Button Style="{StaticResource PrimaryActionButton}" Content="Add mods..." Margin="0,0,10,0" Click="ModsAddFiles_Click" ToolTip="Copies the mod files you choose (.dll and the like) into this runner's mods folder." />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Add folder..." Margin="0,0,10,0" Click="ModsAddFolder_Click" ToolTip="Copies a mod's folder into this runner's mods folder." />
                                     <Button x:Name="ModsOpenButton" Style="{StaticResource SecondaryButton}" Content="Open mods folder" Margin="0,0,10,0" Click="ModsOpen_Click" />
+                                    <Button Content="Mod sets" Style="{StaticResource SecondaryButton}" Click="ModSets_Click" Margin="0,0,10,0" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Margin="0,0,10,0" Click="ModsRefresh_Click" />
                                     <Button Style="{StaticResource DangerButton}" Content="Clear all mods" Click="ModsClear_Click" ToolTip="Deletes every mod of this runner, the ones turned off too. The mods folder itself stays." />
                                 </WrapPanel>

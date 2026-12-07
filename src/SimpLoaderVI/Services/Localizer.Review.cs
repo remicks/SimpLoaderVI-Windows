@@ -6,6 +6,14 @@ public static partial class Localizer
     // New workflow labels, in Russian, Spanish, French, Turkish, Polish, Portuguese, Chinese and Italian.
     private static readonly Dictionary<string, string[]> ReviewTranslations = new()
     {
+        ["Open backup folder"] = ["Открыть папку резервных копий", "Abrir carpeta de copias", "Ouvrir le dossier des sauvegardes", "Yedek klasörünü aç", "Otwórz folder kopii", "Abrir pasta de backups", "打开备份文件夹", "Apri cartella backup"],
+        ["Mod sets"] = ["Наборы модов", "Conjuntos de mods", "Ensembles de mods", "Mod setleri", "Zestawy modów", "Conjuntos de mods", "模组集", "Set di mod"],
+        ["Save current set"] = ["Сохранить текущий набор", "Guardar conjunto actual", "Enregistrer l’ensemble actuel", "Geçerli seti kaydet", "Zapisz bieżący zestaw", "Salvar conjunto atual", "保存当前模组集", "Salva set attuale"],
+        ["Save Clean set"] = ["Сохранить чистый набор", "Guardar conjunto limpio", "Enregistrer un ensemble vide", "Temiz seti kaydet", "Zapisz czysty zestaw", "Salvar conjunto limpo", "保存纯净模组集", "Salva set pulito"],
+        ["Preview and apply"] = ["Просмотр и применение", "Vista previa y aplicar", "Aperçu et application", "Önizle ve uygula", "Podgląd i zastosowanie", "Visualizar e aplicar", "预览并应用", "Anteprima e applica"],
+        ["Undo last change"] = ["Отменить последнее изменение", "Deshacer último cambio", "Annuler la dernière modification", "Son değişikliği geri al", "Cofnij ostatnią zmianę", "Desfazer última alteração", "撤销上次更改", "Annulla ultima modifica"],
+        ["Remove set"] = ["Удалить набор", "Quitar conjunto", "Retirer l’ensemble", "Seti kaldır", "Usuń zestaw", "Remover conjunto", "移除模组集", "Rimuovi set"],
+
         ["History"] = ["История", "Historial", "Historique", "Geçmiş", "Historia", "Histórico", "历史", "Cronologia"],
         ["Operation history"] = ["История операций", "Historial de operaciones", "Historique des opérations", "İşlem geçmişi", "Historia operacji", "Histórico de operações", "操作历史", "Cronologia operazioni"],
         ["Clear history"] = ["Очистить историю", "Borrar historial", "Effacer l’historique", "Geçmişi temizle", "Wyczyść historię", "Limpar histórico", "清除历史", "Cancella cronologia"],

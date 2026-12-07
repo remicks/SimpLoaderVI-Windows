@@ -114,6 +114,15 @@ internal static class SaveActionLayoutChecks
         layout.Measure(new Size(420, 260)); layout.Arrange(new Rect(0, 0, 420, 260)); layout.UpdateLayout();
         var rect = save.TransformToAncestor(layout).TransformBounds(new Rect(save.RenderSize));
         check(rect.Top >= 0 && rect.Bottom <= 260 && rect.Height > 20, "Dialog Save must remain visible with an oversized body.");
+        var modActions = new[] { "Save current set", "Save Clean set", "Preview and apply", "Undo last change", "Remove set", "Close" }
+            .Select(label => new Button { Content = label, Style = (Style)sample.FindResource("FooterButton") }).ToArray();
+        var modLayout = (FrameworkElement)typeof(SimpLoaderVI.MainWindow).GetMethod("DialogLayout", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [new UIElement[] { new Border { Height = 1800 } }, modActions])!;
+        modLayout.Measure(new Size(420, 320)); modLayout.Arrange(new Rect(0, 0, 420, 320)); modLayout.UpdateLayout();
+        foreach (var action in modActions)
+        {
+            var bounds = action.TransformToAncestor(modLayout).TransformBounds(new Rect(action.RenderSize));
+            check(bounds.Left >= 0 && bounds.Right <= 420 && bounds.Top >= 0 && bounds.Bottom <= 320 && bounds.Height >= 44, "Six-action mod dialog must retain visible footer actions at minimum size.");
+        }
         ThemeService.Apply(new AppConfig());
     }
     private static IEnumerable<DependencyObject> Descendants(DependencyObject parent)
