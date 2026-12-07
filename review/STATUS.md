@@ -1,3 +1,13 @@
+# v3.0.5 - selected readiness and operation history
+
+Recommendations 3 and 4 implemented: Darner/FoxHound/ReVIctory and Runner library have selected-target read-only readiness with a settings shortcut. Local drafts reuse launch validation without executing; prebuilt entries do not demand build tools. No release server is contacted or compatibility guaranteed.
+
+Activity > Operations > History retains the latest 100 redacted result summaries and durations across restarts. Only failed/cancelled operations from this session can retry; callbacks and original fingerprints remain in memory. Retry is explicit, confirms, validates before and immediately at invocation, then reuses the original queue/lease/busy/pin/source/path guards. Changed/removed definitions are refused. Pending work never resumes automatically. Entries with no reported successful change are labeled Not applied, not successful; provider-reported failures now fail the queue result. Unknown/corrupted history files stay untouched with read-only history feedback.
+
+Validation: zero-warning/error Release build; 72 loader, 1022 shell and 452 storage checks passed locally (1546 total). Eleven new fixture checks cover persisted bounds/clear/redaction, future schema preservation, reported failure/success, changed/throwing retry definitions, and non-writing target readiness. Production-XAML renders retain minimum-size dark/light fixed-footer checks. Native dialog clicks and real provider/game operations remain untested; local junction fixtures are unavailable. Publication pending the release workflow and fresh downloads.
+
+---
+
 # v3.0.4 - save feedback and page memory
 
 Implemented recommendation 1 and 2: five explicit-save editors have a fixed pending-state badge, Revert and Ctrl+S through the original enabled Save button. Successful loads/saves checkpoint only the in-memory controls. FoxHound retains drafts across navigation; exit, settings import and launcher update warn before discarding pending edits. Runner-settings popups support Ctrl+S on their own Save action. Automatically saved startup/window/launch options remain separate from appearance draft tracking.
@@ -6,7 +16,7 @@ Named expanded sections, bounded page scroll offsets, and runner-library query/f
 
 Validation: Release build zero warnings/errors; 1022 shell, 72 loader and 441 storage checks passed locally. Tests include actual WPF editor checkpoint/Revert field types, invalid page-memory normalization, all fixed buttons (including Revert) in the production-XAML page matrix, and 160 top/bottom renders. Representative minimum-size dark/light footers were visually reviewed. Local junction fixtures are unavailable and will run on CI. Full native interaction, DPI/monitor switching and real game/install tests remain unperformed. See NEXT_RELEASES.md for the authorized remaining releases.
 
-Publication pending the tag workflow and fresh asset verification.
+Published v3.0.4 from 2dcd4dc52439d1776fce4cdc2e436de082e3efeb after release workflow 47930899947 succeeded. CI passed 72 loader, 1022 shell and 452 storage checks (1546 total), including junction fixtures. Fresh public downloads matched the manifest, GitHub digests/sizes; latest stable resolved to v3.0.4. Portable archive had 258 entries without review markers/user config. Package hashes: portable `360427c638436993c7ba43958821c58a33126cfe00713761a26ad53674ba6875`; Setup `551b5806ba1f4d12443b521fc1694e78de894cf1c330fb815a0d49823c85db88`.
 
 ---
 

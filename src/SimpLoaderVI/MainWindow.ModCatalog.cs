@@ -79,6 +79,7 @@ public partial class MainWindow
                 SafeStorage.SwapDirectory(stage, mods);
             });
             foreach (var error in FolderSnapshots.Prune(ModsBackupRoot(mods), _config.BackupKeepCount, _config.BackupBudgetMiB * 1048576L)) Log("[Mods] Backup cleanup: " + error);
+            _operations.ReportResult(true);
             ModCatalogStatus.Text = "Installed Kerosene " + package.Tag + " for " + SaveRunnerName(key) + ".";
         }
         catch (OperationCanceledException) { ModCatalogStatus.Text = "Installation cancelled."; throw; }

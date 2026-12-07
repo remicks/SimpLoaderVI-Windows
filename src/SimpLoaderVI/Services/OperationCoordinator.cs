@@ -12,6 +12,8 @@ public sealed class OperationCoordinator
         public string Key { get; } = key;
         public string Name { get; } = name;
         internal Func<CancellationToken, Task> Run { get; } = run;
+        public bool? Succeeded { get; internal set; }
+        public string Detail { get; internal set; } = "";
         internal TaskCompletionSource Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
     public ObservableCollection<Job> Pending { get; } = [];
@@ -24,6 +26,7 @@ public sealed class OperationCoordinator
     public bool HasWork => Active != null || Pending.Count > 0;
     public bool OwnsLease => Active != null && _lease.Value == Active.Id;
     public CancellationToken Token => OwnsLease ? _cancellation?.Token ?? default : default;
+    public void ReportResult(bool success, string detail = "") { if (OwnsLease && Active is { } job) { job.Succeeded = success; job.Detail = detail; } }
     public event Action? Changed;
     public event Action<string>? Message;
     public Task Enqueue(string key, string name, Func<CancellationToken, Task> run)
@@ -42,7 +45,7 @@ public sealed class OperationCoordinator
             using var cts = new CancellationTokenSource(); _cancellation = cts;
             _lease.Value = Active.Id; Ambient.Value = new(this, Active.Id, cts.Token); Changed?.Invoke();
             var job = Active; Exception? error = null; var cancelled = false;
-            try { cts.Token.ThrowIfCancellationRequested(); await job.Run(cts.Token); Message?.Invoke(job.Name + ": finished."); }
+            try { cts.Token.ThrowIfCancellationRequested(); await job.Run(cts.Token); if (job.Succeeded == false) throw new InvalidOperationException(string.IsNullOrWhiteSpace(job.Detail) ? "The operation did not finish. Check Activity for details." : job.Detail); Message?.Invoke(job.Name + ": finished."); }
             catch (OperationCanceledException) when (cts.IsCancellationRequested) { cancelled = true; Message?.Invoke(job.Name + ": cancelled. Completed file swaps were kept."); }
             catch (Exception ex) { error = ex; Message?.Invoke(job.Name + ": " + ex.Message); }
             finally { _lease.Value = null; Ambient.Value = null; _cancellation = null; Active = null; Changed?.Invoke(); }

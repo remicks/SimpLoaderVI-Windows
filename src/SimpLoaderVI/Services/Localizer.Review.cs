@@ -6,6 +6,12 @@ public static partial class Localizer
     // New workflow labels, in Russian, Spanish, French, Turkish, Polish, Portuguese, Chinese and Italian.
     private static readonly Dictionary<string, string[]> ReviewTranslations = new()
     {
+        ["History"] = ["История", "Historial", "Historique", "Geçmiş", "Historia", "Histórico", "历史", "Cronologia"],
+        ["Operation history"] = ["История операций", "Historial de operaciones", "Historique des opérations", "İşlem geçmişi", "Historia operacji", "Histórico de operações", "操作历史", "Cronologia operazioni"],
+        ["Clear history"] = ["Очистить историю", "Borrar historial", "Effacer l’historique", "Geçmişi temizle", "Wyczyść historię", "Limpar histórico", "清除历史", "Cancella cronologia"],
+        ["Retry"] = ["Повторить", "Reintentar", "Réessayer", "Yeniden dene", "Ponów", "Tentar novamente", "重试", "Riprova"],
+        ["Open settings"] = ["Открыть настройки", "Abrir ajustes", "Ouvrir les paramètres", "Ayarları aç", "Otwórz ustawienia", "Abrir configurações", "打开设置", "Apri impostazioni"],
+
         ["Revert"] = ["Вернуть", "Revertir", "Rétablir", "Geri al", "Cofnij", "Reverter", "还原", "Ripristina"],
         ["Revert unsaved changes"] = ["Отменить несохранённые изменения", "Descartar cambios sin guardar", "Annuler les modifications non enregistrées", "Kaydedilmemiş değişiklikleri geri al", "Cofnij niezapisane zmiany", "Reverter alterações não salvas", "还原未保存的更改", "Annulla le modifiche non salvate"],
         ["Unsaved changes"] = ["Несохранённые изменения", "Cambios sin guardar", "Modifications non enregistrées", "Kaydedilmemiş değişiklikler", "Niezapisane zmiany", "Alterações não salvas", "未保存的更改", "Modifiche non salvate"],

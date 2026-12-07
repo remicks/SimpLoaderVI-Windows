@@ -2675,6 +2675,7 @@ public partial class MainWindow : Window
             SetBusy(true);
             try {
                 if (!await _runners.UpdateSourceAsync(profile, Log, ct: ct)) throw new InvalidOperationException("Source update did not finish. Check Activity.");
+                _operations.ReportResult(true);
                 await RefreshVersionAsync();
             } finally { SetBusy(false); }
         });
@@ -2693,6 +2694,7 @@ public partial class MainWindow : Window
                 var ok = _config.ReviewBeforeBuild ? await _runners.BuildAsync(profile, _config, Log, ct) : await _runners.InstallOrUpdateAsync(profile, _config, Log, ct);
                 _configService.Save(_config);
                 if (!ok) throw new InvalidOperationException("Setup did not finish. Check Activity.");
+                _operations.ReportResult(true);
                 NotifyJobDone("Installing " + profile.Name, true);
                 await RefreshVersionAsync();
             } finally { SetBusy(false); }

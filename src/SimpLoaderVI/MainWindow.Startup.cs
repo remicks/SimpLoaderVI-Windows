@@ -109,6 +109,7 @@ public partial class MainWindow
     /// </summary>
     private void NotifyJobDone(string what, bool ok)
     {
+        _operations.ReportResult(ok);
         if (!ok) HighlightProblemReport();
         if (IsVisible && WindowState != WindowState.Minimized && IsActive) return;
         Notify(ProductInfo.Name, string.Format(Localizer.T(ok ? "{0} finished." : "{0} did not finish. Open SimpLoaderVI to see why."), what));

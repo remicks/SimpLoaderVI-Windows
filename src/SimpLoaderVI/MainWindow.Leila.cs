@@ -174,6 +174,7 @@ public partial class MainWindow
             }
             _config.LeilaFolder = folder;
             _config.LeilaTag = tag;
+            _operations.ReportResult(true);
             _configService.Save(_config);
             Log($"Downloaded: {target}" + (tag.Length > 0 ? $" (release {tag})" : ""));
         }

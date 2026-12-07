@@ -11,6 +11,8 @@ namespace SimpLoaderVI;
 public partial class MainWindow
 {
     private readonly OperationCoordinator _operations = new();
+    private OperationHistory? _operationHistory;
+    private readonly Dictionary<Guid, OperationRetry> _operationRetries = new();
     private void InitializeOperations()
     {
         OperationQueue.ItemsSource = _operations.Pending;
@@ -26,21 +28,64 @@ public partial class MainWindow
     private async Task QueueOperationAsync(string key, string name, Func<string> definition, Func<CancellationToken, Task> run)
     {
         if (!_operations.HasWork && RefuseWhileStorageWorkActive(name)) return;
+        _operationHistory ??= new OperationHistory(Path.Combine(Paths.Root, "operation-history.json"));
+        var id = Guid.NewGuid(); var queued = DateTime.UtcNow; var started = queued;
+        var state = "Not applied"; var detail = "No successful change was reported; review Activity.";
+        string expected;
+        try { expected = definition(); }
+        catch (Exception ex) { Log("[Queue] Could not validate operation: " + ex.Message); return; }
         try
         {
-            var expected = definition();
             ShowActivity();
             await _operations.Enqueue(key, name, async ct =>
             {
+                started = DateTime.UtcNow;
                 ct.ThrowIfCancellationRequested();
                 if (definition() != expected) throw new InvalidOperationException("This entry or its storage location changed while waiting. Queue it again after review.");
                 if (RefuseWhileStorageWorkActive(name)) throw new InvalidOperationException("Another operation or game is active.");
                 await run(ct);
                 ct.ThrowIfCancellationRequested();
+                state = _operations.Active?.Succeeded == true ? "Succeeded" : "Not applied";
+                detail = _operations.Active?.Detail ?? "";
             });
         }
-        catch (OperationCanceledException) { Log("[Queue] Cancelled " + name + "."); }
-        catch (Exception ex) { Log("[Queue] " + name + ": " + ex.Message); }
+        catch (OperationCanceledException) { state = "Cancelled"; detail = "Cancelled. Completed file swaps were kept."; Log("[Queue] Cancelled " + name + "."); }
+        catch (Exception ex) { state = "Failed"; detail = ex.Message; Log("[Queue] " + name + ": " + ex.Message); }
+        finally
+        {
+            _operationRetries[id] = new(definition, expected, () => QueueOperationAsync(key, name, definition, run));
+            _operationHistory.Append(new(id, name, state, started, Math.Max(0, (DateTime.UtcNow - started).TotalSeconds), detail));
+            var keep = _operationHistory.Entries.Select(x => x.Id).ToHashSet();
+            foreach (var old in _operationRetries.Keys.Where(x => !keep.Contains(x)).ToArray()) _operationRetries.Remove(old);
+        }
+    }
+    private void OperationHistory_Click(object sender, RoutedEventArgs e)
+    {
+        _operationHistory ??= new OperationHistory(Path.Combine(Paths.Root, "operation-history.json"));
+        var win = NewDialog("Operation history", 780, 510);
+        var list = new ListBox { ItemsSource = _operationHistory.Entries.ToArray(), MinHeight = 130, MaxHeight = 270, Tag = "UserContent" };
+        var detail = Txt("Recent results are stored locally. Retry is available for failed/cancelled operations from this session only; nothing resumes automatically.");
+        if (_operationHistory.Problem != null) detail.Text += "\n" + _operationHistory.Problem;
+        var retry = new Button { Content = "Retry", Style = (Style)FindResource("PrimaryActionButton"), IsEnabled = false };
+        var clear = new Button { Content = "Clear history", Style = (Style)FindResource("SecondaryButton"), IsEnabled = _operationHistory.Problem == null };
+        list.SelectionChanged += (_, _) =>
+        {
+            if (list.SelectedItem is not OperationResult item) return;
+            detail.Text = item.Detail + (_operationHistory.Problem == null ? "" : "\n" + _operationHistory.Problem);
+            retry.IsEnabled = item.State is "Failed" or "Cancelled" && _operationRetries.ContainsKey(item.Id) && !_operations.HasWork;
+        };
+        retry.Click += async (_, _) =>
+        {
+            if (list.SelectedItem is not OperationResult item || !_operationRetries.TryGetValue(item.Id, out var action)) return;
+            if (action.Problem is { } problem) { detail.Text = problem; retry.IsEnabled = false; return; }
+            if (RefuseWhileStorageWorkActive("Retrying the operation")) return;
+            if (LocBox.Show(win, "Retry this operation?\n\n" + item.Name, "Operation history", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            win.Close();
+            try { await action.RunAsync(); } catch (Exception ex) { Log("[Queue] Retry refused: " + ex.Message); }
+        };
+        clear.Click += (_, _) => { _operationHistory.Clear(); _operationRetries.Clear(); list.ItemsSource = Array.Empty<OperationResult>(); retry.IsEnabled = false; detail.Text = _operationHistory.Problem ?? "History cleared."; };
+        win.Content = DialogLayout([list, detail], retry, clear, new Button { Content = "Close", IsCancel = true, Style = (Style)FindResource("SecondaryButton") });
+        win.ShowDialog();
     }
     private string RunnerDefinition(RunnerProfile p) => JsonSerializer.Serialize(_profiles.FirstOrDefault(x => x.Id == p.Id)) + "|" + RunnerService.EffectiveRunnersRoot + "|" + _config.ReviewBeforeBuild;
     private void QueueCancel_Click(object sender, RoutedEventArgs e) => _operations.CancelActive();
