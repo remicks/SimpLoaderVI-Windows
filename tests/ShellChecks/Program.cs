@@ -26,6 +26,7 @@ internal static class Program
         try
         {
             GraphicsReportChecks.Run(Check);
+            SaveActionLayoutChecks.Run(Check);
             foreach (var mode in new[] { "Dark", "Light" })
             foreach (var preset in ThemeCatalog.Presets)
             {

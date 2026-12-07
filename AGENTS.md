@@ -38,6 +38,8 @@
 
 ## Validation and handoff
 
+- Keep Save actions in fixed, non-scrolling page/dialog footers. Preserve original handlers, validation and disabled states when moving controls; borrowed runner-settings popups must retain their Save/preset actions. Check minimum-size layouts and scrolling before releasing UI changes.
+
 Run appropriate checks on Windows using the .NET 10 SDK:
 
 ```powershell

@@ -57,7 +57,7 @@ public partial class MainWindow
         var stack = new StackPanel();
         foreach (var e in body) stack.Children.Add(e);
         grid.Children.Add(new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
-        var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
+        var bar = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
         foreach (var b in buttons) bar.Children.Add(b);
         Grid.SetRow(bar, 1);
         grid.Children.Add(bar);
@@ -193,7 +193,14 @@ public partial class MainWindow
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.Children.Add(scroller);
-        var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
+        var bar = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
+        if (!IsNvidiaProfile(profile))
+        {
+            var preset = new Button { Content = "Save as preset.", Style = (Style)FindResource("SecondaryButton"),
+                IsEnabled = _launchOptionsRunner != null, Margin = new Thickness(0, 0, 8, 0) };
+            preset.Click += SavePreset_Click;
+            bar.Children.Add(preset);
+        }
         bar.Children.Add(save);
         bar.Children.Add(cancel);
         Grid.SetRow(bar, 1);
