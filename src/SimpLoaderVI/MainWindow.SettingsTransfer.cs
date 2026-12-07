@@ -16,7 +16,7 @@ public partial class MainWindow
         var paths = new CheckBox { Content = "Include game and runner paths", Margin = new Thickness(0, 8, 0, 8) };
         var loaders = new CheckBox { Content = "Include local loaders, their paths and arguments", Margin = new Thickness(0, 8, 0, 8) };
         var launch = new CheckBox { Content = "Include launch options and presets", Margin = new Thickness(0, 8, 0, 8) };
-        var library = new CheckBox { Content = "Include game profiles and favorites (paths and launch options)", Margin = new Thickness(0, 8, 0, 8) };
+        var library = new CheckBox { Content = "Include game profiles and favorites (paths, launch options and runner settings)", Margin = new Thickness(0, 8, 0, 8) };
         var win = NewDialog("Export settings", 640, 460);
         SettingsTransfer.ExportOptions? selected = null;
         var next = new Button { Content = "Continue", Style = (Style)FindResource("PrimaryActionButton"), Margin = new Thickness(0, 0, 8, 0) };

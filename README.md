@@ -6,11 +6,12 @@ A .NET 10 Windows launcher for existing local loaders and supported compatibilit
 
 - Add `.bat`, `.cmd`, and `.exe` loaders with saved arguments, working folders, and console options.
 - Check native Larp runtime companions before launch, and load kept or downloaded Auto Saves into explicitly registered saves folders with verified backups.
-- Pin runners and local loaders as Home favorites; save named game setups for runners that use the shared game paths.
+- Pin runners and local loaders as Home favorites; save shared game setups or named Darner, FoxHound and ReVIctory settings setups with preview and Undo.
 - Check local readiness from Home, including per-adapter graphics capabilities and advisory compatibility guidance; preview save-backup differences and choose backup retention limits.
 - Preview settings imports and choose which private sections to include in exports.
 - Use a clean RMPCS-style interface with light, dark, and system modes, accent palettes, custom colors, and font choices.
 - Collapse navigation with **Ctrl+B** and toggle the right-side activity drawer with **Ctrl+J**.
+- Save named mod sets or Clean selections, preview enablement changes and recover interrupted moves without overwriting conflicts.
 - Save actions stay visible in fixed page and dialog footers while settings and editor content scrolls; Activity docks beside the page without covering its actions.
 - Use the Bowlby One "VI" application/tray icon throughout the app and installer. The tray menu offers Show/Hide, Local Loaders, Activity, Check for updates, and Exit.
 - Minimize-to-tray and close-to-tray are optional settings; save them in **Settings > Appearance and tray**.

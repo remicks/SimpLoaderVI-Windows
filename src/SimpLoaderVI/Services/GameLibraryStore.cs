@@ -30,7 +30,7 @@ public sealed class GameLibraryStore
     {
         if (text.Length > 4 * 1024 * 1024) throw new InvalidDataException("Game library is too large.");
         var data = JsonSerializer.Deserialize<GameLibrary>(text) ?? throw new InvalidDataException("Game library is empty.");
-        if (data.Format != 1 || data.Profiles == null || data.Favorites == null || data.Profiles.Count > 50 || data.Favorites.Count > 24)
+        if (data.Format is not (1 or 2) || data.Profiles == null || data.Favorites == null || data.Profiles.Count > 50 || data.Favorites.Count > 24)
             throw new InvalidDataException("Unsupported game library format or entry count. Original file kept.");
         if (data.Profiles.Any(p => p == null || !Guid.TryParseExact(p.Id, "N", out _) || string.IsNullOrWhiteSpace(p.Name) || p.Name.Length > 80 || p.Name.Any(char.IsControl)
             || string.IsNullOrWhiteSpace(p.RunnerId) || p.RunnerId.Length > 128 || p.GameFolder == null || p.GameExe == null || p.SaveTitles == null || p.Options == null || p.GameFolder.Length > 32767 || p.GameExe.Length > 32767 || p.GameFolder.Contains('\0') || p.GameExe.Contains('\0'))
@@ -40,6 +40,11 @@ public sealed class GameLibraryStore
             throw new InvalidDataException("Invalid game library entries. Original file kept.");
         foreach (var p in data.Profiles)
         {
+            if (p.Standalone != null)
+            {
+                StandaloneSetups.Validate(p.Standalone);
+                if (p.RunnerId != "standalone:" + p.Standalone.Runner || p.Options.ExtraArgs.Length != 0 || p.Options.Env.Count != 0 || p.Options.Presets.Count != 0 || p.GameFolder.Length != 0 || p.GameExe.Length != 0 || p.SaveTitles.Count != 0) throw new InvalidDataException("Invalid standalone profile identity or hidden launch options.");
+            }
             if (p.SaveTitles.Count > 100 || p.SaveTitles.Any(t => t.Value == null || t.Key.Length > 128 || t.Value.Length > 128 || t.Value is "." or ".." || t.Value.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0))
                 throw new InvalidDataException("Invalid saved title choice.");
             if (p.Options.Env.Count > 256 || p.Options.Env.Any(e => e.Value == null || !LaunchOptionsService.IsValidName(e.Key) || LaunchOptionsService.CheckValue(e.Value) != null)
@@ -47,9 +52,10 @@ public sealed class GameLibraryStore
             // Profiles capture active options; runner preset definitions stay in launch-options.json.
             p.Options.Presets.Clear();
         }
+        data.Format = 2;
         return data;
     }
-    public static string Serialize(GameLibrary data) { var text = JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true }); _ = Parse(text); return text; }
+    public static string Serialize(GameLibrary data) { var normalized = Parse(JsonSerializer.Serialize(data)); return JsonSerializer.Serialize(normalized, new JsonSerializerOptions { WriteIndented = true }); }
     public GameLibrary Copy() => Parse(Serialize(Data));
     public bool Save(GameLibrary data)
     {
@@ -76,6 +82,7 @@ public sealed class GameLibraryStore
     }
     public static string? ApplyProblem(GameSetup p, IEnumerable<string> runnerIds)
     {
+        if (p.Standalone != null) return "Standalone setups apply settings only and cannot use the generic launch path.";
         if (!runnerIds.Contains(p.RunnerId)) return "This runner is unavailable. Choose another profile or recreate it.";
         if (!Path.IsPathFullyQualified(p.GameFolder) || !Directory.Exists(p.GameFolder) || !Path.IsPathFullyQualified(p.GameExe) || !File.Exists(p.GameExe))
             return "The saved game folder or executable is missing. Set valid paths and save a new profile.";

@@ -72,6 +72,7 @@ internal static class Program
         {
             RunnerRegistryChecks.Run(Path.Combine(root, "runner-registry"), Check);
             RegisteredSaveInstallChecks.Run(Path.Combine(root, "registered-save-installs"), Check);
+            StandaloneSetupChecks.Run(root, Check);
             ModSetChecks.Run(root, Check);
             WorkflowChecks.Run(root, Check);
             V3Checks.Run(root, Check);

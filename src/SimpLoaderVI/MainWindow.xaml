@@ -641,6 +641,7 @@
                                     <Button Style="{StaticResource SecondaryButton}" Content="Releases page" Margin="0,0,10,0" Click="NvidiaReleases_Click" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Show log" Margin="0,0,10,0" ToolTip="Opens the Activity panel on Darner's output (Ctrl+J)." Click="ShowDarnerLog_Click" />
                                     <Button Content="Check readiness" Style="{StaticResource SecondaryButton}" Tag="darner" Click="RunnerReadiness_Click" />
+                                    <Button Content="Runner setups" Style="{StaticResource SecondaryButton}" Tag="darner" Click="StandaloneSetups_Click" />
                                 </WrapPanel>
                             </StackPanel>
                             </Grid>
@@ -1074,6 +1075,7 @@
                                     <Button Style="{StaticResource SecondaryButton}" Content="Releases page" Margin="0,0,10,0" Click="FoxHoundReleases_Click" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Show log" Click="ShowFoxHoundLog_Click" />
                                     <Button Content="Check readiness" Style="{StaticResource SecondaryButton}" Tag="foxhound" Click="RunnerReadiness_Click" />
+                                    <Button Content="Runner setups" Style="{StaticResource SecondaryButton}" Tag="foxhound" Click="StandaloneSetups_Click" />
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
@@ -1218,6 +1220,7 @@
                                     <Button Style="{StaticResource SecondaryButton}" Content="Releases page" Margin="0,0,10,0" Click="ReVIctoryReleases_Click" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Show log" Margin="0,0,10,0" ToolTip="Opens the Activity panel on ReVIctory's output (Ctrl+J)." Click="ShowReVIctoryLog_Click" />
                                     <Button Content="Check readiness" Style="{StaticResource SecondaryButton}" Tag="revictory" Click="RunnerReadiness_Click" />
+                                    <Button Content="Runner setups" Style="{StaticResource SecondaryButton}" Tag="revictory" Click="StandaloneSetups_Click" />
                                 </WrapPanel>
                             </StackPanel>
                             </Grid>

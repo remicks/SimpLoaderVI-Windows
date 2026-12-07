@@ -22,13 +22,14 @@ public partial class MainWindow
         var choices = FavoriteChoices();
         FavoritesBox.ItemsSource = _gameLibrary.Data.Favorites.Select(f => choices.FirstOrDefault(c => c.Key == f) ?? new FavoriteRow(f, Localizer.T("Unavailable") + ": " + f)).ToList();
         FavoritesBox.SelectedIndex = FavoritesBox.Items.Count > 0 ? 0 : -1;
-        GameLibraryStatus.Text = _gameLibrary.Problem ?? (_gameLibrary.Data.Profiles.Count == 0 ? "Save the current game setup to keep separate paths and launch options for each game." : "Using a profile changes launcher settings only. Saves and mods stay where they are.");
+        GameLibraryStatus.Text = _gameLibrary.Problem ?? (_gameLibrary.Data.Profiles.Count == 0 ? "Save the current game setup to keep separate paths and launch options for each game." : "Profiles apply game paths/options or selected runner settings. Saves and mods stay where they are.");
     }
     private void LibrarySelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (PlayFavoriteButton == null || UseProfileButton == null) return;
         PlayFavoriteButton.IsEnabled = RemoveFavoriteButton.IsEnabled = FavoritesBox.SelectedItem != null;
-        UseProfileButton.IsEnabled = PlayProfileButton.IsEnabled = DeleteProfileButton.IsEnabled = GameProfilesBox.SelectedItem != null;
+        UseProfileButton.IsEnabled = DeleteProfileButton.IsEnabled = GameProfilesBox.SelectedItem != null;
+        PlayProfileButton.IsEnabled = GameProfilesBox.SelectedItem is GameSetup { Standalone: null };
     }
     private void LibraryProblem(Exception ex) => LocBox.Show(this, ex.Message, "Game profiles", MessageBoxButton.OK, MessageBoxImage.Warning);
     private void PersistGameLibrary(GameLibrary next)
@@ -100,9 +101,14 @@ public partial class MainWindow
     }
     private void UseGameProfile_Click(object sender, RoutedEventArgs e) => ApplyGameProfile(false);
     private void PlayGameProfile_Click(object sender, RoutedEventArgs e) => ApplyGameProfile(true);
-    private void ApplyGameProfile(bool play)
+    private async void ApplyGameProfile(bool play)
     {
         if (RefuseWhileStorageWorkActive("Game profiles") || GameProfilesBox.SelectedItem is not GameSetup p) return;
+        if (p.Standalone != null)
+        {
+            if (play) { GameLibraryStatus.Text = "Standalone setups apply settings only. Use the runner page to launch manually."; return; }
+            await ApplyStandaloneProfileAsync(p); return;
+        }
         try
         {
             if (!_configService.CanSave || _gameLibrary!.Problem != null) throw new IOException(_configService.LoadProblem ?? _gameLibrary!.Problem ?? "Settings are read-only.");
