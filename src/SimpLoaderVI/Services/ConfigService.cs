@@ -99,6 +99,10 @@ public sealed class ConfigService
             if (value is System.Collections.IDictionary map)
                 foreach (var key in map.Keys.Cast<object>().Where(k => map[k] == null).ToList()) map.Remove(key);
         }
+        config.LibrarySearch = config.LibrarySearch[..Math.Min(200, config.LibrarySearch.Length)];
+        config.LibraryKind = Math.Clamp(config.LibraryKind, 0, 3);
+        config.ExpandedSections = config.ExpandedSections.Where(x => x.Key.Length <= 100).Take(100).ToDictionary();
+        config.PageScrollOffsets = config.PageScrollOffsets.Where(x => x.Key.Length <= 100 && double.IsFinite(x.Value) && x.Value >= 0).Take(50).ToDictionary(x => x.Key, x => Math.Min(x.Value, 10000000));
         config.LocalLoaders.RemoveAll(l => l == null);
         config.BackupKeepCount = Math.Clamp(config.BackupKeepCount, 1, 100);
         config.BackupBudgetMiB = Math.Clamp(config.BackupBudgetMiB, 0, 1048576);

@@ -336,7 +336,7 @@ public partial class MainWindow
     /// <summary>Shows the values of launcher.ini (defaults for the keys it does not have yet).</summary>
     private void LoadFoxSettings()
     {
-        if (FoxResBox == null) return;
+        if (FoxResBox == null || EditorDirty("foxhound")) return;
         FillFoxCombo(FoxResBox, ("1080", "1080p class: Series S (lightest)"), ("1440", "1440p: Series X (tested)"), ("4k", "4K: Series X profile"));
         FillFoxCombo(FoxDlssBox, ("off", "Off"), ("dlaa", "DLAA"), ("quality", "Quality"), ("balanced", "Balanced"), ("performance", "Performance"));
         FillFoxCombo(FoxFramegenBox, ("off", "Off"), ("dlss", "DLSS"), ("fsr", "FSR"));
@@ -376,6 +376,7 @@ public partial class MainWindow
         FoxWaterBox.Text = FoxGet(lines, "water") ?? "";
         FoxLogBox.Text = FoxGet(lines, "log") ?? "warn";
         FoxSettingsStatus.Text = "";
+        EditorCheckpoint("foxhound");
     }
 
     private static void FoxSelect(ComboBox box, string? value, string fallback) =>
@@ -406,6 +407,7 @@ public partial class MainWindow
             FoxSet(lines, "log", FoxLogBox.Text.Trim());
             if (FoxWaterBox.Text.Trim().Length > 0) FoxSet(lines, "water", FoxWaterBox.Text.Trim());
             WriteTextAtomic(FoxIniPath, string.Join("\r\n", lines) + "\r\n");
+            EditorCheckpoint("foxhound", saved: true);
             FoxSettingsStatus.Text = Localizer.T(FoxHoundRunning
                 ? "Saved. FoxHound is running: restart it to use them."
                 : "Saved. FoxHound uses them the next time it starts.");

@@ -147,6 +147,7 @@ public partial class MainWindow
         finally { _reviSetLoading = false; }
         UpdateReviOutputLabels();
         ReviSettingsStatus.Text = Localizer.T("Loaded from") + " " + ReVIctoryHome();
+        EditorCheckpoint("revictory");
     }
 
     /// <summary>
@@ -208,6 +209,7 @@ public partial class MainWindow
                 WriteTextAtomic(path, string.Join("\n", SetKeyValues(lines, wanted)) + "\n");
             }
             _reviSetDirty = false;
+            EditorCheckpoint("revictory", saved: true);
             ReviSettingsStatus.Text = Localizer.T(_reviRunning
                 ? "Saved. ReVIctory is running: close it, then start it again with ReVIctory Launcher."
                 : "Saved. ReVIctory Launcher uses them at its next start.");

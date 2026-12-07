@@ -6,6 +6,12 @@ public static partial class Localizer
     // New workflow labels, in Russian, Spanish, French, Turkish, Polish, Portuguese, Chinese and Italian.
     private static readonly Dictionary<string, string[]> ReviewTranslations = new()
     {
+        ["Revert"] = ["Вернуть", "Revertir", "Rétablir", "Geri al", "Cofnij", "Reverter", "还原", "Ripristina"],
+        ["Revert unsaved changes"] = ["Отменить несохранённые изменения", "Descartar cambios sin guardar", "Annuler les modifications non enregistrées", "Kaydedilmemiş değişiklikleri geri al", "Cofnij niezapisane zmiany", "Reverter alterações não salvas", "还原未保存的更改", "Annulla le modifiche non salvate"],
+        ["Unsaved changes"] = ["Несохранённые изменения", "Cambios sin guardar", "Modifications non enregistrées", "Kaydedilmemiş değişiklikler", "Niezapisane zmiany", "Alterações não salvas", "未保存的更改", "Modifiche non salvate"],
+        ["No unsaved changes"] = ["Нет несохранённых изменений", "Sin cambios pendientes", "Aucune modification en attente", "Kaydedilmemiş değişiklik yok", "Brak niezapisanych zmian", "Nenhuma alteração pendente", "没有未保存的更改", "Nessuna modifica in sospeso"],
+        ["Discard unsaved changes?"] = ["Отменить несохранённые изменения?", "¿Descartar los cambios sin guardar?", "Abandonner les modifications non enregistrées ?", "Kaydedilmemiş değişiklikler silinsin mi?", "Odrzucić niezapisane zmiany?", "Descartar alterações não salvas?", "放弃未保存的更改？", "Scartare le modifiche non salvate?"],
+
         ["Graphics adapter"] = ["Графический адаптер", "Adaptador gráfico", "Carte graphique", "Grafik bağdaştırıcısı", "Karta graficzna", "Adaptador gráfico", "图形适配器", "Scheda grafica"],
         ["All detected adapters"] = ["Все обнаруженные адаптеры", "Todos los adaptadores detectados", "Toutes les cartes détectées", "Algılanan tüm bağdaştırıcılar", "Wszystkie wykryte karty", "Todos os adaptadores detectados", "所有检测到的适配器", "Tutte le schede rilevate"],
         ["Supported"] = ["Поддерживается", "Compatible", "Pris en charge", "Destekleniyor", "Obsługiwane", "Compatível", "支持", "Supportato"],

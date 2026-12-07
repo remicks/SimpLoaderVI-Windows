@@ -110,6 +110,7 @@ public partial class MainWindow : Window
 
 
         Loaded += (_, _) => { RefreshRunnerLibrary(); ShowRunnerLibrarySelection(); LoadReleaseNotes(); RefreshGameLibrary(); UpdateOneClickState(); Localizer.ApplyAll(); };   // the launcher opens on Home
+        Loaded += (_, _) => { InitializeEditors(); InitializePageMemory(); };
         Loaded += (_, _) => OfferRestoreAfterInterruptedUpdate();
 
         UpdateRunnerLegendAndButtons(Selected);
@@ -1083,6 +1084,7 @@ public partial class MainWindow : Window
         }
         finally { _nvLoading = false; }
         NvSettingsStatus.Text = "Loaded from " + NvSettingsPath();
+        EditorCheckpoint("darner");
     }
 
     private void NvSettingsExpander_Expanded(object sender, RoutedEventArgs e) => LoadNvidiaSettings();
@@ -1323,6 +1325,7 @@ public partial class MainWindow : Window
 
             WriteTextAtomic(path, string.Join("\r\n", lines) + "\r\n");
             _nvDirty = false;
+            EditorCheckpoint("darner", saved: true);
             // Darner reads the file when it starts, and its F1 menu may write it again while it runs.
             NvSettingsStatus.Text = _nvidiaRunning
                 ? "Saved. Darner is running: restart it to use them (its F1 menu may overwrite them meanwhile)."
@@ -2057,6 +2060,7 @@ public partial class MainWindow : Window
     /// <summary>Downloads, verifies and installs an update, then closes so the new version (or Setup) takes over.</summary>
     private async Task InstallLauncherUpdateAsync(LauncherUpdateResult update, Action<string> status)
     {
+        if (!CanDiscardLocalLoaderEdits() || !CanDiscardEditorChanges()) return;
         _launcherUpdateBusy = true;
         CheckLauncherUpdateButton.IsEnabled = false;
         OpenReleaseButton.IsEnabled = false;

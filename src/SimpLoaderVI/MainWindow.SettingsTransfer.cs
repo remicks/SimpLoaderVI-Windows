@@ -94,6 +94,7 @@ public partial class MainWindow
             preview.AppendLine($"\nCustom repository entries after merge: {result.Config.CustomRunnerProfiles.Count}. Registered data locations: {result.Config.RunnerDataLocations.Count}.");
             if (result.SkippedPaths.Count > 0) preview.AppendLine("\nPaths that do not exist here were skipped:\n" + string.Join("\n", result.SkippedPaths));
             if (ShowTextPreview("Import settings", preview.ToString(), false, "Import and restart") == null) return;
+            if (!CanDiscardLocalLoaderEdits() || !CanDiscardEditorChanges()) return;
             SettingsTransaction.Commit(Paths.Root, result.Config, launch, library);
             SettingsTransfer.CopyInto(result.Config, _config);
             _launchStore = LaunchOptionsStore.Load();

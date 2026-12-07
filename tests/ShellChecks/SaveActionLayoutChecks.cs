@@ -26,11 +26,11 @@ internal static class SaveActionLayoutChecks
         foreach (var a in source.DescendantsAndSelf().Attributes("Source").Where(a => a.Value.StartsWith("/assets/"))) a.Value = "/SimpLoaderVI;component" + a.Value;
         foreach (var e in source.Descendants().Where(e => e.Name.NamespaceName == "clr-namespace:SimpLoaderVI.Controls").ToArray()) e.Name = XName.Get(e.Name.LocalName, "clr-namespace:SimpLoaderVI.Controls;assembly=SimpLoaderVI");
         var cases = new[] {
-            (View: "NvidiaView", Buttons: new[] { "NvSaveSettingsButton", "NvidiaStopButton", "NvidiaFramegenButton" }),
-            (View: "FoxHoundView", Buttons: new[] { "FoxSaveButton", "FoxHoundOpenButton" }),
-            (View: "ReVIctoryView", Buttons: new[] { "ReviSaveSettingsButton", "ReVIctoryStopButton", "ReVIctoryPlayArgsButton", "ReVIctoryPlayButton" }),
-            (View: "LaunchView", Buttons: new[] { "SaveLocalLoaderButton", "LaunchLocalLoaderButton" }),
-            (View: "SettingsView", Buttons: new[] { "SaveAppearanceButton", "SavePresetButton" }),
+            (View: "NvidiaView", Buttons: new[] { "NvSaveSettingsButtonRevertButton", "NvSaveSettingsButton", "NvidiaStopButton", "NvidiaFramegenButton" }),
+            (View: "FoxHoundView", Buttons: new[] { "FoxSaveButtonRevertButton", "FoxSaveButton", "FoxHoundOpenButton" }),
+            (View: "ReVIctoryView", Buttons: new[] { "ReviSaveSettingsButtonRevertButton", "ReviSaveSettingsButton", "ReVIctoryStopButton", "ReVIctoryPlayArgsButton", "ReVIctoryPlayButton" }),
+            (View: "LaunchView", Buttons: new[] { "SaveLocalLoaderButtonRevertButton", "SaveLocalLoaderButton", "LaunchLocalLoaderButton" }),
+            (View: "SettingsView", Buttons: new[] { "SaveAppearanceButtonRevertButton", "SaveAppearanceButton", "SavePresetButton" }),
             (View: "HomeView", Buttons: new[] { "SaveGameProfileButton" }),
             (View: "SaveView", Buttons: Array.Empty<string>()), (View: "ModsView", Buttons: Array.Empty<string>()),
             (View: "RunnersView", Buttons: Array.Empty<string>()), (View: "PortStatusView", Buttons: Array.Empty<string>()) };

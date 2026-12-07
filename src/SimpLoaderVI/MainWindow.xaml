@@ -508,7 +508,9 @@
 <ProgressBar x:Name="Progress" Grid.Row="3" Height="8" Margin="0,12,0,0" Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" />
 <Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Name="LocalSaveActionBar" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,10" Margin="0,8,0,0" Grid.Row="2" Visibility="{Binding Visibility, ElementName=LocalRunnerDetails}">
                         <StackPanel>
+                        <TextBlock x:Name="SaveLocalLoaderButtonDraftStatus" Text="No unsaved changes" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource MutedBrush}" AutomationProperties.LiveSetting="Polite" />
                         <WrapPanel HorizontalAlignment="Right">
+                        <Button x:Name="SaveLocalLoaderButtonRevertButton" Content="Revert" Style="{StaticResource FooterButton}" IsEnabled="False" ToolTip="Revert unsaved changes" />
                         <Button x:Name="SaveLocalLoaderButton" Content="Save Loader" Style="{StaticResource FooterButton}" Click="SaveLocalLoader_Click" />
                         <Button x:Name="LaunchLocalLoaderButton" Content="Save and launch" Style="{StaticResource FooterPrimaryButton}" ToolTip="Saves any changes to this loader, then starts it." Click="LaunchLocalLoader_Click" />
                         <Button x:Name="StopLocalLoaderButton" Content="Stop Loader" Style="{StaticResource FooterButton}" Click="StopLocalLoader_Click" IsEnabled="False" />
@@ -617,7 +619,7 @@
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer x:Name="NvidiaPageScroller" Grid.Row="0" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <TextBlock VerticalAlignment="Center">
                             <Run Text="Darner" FontSize="22" FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
@@ -858,7 +860,9 @@
                 </ScrollViewer>
                     <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,10" Margin="0,8,0,0" x:Name="NvidiaSaveActionBar">
                         <StackPanel>
+                        <TextBlock x:Name="NvSaveSettingsButtonDraftStatus" Text="No unsaved changes" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource MutedBrush}" AutomationProperties.LiveSetting="Polite" />
                         <WrapPanel HorizontalAlignment="Right">
+                        <Button x:Name="NvSaveSettingsButtonRevertButton" Content="Revert" Style="{StaticResource FooterButton}" IsEnabled="False" ToolTip="Revert unsaved changes" />
                         <Button x:Name="NvSaveSettingsButton" Style="{StaticResource FooterPrimaryButton}" Content="Save settings" Click="NvSaveSettings_Click" IsEnabled="{Binding IsEnabled, ElementName=NvSettingsBody}" />
                         <Button x:Name="NvidiaStopButton" Style="{StaticResource FooterButton}" Content="Stop" IsEnabled="False" Click="NvidiaStop_Click" />
                         <Button x:Name="NvidiaFramegenButton" Style="{StaticResource FooterPrimaryButton}" Content="Launch Game" ToolTip="Starts the downloaded darner.exe." Click="NvidiaFramegen_Click" />
@@ -1051,7 +1055,7 @@
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer x:Name="FoxPageScroller" Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel>
                         <TextBlock VerticalAlignment="Center">
                             <Run Text="FoxHound" FontSize="22" FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
@@ -1174,7 +1178,9 @@
                     </ScrollViewer>
                     <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,10" Margin="0,8,0,0" x:Name="FoxSaveActionBar">
                         <StackPanel>
+                        <TextBlock x:Name="FoxSaveButtonDraftStatus" Text="No unsaved changes" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource MutedBrush}" AutomationProperties.LiveSetting="Polite" />
                         <WrapPanel HorizontalAlignment="Right">
+                        <Button x:Name="FoxSaveButtonRevertButton" Content="Revert" Style="{StaticResource FooterButton}" IsEnabled="False" ToolTip="Revert unsaved changes" />
                         <Button x:Name="FoxSaveButton" Style="{StaticResource FooterPrimaryButton}" Content="Save settings" Click="FoxSave_Click" />
                         <Button x:Name="FoxHoundOpenButton" Style="{StaticResource FooterPrimaryButton}" Content="Open FoxHound" ToolTip="Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window." Click="FoxHoundOpen_Click" />
                         </WrapPanel>
@@ -1188,7 +1194,7 @@
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer x:Name="ReviPageScroller" Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel>
                         <TextBlock VerticalAlignment="Center">
                             <Run Text="ReVIctory" FontSize="22" FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
@@ -1238,7 +1244,9 @@
                     </ScrollViewer>
                     <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,10" Margin="0,8,0,0" x:Name="ReviSaveActionBar">
                         <StackPanel>
+                        <TextBlock x:Name="ReviSaveSettingsButtonDraftStatus" Text="No unsaved changes" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource MutedBrush}" AutomationProperties.LiveSetting="Polite" />
                         <WrapPanel HorizontalAlignment="Right">
+                        <Button x:Name="ReviSaveSettingsButtonRevertButton" Content="Revert" Style="{StaticResource FooterButton}" IsEnabled="False" ToolTip="Revert unsaved changes" />
                         <Button Style="{StaticResource FooterPrimaryButton}" Content="Save settings" Click="ReviSaveSettings_Click" x:Name="ReviSaveSettingsButton" IsEnabled="{Binding IsEnabled, ElementName=ReviSettingsBody}" />
                         <Button x:Name="ReVIctoryStopButton" Style="{StaticResource FooterButton}" Content="Stop" IsEnabled="False" Click="ReVIctoryStop_Click" />
                         <Button x:Name="ReVIctoryPlayArgsButton" Style="{StaticResource FooterButton}" Content="Launch With Arguments" ToolTip="Starts victory.exe run &lt;Game Exe&gt; --execute, with the Game Exe from Settings." Click="ReVIctoryPlayArgs_Click" />
@@ -1690,7 +1698,9 @@
                     </StackPanel>
                 </ScrollViewer><Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Name="SettingsSaveActionBar" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,10" Margin="0,8,0,0" Grid.Row="1">
                         <StackPanel>
+                        <TextBlock x:Name="SaveAppearanceButtonDraftStatus" Text="No unsaved changes" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource MutedBrush}" AutomationProperties.LiveSetting="Polite" />
                         <WrapPanel HorizontalAlignment="Right">
+                        <Button x:Name="SaveAppearanceButtonRevertButton" Content="Revert" Style="{StaticResource FooterButton}" IsEnabled="False" ToolTip="Revert unsaved changes" />
                         <Button Content="Save appearance" Style="{StaticResource FooterPrimaryButton}" Click="SaveAppearance_Click" x:Name="SaveAppearanceButton" />
                         <Button x:Name="SavePresetButton" Style="{StaticResource FooterButton}" Content="Save as preset…" ToolTip="Saves the selected runner's arguments and variables under a name" Click="SavePreset_Click" />
                         </WrapPanel>

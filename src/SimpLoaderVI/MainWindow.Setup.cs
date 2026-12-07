@@ -188,6 +188,9 @@ public partial class MainWindow
         };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
         var win = NewDialog(title, 940, 760);
+        win.InputBindings.Add(new System.Windows.Input.KeyBinding(new ShellCommand(() =>
+        { if (save.IsEnabled) save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); }),
+            new System.Windows.Input.KeyGesture(System.Windows.Input.Key.S, System.Windows.Input.ModifierKeys.Control)));
         win.MinWidth = 700;
         var grid = new Grid { Margin = new Thickness(20) };
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });

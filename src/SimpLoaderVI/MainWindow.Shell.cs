@@ -101,7 +101,7 @@ public partial class MainWindow
         // Exit from the tray: the questions need the window. WPF refuses Show() on a window that is already closing
         // (InvalidOperationException), so a hidden window is only brought back before Close() is called.
         var gameRunning = _launchCts != null || _nvidiaRunning || _reviRunning || _localLoaderProcess != null;
-        if (!IsVisible && !windowClosing && (FileWorkActive || gameRunning || HasLocalLoaderEdits())) RestoreFromTray();
+        if (!IsVisible && !windowClosing && (FileWorkActive || gameRunning || HasLocalLoaderEdits() || _editors.Values.Any(x => x.Draft.Dirty))) RestoreFromTray();
         if (FileWorkActive)
         {
             LocBox.Show(this, "A download, install or save operation is still running. Wait for it to finish, then exit.",
@@ -114,7 +114,7 @@ public partial class MainWindow
                 ProductInfo.Name, MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (answer != MessageBoxResult.Yes) return false;
         }
-        if (!CanDiscardLocalLoaderEdits()) return false;
+        if (!CanDiscardLocalLoaderEdits() || !CanDiscardEditorChanges()) return false;
         // Ask before exiting (Settings): only when nothing above already asked.
         if (_config.ConfirmExit && !gameRunning && !HasLocalLoaderEdits())
         {
@@ -258,6 +258,7 @@ public partial class MainWindow
             if (!_configService.Save(_config)) throw new System.IO.IOException(_configService.LastSaveError);
             ThemeService.Apply(_config);
             ThemeSettingsStatus.Text = "Appearance saved.";
+            EditorCheckpoint("appearance", saved: true);
         }
         catch (Exception ex)
         {

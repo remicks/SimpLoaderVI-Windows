@@ -42,6 +42,7 @@ public partial class MainWindow
         LocalLarpConsoleBox.SelectedIndex = loader?.ConsoleModel == "series-x" ? 1 : 0;
         LocalLarpFrameBox.Text = (loader?.FrameRate ?? 30).ToString();
         UpdateLocalLoaderControls();
+        EditorCheckpoint("local");
     }
 
     private LocalLoader ReadLocalLoaderEditor() => new()
@@ -136,6 +137,7 @@ public partial class MainWindow
             if (!_configService.Save(_config)) throw new IOException(_configService.LastSaveError);
             ApplyRegistryDataProtection();
             RefreshLocalLoaders(loader);
+            EditorCheckpoint("local", saved: true);
             LocalLoaderStatus.Text = loader.LarpRuntime ? "Runtime files checked. First launch may compile pipelines for several minutes; wait for the runtime's progress before expecting input." : "Loader saved. Ready to launch.";
             return true;
         }

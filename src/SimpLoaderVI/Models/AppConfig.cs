@@ -27,6 +27,11 @@ public sealed class AppConfig
     public double ActivityWindowHeight { get; set; } = 640;
     /// <summary>Home > Release notes: false shows the newest version only, true the last five.</summary>
     public bool ReleaseNotesExpanded { get; set; }
+    public Dictionary<string, bool> ExpandedSections { get; set; } = new();
+    public Dictionary<string, double> PageScrollOffsets { get; set; } = new();
+    public string LibrarySearch { get; set; } = "";
+    public int LibraryKind { get; set; }
+    public string LibrarySelectedKey { get; set; } = "";
     /// <summary>Runners and programs whose source the user agreed to trust before their first install (runner ids, "darner", "foxhound", ...).</summary>
     public List<string> TrustedSources { get; set; } = new();
     /// <summary>Back up a runner's saves (and check the copy) before it is updated or rolled back; the update stops if that fails.</summary>

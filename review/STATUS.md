@@ -1,3 +1,15 @@
+# v3.0.4 - save feedback and page memory
+
+Implemented recommendation 1 and 2: five explicit-save editors have a fixed pending-state badge, Revert and Ctrl+S through the original enabled Save button. Successful loads/saves checkpoint only the in-memory controls. FoxHound retains drafts across navigation; exit, settings import and launcher update warn before discarding pending edits. Runner-settings popups support Ctrl+S on their own Save action. Automatically saved startup/window/launch options remain separate from appearance draft tracking.
+
+Named expanded sections, bounded page scroll offsets, and runner-library query/filter/entry selection persist as lightweight preferences. Changes debounce for one second; draft contents are never stored in layout memory. Removed selections fall back to the current library state.
+
+Validation: Release build zero warnings/errors; 1022 shell, 72 loader and 441 storage checks passed locally. Tests include actual WPF editor checkpoint/Revert field types, invalid page-memory normalization, all fixed buttons (including Revert) in the production-XAML page matrix, and 160 top/bottom renders. Representative minimum-size dark/light footers were visually reviewed. Local junction fixtures are unavailable and will run on CI. Full native interaction, DPI/monitor switching and real game/install tests remain unperformed. See NEXT_RELEASES.md for the authorized remaining releases.
+
+Publication pending the tag workflow and fresh asset verification.
+
+---
+
 # v3.0.3 published - runner and responsive UI consistency
 
 The screenshot review identified mismatched footer button heights/margins and FoxHound retaining the previous runner's Activity selection. Fixed page actions now share themed sizing and spacing, empty footer feedback collapses, and FoxHound selects the shared Runners log with a Show log shortcut. Its settings card uses the same Game Settings heading. Save handlers and disabled states remain intact.
