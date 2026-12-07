@@ -1,5 +1,18 @@
 # v3.0.0 validation record
 
+## Published release verification
+
+Published December 7, 2026 as the latest stable, non-draft, non-prerelease: https://github.com/remicks/SimpLoaderVI-Windows/releases/tag/v3.0.0. Tag commit: 359253a58a50969bf059c459206391cb6c0ce329. Release workflow https://github.com/remicks/SimpLoaderVI-Windows/actions/runs/47898499559 completed successfully, including all three check suites and both build/publish jobs.
+
+Both public packages were downloaded and their SHA-256 hashes and sizes verified against SHA256SUMS.txt and GitHub's asset metadata. The checksum manifest itself also matched its GitHub digest. These CI-built package hashes differ from the historical local builds below.
+
+| Published file | Bytes | SHA-256 |
+|---|---:|---|
+| SimpLoaderVI-v3.0.0-Setup-win-x64.exe | 58516879 | 78560ca7f8c059b09d951d0a9b976d1d03f35a63000b4adfaba1b9d673c178d7 |
+| SimpLoaderVI-v3.0.0-Portable-win-x64.zip | 77414854 | 0d6ade64c85ed0655029270ff544409b23a5f51716c3632b87fae7e090b4c976 |
+
+The published portable ZIP has 258 entries and no isolated-review marker or user config.json. The latest-release endpoint resolves to v3.0.0. No package was installed or executed during download verification. Native/game/installer validation limits remain as described below.
+
 ## December 7 native review and publishing authorization
 
 The user opened the prepared isolated Debug executable. Native desktop inventory confirmed that exact executable path and its review controller. The controller reported initial main visible=False, nativeHandle=0 and tray=True; normal show/hide was observed through its production tray handler. This verifies the handler and native visibility, not a physical click on the notification-area icon.
