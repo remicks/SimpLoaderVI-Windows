@@ -1245,7 +1245,7 @@ Opens the Activity panel on ReVIctory's output (Ctrl+J). ||| Abre o painel Ativi
 Use ||| Usar
 Puts this preset's arguments and variables in the boxes below ||| Coloca os argumentos e variáveis desta predefinição nos campos abaixo
 Save as preset… ||| Salvar como predefinição…
-Saves the arguments and variables below under a name ||| Salva com um nome os argumentos e variáveis abaixo
+Saves the selected runner's arguments and variables under a name ||| Salva com um nome os argumentos e variáveis do executor selecionado
 Deletes this preset ||| Exclui esta predefinição
 Clean build files ||| Limpar arquivos de compilação
 Deletes the files left over from building. The runner keeps working; its next build takes longer. ||| Exclui os arquivos que sobraram da compilação. O runner continua funcionando; a próxima compilação demora mais.

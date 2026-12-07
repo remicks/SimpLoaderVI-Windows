@@ -1245,7 +1245,7 @@ Opens the Activity panel on ReVIctory's output (Ctrl+J). ||| Открывает 
 Use ||| Применить
 Puts this preset's arguments and variables in the boxes below ||| Подставляет аргументы и переменные этого пресета в поля ниже
 Save as preset… ||| Сохранить как пресет…
-Saves the arguments and variables below under a name ||| Сохраняет аргументы и переменные ниже под именем
+Saves the selected runner's arguments and variables under a name ||| Сохраняет аргументы и переменные выбранного раннера под именем
 Deletes this preset ||| Удаляет этот пресет
 Clean build files ||| Очистить файлы сборки
 Deletes the files left over from building. The runner keeps working; its next build takes longer. ||| Удаляет файлы, оставшиеся после сборки. Раннер продолжает работать; следующая сборка займёт больше времени.

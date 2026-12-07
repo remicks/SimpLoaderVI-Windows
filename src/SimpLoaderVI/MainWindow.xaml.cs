@@ -1426,7 +1426,6 @@ public partial class MainWindow : Window
         ApplyReleaseNotesExpanded();
         var hasNotes = ReleaseNotesPanel.Children.Count > 0;
         ReleaseNotesColumn.Visibility = hasNotes ? Visibility.Visible : Visibility.Collapsed;
-        System.Windows.Controls.Grid.SetColumnSpan(HomeMainColumn, hasNotes ? 1 : 3);
     }
 
     private async void Nav_Checked(object sender, RoutedEventArgs e)
@@ -1447,7 +1446,7 @@ public partial class MainWindow : Window
         ReVIctoryView.Visibility = ReVIctoryNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (ReVIctoryNavButton.IsChecked == true) { UpdateReVIctoryState(); LoadReVIctorySettings(); }
         // The Activity panel shows the log of the page that is open (Runners, Darner or ReVIctory).
-        if (LaunchNavButton.IsChecked == true) ActivityTabs.SelectedIndex = 0;
+        if (LaunchNavButton.IsChecked == true || FoxHoundNavButton.IsChecked == true) ActivityTabs.SelectedIndex = 0;
         else if (NvidiaNavButton.IsChecked == true) ActivityTabs.SelectedIndex = 1;
         else if (ReVIctoryNavButton.IsChecked == true) ActivityTabs.SelectedIndex = 2;
         PortStatusView.Visibility = PortStatusNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;

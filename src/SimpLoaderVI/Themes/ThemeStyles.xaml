@@ -30,6 +30,20 @@
    </ControlTemplate.Triggers>
   </ControlTemplate></Setter.Value></Setter>
  </Style>
+ <Style x:Key="FooterStatusText" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+  <Setter Property="FontSize" Value="12" /><Setter Property="Margin" Value="0" />
+  <Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers>
+ </Style>
+ <!-- Fixed page action rows share dimensions; colors retain the action's meaning. -->
+ <Style x:Key="FooterButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+  <Setter Property="MinHeight" Value="44" /><Setter Property="Padding" Value="18,8" /><Setter Property="FontSize" Value="13" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="VerticalAlignment" Value="Center" /><Setter Property="Margin" Value="0,0,8,8" />
+ </Style>
+ <Style x:Key="FooterPrimaryButton" TargetType="Button" BasedOn="{StaticResource FooterButton}">
+  <Setter Property="Effect" Value="{DynamicResource PrimaryGlowEffect}" /><Setter Property="Background" Value="{DynamicResource AccentBrush}" /><Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentTextBrush}" />
+ </Style>
+ <Style x:Key="FooterDangerButton" TargetType="Button" BasedOn="{StaticResource FooterButton}">
+  <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+ </Style>
  <!-- Left navigation: flat rows with an icon; Tag="Selected" marks the current page with an accent bar. -->
  <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Effect" Value="{DynamicResource PrimaryGlowEffect}" /><Setter Property="Background" Value="{DynamicResource AccentBrush}" /><Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource AccentTextBrush}" /></Style>
  <Style TargetType="PasswordBox">

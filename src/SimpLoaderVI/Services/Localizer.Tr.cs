@@ -1235,7 +1235,7 @@ Opens the Activity panel on ReVIctory's output (Ctrl+J). ||| Etkinlik panelini R
 Use ||| Kullan
 Puts this preset's arguments and variables in the boxes below ||| Bu ön ayarın argümanlarını ve değişkenlerini aşağıdaki kutulara koyar
 Save as preset… ||| Ön ayar olarak kaydet…
-Saves the arguments and variables below under a name ||| Aşağıdaki argümanları ve değişkenleri bir adla kaydeder
+Saves the selected runner's arguments and variables under a name ||| Seçili çalıştırıcının argümanlarını ve değişkenlerini bir adla kaydeder
 Deletes this preset ||| Bu ön ayarı siler
 Clean build files ||| Derleme dosyalarını temizle
 Deletes the files left over from building. The runner keeps working; its next build takes longer. ||| Derlemeden kalan dosyaları siler. Runner çalışmaya devam eder; bir sonraki derlemesi daha uzun sürer.

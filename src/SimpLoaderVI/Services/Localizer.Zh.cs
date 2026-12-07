@@ -1280,7 +1280,7 @@ Opens the Activity panel on ReVIctory's output (Ctrl+J). ||| 在活动面板中�
 Use ||| 使用
 Puts this preset's arguments and variables in the boxes below ||| 将此预设的参数和变量填入下方的框中
 Save as preset… ||| 另存为预设…
-Saves the arguments and variables below under a name ||| 以一个名称保存下方的参数和变量
+Saves the selected runner's arguments and variables under a name ||| 将所选运行器的参数和变量保存为命名预设
 Deletes this preset ||| 删除此预设
 Clean build files ||| 清理构建文件
 Deletes the files left over from building. The runner keeps working; its next build takes longer. ||| 删除构建后残留的文件。运行器仍可使用；下次构建会更久。

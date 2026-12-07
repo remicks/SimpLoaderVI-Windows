@@ -1,3 +1,13 @@
+# v3.0.3 - runner and responsive UI consistency
+
+The screenshot review identified mismatched footer button heights/margins and FoxHound retaining the previous runner's Activity selection. Fixed page actions now share themed sizing and spacing, empty footer feedback collapses, and FoxHound selects the shared Runners log with a Show log shortcut. Its settings card uses the same Game Settings heading. Save handlers and disabled states remain intact.
+
+Activity now always docks beside the page when attached, including when a small/maximized screen cannot grow. Darner upscale information, FoxHound path fields and save-selection rows shrink to the available width. Appearance switches wrap; Settings build/backup explanations sit below their switches instead of becoming thin text columns. Home uses responsive columns that stack release notes below full-width Quick Play at less than 720 available pixels. The moved preset tooltip was corrected in all eight translation tables.
+
+Validation and publication results will be recorded in V3_0_3_VALIDATION.md. The isolated production-XAML review now covers all ten pages with Activity open/closed, dark/light themes and minimum/normal sizes. It checks all runner action buttons, targeted field bounds and responsive Home placement, and renders both the top and bottom of each page. These renders strip code-behind events and do not exercise real settings, games, native tray interactions or installation.
+
+---
+
 # v3.0.2 published - persistent Save actions
 
 Published December 7, 2026 as the latest stable release: https://github.com/remicks/SimpLoaderVI-Windows/releases/tag/v3.0.2. Tag commit 15c6e942a4ef36ec0f45f8c0bdf27e53e2397245 passed release workflow 47907114237: 72 loader, 434 shell and 452 storage checks (958 total), packaging and publication. CI junction checks passed. Installer and portable public downloads were verified against SHA256SUMS.txt, GitHub digests and sizes; the manifest matched its own digest and latest resolves to v3.0.2. See V3_0_2_VALIDATION.md for hashes and coverage.

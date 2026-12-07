@@ -147,12 +147,11 @@ public partial class MainWindow
         // In its own window the panel takes no room here.
         var inPanel = _config.ActivityVisible && !ActivityDetached;
         ActivityPanel.Visibility = inPanel ? Visibility.Visible : Visibility.Collapsed;
-        // Docked as a column of its own when the window is wide, or was widened to make room for it.
-        var docked = ActualWidth >= 1400 || _activityGrownBy > 0;
-        ActivityColumn.Width = new GridLength(inPanel && docked ? ActivityPanelWidth : 0);
-        Grid.SetColumn(ActivityPanel, docked ? 2 : 1);
-        ActivityPanel.Width = docked ? double.NaN : Math.Min(ActivityPanelWidth, Math.Max(MinActivityWidth, ActualWidth - (collapsed ? 100 : 248)));
-        ActivityPanel.HorizontalAlignment = docked ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
+        // Keep page actions accessible even when a small/maximized screen cannot grow.
+        ActivityColumn.Width = new GridLength(inPanel ? ActivityPanelWidth : 0);
+        Grid.SetColumn(ActivityPanel, 2);
+        ActivityPanel.Width = double.NaN;
+        ActivityPanel.HorizontalAlignment = HorizontalAlignment.Stretch;
         ActivityToggleButton.Content = _config.ActivityVisible ? "Hide activity" : "Activity";
     }
 
@@ -208,7 +207,7 @@ public partial class MainWindow
         var area = ScreenArea(System.Windows.Forms.Screen.FromHandle(handle).WorkingArea);
         var width = Math.Min(ActualWidth + ActivityPanelWidth, area.Width);
         var grow = width - ActualWidth;
-        if (grow < ActivityPanelWidth * 0.75) return;   // no room on this screen: the panel overlays as before
+        if (grow < ActivityPanelWidth * 0.75) return;   // no room to grow: the page shares the available width instead
         var moveBy = Math.Max(0, Left + width - area.Right);
         _activityMovedBy = Math.Min(moveBy, Left - area.Left);
         Left -= _activityMovedBy;
@@ -230,6 +229,7 @@ public partial class MainWindow
     private void GoDarner_Click(object sender, RoutedEventArgs e) => NvidiaNavButton.IsChecked = true;
     private void GoFoxHound_Click(object sender, RoutedEventArgs e) => FoxHoundNavButton.IsChecked = true;
     private void GoReVIctory_Click(object sender, RoutedEventArgs e) => ReVIctoryNavButton.IsChecked = true;
+    private void ShowFoxHoundLog_Click(object sender, RoutedEventArgs e) => ShowActivity(0);
     private void ShowDarnerLog_Click(object sender, RoutedEventArgs e) => ShowActivity(1);
 
     private void ShowActivity(int tab = 0)
