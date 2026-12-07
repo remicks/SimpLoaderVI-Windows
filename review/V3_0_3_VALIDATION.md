@@ -22,4 +22,19 @@ Real user installations/settings/saves were not changed. Interactive tray/popups
 
 ## Publication
 
-Pending the tag-triggered Windows release workflow and public download verification.
+Published December 7, 2026: https://github.com/remicks/SimpLoaderVI-Windows/releases/tag/v3.0.3.
+
+- Source/tag commit: `e13ff813b630b275a115542ed81156789ce6c26d`.
+- Release workflow [47915143019](https://github.com/remicks/SimpLoaderVI-Windows/actions/runs/47915143019) passed build job 146962842902 and publish job 146964820478.
+- CI: 72 loader + 854 shell + 452 storage = **1,378 passed**. CI junction cases passed; local total was 1,367.
+- Public stable release has exactly the expected three assets. Fresh downloads matched the package manifest, GitHub asset digests and byte sizes; the manifest matched its own GitHub digest. Latest stable resolves to v3.0.3.
+- Portable archive contains 258 entries, without review markers or user config.json. Packages were inspected without installing or launching them.
+
+| Asset | Bytes | SHA-256 |
+|---|---:|---|
+
+| SHA256SUMS.txt | 213 | `4ab85ae74360c269cf9e981b6aac95d491c6e116c830f967b1bae4fdc1a57147` |
+| SimpLoaderVI-v3.0.3-Portable-win-x64.zip | 77419458 | `dd7dfbbdee78388e80071c08d2fb502a5fb5d160970261fa63995df8e7eed687` |
+| SimpLoaderVI-v3.0.3-Setup-win-x64.exe | 58509182 | `bc31605ca17b5659a51c74bb97c77fceb2cc96ef62f8624e292a76fac9536ae6` |
+
+Follow-up: GitHub reports that the currently pinned Actions use deprecated Node 20 targets and are being forced onto Node 24. The run passed; review newer pinned action revisions in a separate maintenance update.

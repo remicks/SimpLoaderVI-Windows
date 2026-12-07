@@ -1,10 +1,10 @@
-# v3.0.3 - runner and responsive UI consistency
+# v3.0.3 published - runner and responsive UI consistency
 
 The screenshot review identified mismatched footer button heights/margins and FoxHound retaining the previous runner's Activity selection. Fixed page actions now share themed sizing and spacing, empty footer feedback collapses, and FoxHound selects the shared Runners log with a Show log shortcut. Its settings card uses the same Game Settings heading. Save handlers and disabled states remain intact.
 
 Activity now always docks beside the page when attached, including when a small/maximized screen cannot grow. Darner upscale information, FoxHound path fields and save-selection rows shrink to the available width. Appearance switches wrap; Settings build/backup explanations sit below their switches instead of becoming thin text columns. Home uses responsive columns that stack release notes below full-width Quick Play at less than 720 available pixels. The moved preset tooltip was corrected in all eight translation tables.
 
-Validation and publication results will be recorded in V3_0_3_VALIDATION.md. The isolated production-XAML review now covers all ten pages with Activity open/closed, dark/light themes and minimum/normal sizes. It checks all runner action buttons, targeted field bounds and responsive Home placement, and renders both the top and bottom of each page. These renders strip code-behind events and do not exercise real settings, games, native tray interactions or installation.
+Published December 7, 2026 as latest stable: https://github.com/remicks/SimpLoaderVI-Windows/releases/tag/v3.0.3. Source/tag e13ff813b630b275a115542ed81156789ce6c26d passed release workflow 47915143019 with 1,378 checks (72 loader, 854 shell, 452 storage), packaging and publication. Local build passed with zero warnings/errors and 1,367 checks; CI additionally passed the junction cases unavailable locally. Fresh public installer/portable downloads matched the manifest, GitHub digests and sizes, and latest resolves to v3.0.3. See V3_0_3_VALIDATION.md for hashes, coverage and limitations. The isolated production-XAML review now covers all ten pages with Activity open/closed, dark/light themes and minimum/normal sizes. It checks all runner action buttons, targeted field bounds and responsive Home placement, and renders both the top and bottom of each page. These renders strip code-behind events and do not exercise real settings, games, native tray interactions or installation.
 
 ---
 
