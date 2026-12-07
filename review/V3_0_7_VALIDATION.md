@@ -1,6 +1,6 @@
 # Completed six-recommendation rollout
 
-All six recommendations were authorized for implementation and commit/push/publish on December 7, 2026, and shipped in four independent patch releases. Each tag is immutable; later documentation commits only record verification.
+All six recommendations were authorized for implementation and commit/push/publish on December 7, 2026, and shipped in four independent patch releases. Published tags were not moved; later documentation commits only record verification.
 
 | Release | Scope | Source commit | Successful release workflow | CI checks |
 |---|---|---|---|---:|
@@ -13,7 +13,8 @@ All six recommendations were authorized for implementation and commit/push/publi
 
 - Final Release build: zero warnings/errors. Local suites: 72 loader, 1028 shell, 494 storage = 1594 passed. CI additionally passed the junction fixtures unavailable locally: 505 storage, 1605 total.
 - Actual disposable EXE/BAT/CMD execution; isolated WPF editor checkpoints/Revert; invalid UI-memory normalization; bounded persisted/redacted history; failed outcome propagation and changed retry definition refusal; read-only target readiness.
-- Mod fixtures cover verified backups, intact file/folder moves, no-overwrite rollback, interrupted change recovery, unaffected/new mods, traversal/missing/duplicate/linked boundaries, cancellation, unsafe backup roots, invalid journals and a conflict introduced after backup.
+- Mod fixtures cover verified backups, intact file/folder moves, no-overwrite rollback, interrupted change recovery, unaffected/new mods, traversal/missing/duplicate boundaries, cancellation, unsafe backup roots, invalid journals and a conflict introduced after backup.
+- Linked-path refusals in the new adapters were inspected in source; the underlying storage helpers also passed CI junction fixtures.
 - Standalone adapter fixtures cover known-key-only capture, defaults, no-op behavior, exact-byte/hash-checked Undo, corrupt-before-data refusal, partial-write rollback, later external edits, metadata-only Keep current, missing-file recovery, unsafe keys/newlines/executable targets, profile migration and prevention of generic launching.
 - Production-XAML layout matrix: all ten pages, dark/light, 1024x620 and 1360x860, Activity open/closed, top/bottom renders. Fixed save/revert actions and targeted fields remain within their page; shared six-action footer geometry passes with oversized content. Representative renders were visually inspected.
 - Real user settings/game data/installed software were not used as fixtures. Native tray/dialog interactions, real provider/game integrations, mixed-DPI/multi-monitor behavior and installed upgrade/uninstall remain untested. Offscreen renders strip native events; they are not interactive acceptance tests.
