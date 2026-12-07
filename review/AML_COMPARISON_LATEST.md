@@ -1,4 +1,12 @@
-# Latest upstream comparison for v3.0.0
+# Latest upstream comparison — December 7, 2026
+
+Current comparison: [after v3.0.0](AML_COMPARISON_2026-12-07.md). AmericasLauncher is now bff610d51c / v2.4.6 (four newer main-history records); VILauncher remains bd3e604549 / v2.3.0. The new report checks the shipped runner library, queue, runtime recovery, native Larp adapter and curated mod catalog before recommending remaining work. Top priorities: native runtime preflight, registered Auto Save destinations, source commit/tag selection and verified World Smith version choices. No implementation or publication is authorized by this comparison.
+
+---
+
+Items 1 and 2 were subsequently selected together and implemented for v3.0.1 (native runtime preflight and registered Auto Save/kept-save loading). See STATUS.md for validation and publication. Remaining recommendations, including source commit/tag selection and World Smith version choices, are not authorized for implementation.
+
+# Historical pre-v3.0.0 comparison
 
 Compared current SimpLoaderVI v2.3.4 (1ba7fbf), AmericasLauncher main c2b826ce5b69945f5433861a96adeca689b6f479 (latest listed release v2.4.5), and VILauncher main bd3e6045491c0c5447d340fac9fbfe992c963bd0 (v2.3.0). The comparison reads source as data: neither upstream application nor downloaded runner/configuration scripts were executed. Coverage includes 100 recent commit records, five releases and source inventories for each upstream, plus focused current modules. VILauncher's snapshot is unchanged; AmericasLauncher has eight new main commits since the previous review.
 

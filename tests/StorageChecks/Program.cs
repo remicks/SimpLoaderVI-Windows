@@ -71,6 +71,7 @@ internal static class Program
         try
         {
             RunnerRegistryChecks.Run(Path.Combine(root, "runner-registry"), Check);
+            RegisteredSaveInstallChecks.Run(Path.Combine(root, "registered-save-installs"), Check);
             V3Checks.Run(root, Check);
             ReviewRegressionChecks.Run(Path.Combine(root, "review-regressions"), Check);
             GameLibraryChecks.Run(Path.Combine(root, "game-library"), Check);

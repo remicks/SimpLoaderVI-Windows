@@ -136,7 +136,7 @@ public partial class MainWindow
             if (!_configService.Save(_config)) throw new IOException(_configService.LastSaveError);
             ApplyRegistryDataProtection();
             RefreshLocalLoaders(loader);
-            LocalLoaderStatus.Text = "Loader saved. Ready to launch.";
+            LocalLoaderStatus.Text = loader.LarpRuntime ? "Runtime files checked. First launch may compile pipelines for several minutes; wait for the runtime's progress before expecting input." : "Loader saved. Ready to launch.";
             return true;
         }
         catch (Exception ex)
@@ -184,7 +184,8 @@ public partial class MainWindow
             if (!process.Start()) throw new InvalidOperationException("The loader could not be started.");
             _localLoaderProcess = process;
             UpdateLocalLoaderControls();
-            LocalLoaderStatus.Text = $"Running {_editingLocalLoader.Name}. Stop Loader stops this process and its attached children. Closing the launcher leaves it running.";
+            LocalLoaderStatus.Text = $"Running {_editingLocalLoader.Name}. Stop Loader stops this process and its attached children. Closing the launcher leaves it running." +
+                (_editingLocalLoader.LarpRuntime ? " First launch may compile pipelines for several minutes; input may wait until compilation finishes." : "");
             await process.WaitForExitAsync();
             LocalLoaderStatus.Text = $"{LaunchDiagnosis.Describe(process.ExitCode)} Programs it started separately may still be running.";
         }

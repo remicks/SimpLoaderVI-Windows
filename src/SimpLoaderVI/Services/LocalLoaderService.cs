@@ -39,9 +39,13 @@ public static class LocalLoaderService
             ValidateRuntimeFolder(data, path); ValidateRuntimeFolder(cache, path);
             if (IsInside(data, cache) || IsInside(cache, data)) throw new ArgumentException("Data and cache folders must be separate.");
             if (loader.Arguments.Count != 0) throw new ArgumentException("Native Larp launch uses the fields below. Clear extra arguments before enabling it.");
+            var runtime = InspectLarpRuntime(path);
             foreach (var key in start.Environment.Keys.Where(k => k.StartsWith("LARP_", StringComparison.OrdinalIgnoreCase)).ToArray()) start.Environment.Remove(key);
             start.Environment["LARP_DATA_DIR"] = data; start.Environment["LARP_CACHE_DIR"] = cache;
             start.Environment["LARP_FRAME_RATE"] = loader.FrameRate.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            start.Environment["LARP_SHADER_REPLACE"] = runtime.Shaders;
+            if (runtime.Dlss != null) start.Environment["LARP_DLSS_PATH"] = runtime.Dlss;
+            if (runtime.Fsr != null) start.Environment["LARP_FSR_PATH"] = runtime.Fsr;
             foreach (var value in new[] { "run", game, "--execute", "--console", loader.ConsoleModel }) start.ArgumentList.Add(value);
             return start;
         }
@@ -75,6 +79,48 @@ public static class LocalLoaderService
             }
         }
         return start;
+    }
+
+    public sealed record LarpLayout(string Shaders, string? Dlss, string? Fsr);
+
+    /// <summary>Reads only known package locations. Never runs setup scripts or changes the runtime/cache.</summary>
+    public static LarpLayout InspectLarpRuntime(string executable)
+    {
+        var bin = Path.GetDirectoryName(LocalPath(executable))!;
+        RefuseLinkedPath(executable);
+        var shaders = Path.Combine(bin, "shader-replace");
+        RefuseLinkedPath(shaders);
+        if (!Directory.Exists(shaders)) throw new IOException("The Larp runtime is incomplete: shader-replace is missing beside larp.exe. Choose larp.exe from the full runtime package.");
+        var pending = new Stack<(string Folder, int Depth)>(); pending.Push((shaders, 0));
+        var count = 0; var compiled = false;
+        while (pending.TryPop(out var next))
+            foreach (var entry in Directory.EnumerateFileSystemEntries(next.Folder))
+            {
+                if (++count > 20000) throw new IOException("The replacement shader folder has too many entries to check.");
+                RefuseLinkedPath(entry);
+                if (Directory.Exists(entry))
+                {
+                    if (next.Depth >= 8) throw new IOException("The replacement shader folder is nested too deeply.");
+                    pending.Push((entry, next.Depth + 1));
+                }
+                else if (Path.GetExtension(entry).Equals(".dxil", StringComparison.OrdinalIgnoreCase) && new FileInfo(entry).Length > 0) compiled = true;
+            }
+        if (!compiled) throw new IOException("No compiled replacement shaders (.dxil) were found. Use the full runtime package; a lone larp.exe is not sufficient.");
+        var sdl = Path.Combine(bin, "SDL3.dll"); RefuseLinkedPath(sdl);
+        if (!File.Exists(sdl) || new FileInfo(sdl).Length == 0) throw new IOException("The Larp runtime is incomplete: SDL3.dll is missing or empty beside larp.exe.");
+        string? OptionalFolder(string name)
+        {
+            var folder = Path.Combine(bin, name); RefuseLinkedPath(folder);
+            return Directory.Exists(folder) ? folder : null;
+        }
+        return new(shaders, OptionalFolder("dlss"), OptionalFolder("fsr"));
+    }
+
+    private static void RefuseLinkedPath(string path)
+    {
+        for (var current = path; !string.IsNullOrEmpty(current); current = Path.GetDirectoryName(current))
+            if ((File.Exists(current) || Directory.Exists(current)) && File.GetAttributes(current).HasFlag(FileAttributes.ReparsePoint))
+                throw new IOException("Linked Larp runtime files or folders are not supported.");
     }
 
     private static bool IsInside(string child, string parent) => child.TrimEnd('\\').Equals(parent.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) || child.StartsWith(parent.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);

@@ -19,6 +19,10 @@ The editor warns before discarding edits when selecting another entry, starting 
 
 ## Other improvements
 
+Native Larp profiles require the full runtime: a nonempty SDL3.dll and compiled .dxil files in shader-replace beside larp.exe. The launcher checks known package locations without executing setup scripts or changing caches. Shader, DLSS and FSR folders use explicit absolute paths when present, so a different working folder does not redirect their lookup. These checks detect missing files; they do not certify package authenticity or game compatibility. First launch can compile pipelines for several minutes before accepting input.
+
+After registering a runner's actual saves folder in Runner library, Auto Save offers that entry as an explicit destination. Saves also offers Load kept save for offline loading of an already-kept archive. Each replacement first makes a verified snapshot available through Restore backup. Choose only compatible save formats: only the selected saves folder is replaced, with no conversion or transfer of a separate storage folder. Missing or overlapping selected destinations are refused.
+
 - Configuration saves now write a temporary file in the same directory and replace the destination after serialization succeeds, reducing partial-write corruption.
 - Sidebar navigation scrolls when space is limited. The local loader editor scrolls independently, and action buttons remain outside the editor's scroll area.
 

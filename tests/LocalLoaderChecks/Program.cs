@@ -78,6 +78,11 @@ try
         var runtimeFolder = Path.Combine(root, "native-runtime"); Directory.CreateDirectory(runtimeFolder);
         var nativeExe = Path.Combine(runtimeFolder, "larp.exe"); File.WriteAllText(nativeExe, "not executable; argument validation only");
         var gameExe = Path.Combine(root, "game.exe"); File.WriteAllText(gameExe, "fixture");
+        Directory.CreateDirectory(Path.Combine(runtimeFolder, "shader-replace"));
+        File.WriteAllText(Path.Combine(runtimeFolder, "shader-replace", "test.dxil"), "fixture");
+        File.WriteAllText(Path.Combine(runtimeFolder, "SDL3.dll"), "fixture");
+        Directory.CreateDirectory(Path.Combine(runtimeFolder, "dlss"));
+        Directory.CreateDirectory(Path.Combine(runtimeFolder, "fsr"));
         var native = new LocalLoader { Name = "Native Larp", FilePath = nativeExe, LarpRuntime = true, GameExecutable = gameExe, DataDirectory = Path.Combine(root, "larp-data"), CacheDirectory = Path.Combine(root, "larp-cache"), ConsoleModel = "series-x", FrameRate = 60 };
         var old = Environment.GetEnvironmentVariable("LARP_TEST_INHERITED");
         try {
@@ -85,6 +90,16 @@ try
             var start = LocalLoaderService.CreateStartInfo(native);
             Check(start.ArgumentList.SequenceEqual(new[] { "run", gameExe, "--execute", "--console", "series-x" }) && !start.UseShellExecute, "Native Larp uses argument list and explicit console model.");
             Check(!start.Environment.ContainsKey("LARP_TEST_INHERITED") && start.Environment["LARP_DATA_DIR"] == native.DataDirectory && start.Environment["LARP_CACHE_DIR"] == native.CacheDirectory && start.Environment["LARP_FRAME_RATE"] == "60", "Native Larp clears inherited settings and applies only explicit profile values.");
+            native.WorkingDirectory = root;
+            var outside = LocalLoaderService.CreateStartInfo(native);
+            Check(outside.Environment["LARP_SHADER_REPLACE"] == Path.Combine(runtimeFolder, "shader-replace") && outside.Environment["LARP_DLSS_PATH"] == Path.Combine(runtimeFolder, "dlss") && outside.Environment["LARP_FSR_PATH"] == Path.Combine(runtimeFolder, "fsr"), "Runtime companion paths remain absolute when working outside the runtime.");
+            File.Delete(Path.Combine(runtimeFolder, "SDL3.dll")); Reject(native, "Incomplete runtime without SDL accepted.");
+            File.WriteAllText(Path.Combine(runtimeFolder, "SDL3.dll"), "fixture");
+            File.WriteAllText(Path.Combine(runtimeFolder, "shader-replace", "test.dxil"), ""); Reject(native, "Empty replacement shader accepted.");
+            File.WriteAllText(Path.Combine(runtimeFolder, "shader-replace", "test.dxil"), "fixture");
+            Directory.Move(Path.Combine(runtimeFolder, "shader-replace"), Path.Combine(runtimeFolder, "kept-shaders")); Reject(native, "Missing shader directory accepted.");
+            Directory.Move(Path.Combine(runtimeFolder, "kept-shaders"), Path.Combine(runtimeFolder, "shader-replace"));
+            Check(!Directory.Exists(native.DataDirectory) && !Directory.Exists(native.CacheDirectory), "Runtime preflight must remain read only.");
             native.CacheDirectory = native.DataDirectory; Reject(native, "Overlapping Larp data/cache accepted.");
             native.CacheDirectory = Path.Combine(root, "larp-cache"); native.DataDirectory = runtimeFolder; Reject(native, "Mutable data inside runtime installation accepted.");
             native.DataDirectory = Path.Combine(root, "larp-data"); native.FrameRate = 0; Reject(native, "Invalid native frame rate accepted.");

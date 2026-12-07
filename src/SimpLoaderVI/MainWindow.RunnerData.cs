@@ -30,12 +30,57 @@ public partial class MainWindow
         if (path.Length == 0) return Array.Empty<string>();
         return [Path.GetDirectoryName(path)!];
     }
+
+    private void RequireRegisteredSaveDestination(string key, string expected)
+    {
+        if (!RunnerHomes.Contains(key) || !string.Equals(RegisteredFolder(key, true), expected, StringComparison.OrdinalIgnoreCase) || !Directory.Exists(expected))
+            throw new InvalidOperationException("This runner's saves destination changed. Select it again before loading a save.");
+    }
+
+    private async Task LoadRegisteredArchiveAsync(string key, string saves, string zip)
+    {
+        RequireRegisteredSaveDestination(key, saves);
+        var root = RegisteredBackupRoot(key); var keep = _config.BackupKeepCount; var budget = _config.BackupBudgetMiB * 1048576L;
+        var errors = await Task.Run(() =>
+        {
+            var backup = RegisteredSaveInstall.Install(saves, zip, root);
+            return FolderSnapshots.Prune(root, keep, budget, backup);
+        });
+        foreach (var error in errors) Log("[Saves] Backup cleanup: " + error);
+    }
+
+    private async void LoadRegisteredKeptSave_Click(object sender, RoutedEventArgs e)
+    {
+        if (!IsRegisteredRunner(_saveRunner) || RefuseWhileStorageWorkActive("Loading a kept save")) return;
+        var key = _saveRunner; var saves = RegisteredFolder(key, true);
+        if (!Directory.Exists(saves)) { RefreshSavePage(); return; }
+        var rows = SaveLibrary.List().Select(name => new ChoiceRow(name, name)).ToList();
+        if (rows.Count == 0) { LocBox.Show(this, "No kept saves yet. Install one from Auto Save first.", "Load kept save", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+        var picked = PickFromList("Load kept save", "Choose a kept archive. No download is needed.", rows, 0, "Continue", 260)?.Value as string;
+        if (picked == null) return;
+        if (LocBox.Show(this, "Load \"" + picked + "\" into " + SaveRunnerName(key) + "?\n\n" + saves +
+            "\n\nOnly continue if its save format is compatible. This replaces only this saves folder; it does not convert formats or copy a separate storage folder. A verified backup is made first and is available under Restore backup.",
+            "Load kept save", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        if (RefuseWhileStorageWorkActive("Loading a kept save")) return;
+        _backupBusy = true;
+        try
+        {
+            await LoadRegisteredArchiveAsync(key, saves, SaveLibrary.ZipFor(picked));
+            _config.AutoSaveInstalled[key] = picked;
+            if (!_configService.Save(_config)) throw new IOException("The save was loaded and backed up, but its selected-name setting could not be saved: " + _configService.LastSaveError);
+            AutoSaveInfoText.Text = "Loaded " + picked + " into " + SaveRunnerName(key) + ". Previous saves are available under Restore backup.";
+            RebuildAutoSaveList();
+        }
+        catch (Exception ex) { LocBox.Show(this, ex.Message, "Load kept save", MessageBoxButton.OK, MessageBoxImage.Error); }
+        finally { _backupBusy = false; RefreshSavePage(); }
+    }
     private bool RefreshRegisteredSaves(string key)
     {
         var registered = IsRegisteredRunner(key);
         RegisteredSaveTools.Visibility = registered ? Visibility.Visible : Visibility.Collapsed;
         BuiltinDefaultSaveTools.Visibility = registered ? Visibility.Collapsed : Visibility.Visible;
         BuiltinSaveGarageTools.Visibility = registered ? Visibility.Collapsed : Visibility.Visible;
+        SaveToolsHeading.Text = Localizer.T(registered ? "SAVE TOOLS" : "SAVE GARAGE (EXPERIMENTAL)");
         if (!registered) return false;
         FillRunnerBox(SaveRunnerBox, RunnerHomes, key);
         FillRunnerBox(SaveCopyTargetBox, RunnerHomes.Where(x => x != key), PickedRunner(SaveCopyTargetBox) ?? "");

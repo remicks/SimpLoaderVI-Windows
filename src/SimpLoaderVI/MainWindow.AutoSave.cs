@@ -215,6 +215,7 @@ public partial class MainWindow
             if (installed.TryGetValue(AutoSaveDarner, out var d) && d == save.Name) runners.Add(AutoSaveDarner);
             if (installed.TryGetValue(AutoSaveVictory, out var v) && v == save.Name) runners.Add(AutoSaveVictory);
             if (installed.TryGetValue(AutoSaveReVIctory, out var r) && r == save.Name) runners.Add(AutoSaveReVIctory);
+            runners.AddRange(RunnerHomes.Where(IsRegisteredRunner).Where(key => installed.GetValueOrDefault(key) == save.Name));
             return new AutoSaveItem(save.Name, save.Url, runners.Count == 0 ? "" : "   " + Localizer.T("Installed:") + " " + string.Join(", ", runners.Select(SaveRunnerName)));
         }).ToList();
     }
@@ -237,16 +238,20 @@ public partial class MainWindow
         try
         {
             // 1) Which runner(s) to install the save into.
-            var darnerBox = new CheckBox { Content = "Darner", IsChecked = true, Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
-            var victoryBox = new CheckBox { Content = "VIctory Based Runners", IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
-            var reviBox = new CheckBox { Content = "ReVIctory", IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, ToolTip = Localizer.T("Becomes a save profile of its own in ReVIctory, used at its next start. ReVIctory's own saves stay as they are.") };
+            var darnerBox = new CheckBox { Content = "Darner", IsChecked = _saveRunner == AutoSaveDarner, Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
+            var victoryBox = new CheckBox { Content = "VIctory Based Runners", IsChecked = _saveRunner == AutoSaveVictory, Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
+            var reviBox = new CheckBox { Content = "ReVIctory", IsChecked = _saveRunner == AutoSaveReVIctory, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, ToolTip = Localizer.T("Becomes a save profile of its own in ReVIctory, used at its next start. ReVIctory's own saves stay as they are.") };
+            var registered = RunnerHomes.Where(IsRegisteredRunner).Distinct().Select(key => (Key: key, Folder: RegisteredFolder(key, true)))
+                .Where(x => Directory.Exists(x.Folder)).ToList();
+            var registeredBoxes = registered.Select(x => new CheckBox { Content = new TextBlock { Text = SaveRunnerName(x.Key) + "\n" + x.Folder, TextWrapping = TextWrapping.Wrap },
+                ToolTip = x.Folder, IsChecked = x.Key == _saveRunner, Margin = new Thickness(0, 0, 0, 10) }).ToList();
             var ok = new Button { Content = "Install", Style = (Style)FindResource("PrimaryActionButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
             var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-            var win = NewDialog("Install save", 460, 320);
+            var win = NewDialog("Install save", 640, 540);
             var picked = false;
             ok.Click += (_, _) =>
             {
-                if (darnerBox.IsChecked != true && victoryBox.IsChecked != true && reviBox.IsChecked != true)
+                if (darnerBox.IsChecked != true && victoryBox.IsChecked != true && reviBox.IsChecked != true && !registeredBoxes.Any(x => x.IsChecked == true))
                 {
                     LocBox.Show(win, "Choose at least one runner.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
@@ -254,14 +259,17 @@ public partial class MainWindow
                 picked = true;
                 win.Close();
             };
-            win.Content = DialogLayout(new UIElement[]
+            var destinationControls = new List<UIElement>
             {
                 Txt("Install \"" + save.Name + "\" into:", 14, "#F8FAFC"),
                 darnerBox,
                 victoryBox,
                 reviBox,
-                Txt("Your current saves are backed up first, so you can restore them later.", 12)
-            }, ok, cancel);
+                Txt("Registered destinations use only their chosen saves folder. Choose only runners whose save format you know is compatible; this does not convert saves or copy a separate storage folder.", 12)
+            };
+            destinationControls.AddRange(registeredBoxes);
+            destinationControls.Add(Txt("Your current saves are backed up first, so you can restore them later.", 12));
+            win.Content = DialogLayout(destinationControls.ToArray(), ok, cancel);
             win.ShowDialog();
             if (!picked) return;
 
@@ -269,12 +277,21 @@ public partial class MainWindow
             if (darnerBox.IsChecked == true) labels.Add(AutoSaveDarner);
             if (victoryBox.IsChecked == true) labels.Add(AutoSaveVictory);
             if (reviBox.IsChecked == true) labels.Add(AutoSaveReVIctory);
+            for (var index = 0; index < registered.Count; index++)
+                if (registeredBoxes[index].IsChecked == true) labels.Add(registered[index].Key);
 
             // 2) Which title folder of each runner. A runner with several asks; one without any is skipped.
             var targets = new List<(string Label, string Saves)>();
             var missing = new List<string>();
             foreach (var label in labels)
             {
+                if (IsRegisteredRunner(label))
+                {
+                    var folder = RegisteredFolder(label, true);
+                    if (!Directory.Exists(folder)) throw new IOException("A registered saves destination is no longer available. Choose it again in Runner library.");
+                    targets.Add((label, folder));
+                    continue;
+                }
                 var titles = SaveBackups.FindTitles(AutoSaveDataFolder(label));
                 if (titles.Count == 0) { missing.Add(label); continue; }
                 var title = ChooseSaveTitle(label, SaveRunnerName(label));
@@ -289,6 +306,7 @@ public partial class MainWindow
             }
             // The dialogs were open a while: something else may have started meanwhile.
             if (RefuseWhileStorageWorkActiveExceptAutoSave("Installing a save")) return;
+            RegisteredSaveInstall.ValidateDistinctDestinations(targets.Select(target => target.Saves));
 
             // 3) Download the zip, back up each current saves folder, then put the zip's saves folder in its place.
             AutoSaveInfoText.Text = "Installing " + save.Name + "...";
@@ -299,7 +317,11 @@ public partial class MainWindow
             var pruneErrors = new List<string>();
             foreach (var (label, saves) in targets)
             {
-                if (label == AutoSaveReVIctory)
+                if (IsRegisteredRunner(label))
+                {
+                    await LoadRegisteredArchiveAsync(label, saves, zipPath);
+                }
+                else if (label == AutoSaveReVIctory)
                 {
                     // A profile of its own; one of that name is replaced only after asking (it is backed up first).
                     var titleFolder = Path.GetDirectoryName(saves)!;
