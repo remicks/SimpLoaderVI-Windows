@@ -28,3 +28,22 @@ Observe before public release: initial main window hidden with no native main-wi
 ## Publishing state
 
 Version files and release notes target 3.0.0. Build installer/portable artifacts, commit and push the review branch, and record exact results here. Hold the public v3.0.0 tag/release pending the requested native checks; user authorization to commit/push/publish already exists and should not be requested again. Main and the last public stable v2.3.4 remain unchanged until that final validation is resolved.
+
+
+## Built and pushed checkpoint
+
+Code commit: 5338e35babd44ff295883d0f3767e58804567eef, pushed to feat/3.0.0-runner-library. Main remains at 1ba7fbf7de2e282ec80051789b995cb49d62a4e6. Fresh GitHub Build dispatched for the code commit: https://github.com/remicks/SimpLoaderVI-Windows/actions/runs/47758344555 (success: build, all suites, installer/portable packaging and artifact upload).
+
+Final local suites: 67 + 333 + 431 = 831 checks passed. The additional provider regression confirms that an identical backup from a failed replacement does not hide the older working payload. Local Release and isolated Debug builds have zero warnings/errors. Native checks remain pending user launch.
+
+Local packages built with scripts/Build-Release.ps1 -Version 3.0.0 under build/release-v3.0.0, without installing them:
+
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| SimpLoaderVI-v3.0.0-Setup-win-x64.exe | 58484055 | 23608769d87c427cfa19c2e2752f14e91a70adfc5fe81f9b6ca5b019aaad5586 |
+| SimpLoaderVI-v3.0.0-Portable-win-x64.zip | 77405482 | ac73feb37e32efd202e99df9a22c6eedb853e2450b400ffd5c11d6ef7d1f1ed4 |
+
+Both package hashes match SHA256SUMS.txt. Portable inventory has 258 entries and no review marker/controller data or user config.json; the required .NET runtimeconfig.json is present. Assembly file version is 3.0.0.0. Binary inspection confirms no OpenReviewController method name or .simploader-review override marker in Release. The rebuilt Debug copy retains its validated isolated fixture marker.
+
+
+GitHub Build 47758344555 completed successfully in 2m38s: build, all three check suites, installer compiler, packaging and artifact upload passed. The existing pinned-action Node 20 deprecation notice is informational; GitHub ran those actions on Node 24. No release/tag was published by this build-only workflow.
