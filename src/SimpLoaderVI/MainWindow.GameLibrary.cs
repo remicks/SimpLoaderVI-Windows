@@ -61,7 +61,7 @@ public partial class MainWindow
         var loader = _config.LocalLoaders.FirstOrDefault(l => "loader:" + l.Id == row.Key);
         if (loader == null) { GameLibraryStatus.Text = "This favorite is unavailable. Remove it or add its loader again."; return; }
         if (!CanDiscardLocalLoaderEdits()) return;
-        RefreshLocalLoaders(loader); LocalLoadersNavButton.IsChecked = true; LaunchLocalLoader_Click(this, e);
+        RefreshLocalLoaders(loader); LaunchNavButton.IsChecked = true; LaunchLocalLoader_Click(this, e);
     }
     private void SaveGameProfile_Click(object sender, RoutedEventArgs e)
     {

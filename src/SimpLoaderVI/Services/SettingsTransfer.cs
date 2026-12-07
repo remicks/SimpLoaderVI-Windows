@@ -33,7 +33,7 @@ public static class SettingsTransfer
         nameof(AppConfig.ActivityWindowLeft), nameof(AppConfig.ActivityWindowTop), nameof(AppConfig.ActivityWindowWidth), nameof(AppConfig.ActivityWindowHeight),
         nameof(AppConfig.NvidiaTag), nameof(AppConfig.FoxHoundTag), nameof(AppConfig.ReVIctoryTag), nameof(AppConfig.LeilaTag),
         nameof(AppConfig.InstalledVersions), nameof(AppConfig.ViceXInstalled), nameof(AppConfig.WorldSmithInstalled),
-        nameof(AppConfig.AutoSaveInstalled), nameof(AppConfig.KnownDownloads), nameof(AppConfig.SaveTitle), nameof(AppConfig.TrustedSources)
+        nameof(AppConfig.PinnedRunnerVersions), nameof(AppConfig.RemovedRunnerIds), nameof(AppConfig.AutoSaveInstalled), nameof(AppConfig.KnownDownloads), nameof(AppConfig.SaveTitle), nameof(AppConfig.TrustedSources)
     };
 
     /// <summary>Settings that are a folder or file on disk: imported only when that folder or file exists on this PC.</summary>
@@ -57,9 +57,10 @@ public static class SettingsTransfer
         var defaults = new AppConfig();
         foreach (var p in typeof(AppConfig).GetProperties().Where(p => p.CanRead && p.CanWrite && MachineOnly.Contains(p.Name)))
             p.SetValue(copy, p.GetValue(defaults));
-        var privateSetup = new HashSet<string> { nameof(AppConfig.CustomRunnerGitUrl), nameof(AppConfig.CustomRunner2GitUrl), nameof(AppConfig.CustomRunner3GitUrl), nameof(AppConfig.CustomRunnerNames) };
+        var privateSetup = new HashSet<string> { nameof(AppConfig.CustomRunnerGitUrl), nameof(AppConfig.CustomRunner2GitUrl), nameof(AppConfig.CustomRunner3GitUrl), nameof(AppConfig.CustomRunnerNames), nameof(AppConfig.CustomRunnerProfiles), nameof(AppConfig.RunnerDataLocations) };
         var included = Settings.Where(p => selection.IncludePaths || !PathSettings.Contains(p.Name) && !privateSetup.Contains(p.Name))
             .Where(p => selection.IncludeLoaders || p.Name != nameof(AppConfig.LocalLoaders)).Select(p => p.Name).ToList();
+        if (!selection.IncludeLoaders) copy.RunnerDataLocations = copy.RunnerDataLocations.Where(x => !x.Key.StartsWith("loader:", StringComparison.Ordinal)).ToDictionary(x => x.Key, x => x.Value);
         foreach (var p in Settings.Where(p => !included.Contains(p.Name))) p.SetValue(copy, p.GetValue(defaults));
 
         var temp = zipPath + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
@@ -142,7 +143,7 @@ public static class SettingsTransfer
         var skipped = new List<string>();
         foreach (var p in Settings)
         {
-            if (p.Name == nameof(AppConfig.LocalLoaders)) continue;
+            if (p.Name is nameof(AppConfig.LocalLoaders) or nameof(AppConfig.CustomRunnerProfiles) or nameof(AppConfig.RunnerDataLocations)) continue;
             if (manifest.IncludedProperties != null && !manifest.IncludedProperties.Contains(p.Name)) continue;
             var value = p.GetValue(imported);
             if (PathSettings.Contains(p.Name))
@@ -156,9 +157,37 @@ public static class SettingsTransfer
         var loaders = manifest.IncludedProperties == null || manifest.IncludedProperties.Contains(nameof(AppConfig.LocalLoaders)) ? imported.LocalLoaders : [];
         foreach (var loader in loaders)
         {
+            if (loader.LarpRuntime && new[] { loader.DataDirectory, loader.CacheDirectory }.Any(x => SafeStorage.ProblemWithRegisteredDataFolder(x) != null))
+            { skipped.Add("Invalid native runtime data folders: " + loader.Name); continue; }
             var at = merged.LocalLoaders.FindIndex(l => string.Equals(l.Id, loader.Id, StringComparison.OrdinalIgnoreCase));
             if (at >= 0) merged.LocalLoaders[at] = loader;
             else merged.LocalLoaders.Add(loader);
+        }
+        if (manifest.IncludedProperties?.Contains(nameof(AppConfig.CustomRunnerProfiles)) == true)
+        {
+            foreach (var profile in imported.CustomRunnerProfiles.Where(x => x != null))
+            {
+                if (!RunnerRegistry.ValidId(profile.Id) || !profile.IsCustom || RunnerRegistry.ExecutableProblem(profile.Exe) != null || RunnerService.ProblemWithGitUrl(profile.GitUrl) != null)
+                { skipped.Add("Invalid custom repository: " + profile.Id); continue; }
+                var at = merged.CustomRunnerProfiles.FindIndex(x => x?.Id == profile.Id);
+                var old = at >= 0 ? merged.CustomRunnerProfiles[at] : null;
+                if (old == null || RunnerService.NormalizeGitUrl(old.GitUrl) != RunnerService.NormalizeGitUrl(profile.GitUrl) || old.Exe != profile.Exe || !(old.BuildCommands ?? []).SequenceEqual(profile.BuildCommands ?? []))
+                    merged.TrustedSources.Remove(profile.Id);
+                if (at < 0) merged.CustomRunnerProfiles.Add(profile); else merged.CustomRunnerProfiles[at] = profile;
+                merged.RemovedRunnerIds.Remove(profile.Id);
+            }
+        }
+        if (manifest.IncludedProperties?.Contains(nameof(AppConfig.RunnerDataLocations)) == true)
+        {
+            foreach (var (key, data) in imported.RunnerDataLocations.Where(x => x.Value != null))
+            {
+                var copy = new RunnerDataPaths { Saves = data.Saves ?? "", Mods = data.Mods ?? "" };
+                if (new[] { copy.Saves, copy.Mods }.Where(x => x.Length > 0).Any(x => !Directory.Exists(x) || SafeStorage.ProblemWithRegisteredDataFolder(x) != null))
+                { skipped.Add("Unavailable runner data folders: " + key); continue; }
+                if (copy.Saves.Length > 0 && copy.Mods.Length > 0 && (SafeStorage.IsSameOrInside(copy.Saves, copy.Mods) || SafeStorage.IsSameOrInside(copy.Mods, copy.Saves)))
+                { skipped.Add("Overlapping saves/mods folders: " + key); continue; }
+                merged.RunnerDataLocations[key] = copy;
+            }
         }
         var missing = loaders.Count(l => !File.Exists(l.FilePath));
         return new ImportResult(merged, launchText, loaders.Count, skipped, missing, manifest.Version ?? "", libraryText);

@@ -29,7 +29,8 @@ public partial class MainWindow
     private bool FoxHoundRunning => _foxProcess is { HasExited: false };
     private string? _foxNote;   // the last result or problem, shown instead of the default status line
 
-    private static string FoxHoundRoot => Path.Combine(Paths.Root, "foxhound");
+    private static readonly Models.RunnerProfile FoxRuntime = new() { Id = "foxhound", Name = "FoxHound", Exe = "Foxhound.exe" };
+    private static string FoxHoundRoot => RuntimePackages.ActiveExe(FoxRuntime) is { } exe ? Path.GetDirectoryName(exe)! : Path.Combine(Paths.Root, "foxhound");
     private static string FoxHoundExe => Path.Combine(FoxHoundRoot, "Foxhound.exe");
     private static bool FoxHoundInstalled => File.Exists(FoxHoundExe);
 
@@ -150,7 +151,13 @@ public partial class MainWindow
     }
 
     /// <summary>Downloads the zip of the given release (or, without one, the newest stable release) and unpacks it.</summary>
-    private async Task FoxHoundInstallAsync(string? pickedTag, string? pickedUrl)
+    private Task FoxHoundInstallAsync(string? pickedTag, string? pickedUrl) => QueueOperationAsync("runner:foxhound", "Install FoxHound", () => FoxHoundRoot, async ct => {
+        if (RefusePinned("foxhound")) return;
+        ct.ThrowIfCancellationRequested();
+        await FoxHoundInstallAsyncCore(pickedTag, pickedUrl);
+    });
+
+    private async Task FoxHoundInstallAsyncCore(string? pickedTag, string? pickedUrl)
     {
         if (_foxBusy) return;
         if (FoxHoundRunning)
@@ -184,8 +191,11 @@ public partial class MainWindow
             FoxHoundStatusText.Text = Localizer.T("Unpacking...");
             staging = Path.Combine(Paths.Root, $"foxhound.new-{Guid.NewGuid():N}");
             var unpacked = await Task.Run(() => UnpackFoxHound(part, staging));
-            await Task.Run(() => SafeStorage.SwapDirectory(unpacked, FoxHoundRoot));
+            _operations.Token.ThrowIfCancellationRequested();
+            var previous = FoxHoundInstalled ? await Task.Run(() => RuntimePackages.Capture(FoxRuntime, FoxHoundExe, _config.FoxHoundTag, _operations.Token)) : null;
+            await Task.Run(() => RuntimePackages.Publish(FoxRuntime, Path.Combine(unpacked, "Foxhound.exe"), tag, FoxHoundInstalled ? FoxHoundExe : null, _operations.Token));
 
+            if (previous != null) RuntimePackages.SetPrevious(FoxRuntime, previous);
             _config.FoxHoundTag = tag;
             _configService.Save(_config);
             _foxNote = null;
@@ -195,6 +205,7 @@ public partial class MainWindow
         {
             _foxNote = Localizer.T("Install failed: ") + ex.Message;
             NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "FoxHound"), false);
+                throw;
         }
         finally
         {
@@ -283,7 +294,7 @@ public partial class MainWindow
 public partial class MainWindow
 {
     private static string FoxIniPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "foxhound", "launcher.ini");
+        SimpLoaderVI.Services.Paths.LocalData, "foxhound", "launcher.ini");
 
     // Values in this file are paths with doubled backslashes (C:\\Game6\\...).
     private static readonly string[] FoxPathKeys = { "game_exe", "streamline_dir" };

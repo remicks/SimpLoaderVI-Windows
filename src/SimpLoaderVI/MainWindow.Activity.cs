@@ -56,7 +56,7 @@ public partial class MainWindow
         if (_activityWindow != null) { _activityWindow.Activate(); return; }
         var grownBy = _activityGrownBy;
         ActivityDock.Children.Remove(ActivityTabs);
-        ActivityDock.Children.Remove(OperationPhase);
+        ActivityDock.Children.Remove(OperationPanel);
 
         var report = new Button { Content = "Report a problem", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(10, 6, 10, 6), Margin = new Thickness(0, 0, 6, 0) };
         report.Click += ReportProblem_Click;
@@ -78,9 +78,9 @@ public partial class MainWindow
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         grid.Children.Add(header);
-        Grid.SetRow(OperationPhase, 1);
+        Grid.SetRow(OperationPanel, 1);
         Grid.SetRow(ActivityTabs, 2);
-        grid.Children.Add(OperationPhase);
+        grid.Children.Add(OperationPanel);
         grid.Children.Add(ActivityTabs);
 
         var win = new Window
@@ -129,10 +129,10 @@ public partial class MainWindow
     {
         if (_activityWindow == null) return;
         _activityWindowGrid?.Children.Remove(ActivityTabs);
-        _activityWindowGrid?.Children.Remove(OperationPhase);
-        Grid.SetRow(OperationPhase, 1);
+        _activityWindowGrid?.Children.Remove(OperationPanel);
+        Grid.SetRow(OperationPanel, 1);
         Grid.SetRow(ActivityTabs, 2);
-        ActivityDock.Children.Add(OperationPhase);
+        ActivityDock.Children.Add(OperationPanel);
         ActivityDock.Children.Add(ActivityTabs);
         _activityWindow = null;
         _activityWindowGrid = null;

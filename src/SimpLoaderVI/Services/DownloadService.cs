@@ -22,7 +22,7 @@ public static class DownloadService
 
     private static HttpClient Create(TimeSpan timeout)
     {
-        var client = new HttpClient { Timeout = timeout, MaxResponseContentBufferSize = MaxApiAnswer };
+        var client = new HttpClient(new HttpsRedirectHandler()) { Timeout = timeout, MaxResponseContentBufferSize = MaxApiAnswer };
         client.DefaultRequestHeaders.UserAgent.ParseAdd($"{ProductInfo.Name}/{LauncherUpdateService.CurrentVersionString}");
         return client;
     }
@@ -101,8 +101,13 @@ public static class DownloadService
 
     private static readonly ReleaseCache Metadata = new(Api);
     public static void RequestMetadataRefresh() => Metadata.RequestRefresh();
-    public static Task<string> GetApiTextAsync(string url, CancellationToken ct = default, bool refresh = false) =>
-        Metadata.GetAsync(url, ct, refresh);
+    public static async Task<string> GetApiTextAsync(string url, CancellationToken ct = default, bool refresh = false)
+    {
+        var queued = OperationCoordinator.AmbientToken;
+        if (!queued.CanBeCanceled) return await Metadata.GetAsync(url, ct, refresh);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, queued);
+        return await Metadata.GetAsync(url, linked.Token, refresh);
+    }
 
     /// <summary>Reads a response body, refusing one larger than <paramref name="maximum"/> bytes instead of filling memory.</summary>
     public static async Task<byte[]> ReadBoundedAsync(HttpContent content, long maximum, CancellationToken ct = default)

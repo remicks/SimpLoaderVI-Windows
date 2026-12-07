@@ -18,10 +18,11 @@ public partial class MainWindow
     /// </summary>
     private static string DarnerHome()
     {
+        if (Paths.IsReview) return Path.Combine(Paths.LocalData, "darner");
         // The way darner.exe finds it: DARNER_HOME, else the older VICTORY_HOME (a full path only), else %LOCALAPPDATA%\darner.
         foreach (var name in new[] { "DARNER_HOME", "VICTORY_HOME" })
             if (Environment.GetEnvironmentVariable(name) is { Length: > 0 } home && Path.IsPathFullyQualified(home)) return home;
-        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "darner");
+        return Path.Combine(SimpLoaderVI.Services.Paths.LocalData, "darner");
     }
 
     /// <summary>
@@ -46,12 +47,12 @@ public partial class MainWindow
 
     /// <summary>The Victory based runners' home: %LOCALAPPDATA%\victory (their saves and mods live here).</summary>
     private static string VictoryBasedHome() =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "victory");
+        Path.Combine(SimpLoaderVI.Services.Paths.LocalData, "victory");
 
     /// <summary>Darner's data folder: VICTORY_DATA_DIR if set, else &lt;Darner home&gt;\data.</summary>
     private static string DarnerDataFolder()
     {
-        var dataOverride = Environment.GetEnvironmentVariable("VICTORY_DATA_DIR");
+        var dataOverride = Paths.IsReview ? null : Environment.GetEnvironmentVariable("VICTORY_DATA_DIR");
         return string.IsNullOrWhiteSpace(dataOverride) ? Path.Combine(DarnerHome(), "data") : dataOverride;
     }
 
@@ -61,7 +62,7 @@ public partial class MainWindow
         count = 0;
         try
         {
-            foreach (var entry in Directory.EnumerateFileSystemEntries(root, "*", topLevelOnly ? SearchOption.TopDirectoryOnly : SearchOption.AllDirectories))
+            foreach (var entry in Directory.EnumerateFileSystemEntries(root, "*", new EnumerationOptions { RecurseSubdirectories = !topLevelOnly, AttributesToSkip = FileAttributes.ReparsePoint, IgnoreInaccessible = true }).Take(5001))
             {
                 if (filesOnly && Directory.Exists(entry)) continue;
                 count++;
@@ -84,7 +85,6 @@ public partial class MainWindow
     // ---- One Saves card and one Mods card; a runner picker chooses whose folder they show ----
 
     /// <summary>The three save and mod homes, as the labels/keys used everywhere (Darner, the Victory-based runners, ReVIctory).</summary>
-    private static readonly string[] RunnerHomes = [AutoSaveDarner, AutoSaveVictory, AutoSaveReVIctory];
 
     private string _saveRunner = AutoSaveDarner;
     private string _modsRunner = AutoSaveDarner;
@@ -96,7 +96,9 @@ public partial class MainWindow
         _fillingRunnerBox = true;
         try
         {
-            var rows = labels.Select(l => new ChoiceRow(SaveRunnerName(l), l)).ToList();
+            var names = _profiles.ToDictionary(p => RunnerRegistry.SourceKey(p.Id), p => p.Name, StringComparer.OrdinalIgnoreCase);
+            foreach (var loader in _config.LocalLoaders) names[RunnerRegistry.LoaderKey(loader.Id)] = loader.Name;
+            var rows = labels.Select(l => new ChoiceRow(IsRegisteredRunner(l) ? names.GetValueOrDefault(l, "Unavailable runner") : SaveRunnerName(l), l)).ToList();
             box.ItemsSource = rows;
             box.SelectedItem = rows.FirstOrDefault(r => (string)r.Value == selected) ?? rows.FirstOrDefault();
         }
@@ -119,6 +121,7 @@ public partial class MainWindow
     private void RefreshSavePage()
     {
         if (SavePathBox == null) return;
+        if (RefreshRegisteredSaves(_saveRunner)) return;
         RefreshSaveGarageCard();
         var label = _saveRunner;
         FillRunnerBox(SaveRunnerBox, RunnerHomes, label);
@@ -196,7 +199,7 @@ public partial class MainWindow
         var profile = to == AutoSaveReVIctory ? ReVIctoryActiveProfile() : "";
         var where = profile.Length > 0 ? string.Format(Localizer.T("the {0} save profile of ReVIctory"), profile) : toName;
         if (LocBox.Show(string.Format(Localizer.T("Copy the saves of {0} into {1}?"), fromName, where) + "\n\n" +
-                Localizer.T("The saves there now are backed up first, so you can restore them later.") + "\n\n" +
+                Localizer.T("The saves there now are backed up first, so you can restore them later.") + "\nUse saves from the same game and compatible build; this does not convert save formats.\n\n" +
                 source.Saves + "\n→ " + target.Saves,
                 "Copy saves", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         if (RefuseWhileStorageWorkActive("Copying saves")) return;
@@ -212,6 +215,12 @@ public partial class MainWindow
                 {
                     // A named ReVIctory profile is backed up the way ReVIctory does it.
                     SaveLibrary.BackupProfile(target.TitleFolder, profile, DateTimeOffset.Now);
+                    SaveLibrary.CopySaves(source.Saves, target.Saves);
+                    return new List<string>();
+                }
+                if (IsRegisteredRunner(to))
+                {
+                    if (Directory.Exists(target.Saves)) FolderSnapshots.Create(target.Saves, RegisteredBackupRoot(to), "Before copying saves");
                     SaveLibrary.CopySaves(source.Saves, target.Saves);
                     return new List<string>();
                 }
@@ -262,7 +271,7 @@ public partial class MainWindow
             if (!Directory.Exists(folder)) continue;
             try
             {
-                foreach (var entry in Directory.EnumerateFileSystemEntries(folder))
+                foreach (var entry in Directory.EnumerateFileSystemEntries(folder).Take(MaxListedFiles + 1))
                     list.Add(new ModEntry(Path.GetFileName(entry), Directory.Exists(entry), enabled));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* an unreadable folder lists nothing */ }
@@ -304,8 +313,8 @@ public partial class MainWindow
     private async void RefreshModsPage()
     {
         if (ModsPathBox == null) return;
-        RefreshViceXPanel();
         RefreshWorldSmithPanel();
+        RefreshModCatalog();
         var key = _modsRunner;
         FillRunnerBox(ModsRunnerBox, RunnerHomes, key);
         ModsFolderHint.Text = Localizer.T(key switch
@@ -360,7 +369,7 @@ public partial class MainWindow
         }
         try
         {
-            SetModEnabled(_modsFolder, mod.Name, enable);
+            SetModEnabled(_modsFolder, mod.Name, enable, RegisteredModsHomes(_modsRunner));
             Log($"[Mods] {mod.Name}: {(enable ? "on" : "off")} ({SaveRunnerName(_modsRunner)}).");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
@@ -380,9 +389,9 @@ public partial class MainWindow
     private async void ModsClear_Click(object sender, RoutedEventArgs e)
     {
         var key = _modsRunner;
-        if (await ClearModsFolderAsync(ModsFolderFor(key), SaveRunnerName(key)))
+        if (IsRegisteredRunner(key) && RegisteredFolder(key, false).Length == 0) return;
+        if (await ClearModsFolderAsync(ModsFolderFor(key), SaveRunnerName(key), RegisteredModsHomes(key)))
         {
-            if (key == WorldSmithKeyDarner) _config.ViceXInstalled.Remove(ViceXKeyDarner);
             _config.WorldSmithInstalled.Remove(key);
             _configService.Save(_config);
         }
@@ -393,7 +402,7 @@ public partial class MainWindow
     /// Deletes every mod of one runner after a confirmation: the mods folder's contents (the folder itself stays) and the
     /// turned-off mods in mods.disabled. Only inside a known game home, never through a link. True when nothing is left.
     /// </summary>
-    private async Task<bool> ClearModsFolderAsync(string folder, string runner)
+    private async Task<bool> ClearModsFolderAsync(string folder, string runner, IReadOnlyList<string>? homes = null)
     {
         var folders = new[] { folder, DisabledModsFolder(folder) }.Where(Directory.Exists).ToList();
         if (!folders.Any(f => Directory.EnumerateFileSystemEntries(f).Any()))
@@ -403,7 +412,7 @@ public partial class MainWindow
         }
         foreach (var f in folders)
         {
-            if (SafeStorage.ProblemWithGameDataDelete(f) is { } problem)
+            if (SafeStorage.ProblemWithGameDataDelete(f, homes) is { } problem)
             {
                 LocBox.Show("This mods folder cannot be cleared from here: " + problem, "Mods", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return false;
@@ -418,7 +427,7 @@ public partial class MainWindow
         {
             foreach (var entry in folders.SelectMany(f => Directory.EnumerateFileSystemEntries(f).ToList()))
             {
-                try { SafeStorage.DeleteGameData(entry); }
+                try { SafeStorage.DeleteGameData(entry, homes); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
                 {
                     lock (errors) errors.Add(Path.GetFileName(entry) + ": " + ex.Message);

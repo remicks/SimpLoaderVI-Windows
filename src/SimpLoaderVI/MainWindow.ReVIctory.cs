@@ -157,7 +157,13 @@ public partial class MainWindow
     }
 
     /// <summary>Downloads victory.exe into the Game Folder (set in Settings), next to the game files.</summary>
-    private async Task ReVIctoryInstallAsync((string Tag, string Url, string? Sha256)? picked)
+    private Task ReVIctoryInstallAsync((string Tag, string Url, string? Sha256)? picked) => QueueOperationAsync("runner:revictory", "Install ReVIctory", () => _config.GameFolder + "|" + _config.ReVIctoryFolder, async ct => {
+        if (RefusePinned("revictory")) return;
+        ct.ThrowIfCancellationRequested();
+        await ReVIctoryInstallAsyncCore(picked);
+    });
+
+    private async Task ReVIctoryInstallAsyncCore((string Tag, string Url, string? Sha256)? picked)
     {
         if (_reviBusy || _reviRunning) return;
         if (RefuseWhileStorageWorkActive("Installing ReVIctory")) return;
@@ -190,7 +196,7 @@ public partial class MainWindow
                     if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException(Localizer.T("The newest release has no victory.exe."));
                 }
                 if (sha256 == null) ReVIctoryLog($"Release {tag} publishes no SHA-256 for victory.exe: the download is size-checked only.");
-                await DownloadAsync(url, target, ReVIctoryMaxBytes, s => ReVIctoryStatusText.Text = Localizer.T("Downloading victory.exe...") + " " + s, sha256);
+                await DownloadPrebuiltAsync("revictory", _config.ReVIctoryTag, url, target, ReVIctoryMaxBytes, s => ReVIctoryStatusText.Text = Localizer.T("Downloading victory.exe...") + " " + s, sha256);
 
                 _config.ReVIctoryFolder = folder;
                 _config.ReVIctoryTag = tag;
@@ -203,6 +209,7 @@ public partial class MainWindow
             {
                 _reviNote = Localizer.T("Install failed:") + " " + ex.Message;
                 NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "ReVIctory"), false);
+                throw;
             }
             finally
             {
@@ -334,7 +341,7 @@ public partial class MainWindow
     // ---- Gear menu (upstream 2.2.8) ----
 
     /// <summary>ReVIctory's own home: %LOCALAPPDATA%\revictory (settings, cache, saves). A known game home in SafeStorage.</summary>
-    private static string ReVIctoryHome() => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "revictory");
+    private static string ReVIctoryHome() => Path.Combine(SimpLoaderVI.Services.Paths.LocalData, "revictory");
 
     private void ReVIctoryGear_Click(object sender, RoutedEventArgs e) => OpenMenu(ReVIctoryGearMenu, ReVIctoryGearButton);
 

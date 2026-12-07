@@ -19,6 +19,30 @@ public static class SafeStorage
     /// <summary>Child folder created inside a user-chosen cache location. Only this child is ever cleared.</summary>
     public const string OwnedCacheFolderName = "SimpLoaderVI-cache";
 
+    private static string[] _registeredDataFolders = [];
+    public static void ProtectRegisteredDataFolders(IEnumerable<string> folders)
+    {
+        var roots = new List<string>();
+        foreach (var folder in folders.Where(x => !string.IsNullOrWhiteSpace(x)))
+            try { if (Path.IsPathFullyQualified(folder)) roots.Add(Normalize(folder)); } catch (ArgumentException) { }
+        Interlocked.Exchange(ref _registeredDataFolders, roots.Distinct(StringComparer.OrdinalIgnoreCase).ToArray());
+    }
+
+    /// <summary>Explicit runner data locations allow real saves/mods, but never whole user/system/owned-cleanup trees.</summary>
+    public static string? ProblemWithRegisteredDataFolder(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path)) return "Choose a full, dedicated data folder.";
+        string full;
+        try { full = Normalize(path); } catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return "Invalid data folder path."; }
+        if (full.StartsWith(@"\\?\") || full.StartsWith(@"\\.\") || IsDriveOrShareRoot(full)) return "A drive, share or device root cannot be a data folder.";
+        if (ProtectedFolders().Any(p => IsSameOrInside(p, full)) || SystemTrees().Any(p => IsSameOrInside(full, p))) return "Choose a dedicated folder outside Windows and protected user folders.";
+        foreach (var owned in new[] { Paths.Root, RunnerService.SourcesRoot, RunnerService.PipelineCacheDir, RuntimePackages.Root, RunnerService.PreviousRoot })
+            if (IsSameOrInside(full, owned) || IsSameOrInside(owned, full)) return "Data folders must not overlap launcher settings, source or cache cleanup locations.";
+        if (HasReparsePoint(full)) return "Linked data folders are not supported.";
+        return null;
+    }
+
+
     // Extraction limits for downloaded save archives.
     public const int MaxSaveEntries = 20_000;
     public const long MaxSaveBytes = 4L * 1024 * 1024 * 1024;   // 4 GB uncompressed
@@ -26,7 +50,7 @@ public static class SafeStorage
 
     private static readonly StringComparison PathCompare = StringComparison.OrdinalIgnoreCase;
 
-    private static string LocalAppData => Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+    private static string LocalAppData => SimpLoaderVI.Services.Paths.LocalData;
 
     /// <summary>The game/runner homes whose saves and mods must survive any cleanup.</summary>
     public static IReadOnlyList<string> GameHomes =>
@@ -139,6 +163,8 @@ public static class SafeStorage
             if (IsSameOrInside(full, Path.Combine(home, "data")) || IsSameOrInside(full, Path.Combine(home, "mods")))
                 return "That folder holds game saves or mods. Choose a dedicated folder.";
         }
+        foreach (var data in Volatile.Read(ref _registeredDataFolders))
+            if (IsSameOrInside(full, data) || IsSameOrInside(data, full)) return "Storage must not overlap a registered runner's persistent data folder.";
         if (IsSameOrInside(full, Paths.Root)) return "Choose a folder outside SimpLoaderVI's settings folder.";
         if (HasReparsePoint(full)) return "That folder is (or is inside) a link or junction. Choose a normal folder.";
         return null;
@@ -163,6 +189,8 @@ public static class SafeStorage
             if (IsSameOrInside(home, t)) return "It contains game data.";
             if (IsSameOrInside(t, Path.Combine(home, "data")) || IsSameOrInside(t, Path.Combine(home, "mods"))) return "It holds game saves or mods.";
         }
+        foreach (var data in Volatile.Read(ref _registeredDataFolders))
+            if (IsSameOrInside(data, t) || IsSameOrInside(t, data)) return "It contains registered runner saves or mods.";
         if (HasReparsePoint(t)) return "It is, or is inside, a link or junction.";
         return null;
     }

@@ -41,6 +41,7 @@ public partial class MainWindow
         if (_backgroundStartupStarted) return;
         _backgroundStartupStarted = true;
         // Quiet checks still run when no Window.Loaded event will occur until the user opens the tray.
+        if (Services.Paths.IsReview) return;
         await Task.WhenAll(AutoCheckUpdateAsync(), CheckAllRunnersHealthAsync(), RefreshVersionAsync());
     }
 

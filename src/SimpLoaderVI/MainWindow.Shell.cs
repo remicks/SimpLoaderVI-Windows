@@ -226,7 +226,7 @@ public partial class MainWindow
         }
         _activityGrownBy = _activityMovedBy = 0;
     }
-    private void OpenLocalLoaders_Click(object sender, RoutedEventArgs e) => LocalLoadersNavButton.IsChecked = true;
+    private void OpenLocalLoaders_Click(object sender, RoutedEventArgs e) => LaunchNavButton.IsChecked = true;
     private void GoDarner_Click(object sender, RoutedEventArgs e) => NvidiaNavButton.IsChecked = true;
     private void GoFoxHound_Click(object sender, RoutedEventArgs e) => FoxHoundNavButton.IsChecked = true;
     private void GoReVIctory_Click(object sender, RoutedEventArgs e) => ReVIctoryNavButton.IsChecked = true;
@@ -306,7 +306,7 @@ public partial class MainWindow
             };
             menu.Items.Add(_trayLaunchItem);
             UpdateTrayLaunchItem();
-            Add("Local Loaders", () => { RestoreFromTray(); LocalLoadersNavButton.IsChecked = true; });
+            Add("Runner library", () => { RestoreFromTray(); LaunchNavButton.IsChecked = true; });
             Add("Activity", () => { RestoreFromTray(); ShowActivity(); });
             menu.Items.Add(new Forms.ToolStripSeparator());
             // No release repository yet: there is nothing to check, so the menu does not offer it.

@@ -129,7 +129,7 @@ public partial class MainWindow
     }
 
     /// <summary>A runner's mods folder; <paramref name="runner"/> is a <see cref="WorldSmithKeyDarner"/>-style key.</summary>
-    private static string ModsFolderFor(string runner) => Path.Combine(runner switch
+    private string ModsFolderFor(string runner) => IsRegisteredRunner(runner) ? RegisteredFolder(runner, false) : Path.Combine(runner switch
     {
         WorldSmithKeyDarner => DarnerHome(),
         WorldSmithKeyReVIctory => ReVIctoryHome(),
@@ -189,7 +189,7 @@ public partial class MainWindow
         if (_modsImportBusy) return;
         var mods = ModsFolderFor(runnerKey);
         var runner = WorldSmithRunnerName(runnerKey);
-        if (SafeStorage.ProblemWithGameDataDelete(mods) is { } problem)
+        if (SafeStorage.ProblemWithGameDataDelete(mods, RegisteredModsHomes(runnerKey)) is { } problem)
         {
             LocBox.Show(Localizer.T("Mods cannot be added to this folder:") + " " + problem, "Mods", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
@@ -209,7 +209,7 @@ public partial class MainWindow
 
         _modsImportBusy = true;
         ModImportResult result;
-        try { result = await Task.Run(() => ImportMods(mods, paths, replace)); }
+        try { result = await Task.Run(() => ImportMods(mods, paths, replace, RegisteredModsHomes(runnerKey))); }
         finally { _modsImportBusy = false; }
 
         RefreshModsPage();

@@ -7,8 +7,24 @@ namespace SimpLoaderVI.Services;
 
 public static class Paths
 {
-    public static readonly string Root = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ProductInfo.Name);
+    // Release builds have no review-root override. Debug UI review uses only a validated disposable temp tree.
+#if DEBUG
+    private static readonly string? ReviewRoot = ReadReviewRoot();
+    private static string? ReadReviewRoot()
+    {
+        var marker = Path.Combine(AppContext.BaseDirectory, ".simploader-review");
+        if (!File.Exists(marker)) return null;
+        var root = Path.GetFullPath(File.ReadAllText(marker).Trim());
+        if (!(string.Equals(Path.GetDirectoryName(root), Path.TrimEndingDirectorySeparator(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase) || string.Equals(Path.GetDirectoryName(root), @"C:\workspace", StringComparison.OrdinalIgnoreCase)) ||
+            !System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(root), @"^SimpLoaderVI-review-[a-f0-9]{32}$") || SafeStorage.HasReparsePoint(root)) throw new InvalidDataException("Invalid isolated review root.");
+        return root;
+    }
+#else
+    private const string? ReviewRoot = null;
+#endif
+    public static bool IsReview => ReviewRoot != null;
+    public static string LocalData => ReviewRoot == null ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) : Path.Combine(ReviewRoot, "local-data");
+    public static string Root => ReviewRoot == null ? Path.Combine(LocalData, ProductInfo.Name) : Path.Combine(ReviewRoot, "launcher");
 
     public static string ConfigFile => Path.Combine(Root, "config.json");
 }
@@ -152,6 +168,22 @@ public sealed class ConfigService
         finally
         {
             try { if (File.Exists(temporary)) File.Delete(temporary); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    public string? PreservePreV3Config()
+    {
+        if (!CanSave || !File.Exists(_file)) return null;
+        var backup = _file + ".before-v3";
+        try
+        {
+            if (!File.Exists(backup)) File.Copy(_file, backup, overwrite: false);
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _saveBlocked = true;
+            return LoadProblem = "The original settings could not be backed up before migration. Settings remain read-only: " + ex.Message;
         }
     }
 

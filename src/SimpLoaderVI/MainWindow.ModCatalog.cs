@@ -1,0 +1,113 @@
+// SPDX-License-Identifier: GPL-3.0-only
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using SimpLoaderVI.Services;
+
+namespace SimpLoaderVI;
+
+public partial class MainWindow
+{
+    private ModCatalog.Mod? CatalogSelection => ModCatalogBox.SelectedItem as ModCatalog.Mod;
+    private void RefreshModCatalog()
+    {
+        if (ModCatalogBox.ItemsSource == null) { ModCatalogBox.ItemsSource = ModCatalog.Entries; ModCatalogBox.SelectedIndex = 0; }
+        ShowCatalogSelection();
+    }
+    private void ModCatalog_SelectionChanged(object sender, SelectionChangedEventArgs e) => ShowCatalogSelection();
+    private void ShowCatalogSelection()
+    {
+        if (CatalogSelection is not { } mod || CatalogWorldSmithPanel == null) return;
+        ModCatalogDescription.Text = mod.Description;
+        ModCatalogCompatibility.Text = mod.Compatibility;
+        ModCatalogRequirements.Text = mod.Requirements;
+        CatalogWorldSmithPanel.Visibility = mod.InstallKind == "worldsmith" ? Visibility.Visible : Visibility.Collapsed;
+        CatalogInstallButton.Visibility = mod.InstallKind == "kerosene" ? Visibility.Visible : Visibility.Collapsed;
+        CatalogInstallButton.IsEnabled = (!_modsImportBusy || _operations.HasWork) && _modsRunner is AutoSaveDarner or AutoSaveVictory;
+        CatalogInstallButton.Content = "Install for " + SaveRunnerName(_modsRunner);
+        CatalogInstallButton.ToolTip = "Choose Darner or VIctory in the Mods folder runner selector below. Other variants use the official instructions.";
+        CatalogRestoreButton.IsEnabled = !_modsImportBusy && ModsFolderFor(_modsRunner).Length > 0;
+    }
+    private void ModCatalogProject_Click(object sender, RoutedEventArgs e) { if (CatalogSelection is { } mod) OpenSite(mod.Project); }
+    private void ModCatalogDownloads_Click(object sender, RoutedEventArgs e) { if (CatalogSelection is { } mod) OpenSite(mod.Downloads); }
+    private static string ModsBackupRoot(string mods) => Path.Combine(Paths.Root, "mod-backups", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(SafeStorage.Normalize(mods).ToUpperInvariant())))[..24]);
+
+    private async void CatalogInstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (CatalogSelection?.InstallKind != "kerosene" || _modsRunner is not (AutoSaveDarner or AutoSaveVictory)) return;
+        var key = _modsRunner;
+        await QueueOperationAsync("mod-kerosene:" + key, "Install Kerosene for " + SaveRunnerName(key), () => ModsFolderFor(key), ct => CatalogInstallCoreAsync(key));
+    }
+    private async Task CatalogInstallCoreAsync(string key)
+    {
+        if (key is not (AutoSaveDarner or AutoSaveVictory)) return;
+        var mods = ModsFolderFor(key);
+        if (RefuseWhileStorageWorkActive("Installing Kerosene")) return;
+        if (!ConfirmTrust("mod-kerosene", "Kerosene", "https://github.com/ACDevkit/Kerosene", Directory.Exists(Path.Combine(mods, "Kerosene")))) return;
+        if (LocBox.Show(this, "Install Kerosene for " + SaveRunnerName(key) + "? Existing ViceHook.dll and Kerosene files will be replaced after a verified backup. Stop the game first.\n\n" + mods,
+            "Install Kerosene", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        if (RefuseWhileStorageWorkActive("Installing Kerosene")) return;
+        _modsImportBusy = true; ShowCatalogSelection();
+        var workRoot = Path.Combine(Paths.Root, "mod-downloads");
+        var work = Path.Combine(workRoot, Guid.NewGuid().ToString("N"));
+        var stage = mods + ".new-" + Guid.NewGuid().ToString("N");
+        try
+        {
+            if (SafeStorage.ProblemWithGameDataDelete(mods) is { } problem) throw new InvalidOperationException(problem);
+            Directory.CreateDirectory(work);
+            ModCatalogStatus.Text = "Reading Kerosene release…";
+            var package = ModCatalog.ReadKeroseneRelease(await DownloadService.GetApiTextAsync("https://api.github.com/repos/ACDevkit/Kerosene/releases/latest"));
+            await DownloadService.DownloadToFileAsync(package.Url, Path.Combine(work, "package.zip"), 64L << 20,
+                (done, total) => Dispatcher.InvokeAsync(() => ModCatalogStatus.Text = "Downloading: " + RunnerService.FormatBytes(done)), package.Sha256, _operations.Token);
+            await Task.Run(() =>
+            {
+                ModCatalog.ExtractKerosene(Path.Combine(work, "package.zip"), Path.Combine(work, "payload"));
+                if (Directory.Exists(mods))
+                {
+                    FolderSnapshots.Create(mods, ModsBackupRoot(mods), "Before Kerosene " + package.Tag, _operations.Token);
+                    FolderSnapshots.CopyBounded(mods, stage, _operations.Token);
+                }
+                else Directory.CreateDirectory(stage);
+                foreach (var source in Directory.EnumerateFileSystemEntries(Path.Combine(work, "payload")))
+                {
+                    var target = Path.Combine(stage, Path.GetFileName(source));
+                    if (Directory.Exists(target)) SafeStorage.DeleteOwnedDirectory(target, stage);
+                    else if (File.Exists(target)) File.Delete(target);
+                    if (Directory.Exists(source)) Directory.Move(source, target); else File.Move(source, target);
+                }
+                _operations.Token.ThrowIfCancellationRequested();
+                SafeStorage.SwapDirectory(stage, mods);
+            });
+            foreach (var error in FolderSnapshots.Prune(ModsBackupRoot(mods), _config.BackupKeepCount, _config.BackupBudgetMiB * 1048576L)) Log("[Mods] Backup cleanup: " + error);
+            ModCatalogStatus.Text = "Installed Kerosene " + package.Tag + " for " + SaveRunnerName(key) + ".";
+        }
+        catch (OperationCanceledException) { ModCatalogStatus.Text = "Installation cancelled."; throw; }
+        catch (Exception ex) { ModCatalogStatus.Text = "Installation failed: " + ex.Message; throw; }
+        finally
+        {
+            try { if (Directory.Exists(stage)) SafeStorage.DeleteOwnedDirectory(stage, Path.GetDirectoryName(mods)!); if (Directory.Exists(work)) SafeStorage.DeleteOwnedDirectory(work, workRoot); }
+            catch (Exception ex) { Log("[Mods] Cleanup: " + ex.Message); }
+            _modsImportBusy = false; RefreshModsPage();
+        }
+    }
+
+    private async void CatalogRestore_Click(object sender, RoutedEventArgs e)
+    {
+        var mods = ModsFolderFor(_modsRunner);
+        if (mods.Length == 0 || RefuseWhileStorageWorkActive("Restoring mods")) return;
+        var backups = FolderSnapshots.List(ModsBackupRoot(mods)).Where(x => string.Equals(x.Metadata.Source, mods, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (backups.Count == 0) { ModCatalogStatus.Text = "No managed mods backup for this folder yet."; return; }
+        var box = new ComboBox { ItemsSource = backups.Select(x => x.Metadata.CreatedUtc.ToLocalTime().ToString("g") + " — " + x.Metadata.Description), SelectedIndex = 0, MinWidth = 340 };
+        var win = NewDialog("Restore mods backup", 500, 240); var accepted = false;
+        var restore = new Button { Content = "Restore", IsDefault = true, Style = (Style)FindResource("PrimaryActionButton") };
+        restore.Click += (_, _) => { accepted = true; win.Close(); };
+        win.Content = DialogLayout(new UIElement[] { Txt("Restore this folder's mods? Current mods are backed up first. Stop the game first."), box }, restore, new Button { Content = "Cancel", IsCancel = true });
+        win.ShowDialog();
+        if (!accepted || box.SelectedIndex < 0 || RefuseWhileStorageWorkActive("Restoring mods")) return;
+        _modsImportBusy = true; ShowCatalogSelection();
+        var snapshot = backups[box.SelectedIndex].Path;
+        try { await Task.Run(() => FolderSnapshots.Restore(snapshot, mods)); ModCatalogStatus.Text = "Mods restored."; }
+        catch (Exception ex) { ModCatalogStatus.Text = "Restore failed: " + ex.Message; }
+        finally { _modsImportBusy = false; RefreshModsPage(); }
+    }
+}

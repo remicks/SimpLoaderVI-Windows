@@ -14,18 +14,21 @@ public sealed class RunnerService
 
     public static string CustomRunnersRoot { get; set; } = "";
     public static string CustomCacheRoot { get; set; } = "";
+    public static string? StorageRootProblem => string.IsNullOrWhiteSpace(CustomRunnersRoot) ? null : SafeStorage.ProblemWithCustomFolder(CustomRunnersRoot);
 
     public static string EffectiveRunnersRoot =>
         !string.IsNullOrWhiteSpace(CustomRunnersRoot) ? CustomRunnersRoot : Paths.Root;
 
     /// <summary>The folder that holds every runner's source folder. Only its children are ever deleted.</summary>
     public static string SourcesRoot => Path.Combine(EffectiveRunnersRoot, "sources");
-    public static string SourceDir(RunnerProfile p) => Path.Combine(SourcesRoot, p.Id);
+    public static string SourceDir(RunnerProfile p) => RunnerRegistry.ValidId(p.Id) ? Path.Combine(SourcesRoot, p.Id) : throw new InvalidOperationException("Invalid runner identity.");
     /// <summary>
     /// The runner's built exe. A Custom Runner that builds Darner makes darner.exe instead of victory.exe: when
     /// victory.exe is not there but darner.exe is, beside it in the same folder, that one is used.
     /// </summary>
-    public static string ExePath(RunnerProfile p)
+    public static string ExePath(RunnerProfile p) => RuntimePackages.ActiveExe(p) ?? BuildExePath(p);
+
+    public static string BuildExePath(RunnerProfile p)
     {
         var path = Path.Combine(SourceDir(p), p.Exe);
         if (p.IsCustom && !File.Exists(path) && AlternateExePath(p) is { } alternate && File.Exists(alternate)) return alternate;
@@ -45,7 +48,7 @@ public sealed class RunnerService
     public static string PipelineCacheContainer =>
         !string.IsNullOrWhiteSpace(CustomCacheRoot)
             ? CustomCacheRoot
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "victory");
+            : Path.Combine(SimpLoaderVI.Services.Paths.LocalData, "victory");
 
     public static string PipelineCacheDir =>
         Path.Combine(PipelineCacheContainer, string.IsNullOrWhiteSpace(CustomCacheRoot) ? "cache" : SafeStorage.OwnedCacheFolderName);
@@ -91,6 +94,7 @@ public sealed class RunnerService
     /// <summary>Short git revision of the installed source, or "" if unknown.</summary>
     public async Task<string> GetInstalledVersionAsync(RunnerProfile p, CancellationToken ct = default)
     {
+        if (RuntimePackages.Read(RuntimePackages.DirectoryFor(p)) is { } runtime) return runtime.Version;
         var dir = SourceDir(p);
         if (!Directory.Exists(Path.Combine(dir, ".git"))) return "";
         try { return await GetHeadAsync(dir, ct); }
@@ -157,7 +161,11 @@ public sealed class RunnerService
             remote = lines.Select(l => l.Trim())
                 .FirstOrDefault(l => l.Length >= 40 && l[..40].All(Uri.IsHexDigit))?[..40] ?? "";
         }
-        lock (RemoteHeads) RemoteHeads[key] = (remote, DateTime.UtcNow);
+        lock (RemoteHeads)
+        {
+            if (RemoteHeads.Count >= 256 && !RemoteHeads.ContainsKey(key)) RemoteHeads.Remove(RemoteHeads.MinBy(x => x.Value.At).Key);
+            RemoteHeads[key] = (remote, DateTime.UtcNow);
+        }
         return remote;
     }
 
@@ -197,6 +205,7 @@ public sealed class RunnerService
     {
         try
         {
+            if (!IsInstalled(p)) return RunnerHealthState.NotInstalled;
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(15));
 
@@ -239,6 +248,10 @@ public sealed class RunnerService
     /// <summary>The kept exe of the build before the current one, or null.</summary>
     public static string? PreviousExe(RunnerProfile p)
     {
+        if (RuntimePackages.PreviousSnapshot(p) is { } snapshot) {
+            var entry = FolderSnapshots.List(RuntimePackages.History(p)).FirstOrDefault(x => x.Path == snapshot)?.Metadata.EntryPoint ?? Path.GetFileName(ExePath(p));
+            var payload = FolderSnapshots.Resolve(Path.Combine(snapshot, "payload"), entry); return File.Exists(payload) ? payload : null;
+        }
         var path = Path.Combine(PreviousDir(p), Path.GetFileName(ExePath(p)));
         return File.Exists(path) ? path : null;
     }
@@ -246,7 +259,7 @@ public sealed class RunnerService
     /// <summary>The source version the previous build was made from ("" when unknown).</summary>
     public static string PreviousVersion(RunnerProfile p)
     {
-        try { return File.ReadAllText(Path.Combine(PreviousDir(p), PreviousVersionFile)).Trim(); }
+        try { if (RuntimePackages.PreviousSnapshot(p) is { } snapshot) return FolderSnapshots.List(RuntimePackages.History(p)).FirstOrDefault(x => x.Path == snapshot)?.Metadata.Description ?? ""; return File.ReadAllText(Path.Combine(PreviousDir(p), PreviousVersionFile)).Trim(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return ""; }
     }
 
@@ -257,22 +270,7 @@ public sealed class RunnerService
     public static void KeepPreviousBuild(RunnerProfile p, string version)
     {
         var exe = ExePath(p);
-        if (!File.Exists(exe)) return;
-        var dir = PreviousDir(p);
-        Directory.CreateDirectory(dir);
-        if (SafeStorage.HasReparsePoint(dir)) throw new InvalidOperationException("Refusing to use a linked folder: " + dir);
-        var target = Path.Combine(dir, Path.GetFileName(exe));
-        var temp = target + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
-        try
-        {
-            File.Copy(exe, temp);
-            File.Move(temp, target, overwrite: true);
-            File.WriteAllText(Path.Combine(dir, PreviousVersionFile), version ?? "");
-        }
-        finally
-        {
-            try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-        }
+        if (File.Exists(exe)) RuntimePackages.Keep(p, exe, version);
     }
 
     /// <summary>
@@ -282,6 +280,7 @@ public sealed class RunnerService
     public static string RestorePreviousBuild(RunnerProfile p, string currentVersion)
     {
         var exe = ExePath(p);
+        if (RuntimePackages.PreviousSnapshot(p) != null) return RuntimePackages.Restore(p, exe, currentVersion);
         var previous = PreviousExe(p) ?? throw new FileNotFoundException("There is no previous build of " + p.Name + ".");
         var previousVersion = PreviousVersion(p);
         var id = Guid.NewGuid().ToString("N")[..8];
@@ -354,6 +353,13 @@ public sealed class RunnerService
     public async Task<bool> UpdateSourceAsync(
         RunnerProfile p, Action<string> log, bool reviewStep = true, CancellationToken ct = default)
     {
+        if (StorageRootProblem is { } storageProblem) throw new InvalidOperationException("Choose a safe runner storage folder in Settings: " + storageProblem);
+        // Preserve the complete legacy output before git changes files beside its executable.
+        if (RuntimePackages.ActiveExe(p) == null && File.Exists(BuildExePath(p)))
+        {
+            var version = await GetInstalledVersionAsync(p, ct);
+            await Task.Run(() => RuntimePackages.Publish(p, BuildExePath(p), version, BuildExePath(p), ct), ct);
+        }
         // With Review Before Build off this is only the first half of Install / Update: say nothing about reviewing.
         var notBuilt = reviewStep ? " Nothing was built." : "";
         // Only git is needed here; the build tools are installed by BuildAsync.
@@ -477,7 +483,7 @@ public sealed class RunnerService
     /// </summary>
     public async Task<bool> InstallOrUpdateAsync(
         RunnerProfile p, AppConfig config, Action<string> log, CancellationToken ct = default) =>
-        await UpdateSourceAsync(p, log, reviewStep: false, ct) && await BuildAsync(p, config, log, ct);
+        !config.PinnedRunnerVersions.ContainsKey(p.Id) && await UpdateSourceAsync(p, log, reviewStep: false, ct) && await BuildAsync(p, config, log, ct);
 
     /// <summary>
     /// Builds the source that is already on disk. The runner's source is not updated here
@@ -487,12 +493,16 @@ public sealed class RunnerService
     public async Task<bool> BuildAsync(
         RunnerProfile p, AppConfig config, Action<string> log, CancellationToken ct = default)
     {
+        if (StorageRootProblem is { } storageProblem) throw new InvalidOperationException("Choose a safe runner storage folder in Settings: " + storageProblem);
+        if (config.PinnedRunnerVersions.ContainsKey(p.Id)) { log("This runner is pinned. Unpin it before building or updating."); return false; }
         if (!HasSource(p))
         {
             log($"[!!] {p.Name} has no source yet. Click 'Update Source' first.");
             return false;
         }
 
+        if (RuntimePackages.ActiveExe(p) == null && File.Exists(BuildExePath(p)))
+            await Task.Run(() => RuntimePackages.Publish(p, BuildExePath(p), config.InstalledVersions.GetValueOrDefault(p.Id, "unknown"), BuildExePath(p), ct), ct);
         // 1) Requirements (git, build tools, rust ...)
         log($"=== {p.Name}: checking requirements ===");
         foreach (var dependency in p.Dependencies)
@@ -519,17 +529,19 @@ public sealed class RunnerService
         }
         if (missingWindows10Support)
             log("Windows 10: this runner was built without the D3D12 Agility SDK; building it again.");
-        // Keep the build that works now, so Restore previous build can go back if the new one is worse.
+        string? previousSnapshot = null;
+        // Keep the active payload safe; publish the previous-version pointer only when the new runtime succeeds.
         if (IsInstalled(p) && !missingWindows10Support)
         {
             try
             {
-                KeepPreviousBuild(p, config.InstalledVersions.TryGetValue(p.Id, out var current) ? current : "");
+                previousSnapshot = RuntimePackages.Capture(p, ExePath(p), config.InstalledVersions.TryGetValue(p.Id, out var current) ? current : "", ct);
                 log("[ok] The current build was kept; Restore previous build can go back to it.");
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
             {
-                log("[!] The current build could not be kept as the previous build: " + ex.Message);
+                log("[!!] Build stopped because the current runtime could not be backed up: " + ex.Message);
+                return false;
             }
         }
 
@@ -609,7 +621,7 @@ public sealed class RunnerService
             try { File.Delete(buildScript); } catch { /* removed with the temp folder later */ }
         }
 
-        if (!IsInstalled(p))
+        if (!File.Exists(BuildExePath(p)))
         {
             log(AlternateExePath(p) == null
                 ? $"[!!] Build finished, but '{p.Exe}' was not found."
@@ -619,13 +631,15 @@ public sealed class RunnerService
 
         if (AgilityService.Needed)
         {
-            if (AgilityService.HasExports(ExePath(p)))
-                await AgilityService.EnsureRuntimeAsync(ExePath(p), log, ct);
+            if (AgilityService.HasExports(BuildExePath(p)))
+                await AgilityService.EnsureRuntimeAsync(BuildExePath(p), log, ct);
             else
                 log("[!!] Windows 10: the built runner has no D3D12 Agility SDK exports; it may fail with " +
                     "\"the device supports SM 0x65 only\" (not a Rust/cargo runner?).");
         }
 
+        await Task.Run(() => RuntimePackages.Publish(p, BuildExePath(p), after, File.Exists(ExePath(p)) ? ExePath(p) : null, ct), ct);
+        if (previousSnapshot != null) RuntimePackages.SetPrevious(p, previousSnapshot);
         config.InstalledVersions[p.Id] = after;
         log($"[ok] {p.Name} is ready ({after}).");
         return true;

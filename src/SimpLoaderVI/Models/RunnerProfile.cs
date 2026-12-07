@@ -48,6 +48,9 @@ public sealed class RecommendedPreset
 
 public sealed class RunnerProfile : INotifyPropertyChanged
 {
+    [JsonIgnore] public LocalLoader? LocalLoader { get; set; }
+    [JsonIgnore] public bool IsLocalLoader => LocalLoader != null;
+    [JsonIgnore] public string KindLabel => IsLocalLoader ? LocalLoader!.LarpRuntime ? "CNF / Larp" : "Local runner" : IsCustom ? "Custom source" : Id == "leila" ? "Prebuilt" : "Source runner";
     public event PropertyChangedEventHandler? PropertyChanged;
 
     private RunnerHealthState _healthState = RunnerHealthState.NotInstalled;

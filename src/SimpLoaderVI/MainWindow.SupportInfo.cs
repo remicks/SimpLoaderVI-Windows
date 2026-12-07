@@ -63,7 +63,7 @@ public partial class MainWindow
     {
         foreach (var (folder, name) in new[]
                  {
-                     (Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "%LOCALAPPDATA%"),
+                     (SimpLoaderVI.Services.Paths.LocalData, "%LOCALAPPDATA%"),
                      (Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "%USERPROFILE%")
                  })
         {

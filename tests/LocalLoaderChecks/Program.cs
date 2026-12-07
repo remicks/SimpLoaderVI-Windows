@@ -73,6 +73,25 @@ try
         var restored = JsonSerializer.Deserialize<AppConfig>(JsonSerializer.Serialize(new AppConfig { LocalLoaders = new() { loader } }))!;
         Check(restored.LocalLoaders.Single().FilePath == scriptPath && restored.LocalLoaders.Single().Arguments.Single() == "plain", "Saved loader did not round trip.");
     }
+    if (OperatingSystem.IsWindows())
+    {
+        var runtimeFolder = Path.Combine(root, "native-runtime"); Directory.CreateDirectory(runtimeFolder);
+        var nativeExe = Path.Combine(runtimeFolder, "larp.exe"); File.WriteAllText(nativeExe, "not executable; argument validation only");
+        var gameExe = Path.Combine(root, "game.exe"); File.WriteAllText(gameExe, "fixture");
+        var native = new LocalLoader { Name = "Native Larp", FilePath = nativeExe, LarpRuntime = true, GameExecutable = gameExe, DataDirectory = Path.Combine(root, "larp-data"), CacheDirectory = Path.Combine(root, "larp-cache"), ConsoleModel = "series-x", FrameRate = 60 };
+        var old = Environment.GetEnvironmentVariable("LARP_TEST_INHERITED");
+        try {
+            Environment.SetEnvironmentVariable("LARP_TEST_INHERITED", "must not leak");
+            var start = LocalLoaderService.CreateStartInfo(native);
+            Check(start.ArgumentList.SequenceEqual(new[] { "run", gameExe, "--execute", "--console", "series-x" }) && !start.UseShellExecute, "Native Larp uses argument list and explicit console model.");
+            Check(!start.Environment.ContainsKey("LARP_TEST_INHERITED") && start.Environment["LARP_DATA_DIR"] == native.DataDirectory && start.Environment["LARP_CACHE_DIR"] == native.CacheDirectory && start.Environment["LARP_FRAME_RATE"] == "60", "Native Larp clears inherited settings and applies only explicit profile values.");
+            native.CacheDirectory = native.DataDirectory; Reject(native, "Overlapping Larp data/cache accepted.");
+            native.CacheDirectory = Path.Combine(root, "larp-cache"); native.DataDirectory = runtimeFolder; Reject(native, "Mutable data inside runtime installation accepted.");
+            native.DataDirectory = Path.Combine(root, "larp-data"); native.FrameRate = 0; Reject(native, "Invalid native frame rate accepted.");
+            native.FrameRate = 30; native.Arguments = ["--unknown"]; Reject(native, "Unreviewed extra Larp arguments accepted.");
+            native.Arguments = []; native.FilePath = self; Reject(native, "Generic executable accepted as native Larp runtime.");
+        } finally { Environment.SetEnvironmentVariable("LARP_TEST_INHERITED", old); }
+    }
     foreach (var path in new[] { "relative.exe", @"C:relative.exe", @"\\server\share\loader.exe", @"\\?\C:\loader.exe", "//server/share/loader.exe", @"/\server\share\loader.exe", @"\\.\C:\loader.exe", @"\\?\UNC\server\share\loader.exe", Path.Combine(root, "missing.exe") })
         Reject(new LocalLoader { Name = "Invalid path", FilePath = path }, "Invalid path accepted: " + path);
     var unsupported = Path.Combine(root, "loader.ps1");

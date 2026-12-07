@@ -15,7 +15,7 @@ public partial class MainWindow
 {
     private const string AutoSaveReVIctory = "ReVIctory";
 
-    private static string SaveRunnerName(string label) => Localizer.T(label switch
+    private string SaveRunnerName(string label) => IsRegisteredRunner(label) ? RunnerRegistry.LibraryProfiles(_profiles, _config.LocalLoaders).FirstOrDefault(p => RunnerRegistry.Key(p) == label)?.Name ?? "Unavailable runner" : Localizer.T(label switch
     {
         AutoSaveDarner => "Darner",
         AutoSaveReVIctory => "ReVIctory",

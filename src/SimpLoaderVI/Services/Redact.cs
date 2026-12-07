@@ -17,7 +17,7 @@ public static partial class Redact
     public static string Text(string text) =>
         Text(text, Environment.UserName, Environment.MachineName,
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            SimpLoaderVI.Services.Paths.LocalData,
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
 
     /// <summary>The same with the names and folders given, so checks can use made-up ones.</summary>

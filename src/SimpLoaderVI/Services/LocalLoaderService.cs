@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 using System.Diagnostics;
 using System.IO;
 using SimpLoaderVI.Models;
@@ -28,6 +29,22 @@ public static class LocalLoaderService
             UseShellExecute = false,
             CreateNoWindow = !loader.ShowConsole
         };
+        if (loader.LarpRuntime)
+        {
+            if (script || !Path.GetFileName(path).Equals("larp.exe", StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Choose the native larp.exe runtime, not a configure or launch script.");
+            var game = LocalPath(loader.GameExecutable);
+            if (!File.Exists(game) || !Path.GetExtension(game).Equals(".exe", StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Choose the game's .exe file.");
+            if (loader.ConsoleModel is not ("series-s" or "series-x") || loader.FrameRate is < 1 or > 240) throw new ArgumentException("Choose Series S or Series X and a frame rate from 1 to 240.");
+            var data = LocalPath(loader.DataDirectory); var cache = LocalPath(loader.CacheDirectory);
+            ValidateRuntimeFolder(data, path); ValidateRuntimeFolder(cache, path);
+            if (IsInside(data, cache) || IsInside(cache, data)) throw new ArgumentException("Data and cache folders must be separate.");
+            if (loader.Arguments.Count != 0) throw new ArgumentException("Native Larp launch uses the fields below. Clear extra arguments before enabling it.");
+            foreach (var key in start.Environment.Keys.Where(k => k.StartsWith("LARP_", StringComparison.OrdinalIgnoreCase)).ToArray()) start.Environment.Remove(key);
+            start.Environment["LARP_DATA_DIR"] = data; start.Environment["LARP_CACHE_DIR"] = cache;
+            start.Environment["LARP_FRAME_RATE"] = loader.FrameRate.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            foreach (var value in new[] { "run", game, "--execute", "--console", loader.ConsoleModel }) start.ArgumentList.Add(value);
+            return start;
+        }
         if (script)
         {
             // Use the system interpreter, with AutoRun and delayed expansion disabled.
@@ -60,6 +77,17 @@ public static class LocalLoaderService
         return start;
     }
 
+    private static bool IsInside(string child, string parent) => child.TrimEnd('\\').Equals(parent.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) || child.StartsWith(parent.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
+    private static void ValidateRuntimeFolder(string directory, string runtime)
+    {
+        if (directory.TrimEnd('\\').Equals(Path.GetPathRoot(directory)?.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) || IsInside(directory, Path.GetDirectoryName(runtime)!)) throw new ArgumentException("Keep Larp data/cache in dedicated folders outside the runtime installation.");
+        foreach (var special in new[] { Environment.SpecialFolder.Windows, Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86, Environment.SpecialFolder.System })
+        { var system = Environment.GetFolderPath(special); if (system.Length > 0 && IsInside(directory, system)) throw new ArgumentException("Runtime data cannot be stored in a system folder."); }
+        foreach (var special in new[] { Environment.SpecialFolder.UserProfile, Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolder.ApplicationData, Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.Desktop })
+        { var user = Environment.GetFolderPath(special); if (user.Length > 0 && IsInside(user, directory)) throw new ArgumentException("Choose a dedicated data folder, not an entire user folder."); }
+        for (var current = directory; !string.IsNullOrEmpty(current); current = Path.GetDirectoryName(current))
+            if ((Directory.Exists(current) || File.Exists(current)) && (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0) throw new ArgumentException("Linked runtime data folders are not supported.");
+    }
     private static string LocalPath(string value)
     {
         // Do not accept network paths, device paths, or drive-relative paths. "//server/share" is a network path

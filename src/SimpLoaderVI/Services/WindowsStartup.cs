@@ -39,6 +39,7 @@ public static class WindowsStartup
     /// <summary>What the Run value says now: (enabled, in the tray, points at this exe).</summary>
     public static (bool Enabled, bool InTray, bool ThisExe) Read(string? exe = null)
     {
+        if (Paths.IsReview) return (false, false, false);
         exe ??= Environment.ProcessPath ?? "";
         using var key = Registry.CurrentUser.OpenSubKey(RunKey);
         if (key?.GetValue(ValueName) is not string command || command.Length == 0) return (false, false, false);
@@ -50,6 +51,7 @@ public static class WindowsStartup
     /// <summary>Turns starting with Windows on (for this exe) or off.</summary>
     public static void Apply(bool enabled, bool inTray, string? exe = null)
     {
+        if (Paths.IsReview) return;
         exe ??= Environment.ProcessPath ?? "";
         using var key = Registry.CurrentUser.CreateSubKey(RunKey, writable: true)
             ?? throw new IOException("The Windows Run key could not be opened.");

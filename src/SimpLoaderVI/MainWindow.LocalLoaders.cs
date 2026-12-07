@@ -12,7 +12,6 @@ public partial class MainWindow
 {
     private LocalLoader? _editingLocalLoader;
     private Process? _localLoaderProcess;
-    private bool _loadingLocalLoader;
 
     private void InitializeLocalLoaders()
     {
@@ -24,11 +23,7 @@ public partial class MainWindow
 
     private void RefreshLocalLoaders(LocalLoader? selected)
     {
-        _loadingLocalLoader = true;
-        LocalLoaderList.ItemsSource = null;
-        LocalLoaderList.ItemsSource = _config.LocalLoaders;
-        LocalLoaderList.SelectedItem = selected;
-        _loadingLocalLoader = false;
+        if (_profiles != null) RefreshRunnerLibrary(selectLocal: selected);
         LoadLocalLoaderEditor(selected);
     }
 
@@ -40,6 +35,12 @@ public partial class MainWindow
         LocalLoaderFolderBox.Text = loader?.WorkingDirectory ?? "";
         LocalLoaderArgsBox.Text = string.Join(Environment.NewLine, loader?.Arguments ?? new());
         LocalLoaderConsoleBox.IsChecked = loader?.ShowConsole ?? true;
+        LocalLarpBox.IsChecked = loader?.LarpRuntime ?? false;
+        LocalLarpGameBox.Text = loader?.GameExecutable ?? "";
+        LocalLarpDataBox.Text = loader?.DataDirectory ?? "";
+        LocalLarpCacheBox.Text = loader?.CacheDirectory ?? "";
+        LocalLarpConsoleBox.SelectedIndex = loader?.ConsoleModel == "series-x" ? 1 : 0;
+        LocalLarpFrameBox.Text = (loader?.FrameRate ?? 30).ToString();
         UpdateLocalLoaderControls();
     }
 
@@ -50,6 +51,10 @@ public partial class MainWindow
         FilePath = LocalLoaderPathBox.Text,
         WorkingDirectory = LocalLoaderFolderBox.Text.Trim(),
         Arguments = LocalLoaderArgsBox.Text.Replace("\r\n", "\n").Split('\n').Where(s => s.Length != 0).ToList(),
+        LarpRuntime = LocalLarpBox.IsChecked == true,
+        GameExecutable = LocalLarpGameBox.Text.Trim(), DataDirectory = LocalLarpDataBox.Text.Trim(), CacheDirectory = LocalLarpCacheBox.Text.Trim(),
+        ConsoleModel = LocalLarpConsoleBox.SelectedIndex == 1 ? "series-x" : "series-s",
+        FrameRate = int.TryParse(LocalLarpFrameBox.Text, out var fps) ? fps : 0,
         ShowConsole = LocalLoaderConsoleBox.IsChecked == true
     };
 
@@ -59,6 +64,7 @@ public partial class MainWindow
         var saved = _editingLocalLoader ?? new LocalLoader();
         return draft.Name != saved.Name || draft.FilePath != saved.FilePath ||
                draft.WorkingDirectory != saved.WorkingDirectory || draft.ShowConsole != saved.ShowConsole ||
+               draft.LarpRuntime != saved.LarpRuntime || draft.GameExecutable != saved.GameExecutable || draft.DataDirectory != saved.DataDirectory || draft.CacheDirectory != saved.CacheDirectory || draft.ConsoleModel != saved.ConsoleModel || draft.FrameRate != saved.FrameRate ||
                !draft.Arguments.SequenceEqual(saved.Arguments);
     }
 
@@ -66,24 +72,12 @@ public partial class MainWindow
         LocBox.Show(this, "Discard the unsaved loader changes?", "Local Loaders",
             MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
 
-    private void LocalLoader_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_loadingLocalLoader) return;
-        if (!CanDiscardLocalLoaderEdits())
-        {
-            _loadingLocalLoader = true;
-            LocalLoaderList.SelectedItem = _editingLocalLoader;
-            _loadingLocalLoader = false;
-            return;
-        }
-        LoadLocalLoaderEditor(LocalLoaderList.SelectedItem as LocalLoader);
-        LocalLoaderStatus.Text = _editingLocalLoader == null ? "Choose Add Loader to create an entry." : "Edit settings or launch this saved loader.";
-    }
-
     private void NewLocalLoader_Click(object sender, RoutedEventArgs e)
     {
         if (!CanDiscardLocalLoaderEdits()) return;
+        LaunchNavButton.IsChecked = true;
         RefreshLocalLoaders(null);
+        ShowLocalRunnerDraft();
         LocalLoaderStatus.Text = "Browse to a loader, give it a name, then choose Save Loader.";
         BrowseLocalLoader_Click(sender, e);
     }
@@ -109,6 +103,21 @@ public partial class MainWindow
         if (dialog.ShowDialog(this) == true) LocalLoaderFolderBox.Text = dialog.FolderName;
     }
 
+    private void ChooseLarpPath_Click(object sender, RoutedEventArgs e)
+    {
+        var kind = (sender as Button)?.Tag as string;
+        if (kind == "game") { var dlg = new OpenFileDialog { Filter = "Game executable (*.exe)|*.exe" }; if (dlg.ShowDialog(this) == true) LocalLarpGameBox.Text = dlg.FileName; return; }
+        var folder = new OpenFolderDialog { Title = "Choose a dedicated " + kind + " folder outside the runtime" };
+        if (folder.ShowDialog(this) != true) return;
+        if (kind == "data") LocalLarpDataBox.Text = folder.FolderName; else LocalLarpCacheBox.Text = folder.FolderName;
+    }
+    private static void ValidateLocalRuntimeData(LocalLoader loader)
+    {
+        if (!loader.LarpRuntime) return;
+        foreach (var folder in new[] { loader.DataDirectory, loader.CacheDirectory })
+            if (SafeStorage.ProblemWithRegisteredDataFolder(folder) is { } problem) throw new ArgumentException(problem);
+    }
+
     private void SaveLocalLoader_Click(object sender, RoutedEventArgs e) => SaveLocalLoader();
 
     /// <summary>Saves the loader shown in the editor; false (the reason in the status line) when it is not valid.</summary>
@@ -118,12 +127,14 @@ public partial class MainWindow
         try
         {
             var loader = ReadLocalLoaderEditor();
+            ValidateLocalRuntimeData(loader);
             LocalLoaderService.CreateStartInfo(loader); // validate without starting anything
             var updated = new List<LocalLoader>(previous);
             var index = _editingLocalLoader == null ? -1 : previous.IndexOf(_editingLocalLoader);
             if (index < 0) updated.Add(loader); else updated[index] = loader;
             _config.LocalLoaders = updated;
             if (!_configService.Save(_config)) throw new IOException(_configService.LastSaveError);
+            ApplyRegistryDataProtection();
             RefreshLocalLoaders(loader);
             LocalLoaderStatus.Text = "Loader saved. Ready to launch.";
             return true;
@@ -166,7 +177,9 @@ public partial class MainWindow
         Process? process = null;
         try
         {
+            ValidateLocalRuntimeData(_editingLocalLoader);
             var start = LocalLoaderService.CreateStartInfo(_editingLocalLoader);
+            if (_editingLocalLoader.LarpRuntime) { Directory.CreateDirectory(_editingLocalLoader.DataDirectory); Directory.CreateDirectory(_editingLocalLoader.CacheDirectory); }
             process = new Process { StartInfo = start };
             if (!process.Start()) throw new InvalidOperationException("The loader could not be started.");
             _localLoaderProcess = process;
@@ -204,7 +217,7 @@ public partial class MainWindow
     private void UpdateLocalLoaderControls()
     {
         var running = _localLoaderProcess != null;
-        LocalLoaderList.IsEnabled = !running;
+        RunnerBox.IsEnabled = !running;
         LocalLoaderEditor.IsEnabled = !running;
         NewLocalLoaderButton.IsEnabled = !running;
         SaveLocalLoaderButton.IsEnabled = !running;

@@ -91,6 +91,7 @@ public partial class MainWindow
                 ("Custom runner 2 source", _config.CustomRunner2GitUrl, result.Config.CustomRunner2GitUrl),
                 ("Custom runner 3 source", _config.CustomRunner3GitUrl, result.Config.CustomRunner3GitUrl) })
                 if (before != after) preview.AppendLine($"\n{label}: {before}\n  → {after}");
+            preview.AppendLine($"\nCustom repository entries after merge: {result.Config.CustomRunnerProfiles.Count}. Registered data locations: {result.Config.RunnerDataLocations.Count}.");
             if (result.SkippedPaths.Count > 0) preview.AppendLine("\nPaths that do not exist here were skipped:\n" + string.Join("\n", result.SkippedPaths));
             if (ShowTextPreview("Import settings", preview.ToString(), false, "Import and restart") == null) return;
             SettingsTransaction.Commit(Paths.Root, result.Config, launch, library);

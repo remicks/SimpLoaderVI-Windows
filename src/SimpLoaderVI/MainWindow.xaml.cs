@@ -38,6 +38,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        InitializeOperations();
 
         // 1600x900 by default, but never larger than the usable area of a smaller screen.
         Width = Math.Min(1360, SystemParameters.WorkArea.Width);
@@ -53,6 +54,7 @@ public partial class MainWindow : Window
         LauncherUpdateStatusText.Text = $"Current version: v{version}";
 
         _config = _configService.Load();
+        _configService.PreservePreV3Config();
         _configService.SaveCompleted += error =>
         {
             PersistenceWarning.Visibility = error == null ? Visibility.Collapsed : Visibility.Visible;
@@ -63,30 +65,21 @@ public partial class MainWindow : Window
         ApplyBackupRetention();
         InitializeLocalLoaders();
         InitializeShell();
-        _profiles = ConfigService.LoadProfiles();
-        foreach (var id in CustomIds)
-        {
-            var customProfile = _profiles.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
-            var url = CustomUrl(id);
-            if (customProfile != null && !string.IsNullOrWhiteSpace(url))
-                customProfile.GitUrl = url;
-            var (box, _) = CustomUi(id);
-            if (box != null) box.Text = url;
-        }
+        _profiles = RunnerRegistry.ManagedProfiles(_config, ConfigService.LoadProfiles(), message => Log("[!] " + message));
         _launchStore = LaunchOptionsStore.Load();   // never throws; an unreadable file is set aside
         if (_launchStore.LoadProblem != null) Log("[!] " + _launchStore.LoadProblem);
         if (_configService.LoadProblem != null) Log("[!] " + _configService.LoadProblem);
 
         // Darner has its own page (Launch > Darner), not a card.
-        ApplyCustomRunnerNames();
         _launchProfiles = _profiles.Where(p => !IsNvidiaProfile(p)).ToList();
-        RunnerBox.ItemsSource = _launchProfiles;
+        RunnerBox.ItemsSource = RunnerRegistry.LibraryProfiles(_launchProfiles, _config.LocalLoaders);
         FillTrayLaunchBox();      // the runners are loaded now
         UpdateTrayLaunchItem();
         if (RunnersDirectoryList != null)
             RunnersDirectoryList.ItemsSource = _profiles;   // every runner, the Darner one too
         RunnerService.CustomRunnersRoot = _config.CustomRunnersDir;
         RunnerService.CustomCacheRoot = _config.CustomCacheDir;
+        ApplyRegistryDataProtection();
         // Older versions accepted any folder. Keep using a saved choice (deletion is ownership-checked regardless),
         // but say so when it would no longer be accepted.
         if (!string.IsNullOrWhiteSpace(_config.CustomRunnersDir) && SafeStorage.ProblemWithCustomFolder(_config.CustomRunnersDir) is { } runnersProblem)
@@ -116,7 +109,7 @@ public partial class MainWindow : Window
         EnsureLogTimer();
 
 
-        Loaded += (_, _) => { LoadReleaseNotes(); RefreshGameLibrary(); UpdateOneClickState(); Localizer.ApplyAll(); };   // the launcher opens on Home
+        Loaded += (_, _) => { RefreshRunnerLibrary(); ShowRunnerLibrarySelection(); LoadReleaseNotes(); RefreshGameLibrary(); UpdateOneClickState(); Localizer.ApplyAll(); };   // the launcher opens on Home
         Loaded += (_, _) => OfferRestoreAfterInterruptedUpdate();
 
         UpdateRunnerLegendAndButtons(Selected);
@@ -124,6 +117,8 @@ public partial class MainWindow : Window
         // Attached after the initial selection so it does not fire during setup.
         RunnerBox.SelectionChanged += async (_, _) =>
         {
+            if (!AcceptRunnerLibrarySelection()) return;
+            ShowRunnerLibrarySelection();
             if (Selected is { } profile)
             {
                 _config.SelectedRunnerId = profile.Id;
@@ -153,7 +148,7 @@ public partial class MainWindow : Window
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
-    private RunnerProfile? Selected => RunnerBox.SelectedItem as RunnerProfile;
+    private RunnerProfile? Selected => (RunnerBox.SelectedItem as RunnerProfile ?? _librarySelection) is { IsLocalLoader: false } profile ? profile : null;
 
     // Queue both logs so runner output can be received independently of UI rendering.
     private readonly ConcurrentQueue<string> _logQueue = new();
@@ -326,81 +321,8 @@ public partial class MainWindow : Window
         RecommendedBodyText.Text = sb.ToString().TrimEnd();
     }
 
-    /// <summary>The three Custom Runners (Settings has one section for each).</summary>
-    private static readonly string[] CustomIds = { "custom", "custom2", "custom3" };
-
-    private static bool IsCustomId(string? id) =>
-        CustomIds.Any(c => string.Equals(c, id, StringComparison.OrdinalIgnoreCase));
-
-    private string CustomUrl(string id) => id.ToLowerInvariant() switch
-    {
-        "custom2" => _config.CustomRunner2GitUrl,
-        "custom3" => _config.CustomRunner3GitUrl,
-        _ => _config.CustomRunnerGitUrl
-    };
-
-    private void SetCustomUrl(string id, string url)
-    {
-        switch (id.ToLowerInvariant())
-        {
-            case "custom2": _config.CustomRunner2GitUrl = url; break;
-            case "custom3": _config.CustomRunner3GitUrl = url; break;
-            default: _config.CustomRunnerGitUrl = url; break;
-        }
-    }
-
-    private (System.Windows.Controls.TextBox? Box, System.Windows.Controls.TextBlock? Status) CustomUi(string id) => id.ToLowerInvariant() switch
-    {
-        "custom2" => (CustomRunner2UrlBox, CustomRunner2UrlStatusText),
-        "custom3" => (CustomRunner3UrlBox, CustomRunner3UrlStatusText),
-        _ => (CustomRunnerUrlBox, CustomRunnerUrlStatusText)
-    };
-
-    private void CustomRunnerUrlSave_Click(object sender, RoutedEventArgs e) =>
-        SaveCustomUrl((sender as FrameworkElement)?.Tag as string ?? "custom");
-
-    /// <summary>Saves the URL typed for a Custom Runner. False (nothing saved, the reason shown) when it cannot be used.</summary>
-    private bool SaveCustomUrl(string id)
-    {
-        var (box, status) = CustomUi(id);
-        var url = (box?.Text ?? "").Trim().TrimEnd('/');
-        if (url.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
-            url = url[..^4];
-
-        // Checked before saving: a URL git could read as an option, or one with a password in it, is never stored.
-        if (url.Length > 0 && RunnerService.ProblemWithGitUrl(url) is { } problem)
-        {
-            if (status != null)
-            {
-                status.Text = "Not saved. " + problem;
-                status.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "DangerBrush");
-            }
-            return false;
-        }
-
-        var changed = RunnerService.NormalizeGitUrl(CustomUrl(id)) != RunnerService.NormalizeGitUrl(url);
-        SetCustomUrl(id, url);
-        // Another repository: what was built from the old one no longer counts as this runner's installed version.
-        if (changed) _config.InstalledVersions.Remove(id);
-        _configService.Save(_config);
-
-        var custom = _profiles.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
-        if (custom != null) custom.GitUrl = url;
-        if (changed) RunnerService.ForgetRemoteHeads();
-
-        if (status != null)
-        {
-            status.Text = string.IsNullOrWhiteSpace(url)
-                ? "Cleared. This Custom Runner's buttons are disabled until a GitHub URL is set."
-                : $"Saved: {url}";
-            status.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty,
-                string.IsNullOrWhiteSpace(url) ? "WarningBrush" : "SuccessBrush");
-        }
-
-        UpdateRunnerLegendAndButtons(Selected);
-        return true;
-    }
-
+    private static bool IsCustomId(string? id) => id?.StartsWith("custom", StringComparison.OrdinalIgnoreCase) == true;
+    private string CustomUrl(string id) => _profiles.FirstOrDefault(p => p.Id == id)?.GitUrl ?? "";
     private void UpdateCustomDirBoxes()
     {
         if (CustomRunnersDirBox != null)
@@ -414,9 +336,9 @@ public partial class MainWindow : Window
     /// game or local loader, a Darner/FoxHound/Leila job, a save install/restore, or another cleanup.
     /// Storage locations must not change and nothing may be deleted meanwhile.
     /// </summary>
-    private bool StorageWorkActive =>
+    private bool StorageWorkActive => (_operations.HasWork && !_operations.OwnsLease) ||
         _backupBusy || _mainBusy || _storageBusy || _launchCts != null || _autoSaveBusy || _foxBusy || _leilaBusy ||
-        _nvidiaBusy || _nvidiaRunning || _localLoaderProcess != null || FoxHoundRunning || _reviBusy || _reviRunning || _viceXBusy || _wsBusy || _modsImportBusy || _launcherUpdateBusy || _sgBusy;
+        _nvidiaBusy || _nvidiaRunning || _localLoaderProcess != null || FoxHoundRunning || _reviBusy || _reviRunning || _wsBusy || _modsImportBusy || _launcherUpdateBusy || _sgBusy;
 
     private bool _mainBusy;
     private bool _storageBusy;
@@ -425,8 +347,8 @@ public partial class MainWindow : Window
     /// True while files are being written: a download, install, build, save install/restore or cleanup. Unlike
     /// <see cref="StorageWorkActive"/> a running game or loader does not count, since it only reads.
     /// </summary>
-    private bool FileWorkActive =>
-        _backupBusy || _mainBusy || _storageBusy || _autoSaveBusy || _foxBusy || _leilaBusy || _nvidiaBusy || _reviBusy || _viceXBusy || _wsBusy || _modsImportBusy || _launcherUpdateBusy || _sgBusy;
+    private bool FileWorkActive => (_operations.HasWork && !_operations.OwnsLease) ||
+        _backupBusy || _mainBusy || _storageBusy || _autoSaveBusy || _foxBusy || _leilaBusy || _nvidiaBusy || _reviBusy || _wsBusy || _modsImportBusy || _launcherUpdateBusy || _sgBusy;
 
     /// <summary>Shows a message and returns true when another job is writing files, so the caller stops.</summary>
     private bool RefuseWhileFileWorkActive(string action)
@@ -518,7 +440,7 @@ public partial class MainWindow : Window
     /// </summary>
     private static List<(string Target, string Container)> CoolStartTargets()
     {
-        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var localAppData = SimpLoaderVI.Services.Paths.LocalData;
         var list = new List<(string, string)>
         {
             (Paths.Root, localAppData),
@@ -658,7 +580,7 @@ public partial class MainWindow : Window
     /// </summary>
     private async Task DownloadAsync(string url, string target, long maxBytes, Action<string>? status, string? sha256 = null)
     {
-        using var cts = new CancellationTokenSource();
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(_operations.Token);
         _downloads.Add(cts);
         CancelDownloadButton.Visibility = Visibility.Visible;
         try
@@ -680,6 +602,7 @@ public partial class MainWindow : Window
     private void CancelDownload_Click(object sender, RoutedEventArgs e)
     {
         foreach (var cts in _downloads.ToList()) cts.Cancel();
+        _operations.CancelActive();
     }
 
     private string NvidiaExe => string.IsNullOrWhiteSpace(_config.NvidiaFolder) ? "" : Path.Combine(_config.NvidiaFolder, "darner.exe");
@@ -846,7 +769,13 @@ public partial class MainWindow : Window
         UpdateNvidiaState();
     }
 
-    private async Task NvidiaInstallAsync(string? releaseTag, string? downloadUrl)
+    private Task NvidiaInstallAsync(string? releaseTag, string? downloadUrl) => QueueOperationAsync("runner:darner", "Install Darner", () => _config.NvidiaFolder, async ct => {
+        if (RefusePinned("darner")) return;
+        ct.ThrowIfCancellationRequested();
+        await NvidiaInstallAsyncCore(releaseTag, downloadUrl);
+    });
+
+    private async Task NvidiaInstallAsyncCore(string? releaseTag, string? downloadUrl)
     {
         if (_nvidiaBusy || _nvidiaRunning) return;
         if (RefuseWhileStorageWorkActive("Installing Darner")) return;
@@ -897,7 +826,7 @@ public partial class MainWindow : Window
                     exeUrl = downloadUrl ?? $"{NvidiaSite}/{NvidiaRepo}/releases/download/{tag}/darner.exe";
                 }
                 var expected = KnownDownloadSha(KnownDarner, tag);
-                try { await DownloadAsync(exeUrl, target, 1L << 30, s => NvidiaStatusText.Text = Localizer.T("Downloading darner.exe...") + " " + s, expected); }
+                try { await DownloadPrebuiltAsync("darner", _config.NvidiaTag, exeUrl, target, 1L << 30, s => NvidiaStatusText.Text = Localizer.T("Downloading darner.exe...") + " " + s, expected); }
                 catch (InvalidDataException ex) when (expected != null && ex.Message.Contains("SHA-256", StringComparison.Ordinal)) { throw ChangedReleaseError("darner.exe", tag); }
                 var sha = await RememberDownloadAsync(KnownDarner, tag, target);
                 NvidiaLog($"SHA-256: {sha}" + (expected != null ? " (the same file as the earlier download of this release)" : tag.Length > 0 ? " (remembered for this release)" : ""));
@@ -914,6 +843,7 @@ public partial class MainWindow : Window
                 NvidiaLog("Install failed: " + ex.Message);
                 NvidiaStatusText.Text = "Install failed: " + ex.Message;
                 NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "Darner"), false);
+                throw;
             }
             finally
             {
@@ -1501,8 +1431,7 @@ public partial class MainWindow : Window
 
     private async void Nav_Checked(object sender, RoutedEventArgs e)
     {
-        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || ReVIctoryView == null || HomeView == null || SaveView == null || ModsView == null || LocalLoadersView == null) return;
-        LocalLoadersView.Visibility = LocalLoadersNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || ReVIctoryView == null || HomeView == null || SaveView == null || ModsView == null) return;
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
         HomeView.Visibility = HomeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (HomeNavButton.IsChecked == true) { LoadReleaseNotes(); RefreshGameLibrary(); UpdateOneClickState(); }
@@ -1559,7 +1488,7 @@ public partial class MainWindow : Window
         FlushLaunchOptionsSave();
         LaunchEnvRows.ItemsSource = _envRows;
 
-        var installed = _launchProfiles.Where(p => RunnerInstalled(p)).ToList();
+        var installed = _launchProfiles.ToList();
         var requested = _launchOptionsTarget;
         _launchOptionsTarget = null;
         // Quick Play sets a runner up before it is installed: it is listed anyway.
@@ -1621,14 +1550,6 @@ public partial class MainWindow : Window
     {
         if (sender is not System.Windows.Controls.Button { Tag: RunnerProfile profile }) return;
         e.Handled = true;
-
-        if (IsCustomId(profile.Id))
-        {
-            if (SettingsNavButton.IsChecked != true) SettingsNavButton.IsChecked = true;
-            CustomRunnersExpander.IsExpanded = true;
-            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => CustomRunnerCard.BringIntoView());
-            return;
-        }
 
         if (!RunnerInstalled(profile))
         {
@@ -1875,7 +1796,7 @@ public partial class MainWindow : Window
             var list = _profiles.Select(p =>
             {
                 var dir = RunnerService.SourceDir(p);
-                var bytes = RunnerService.GetDirectorySize(dir);
+                var bytes = RunnerService.GetDirectorySize(dir) + RunnerService.GetDirectorySize(RuntimePackages.DirectoryFor(p));
                 var exists = Directory.Exists(dir);
                 var leftovers = exists ? RunnerService.BuildLeftoversSize(p) : 0;
                 var previousExe = RunnerService.PreviousExe(p);
@@ -2002,7 +1923,9 @@ public partial class MainWindow : Window
         try
         {
             if (!await DeleteOwnedFolderAsync(profile.Name, RunnerService.SourceDir(profile), RunnerService.SourcesRoot)) return;
+            if (!await DeleteOwnedFolderAsync(profile.Name + " runtime (including files kept beside it)", RuntimePackages.DirectoryFor(profile), RuntimePackages.Root)) return;
             await Task.Run(() => RunnerService.DeletePreviousBuild(profile));
+            _config.PinnedRunnerVersions.Remove(profile.Id);
             _config.InstalledVersions.Remove(profile.Id);
             _configService.Save(_config);
 
@@ -2238,6 +2161,7 @@ public partial class MainWindow : Window
 
     private async Task AutoCheckUpdateAsync()
     {
+        if (Paths.IsReview) return;
         RefreshLauncherVersionState();
         // At most one quiet check every 20 hours (GitHub allows few anonymous calls). A failed check is tried once more.
         if (ProductInfo.UpdateRepository == null || DateTime.UtcNow - _config.LastLauncherUpdateCheck < TimeSpan.FromHours(20)) return;
@@ -2399,10 +2323,11 @@ public partial class MainWindow : Window
         SetBusy(true);
         try
         {
-            if (!await BackupSavesBeforeUpdateAsync(AutoSaveVictory, profile.Name, Log)) return;
+            if (!await BackupSavesForProfileAsync(profile, Log)) return;
             var current = BuiltVersion(profile) ?? "";
             var restored = await Task.Run(() => RunnerService.RestorePreviousBuild(profile, current));
             _config.InstalledVersions[profile.Id] = restored.Length > 0 ? restored : "unknown";
+            if (_config.PinnedRunnerVersions.ContainsKey(profile.Id)) _config.PinnedRunnerVersions[profile.Id] = _config.InstalledVersions[profile.Id];
             _configService.Save(_config);
             Log(string.Format(Localizer.T("{0}: the previous build is back in use."), profile.Name) + (restored.Length > 0 ? " (" + restored + ")" : ""));
         }
@@ -2529,10 +2454,10 @@ public partial class MainWindow : Window
         if (busy) ShowActivity();
         var isBroken = Selected?.HealthState == RunnerHealthState.Broken;
         var missingCustom = IsMissingCustomUrl(Selected);
-        UpdateSourceButton.IsEnabled = !busy && !isBroken && !missingCustom;
-        InstallButton.IsEnabled = !busy && !isBroken && !missingCustom;
+        UpdateSourceButton.IsEnabled = !isBroken && !missingCustom;
+        InstallButton.IsEnabled = !isBroken && !missingCustom;
         LaunchButton.IsEnabled = !busy && !missingCustom;
-        RunnerBox.IsEnabled = !busy;
+        RunnerBox.IsEnabled = true;
         RestorePreviousButton.IsEnabled = !busy;
         ResetOperationProgress();
         Progress.IsIndeterminate = busy;
@@ -2600,14 +2525,21 @@ public partial class MainWindow : Window
 
     private async Task CheckAllRunnersHealthAsync()
     {
+        if (Paths.IsReview) return;
         var gitAvailable = await CanCheckRunnerUpdatesAsync();
 
         var generation = ++_healthGeneration;
         _healthCts?.Cancel();
         var cts = new CancellationTokenSource();
         _healthCts = cts;
-        var tasks = _launchProfiles.Select(async p =>
+        using var limiter = new SemaphoreSlim(3);
+        var tasks = _launchProfiles.ToArray().Select(async p =>
         {
+            try
+            {
+                await limiter.WaitAsync(cts.Token);
+                try
+                {
             var state = IsLeila(p) ? (LeilaInstalled ? SimpLoaderVI.Models.RunnerHealthState.Unknown : SimpLoaderVI.Models.RunnerHealthState.NotInstalled)
                 : gitAvailable ? await _runners.CheckHealthAsync(p, cts.Token) : RunnerHealthState.Unknown;
             // Source already updated but not built yet: show it like an update (yellow).
@@ -2622,6 +2554,10 @@ public partial class MainWindow : Window
             p.HealthState = state;
             if (Selected?.Id == p.Id)
                 UpdateRunnerLegendAndButtons(p);
+                }
+                finally { limiter.Release(); }
+            }
+            catch (OperationCanceledException) { }
         });
         try { await Task.WhenAll(tasks); }
         finally
@@ -2654,7 +2590,7 @@ public partial class MainWindow : Window
         };
 
         var missingCustom = IsMissingCustomUrl(profile);
-        var enabled = profile.HealthState != RunnerHealthState.Broken && !(_mainBusy || _launchCts != null) && !missingCustom;
+        var enabled = profile.HealthState != RunnerHealthState.Broken && (!_mainBusy || _operations.HasWork) && _launchCts == null && !missingCustom;
         UpdateSourceButton.IsEnabled = enabled;
         InstallButton.IsEnabled = enabled;
         LaunchButton.IsEnabled = _launchCts != null || (!_mainBusy && !missingCustom);
@@ -2729,73 +2665,51 @@ public partial class MainWindow : Window
 
     private async void UpdateSource_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { } profile) return;
-        // The source folder is replaced: not while a game runs from it or another job is writing.
-        if (RefuseWhileStorageWorkActive("Updating the source")) return;
+        if (Selected is not { } profile || RefusePinned(profile.Id)) return;
         if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl, RunnerService.HasSource(profile) || RunnerInstalled(profile))) return;
-        SetBusy(true);
-        try
-        {
-            var ok = await _runners.UpdateSourceAsync(profile, Log);
-            _config.SelectedRunnerId = profile.Id;
-            _configService.Save(_config);
-            if (!ok) { Log("Source update did not finish. Check the messages above."); OfferProblemReport(Log); }
-            NotifyJobDone(string.Format(Localizer.T("Updating {0}"), profile.Name), ok);
-
-            await RefreshVersionAsync();
-            await CheckAllRunnersHealthAsync();
-        }
-        catch (Exception ex)
-        {
-            Log("ERROR: " + ex.Message);
-        }
-        finally
-        {
-            SetBusy(false);
-        }
+        await QueueOperationAsync("runner:" + profile.Id, "Update source: " + profile.Name, () => RunnerDefinition(profile), async ct => {
+            if (RefusePinned(profile.Id)) return;
+            SetBusy(true);
+            try {
+                if (!await _runners.UpdateSourceAsync(profile, Log, ct: ct)) throw new InvalidOperationException("Source update did not finish. Check Activity.");
+                await RefreshVersionAsync();
+            } finally { SetBusy(false); }
+        });
     }
 
-    /// <summary>"Install / Update" (download and build), or "Build" (build only) with Review Before Build on.</summary>
     private async void Install_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { } profile) return;
-        if (RefuseWhileStorageWorkActive("Installing or building")) return;
-        if (IsLeila(profile)) { await LeilaInstallAsync(null, null); return; }   // prebuilt: nothing is built
-        var installed = RunnerInstalled(profile);
-        if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl, installed || RunnerService.HasSource(profile))) return;
-        SetBusy(true);
-        try
-        {
-            if (installed && !await BackupSavesBeforeUpdateAsync(AutoSaveVictory, profile.Name, Log)) return;
-            var ok = _config.ReviewBeforeBuild
-                ? await _runners.BuildAsync(profile, _config, Log)
-                : await _runners.InstallOrUpdateAsync(profile, _config, Log);
-            _config.SelectedRunnerId = profile.Id;
-            _configService.Save(_config);
+        if (Selected is not { } profile || RefusePinned(profile.Id)) return;
+        if (IsLeila(profile)) { await LeilaInstallAsync(null, null); return; }
+        if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl, RunnerInstalled(profile) || RunnerService.HasSource(profile))) return;
+        await QueueOperationAsync("runner:" + profile.Id, "Install / build: " + profile.Name, () => RunnerDefinition(profile), async ct => {
+            if (RefusePinned(profile.Id)) return;
+            SetBusy(true);
+            try {
+                if (RunnerInstalled(profile) && !await BackupSavesForProfileAsync(profile, Log, ct)) return;
+                var ok = _config.ReviewBeforeBuild ? await _runners.BuildAsync(profile, _config, Log, ct) : await _runners.InstallOrUpdateAsync(profile, _config, Log, ct);
+                _configService.Save(_config);
+                if (!ok) throw new InvalidOperationException("Setup did not finish. Check Activity.");
+                NotifyJobDone("Installing " + profile.Name, true);
+                await RefreshVersionAsync();
+            } finally { SetBusy(false); }
+        });
+    }
 
-            if (ok)
-            {
-                Log("Done. You can launch the game now.");
-                if (!string.IsNullOrWhiteSpace(profile.Notes)) Log("NOTE: " + profile.Notes);
-            }
-            else
-            {
-                Log("Setup did not finish. Check the messages above.");
-                OfferProblemReport(Log);
-            }
-            NotifyJobDone(string.Format(Localizer.T("Installing {0}"), profile.Name), ok);
-
-            await RefreshVersionAsync();
-            await CheckAllRunnersHealthAsync();   // recolours the cards (yellow -> green after an update)
+    private async Task<bool> BackupSavesForProfileAsync(RunnerProfile profile, Action<string> log, CancellationToken ct = default)
+    {
+        var key = RunnerRegistry.Key(profile);
+        if (_config.RunnerDataLocations.ContainsKey(key)) {
+            var saves = RegisteredFolder(key, true);
+            if (!_config.BackupSavesBeforeUpdate || !Directory.Exists(saves)) return true;
+            await Task.Run(() => FolderSnapshots.Create(saves, RegisteredBackupRoot(key), "Before runner update", ct), ct);
+            return true;
         }
-        catch (Exception ex)
-        {
-            Log("ERROR: " + ex.Message);
+        if (profile.IsCustom) {
+            if (_config.BackupSavesBeforeUpdate) log("[Saves] No saves location is registered for " + profile.Name + ". Choose its actual saves folder in Runner library to include it in automatic backups.");
+            return true; // No implicit VIctory data mapping for unregistered custom sources.
         }
-        finally
-        {
-            SetBusy(false);
-        }
+        return await BackupSavesBeforeUpdateAsync(AutoSaveVictory, profile.Name, log);
     }
 
     private async void Launch_Click(object sender, RoutedEventArgs e)

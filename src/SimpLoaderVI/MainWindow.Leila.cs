@@ -126,7 +126,13 @@ public partial class MainWindow
     }
 
     /// <summary>Downloads leila.exe (the newest release, or the given tag) into a folder the user picks.</summary>
-    private async Task LeilaInstallAsync(string? releaseTag, string? downloadUrl)
+    private Task LeilaInstallAsync(string? releaseTag, string? downloadUrl) => QueueOperationAsync("runner:leila", "Install Leila", () => _config.LeilaFolder, async ct => {
+        if (RefusePinned("leila")) return;
+        ct.ThrowIfCancellationRequested();
+        await LeilaInstallAsyncCore(releaseTag, downloadUrl);
+    });
+
+    private async Task LeilaInstallAsyncCore(string? releaseTag, string? downloadUrl)
     {
         if (_leilaBusy || _launchCts != null) return;
         if (!ConfirmTrust(LeilaId, "Leila", "https://github.com/" + LeilaRepo, LeilaInstalled)) return;
@@ -157,7 +163,7 @@ public partial class MainWindow
 
             // Leila's release notes give the file's SHA-256 for each release: a listed release that does not match is not kept.
             var listed = LeilaSha256.TryGetValue(tag, out var expected) ? expected : null;
-            await DownloadAsync(url, target, 1L << 30, null, listed);
+            await DownloadPrebuiltAsync("leila", _config.LeilaTag, url, target, 1L << 30, null, listed);
             if (listed != null) Log($"SHA-256 matches the release notes of {tag}.");
             else
             {
@@ -175,6 +181,7 @@ public partial class MainWindow
         {
             try { if (File.Exists(part)) File.Delete(part); } catch { /* ignore */ }
             Log("Install failed: " + ex.Message);
+            throw;
         }
         finally
         {

@@ -70,6 +70,8 @@ internal static class Program
         Directory.CreateDirectory(root);
         try
         {
+            RunnerRegistryChecks.Run(Path.Combine(root, "runner-registry"), Check);
+            V3Checks.Run(root, Check);
             ReviewRegressionChecks.Run(Path.Combine(root, "review-regressions"), Check);
             GameLibraryChecks.Run(Path.Combine(root, "game-library"), Check);
             DiagnosticsBackupChecks.Run(Path.Combine(root, "diagnostics-backups"), Check);
@@ -237,7 +239,7 @@ internal static class Program
             configs.Save(loaded);
             Check(new ConfigService(configFile).Load().ThemeMode == "Light" && Directory.GetFiles(configDir, "*.tmp").Length == 0, "Settings did not round trip or left a temporary file.");
 
-            // User-confirmed game data deletes (Clear all mods, Delete everything about darner, ViceX): a fixture game home only.
+            // User-confirmed game data deletes (Clear all mods, Delete everything about darner): a fixture game home only.
             var gameHome = Path.Combine(root, "fake-darner");
             var homes = new[] { gameHome };
             var fixtureMods = Path.Combine(gameHome, "mods");
@@ -261,30 +263,6 @@ internal static class Program
                     "Deleting a junction in a mods folder must remove only the link, not its target.");
             }
 
-            // ViceX: only vicex.dll and the vicex folder are unpacked, other mods stay, a bad zip changes nothing.
-            var vicexZip = Path.Combine(root, "vicex.zip");
-            WriteZip(vicexZip, ("vicex.dll", "new-dll"), ("vicex/", ""), ("vicex/config.ini", "cfg"), ("INSTALL.txt", "readme"), ("other.dll", "no"));
-            File.WriteAllText(Path.Combine(fixtureMods, "vicex.dll"), "old-dll");
-            Directory.CreateDirectory(Path.Combine(fixtureMods, "vicex"));
-            File.WriteAllText(Path.Combine(fixtureMods, "vicex", "old.ini"), "old");
-            SimpLoaderVI.MainWindow.ViceXInstallInto(fixtureMods, vicexZip, homes);
-            Check(File.ReadAllText(Path.Combine(fixtureMods, "vicex.dll")) == "new-dll" && File.Exists(Path.Combine(fixtureMods, "vicex", "config.ini"))
-                  && !File.Exists(Path.Combine(fixtureMods, "vicex", "old.ini")), "ViceX update must replace vicex.dll and the vicex folder.");
-            Check(!File.Exists(Path.Combine(fixtureMods, "INSTALL.txt")) && !File.Exists(Path.Combine(fixtureMods, "other.dll")), "Only vicex.dll and the vicex folder may be unpacked.");
-            Check(File.ReadAllText(Path.Combine(fixtureMods, "keep.dll")) == "keep" && File.Exists(Path.Combine(fixtureMods, "othermod", "a.dll")), "ViceX install must not touch other mods.");
-            Check(!Directory.EnumerateDirectories(fixtureMods, ".vicex-new-*").Any(), "ViceX install must not leave its staging folder.");
-            var evilZip = Path.Combine(root, "vicex-evil.zip");
-            WriteZip(evilZip, ("vicex.dll", "evil"), ("vicex/../../escaped.txt", "x"));
-            Throws<InvalidDataException>(() => SimpLoaderVI.MainWindow.ViceXInstallInto(fixtureMods, evilZip, homes), "A ViceX zip that escapes the mods folder must be refused.");
-            Check(File.ReadAllText(Path.Combine(fixtureMods, "vicex.dll")) == "new-dll" && !File.Exists(Path.Combine(gameHome, "escaped.txt"))
-                  && !Directory.EnumerateDirectories(fixtureMods, ".vicex-new-*").Any(), "A refused ViceX zip must leave the installed one and no staging folder.");
-            var noDllZip = Path.Combine(root, "vicex-nodll.zip");
-            WriteZip(noDllZip, ("vicex/config.ini", "cfg"));
-            Throws<InvalidDataException>(() => SimpLoaderVI.MainWindow.ViceXInstallInto(fixtureMods, noDllZip, homes), "A ViceX zip without vicex.dll must be refused.");
-            Check(File.ReadAllText(Path.Combine(fixtureMods, "vicex.dll")) == "new-dll", "A ViceX zip without vicex.dll must leave the installed one.");
-            SimpLoaderVI.MainWindow.ViceXInstallInto(fixtureMods, vicexZip, homes);
-            Check(File.ReadAllText(Path.Combine(fixtureMods, "vicex.dll")) == "new-dll" && File.Exists(Path.Combine(fixtureMods, "vicex", "config.ini"))
-                  && !Directory.EnumerateDirectories(fixtureMods, ".vicex-*").Any(), "A ViceX reinstall must swap in place and leave no old or staging folder.");
 
             // Mods on and off: moved between mods and mods.disabled beside it, never over another item, never outside a game home.
             var toggleMods = Path.Combine(gameHome, "toggle-mods");
@@ -489,7 +467,7 @@ internal static class Program
                 throw new Exception(message);
             });
 
-            Console.WriteLine($"PASS: {_checks} storage checks (save import/restore transactions, ownership-checked deletion, link safety, folder validation, settings recovery, game data deletes, ViceX unpack, own-mod import, save titles and rotating backups, installed saves and save profiles, updater packages and portable swap, problem reports, checked backups, previous builds, build leftovers, launch presets).");
+            Console.WriteLine($"PASS: {_checks} storage checks (save import/restore transactions, ownership-checked deletion, link safety, folder validation, settings recovery, game data deletes, own-mod import, save titles and rotating backups, installed saves and save profiles, updater packages and portable swap, problem reports, checked backups, previous builds, build leftovers, launch presets).");
             return 0;
         }
         catch (Exception ex)

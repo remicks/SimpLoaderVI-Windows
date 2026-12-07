@@ -10,30 +10,6 @@ namespace SimpLoaderVI;
 
 public partial class MainWindow
 {
-    // ---- Custom Runners: rename (Launch page, pencil on the card) -----------------------------------------------
-
-    private void ApplyCustomRunnerNames()
-    {
-        foreach (var p in _profiles.Where(p => p.IsCustom))
-            if (_config.CustomRunnerNames.TryGetValue(p.Id, out var name) && !string.IsNullOrWhiteSpace(name))
-                p.Name = name;
-    }
-
-    private void RenameRunner_Click(object sender, RoutedEventArgs e)
-    {
-        e.Handled = true;   // not a click on the card
-        if (sender is not Button { Tag: RunnerProfile profile } || !profile.IsCustom) return;
-        var name = AskText("Rename runner", "Name for this Custom Runner:", profile.Name);
-        if (name == null) return;
-        name = name.Trim();
-        if (name.Length == 0) return;
-        if (name.Length > 40) name = name[..40];
-        profile.Name = name;
-        _config.CustomRunnerNames[profile.Id] = name;
-        _configService.Save(_config);
-        UpdateOneClickState();
-    }
-
     /// <summary>A small window in the launcher's colours with one text box. Null when cancelled.</summary>
     private string? AskText(string title, string label, string initial)
     {
@@ -173,8 +149,14 @@ public partial class MainWindow
     /// Shows the runner's own settings (the same controls as on the Nvidia page, or in Settings) in a pop-up: the controls are
     /// moved into the pop-up and put back when it closes. "Save" saves them, closes the pop-up and, for a new setup, finishes it.
     /// </summary>
-    private void ShowRunnerSettingsPopup(RunnerProfile profile, bool finishSetup)
+    private void ShowRunnerSettingsPopup(RunnerProfile profile, bool finishSetup, bool repositorySettings = true)
     {
+        if (profile.IsCustom && repositorySettings)
+        {
+            if (EditRepository(profile) && finishSetup)
+            { _config.OneClickRunnerId = profile.Id; _configService.Save(_config); UpdateOneClickState(); }
+            return;
+        }
         Expander host;
         string title;
         if (IsNvidiaProfile(profile))
@@ -182,11 +164,6 @@ public partial class MainWindow
             host = NvSettingsExpander;
             title = "Darner: DLSS settings";
             LoadNvidiaSettings();
-        }
-        else if (profile.IsCustom)
-        {
-            host = CustomRunnersExpander;
-            title = $"{profile.Name}: Custom Runner settings";
         }
         else
         {
@@ -197,14 +174,13 @@ public partial class MainWindow
         }
 
         if (host.Content is not UIElement content) return;
-        host.Content = null;
 
         // Cancel puts back what was there before the pop-up: launch options save themselves while typing, so a copy is kept.
         var optionsBefore = _launchStore.Get(profile.Id) is { } o
             ? new RunnerLaunchOptions { Env = new Dictionary<string, string>(o.Env, StringComparer.OrdinalIgnoreCase), ExtraArgs = o.ExtraArgs, Presets = [.. o.Presets] }
             : new RunnerLaunchOptions();
 
-        var scroller = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = content };
+        var scroller = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         var save = new Button
         {
             Content = finishSetup ? "Save and finish setup" : "Save and close", Style = (Style)FindResource("PrimaryActionButton"),
@@ -232,12 +208,17 @@ public partial class MainWindow
             win.Close();
         };
         cancel.Click += (_, _) => win.Close();
-        win.Closed += (_, _) =>
+        try
         {
-            scroller.Content = null;   // the controls go back where they were
+            host.Content = null;
+            scroller.Content = content;
+            win.ShowDialog();
+        }
+        finally
+        {
+            scroller.Content = null;
             host.Content = content;
-        };
-        win.ShowDialog();
+        }
 
         if (!saved) RevertRunnerSettings(profile, optionsBefore);
         if (saved && finishSetup)
@@ -259,16 +240,6 @@ public partial class MainWindow
             // Locked until the game ran once (it creates the settings file): then there is nothing to save yet.
             return !NvSettingsBody.IsEnabled || NvSaveSettings();
         }
-        if (profile.IsCustom)
-        {
-            var (box, _) = CustomUi(profile.Id);
-            if (string.IsNullOrWhiteSpace(box?.Text))
-            {
-                LocBox.Show("Enter the GitHub URL of this Custom Runner first.", "Custom Runner", MessageBoxButton.OK, MessageBoxImage.Information);
-                return false;
-            }
-            return SaveCustomUrl(profile.Id);
-        }
         _launchOptionsSaveTimer?.Stop();
         return SaveLaunchOptions();
     }
@@ -280,11 +251,6 @@ public partial class MainWindow
         {
             _nvDirty = false;
             LoadNvidiaSettings();   // shows the file again
-        }
-        else if (profile.IsCustom)
-        {
-            var (box, _) = CustomUi(profile.Id);
-            if (box != null) box.Text = CustomUrl(profile.Id);
         }
         else
         {

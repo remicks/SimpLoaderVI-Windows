@@ -4,6 +4,10 @@ namespace SimpLoaderVI.Models;
 public sealed class AppConfig
 {
     public List<LocalLoader> LocalLoaders { get; set; } = new();
+    public List<RunnerProfile> CustomRunnerProfiles { get; set; } = new();
+    public List<string> RemovedRunnerIds { get; set; } = new();
+    public Dictionary<string, RunnerDataPaths> RunnerDataLocations { get; set; } = new();
+    public Dictionary<string, string> PinnedRunnerVersions { get; set; } = new();
     public string ThemeMode { get; set; } = "Dark";
     public string AccentName { get; set; } = "Vice Nights";   // ThemeCatalog.DefaultPreset (kept literal: the loader checks compile this file alone)
     public string CustomAccent { get; set; } = "#F07DBB";

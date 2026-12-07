@@ -188,15 +188,13 @@ public partial class MainWindow
             if (!Directory.Exists(home))
             {
                 _config.AutoSaveInstalled.Remove(AutoSaveDarner);
-                _config.ViceXInstalled.Remove(ViceXKeyDarner);
             }
             _configService.Save(_config);
             _nvidiaBusy = false;
             UpdateNvidiaState();
             LoadNvidiaSettings();
             RebuildAutoSaveList();
-            RefreshViceXPanel();
-            RefreshModsPage();
+                RefreshModsPage();
         }
     }
 }

@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: GPL-3.0-only
+using System.IO;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using SimpLoaderVI.Models;
+using SimpLoaderVI.Services;
+
+namespace SimpLoaderVI;
+
+public partial class MainWindow
+{
+    private readonly OperationCoordinator _operations = new();
+    private void InitializeOperations()
+    {
+        OperationQueue.ItemsSource = _operations.Pending;
+        _operations.Changed += () =>
+        {
+            if (_operations.HasWork) QueueExpander.IsExpanded = true;
+            QueueActiveText.Text = _operations.Active is { } job ? "Running: " + job.Name : "No operation running";
+            QueueCancelButton.IsEnabled = _operations.Active != null;
+            OperationQueue.Visibility = _operations.Pending.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        };
+        _operations.Message += message => Log("[Queue] " + message);
+    }
+    private async Task QueueOperationAsync(string key, string name, Func<string> definition, Func<CancellationToken, Task> run)
+    {
+        if (!_operations.HasWork && RefuseWhileStorageWorkActive(name)) return;
+        try
+        {
+            var expected = definition();
+            ShowActivity();
+            await _operations.Enqueue(key, name, async ct =>
+            {
+                ct.ThrowIfCancellationRequested();
+                if (definition() != expected) throw new InvalidOperationException("This entry or its storage location changed while waiting. Queue it again after review.");
+                if (RefuseWhileStorageWorkActive(name)) throw new InvalidOperationException("Another operation or game is active.");
+                await run(ct);
+                ct.ThrowIfCancellationRequested();
+            });
+        }
+        catch (OperationCanceledException) { Log("[Queue] Cancelled " + name + "."); }
+        catch (Exception ex) { Log("[Queue] " + name + ": " + ex.Message); }
+    }
+    private string RunnerDefinition(RunnerProfile p) => JsonSerializer.Serialize(_profiles.FirstOrDefault(x => x.Id == p.Id)) + "|" + RunnerService.EffectiveRunnersRoot + "|" + _config.ReviewBeforeBuild;
+    private void QueueCancel_Click(object sender, RoutedEventArgs e) => _operations.CancelActive();
+    private void QueueRemove_Click(object sender, RoutedEventArgs e) { if (OperationQueue.SelectedItem is OperationCoordinator.Job job) _operations.Remove(job); }
+    private void QueueUp_Click(object sender, RoutedEventArgs e) { if (OperationQueue.SelectedItem is OperationCoordinator.Job job) _operations.Move(job, -1); }
+    private void QueueDown_Click(object sender, RoutedEventArgs e) { if (OperationQueue.SelectedItem is OperationCoordinator.Job job) _operations.Move(job, 1); }
+
+    private async Task DownloadPrebuiltAsync(string id, string currentVersion, string url, string target, long maxBytes, Action<string>? status, string? sha256)
+    {
+        if (SafeStorage.HasReparsePoint(target)) throw new InvalidDataException("A linked installation cannot be updated.");
+        var staged = target + ".download-" + Guid.NewGuid().ToString("N");
+        try {
+            await DownloadAsync(url, staged, maxBytes, status, sha256);
+            _operations.Token.ThrowIfCancellationRequested();
+            await Task.Run(() => PrebuiltRollback.Keep(id, target, currentVersion, _operations.Token));
+            _operations.Token.ThrowIfCancellationRequested();
+            File.Move(staged, target, overwrite: true);
+        } finally { if (File.Exists(staged)) File.Delete(staged); }
+    }
+
+    private bool RefusePinned(string id)
+    {
+        if (!_config.PinnedRunnerVersions.TryGetValue(id, out var version)) return false;
+        LocBox.Show(this, "This runner is pinned to " + version + ". Unpin it in Versions before updating or rebuilding.", "Pinned version", MessageBoxButton.OK, MessageBoxImage.Information);
+        return true;
+    }
+    private void RunnerVersions_Click(object sender, RoutedEventArgs e)
+    {
+        var choices = _profiles.Where(p => p.Id != "nvidia" && ((IsLeila(p) ? LeilaInstalled : RunnerInstalled(p)) || _config.PinnedRunnerVersions.ContainsKey(p.Id))).Select(p => (p.Id, p.Name, Version: IsLeila(p) ? _config.LeilaTag : BuiltVersion(p) ?? "unknown")).ToList();
+        if (NvidiaInstalled || _config.PinnedRunnerVersions.ContainsKey("darner")) choices.Add(("darner", "Darner", _config.NvidiaTag));
+        if (FoxHoundInstalled || _config.PinnedRunnerVersions.ContainsKey("foxhound")) choices.Add(("foxhound", "FoxHound", _config.FoxHoundTag));
+        if (ReVIctoryInstalled || _config.PinnedRunnerVersions.ContainsKey("revictory")) choices.Add(("revictory", "ReVIctory", _config.ReVIctoryTag));
+        if (choices.Count == 0) { LocBox.Show(this, "Install a runner first. Local files are managed externally.", "Versions", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+        var list = new ComboBox { ItemsSource = choices.Select(x => x.Name + " — " + x.Version), SelectedIndex = 0, Margin = new Thickness(0, 10, 0, 10) };
+        var state = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        var pin = new Button { Style = (Style)FindResource("PrimaryActionButton") };
+        var restore = new Button { Content = "Restore previous release", Style = (Style)FindResource("SecondaryButton") };
+        string? ProviderExe(string id) => id switch { "darner" => NvidiaExe, "leila" => LeilaExe, "revictory" => ReVIctoryExe, _ => null };
+        restore.Click += async (_, _) => {
+            var item = choices[list.SelectedIndex];
+            if (RefuseWhileStorageWorkActive("Restoring a release")) return;
+            if (LocBox.Show(this, "Restore " + item.Name + "'s previous downloaded runtime? Current files are backed up first. Saves and current settings stay in place.", "Restore release", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            if (RefuseWhileStorageWorkActive("Restoring a release")) return;
+            var restoredIndex = list.SelectedIndex;
+            _storageBusy = true; restore.IsEnabled = list.IsEnabled = pin.IsEnabled = false;
+            try {
+                var restored = item.Id == "foxhound" ? await Task.Run(() => RuntimePackages.Restore(FoxRuntime, FoxHoundExe, _config.FoxHoundTag)) : await Task.Run(() => PrebuiltRollback.Restore(item.Id, ProviderExe(item.Id)!, item.Version));
+                switch (item.Id) { case "darner": _config.NvidiaTag = restored; break; case "leila": _config.LeilaTag = restored; break; case "foxhound": _config.FoxHoundTag = restored; break; case "revictory": _config.ReVIctoryTag = restored; break; }
+                if (_config.PinnedRunnerVersions.ContainsKey(item.Id)) _config.PinnedRunnerVersions[item.Id] = restored;
+                _configService.Save(_config); UpdateNvidiaState(); UpdateFoxHoundState(); UpdateReVIctoryState(); await RefreshVersionAsync();
+                var selectedIndex = restoredIndex;
+                choices[selectedIndex] = (item.Id, item.Name, restored);
+                list.ItemsSource = choices.Select(x => x.Name + " — " + x.Version).ToArray(); list.SelectedIndex = selectedIndex;
+                state.Text = "Restored " + item.Name + " " + restored + ". Close and reopen Versions to refresh the list.";
+            } catch (Exception ex) { state.Text = "Restore failed: " + ex.Message; }
+            finally { _storageBusy = false; restore.IsEnabled = list.IsEnabled = pin.IsEnabled = true; }
+        };
+        void Refresh() { if (list.SelectedIndex < 0) return; var item = choices[list.SelectedIndex]; var pinned = _config.PinnedRunnerVersions.ContainsKey(item.Id); pin.Content = pinned ? "Unpin version" : "Pin installed version"; restore.Visibility = item.Id == "foxhound" || ProviderExe(item.Id) != null ? Visibility.Visible : Visibility.Collapsed; state.Text = pinned ? "Pinned: in-app installs, source updates and rebuilds are blocked." : "Updates are allowed. Pinning keeps this installed version until you unpin it."; }
+        list.SelectionChanged += (_, _) => Refresh();
+        pin.Click += (_, _) => { if (RefuseWhileStorageWorkActive("Changing a version pin")) return; var item = choices[list.SelectedIndex]; var old = _config.PinnedRunnerVersions.GetValueOrDefault(item.Id); if (old != null) _config.PinnedRunnerVersions.Remove(item.Id); else _config.PinnedRunnerVersions[item.Id] = item.Version; if (!_configService.Save(_config)) { if (old != null) _config.PinnedRunnerVersions[item.Id] = old; else _config.PinnedRunnerVersions.Remove(item.Id); } Refresh(); };
+        var win = NewDialog("Runner versions", 560, 310);
+        win.Content = DialogLayout([Txt("Pin a working version. Restore previous runtime is available on each source runner's detail panel; release-based runners also offer Other versions."), list, state], pin, restore, new Button { Content = "Close", IsCancel = true });
+        Refresh(); win.ShowDialog();
+    }
+}

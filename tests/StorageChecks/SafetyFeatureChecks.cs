@@ -68,9 +68,9 @@ internal static class SafetyFeatureChecks
             check(!Directory.EnumerateFiles(RunnerService.PreviousDir(p), "*.tmp").Any(), "No temporary copy may be left.");
 
             var restored = RunnerService.RestorePreviousBuild(p, "v2");
-            check(restored == "v1" && File.ReadAllText(exe) == "build-1", "Restore must put the previous build in use.");
+            check(restored == "v1" && File.ReadAllText(RunnerService.ExePath(p)) == "build-1", "Restore must put the previous build in use.");
             check(File.ReadAllText(RunnerService.PreviousExe(p)!) == "build-2" && RunnerService.PreviousVersion(p) == "v2", "Restore must keep the replaced build, so it can be undone.");
-            check(RunnerService.RestorePreviousBuild(p, "v1") == "v2" && File.ReadAllText(exe) == "build-2", "Restoring again must swap back.");
+            check(RunnerService.RestorePreviousBuild(p, "v1") == "v2" && File.ReadAllText(RunnerService.ExePath(p)) == "build-2", "Restoring again must swap back.");
             check(!Directory.EnumerateFiles(Path.GetDirectoryName(exe)!, "*.restore").Any() && !Directory.EnumerateFiles(RunnerService.PreviousDir(p), "*.restore").Any(),
                 "No restore copy may be left.");
 

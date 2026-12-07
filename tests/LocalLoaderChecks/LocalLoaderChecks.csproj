@@ -7,6 +7,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/SimpLoaderVI/Models/LocalLoader.cs" Link="LocalLoader.cs" />
+    <Compile Include="../../src/SimpLoaderVI/Models/RunnerProfile.cs" Link="RunnerProfile.cs" />
+    <Compile Include="../../src/SimpLoaderVI/Models/RunnerDataPaths.cs" Link="RunnerDataPaths.cs" />
     <Compile Include="../../src/SimpLoaderVI/Models/AppConfig.cs" Link="AppConfig.cs" />
     <Compile Include="../../src/SimpLoaderVI/Services/LocalLoaderService.cs" Link="LocalLoaderService.cs" />
   </ItemGroup>

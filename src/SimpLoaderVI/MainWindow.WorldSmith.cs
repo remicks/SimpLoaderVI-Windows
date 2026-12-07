@@ -51,7 +51,7 @@ public partial class MainWindow
     private static string WorldSmithRunnerName(string key) =>
         Localizer.T(key switch { WorldSmithKeyDarner => "Darner", WorldSmithKeyReVIctory => "ReVIctory", _ => "Victory-based runners" });
 
-    private static string WorldSmithModsFolder(string key) =>
+    private string WorldSmithModsFolder(string key) =>
         ModsFolderFor(key);
 
     /// <summary>Runners it is installed for: by this app, or a worldsmith.dll already in that mods folder (put there by hand or another launcher).</summary>
@@ -107,6 +107,8 @@ public partial class MainWindow
             if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException(Localizer.T("the newest release has no worldsmith.dll."));
             if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
                 throw new InvalidOperationException(Localizer.T("the release's download link is not https."));
+            if (uri.Host != "github.com" || uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0 || !uri.AbsolutePath.StartsWith("/worldsmithh/WorldSmithTrainerVI/releases/download/", StringComparison.OrdinalIgnoreCase) || !DownloadService.IsSha256(sha))
+                throw new InvalidDataException("The release has no verified official DLL URL and SHA-256 digest. Use the project page.");
             _wsLatestTag = tag;
             _wsLatestUrl = url;
             _wsLatestSha256 = sha;
@@ -197,7 +199,8 @@ public partial class MainWindow
         return chosen;
     }
 
-    private async void WorldSmithInstall_Click(object sender, RoutedEventArgs e)
+    private async void WorldSmithInstall_Click(object sender, RoutedEventArgs e) => await QueueOperationAsync("mod-worldsmith", "Install World Smith", () => string.Join("|", WorldSmithKeys.Select(WorldSmithModsFolder)), ct => WorldSmithInstallCoreAsync());
+    private async Task WorldSmithInstallCoreAsync()
     {
         if (_wsBusy) return;
         if (_wsLatestTag == null || _wsLatestUrl == null)

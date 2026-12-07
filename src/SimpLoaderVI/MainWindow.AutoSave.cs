@@ -45,13 +45,20 @@ public partial class MainWindow
         {
             AutoSaveDarner => DarnerDataFolder(),
             AutoSaveReVIctory => Path.Combine(ReVIctoryHome(), "data"),
-            _ => Path.Combine(VictoryBasedHome(), "data")
+            AutoSaveVictory => Path.Combine(VictoryBasedHome(), "data"),
+            _ => throw new InvalidOperationException("This runner requires an explicit data provider.")
         };
 
     /// <summary>The title a runner uses now: the one the user chose, else the most recently written one, else null.</summary>
-    private SaveBackups.SaveTitle? SaveTitleFor(string label) =>
-        SaveBackups.ChooseDefault(SaveBackups.FindTitles(AutoSaveDataFolder(label)),
-            _config.SaveTitle.TryGetValue(label, out var t) ? t : null);
+    private SaveBackups.SaveTitle? SaveTitleFor(string label)
+    {
+        if (IsRegisteredRunner(label))
+        {
+            var folder = RegisteredFolder(label, true);
+            return Directory.Exists(folder) ? new SaveBackups.SaveTitle(SaveRunnerName(label), folder, Directory.GetLastWriteTimeUtc(folder)) : null;
+        }
+        return SaveBackups.ChooseDefault(SaveBackups.FindTitles(AutoSaveDataFolder(label)), _config.SaveTitle.GetValueOrDefault(label));
+    }
 
     /// <summary>
     /// Lets the user choose a runner's title folder (the one in use is selected) and remembers it. With a single title it
@@ -59,6 +66,7 @@ public partial class MainWindow
     /// </summary>
     private SaveBackups.SaveTitle? ChooseSaveTitle(string label, string runnerName)
     {
+        if (IsRegisteredRunner(label)) return SaveTitleFor(label);
         var titles = SaveBackups.FindTitles(AutoSaveDataFolder(label));
         if (titles.Count == 0) return null;
         if (titles.Count == 1) return titles[0];

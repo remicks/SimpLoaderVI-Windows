@@ -49,16 +49,17 @@ public partial class App : Application
             return;
         }
         // Started by the self-updater: wait for the old version to exit, then delete the files it left behind.
-        Services.LauncherUpdateService.FinishUpdate(e.Args);
+        if (!Services.Paths.IsReview) Services.LauncherUpdateService.FinishUpdate(e.Args);
         base.OnStartup(e);
 
         // One copy per Windows sign-in. After a self-update the old copy may still be closing, so wait for it a while;
         // otherwise a second copy shows the running one (unless Windows started it at sign-in) and exits.
         var afterUpdate = e.Args.Contains(Services.LauncherUpdateService.WaitPidArg) || e.Args.Contains(Services.LauncherUpdateService.AfterUpdateArg);
-        _instance = new Services.SingleInstance(TimeSpan.FromSeconds(afterUpdate ? 20 : 0));
+        var instanceName = Services.Paths.IsReview ? "SimpLoaderVI.Review." + Path.GetFileName(Services.Paths.Root) : null;
+        _instance = new Services.SingleInstance(TimeSpan.FromSeconds(afterUpdate ? 20 : 0), instanceName);
         if (!_instance.IsOwner)
         {
-            if (!Services.WindowsStartup.IsStartupLaunch(e.Args)) Services.SingleInstance.SignalOwner();
+            if (!Services.WindowsStartup.IsStartupLaunch(e.Args)) Services.SingleInstance.SignalOwner(instanceName);
             _instance.Dispose();
             _instance = null;
             Shutdown(0);
@@ -69,6 +70,9 @@ public partial class App : Application
         MainWindow = window;
         _instance.Listen(() => Dispatcher.BeginInvoke(window.ShowFromOtherInstance));
         window.Open(startInTray: Services.WindowsStartup.StartInTray(e.Args));
+#if DEBUG
+        if (Services.Paths.IsReview) window.OpenReviewController();
+#endif
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -83,7 +87,7 @@ public partial class App : Application
         try
         {
             var dir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Services.ProductInfo.Name);
+                SimpLoaderVI.Services.Paths.LocalData, Services.ProductInfo.Name);
             Directory.CreateDirectory(dir);
             File.WriteAllText(Path.Combine(dir, "crash.log"), DateTime.Now + Environment.NewLine + text);
         }
