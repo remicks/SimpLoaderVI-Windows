@@ -2,6 +2,8 @@
 
 Each Library runner has its own named page, independent local draft and fixed actions. Icon choices and checkbox content now use readable themed rendering. Favorites/tray launches retain their explicit targets. Ordinary ReVIctory Save uses recoverable two-file writes with its own per-target recovery record; named-setup Undo remains separate. Setup Apply/Undo/Keep recheck busy state after confirmation. Runtime validation runs off the dispatcher with cooperative cancellation and a visible Cancel check action; saved targets are rechecked after awaiting. Four verified unused private helpers and the obsolete navigation rollback field were removed.
 
+Published latest stable v3.1.2 from c3ba778ab54df8455b77a9b6680b634e49c64a53. Release workflow 47967167690 passed 2,636 app checks plus 11 announcement safeguards; the automatic Discord message succeeded. Fresh public assets matched GitHub digests, sizes and the checksum manifest; portable assembly version is 3.1.2.0.
+
 Local checks passed: 75 loader, 2,033 shell, 517 storage and 11 announcement safeguards. Installer/portable packages compiled; all 258 portable files and both package hashes were verified. The two P2 findings and both P3 code findings from the runner-page review are resolved. Package evidence is in [v3.1.2 validation](V3_1_2_VALIDATION.md). Full interactive UI/game/installer/DPI verification remains outstanding; tests use disposable fixtures and isolated production-XAML renders. No real installations, saves, mods or user loader registrations were modified during validation.
 
 ---

@@ -32,7 +32,17 @@ Local package evidence (CI-built public packages are checked separately below):
 
 Package restoration initially reported NU1900 because the shared vulnerability HTTP cache was inaccessible. Re-running the vulnerability query with a task-local writable HTTP cache completed successfully and reported no vulnerable packages. This is a package-source query, not an audit of downloaded runners or platform runtime components.
 
-Remote publication is verified after CI completes.
+Published as latest stable [v3.1.2](https://github.com/remicks/SimpLoaderVI-Windows/releases/tag/v3.1.2) from `c3ba778ab54df8455b77a9b6680b634e49c64a53`. [Release workflow 47967167690](https://github.com/remicks/SimpLoaderVI-Windows/actions/runs/47967167690) succeeded: 75 loader, 2,033 shell and 528 storage checks (2,636 app checks, including junction fixtures), plus 11 announcement safeguards. Main build 47967159069 also succeeded. The automatic Discord release announcement completed successfully with the VI avatar; no extra test message was dispatched.
+
+Fresh public downloads matched all three GitHub asset digests/sizes and both checksum-manifest entries. Portable assembly version was independently read as 3.1.2.0; its 258 file paths contained no user config/review markers. The tag resolves to the exact release workflow source commit above.
+
+| Public asset | Bytes | SHA-256 |
+|---|---:|---|
+| Setup | 56,301,877 | `5446832aa2107106a55a581c00675f562da29d9d754ff2e8544a162dfd82f024` |
+| Portable | 75,135,725 | `83f7ee871639de5c258490f517039c6501d044a6a30284470d7bd0e297e38078` |
+| SHA256SUMS.txt | 213 | `3e2d7728ea8d5a662de94042afabce30dfba7d5f654a81feeb88334eb4a27e45` |
+
+CI emitted Node.js 20 deprecation annotations for existing pinned Actions that GitHub ran under Node.js 24. All jobs passed; workflow pin updates were not included in this application patch.
 
 ## Remaining limits
 
