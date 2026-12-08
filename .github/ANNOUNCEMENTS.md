@@ -27,3 +27,7 @@ Use Actions > Announce SimpLoaderVI releases > Run workflow, enter an exact publ
 To announce an existing release or retry a failed delivery, explicitly run that workflow with the tag and announce enabled. Check previous delivery status first: manual reruns intentionally can send another message. No persistent exactly-once guarantee is claimed. The release job calls the reusable workflow explicitly because releases made with GITHUB_TOKEN do not normally trigger another release-event workflow; manually published releases also have a release:published path.
 
 Offline validation: node --test .github/scripts/prepare-discord-release.test.cjs. No Discord request occurs in these tests or in prepare-discord-release.cjs itself; only the final action performs delivery.
+
+## Activation and first delivery
+
+Enabled from commit 469f6c0. GitHub run [47952791893](https://github.com/remicks/SimpLoaderVI-Windows/actions/runs/47952791893) completed successfully with release_tag=v3.1.0, announce=true and test_message=true. This was the single user-requested channel-introduction test, using the VI avatar/footer and existing-version download links. No new app release was created. Future release publication invokes the reusable workflow automatically. Do not rerun a successful delivery merely to check it; inspect the run instead.
