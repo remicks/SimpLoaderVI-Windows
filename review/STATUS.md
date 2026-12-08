@@ -6,6 +6,8 @@ Runtime updates stage and inspect before swapping, preserve configuration/user d
 
 Local validation passed 75 loader, 2,083 shell and 555 storage checks (including both official AMD ZIPs extracted in disposable fixtures), plus 11 announcement safeguards. The self-contained installer and portable ZIP compiled; all 258 portable files and both manifest hashes were verified, with assembly version 3.1.3.0. Dependency query reported no vulnerable packages. No vendor scripts or real games were run; no real registrations/installations/data were changed. External source compilation and full interactive setup/game/installer/DPI testing remain unverified. See [v3.1.3 validation](V3_1_3_VALIDATION.md) for archive provenance and exact coverage.
 
+Published latest stable v3.1.3 from df2b3d612bdb22cfbce4b076266752d7a61296be. Release workflow 47984061547 passed 2,711 app checks plus 11 announcement safeguards; automatic Discord delivery succeeded. Fresh public packages matched GitHub sizes/digests and the manifest, with portable version 3.1.3.0. Main CI also passed.
+
 ---
 
 # v3.1.2 — independent runner pages and review fixes

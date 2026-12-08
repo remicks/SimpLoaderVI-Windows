@@ -37,3 +37,17 @@ Build-Release compiled the self-contained installer and portable ZIP. Assembly v
 |---|---:|---|
 | SimpLoaderVI-v3.1.3-Setup-win-x64.exe | 56,288,324 | `55f91b91d2b663b9ae1225d6941e63420d974f03eb5ea9b189dddd4ed18fc8e7` |
 | SimpLoaderVI-v3.1.3-Portable-win-x64.zip | 75,146,233 | `4ac87a773e396659fcacac1722c0ebd735a0dccf533ae44cea40feb948f413c8` |
+
+## Published release
+
+Published latest stable [v3.1.3](https://github.com/remicks/SimpLoaderVI-Windows/releases/tag/v3.1.3) from `df2b3d612bdb22cfbce4b076266752d7a61296be`. [Release workflow 47984061547](https://github.com/remicks/SimpLoaderVI-Windows/actions/runs/47984061547) passed 75 loader, 2,083 shell and 553 storage checks (2,711 app checks, including the CI junction fixtures), plus 11 announcement safeguards. Main build 47984050951 also succeeded. The automatic Discord announcement completed successfully with the existing VI artwork; no separate test announcement was sent.
+
+Fresh public downloads matched all three GitHub asset digests/sizes and both checksum-manifest entries. The public portable assembly reports 3.1.3.0, and its 258 file paths contain no user config/native ownership/review markers. The tag resolves to the exact release-build source commit above.
+
+| Public asset | Bytes | SHA-256 |
+|---|---:|---|
+| SHA256SUMS.txt | 213 | `bd6dd945cc65f38f530495301b822bc7c2cf148a4e3ed15fab9c5bd4f57ac74c` |
+| SimpLoaderVI-v3.1.3-Portable-win-x64.zip | 75,152,887 | `155c7485e11e6157b064745bca8fcadf03ce51bbee08d4a3802bee4c2bcc6372` |
+| SimpLoaderVI-v3.1.3-Setup-win-x64.exe | 56,318,329 | `221bf21ac562449126340f3184cc3cdb358b30f2624012185f5f8b8308141aa8` |
+
+Existing pinned Actions emitted Node.js 20 deprecation annotations while GitHub ran them under Node.js 24; all jobs succeeded. Workflow pin changes were outside this application patch.
