@@ -36,6 +36,7 @@ public partial class MainWindow
             draft.Changed += Update;
             revert.Click += (_, _) =>
             {
+                if (key == "local") { LoadLocalLoaderEditor(_editingLocalLoader == null ? null : _config.LocalLoaders.FirstOrDefault(x => x.Id == _editingLocalLoader.Id)); return; }
                 var nv = _nvLoading; var revi = _reviSetLoading; _nvLoading = _reviSetLoading = true;
                 try { draft.Revert(); }
                 finally { _nvLoading = nv; _reviSetLoading = revi; }
@@ -52,12 +53,14 @@ public partial class MainWindow
             new Control[] { AppearanceModeBox, AppearanceAccentBox, AppearanceHexBox, AppearanceFontBox, AppearanceHeadingFontBox, AppearanceBackgroundBox });
         InputBindings.Add(new KeyBinding(new ShellCommand(() =>
         {
+            if (ActiveRunnerPage is { IsLocal: true, IsVisible: true } page) { if (page.SaveButton.IsEnabled) page.SaveButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); return; }
             var editor = _editors.Values.FirstOrDefault(x => x.Page.IsVisible);
             if (editor?.Save.IsEnabled == true) editor.Save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }), new KeyGesture(Key.S, ModifierKeys.Control)));
     }
     private bool CanDiscardEditorChanges()
     {
+        if (!CanDiscardRunnerPageDrafts()) return false;
         var names = _editors.Where(x => x.Key != "local" && x.Value.Draft.Dirty).Select(x => x.Value.Name).ToArray();
         if (names.Length == 0) return true;
         return LocBox.Show(this, Localizer.T("Discard unsaved changes?") + "\n\n" + string.Join(", ", names), ProductInfo.Name,

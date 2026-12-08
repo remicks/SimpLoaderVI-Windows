@@ -56,25 +56,6 @@ public partial class MainWindow
         return string.IsNullOrWhiteSpace(dataOverride) ? Path.Combine(DarnerHome(), "data") : dataOverride;
     }
 
-    private static string FileListText(string root, out int count, bool filesOnly, bool topLevelOnly = false)
-    {
-        var names = new List<string>();
-        count = 0;
-        try
-        {
-            foreach (var entry in Directory.EnumerateFileSystemEntries(root, "*", new EnumerationOptions { RecurseSubdirectories = !topLevelOnly, AttributesToSkip = FileAttributes.ReparsePoint, IgnoreInaccessible = true }).Take(5001))
-            {
-                if (filesOnly && Directory.Exists(entry)) continue;
-                count++;
-                if (names.Count < MaxListedFiles)
-                    names.Add(Path.GetRelativePath(root, entry) + (Directory.Exists(entry) ? "\\" : ""));
-            }
-        }
-        catch { /* a folder that cannot be read is shown as empty */ }
-        names.Sort(StringComparer.OrdinalIgnoreCase);
-        if (count > names.Count) names.Add($"... and {count - names.Count} more");
-        return string.Join(Environment.NewLine, names);
-    }
 
     private static void OpenFolder(string path)
     {

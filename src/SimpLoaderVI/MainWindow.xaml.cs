@@ -151,7 +151,7 @@ public partial class MainWindow : Window
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
-    private RunnerProfile? Selected => (RunnerBox.SelectedItem as RunnerProfile ?? _librarySelection) is { IsLocalLoader: false } profile ? profile : null;
+    private RunnerProfile? Selected => (_activeRunnerPageKey != null ? ActiveRunnerPage?.Profile : RunnerBox.SelectedItem as RunnerProfile ?? _librarySelection) is { IsLocalLoader: false } profile ? profile : null;
 
     // Queue both logs so runner output can be received independently of UI rendering.
     private readonly ConcurrentQueue<string> _logQueue = new();
@@ -1445,7 +1445,8 @@ public partial class MainWindow : Window
         if (SaveNavButton.IsChecked == true) { RefreshSavePage(); _ = RefreshAutoSaveListAsync(); }
         ModsView.Visibility = ModsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (ModsNavButton.IsChecked == true) RefreshModsPage();
-        LaunchView.Visibility = (LaunchNavButton.IsChecked == true || sender is RadioButton { Tag: InstalledRunnerEntry }) ? Visibility.Visible : Visibility.Collapsed;
+        LaunchView.Visibility = LaunchNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        InstalledRunnerView.Visibility = _activeRunnerPageKey != null ? Visibility.Visible : Visibility.Collapsed;
         if (ReferenceEquals(sender, LaunchNavButton)) RunnerLibraryDetailsScroll.ScrollToTop();
         NvidiaView.Visibility = NvidiaNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (NvidiaNavButton.IsChecked == true) { UpdateNvidiaState(); LoadNvidiaSettings(); }
@@ -1460,7 +1461,7 @@ public partial class MainWindow : Window
         PortStatusView.Visibility = PortStatusNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         RunnersView.Visibility = RunnersNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = SettingsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        _lastNavigationButton = sender as RadioButton;
+        RefreshDedicatedRunnerState();
         RefreshInstalledNavigation();
         if (Localizer.Translating) Localizer.ApplyAll();
 
@@ -1554,26 +1555,6 @@ public partial class MainWindow : Window
             SetLaunchOptionsStatus(DescribeLaunchOptions(options), "MutedBrush");
     }
 
-    /// <summary>The gear on a runner card: opens Settings with that runner's launch options (or Custom Runner settings).</summary>
-    private void OpenRunnerSettings_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not System.Windows.Controls.Button { Tag: RunnerProfile profile }) return;
-        e.Handled = true;
-
-        if (!RunnerInstalled(profile))
-        {
-            Log($"{profile.Name} is not installed yet. Install it to give it launch options.");
-            return;
-        }
-
-        FlushLaunchOptionsSave();
-        _launchOptionsTarget = profile;   // the editor switches to it when it next loads
-
-        if (SettingsNavButton.IsChecked == true) LoadLaunchOptionsEditor();
-        else SettingsNavButton.IsChecked = true;   // Nav_Checked loads the editor
-        RunnerSettingsExpander.IsExpanded = true;
-        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => LaunchOptionsCard.BringIntoView());
-    }
 
     private void LaunchOptionsRunner_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
@@ -2462,6 +2443,7 @@ public partial class MainWindow : Window
     private void SetBusy(bool busy)
     {
         _mainBusy = busy;
+        RefreshDedicatedRunnerState();
         if (busy) ShowActivity();
         var isBroken = Selected?.HealthState == RunnerHealthState.Broken;
         var missingCustom = IsMissingCustomUrl(Selected);
@@ -2478,6 +2460,7 @@ public partial class MainWindow : Window
     /// <summary>Switches the Launch button between "Launch Game" and "Stop Game" and locks the rest of the UI.</summary>
     private void SetLaunchUi(bool active)
     {
+        RefreshDedicatedRunnerState();
         var isBroken = Selected?.HealthState == RunnerHealthState.Broken;
         var missingCustom = IsMissingCustomUrl(Selected);
         LaunchButton.Content = active ? "■  Stop Game" : "▶  Launch Game";

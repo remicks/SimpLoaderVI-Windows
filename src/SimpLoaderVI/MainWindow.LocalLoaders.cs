@@ -12,6 +12,11 @@ public partial class MainWindow
 {
     private LocalLoader? _editingLocalLoader;
     private Process? _localLoaderProcess;
+    private string? _localProcessRunnerId;
+    private string? _localEditorBaseline;
+    private CancellationTokenSource? _localValidationCts;
+    private string? _localValidationRunnerId;
+    private bool _localValidationCancelled;
 
     private void InitializeLocalLoaders()
     {
@@ -30,6 +35,7 @@ public partial class MainWindow
     private void LoadLocalLoaderEditor(LocalLoader? loader)
     {
         _editingLocalLoader = loader;
+        _localEditorBaseline = loader == null ? null : System.Text.Json.JsonSerializer.Serialize(loader);
         LocalLoaderNameBox.Text = loader?.Name ?? "";
         LocalLoaderPathBox.Text = loader?.FilePath ?? "";
         LocalLoaderFolderBox.Text = loader?.WorkingDirectory ?? "";
@@ -139,23 +145,16 @@ public partial class MainWindow
             if (SafeStorage.ProblemWithRegisteredDataFolder(folder) is { } problem) throw new ArgumentException(problem);
     }
 
-    private void SaveLocalLoader_Click(object sender, RoutedEventArgs e) => SaveLocalLoader();
+    private async void SaveLocalLoader_Click(object sender, RoutedEventArgs e) => await SaveLocalLoaderAsync();
 
     /// <summary>Saves the loader shown in the editor; false (the reason in the status line) when it is not valid.</summary>
-    private bool SaveLocalLoader()
+    private async Task<bool> SaveLocalLoaderAsync()
     {
-        var previous = _config.LocalLoaders;
         try
         {
             var loader = ReadLocalLoaderEditor();
-            ValidateLocalRuntimeData(loader);
-            LocalLoaderService.CreateStartInfo(loader); // validate without starting anything
-            var updated = new List<LocalLoader>(previous);
-            var index = _editingLocalLoader == null ? -1 : previous.IndexOf(_editingLocalLoader);
-            if (index < 0) updated.Add(loader); else updated[index] = loader;
-            _config.LocalLoaders = updated;
-            if (!_configService.Save(_config)) throw new IOException(_configService.LastSaveError);
-            ApplyRegistryDataProtection();
+            LocalLoaderStatus.Text = "Checking runner files...";
+            await SaveLocalDefinitionAsync(loader, _editingLocalLoader == null ? null : _localEditorBaseline);
             RefreshLocalLoaders(loader);
             EditorCheckpoint("local", saved: true);
             LocalLoaderStatus.Text = loader.LarpRuntime ? "Runtime files checked. First launch may compile pipelines for several minutes; wait for the runtime's progress before expecting input." : "Loader saved. Ready to launch.";
@@ -163,7 +162,6 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            _config.LocalLoaders = previous;
             LocalLoaderStatus.Text = "Could not save loader: " + ex.Message;
             return false;
         }
@@ -174,12 +172,15 @@ public partial class MainWindow
         if (_editingLocalLoader == null) return;
         if (LocBox.Show(this, $"Remove '{_editingLocalLoader.Name}' from the launcher? Its files will stay on disk.",
                 "Remove loader entry", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        if (RefuseWhileStorageWorkActive("Removing a runner entry")) return;
         var previous = _config.LocalLoaders;
         try
         {
-            _config.LocalLoaders = previous.Where(l => !ReferenceEquals(l, _editingLocalLoader)).ToList();
+            _config.LocalLoaders = previous.Where(l => l.Id != _editingLocalLoader.Id).ToList();
             if (!_configService.Save(_config)) throw new IOException(_configService.LastSaveError);
+            _runnerPages.Remove(RunnerRegistry.LoaderKey(_editingLocalLoader.Id));
             RefreshLocalLoaders(null);
+            ApplyRegistryDataProtection();
             LocalLoaderStatus.Text = "Entry removed. No files were deleted.";
         }
         catch (Exception ex)
@@ -194,58 +195,113 @@ public partial class MainWindow
         if (_localLoaderProcess != null) return;
         if (RefuseWhileStorageWorkActive("Starting the loader")) return;   // one game at a time
         // One step: changes in the editor (or a new loader) are saved first, then it starts.
-        if ((_editingLocalLoader == null || HasLocalLoaderEdits()) && !SaveLocalLoader()) return;
+        if ((_editingLocalLoader == null || HasLocalLoaderEdits()) && !await SaveLocalLoaderAsync()) return;
         if (_editingLocalLoader == null) return;
+        try { EnsureLocalDefinitionCurrent(_editingLocalLoader.Id, _localEditorBaseline!); await StartLocalRunnerAsync(_editingLocalLoader, message => LocalLoaderStatus.Text = message); }
+        catch (Exception ex) { LocalLoaderStatus.Text = ex.Message; }
+    }
+
+    private async Task SaveLocalDefinitionAsync(LocalLoader loader, string? expected = null)
+    {
+        if (RefuseWhileStorageWorkActive("Saving runner settings")) throw new InvalidOperationException("Wait for the current game or file operation before saving runner settings.");
+        if (expected != null) EnsureLocalDefinitionCurrent(loader.Id, expected);
+        await ValidateLocalDefinitionAsync(loader);
+        if (RefuseWhileStorageWorkActive("Saving runner settings")) throw new InvalidOperationException("Another operation started while validating the runner.");
+        if (expected != null) EnsureLocalDefinitionCurrent(loader.Id, expected);
+        var previous = _config.LocalLoaders;
+        var updated = new List<LocalLoader>(previous);
+        var index = updated.FindIndex(x => x.Id == loader.Id);
+        if (index < 0) updated.Add(loader); else updated[index] = loader;
+        _config.LocalLoaders = updated;
+        if (!_configService.Save(_config)) { _config.LocalLoaders = previous; throw new IOException(_configService.LastSaveError); }
+        ApplyRegistryDataProtection();
+        RefreshRunnerLibrary();
+        if (_editingLocalLoader?.Id == loader.Id && !HasLocalLoaderEdits()) LoadLocalLoaderEditor(loader);
+    }
+
+    private void EnsureLocalDefinitionCurrent(string id, string expected)
+    {
+        var current = _config.LocalLoaders.FirstOrDefault(x => x.Id == id);
+        if (current == null || System.Text.Json.JsonSerializer.Serialize(current) != expected)
+            throw new InvalidOperationException("This runner changed in another editor. Revert to reload its saved settings before saving or launching.");
+    }
+
+    private async Task StartLocalRunnerAsync(LocalLoader loader, Action<string> status)
+    {
+        if (_localLoaderProcess != null || RefuseWhileStorageWorkActive("Starting the loader")) return;
         Process? process = null;
         try
         {
-            ValidateLocalRuntimeData(_editingLocalLoader);
-            var start = LocalLoaderService.CreateStartInfo(_editingLocalLoader);
-            if (_editingLocalLoader.LarpRuntime) { Directory.CreateDirectory(_editingLocalLoader.DataDirectory); Directory.CreateDirectory(_editingLocalLoader.CacheDirectory); }
+            var expected = System.Text.Json.JsonSerializer.Serialize(loader);
+            status("Checking runner files...");
+            var start = await ValidateLocalDefinitionAsync(loader);
+            if (RefuseWhileStorageWorkActive("Starting the loader")) return;
+            EnsureLocalDefinitionCurrent(loader.Id, expected);
+            if (loader.LarpRuntime) { Directory.CreateDirectory(loader.DataDirectory); Directory.CreateDirectory(loader.CacheDirectory); }
             process = new Process { StartInfo = start };
             if (!process.Start()) throw new InvalidOperationException("The loader could not be started.");
-            _localLoaderProcess = process;
+            _localLoaderProcess = process; _localProcessRunnerId = loader.Id;
             UpdateLocalLoaderControls();
-            LocalLoaderStatus.Text = $"Running {_editingLocalLoader.Name}. Stop Loader stops this process and its attached children. Closing the launcher leaves it running." +
-                (_editingLocalLoader.LarpRuntime ? " First launch may compile pipelines for several minutes; input may wait until compilation finishes." : "");
+            status($"Running {loader.Name}. Stop stops this process and its attached children. Programs it starts separately may continue independently.");
             await process.WaitForExitAsync();
-            LocalLoaderStatus.Text = $"{LaunchDiagnosis.Describe(process.ExitCode)} Programs it started separately may still be running.";
+            status($"{LaunchDiagnosis.Describe(process.ExitCode)} Programs it started separately may still be running.");
         }
-        catch (Exception ex)
-        {
-            LocalLoaderStatus.Text = "Could not run loader: " + ex.Message;
-        }
+        catch (Exception ex) { status("Could not run loader: " + ex.Message); }
         finally
         {
-            _localLoaderProcess = null;
-            process?.Dispose();
-            UpdateLocalLoaderControls();
+            _localLoaderProcess = null; _localProcessRunnerId = null;
+            process?.Dispose(); UpdateLocalLoaderControls();
         }
     }
 
     private void StopLocalLoader_Click(object sender, RoutedEventArgs e)
     {
+        if (_editingLocalLoader is { } loader && (loader.Id == _localProcessRunnerId || loader.Id == _localValidationRunnerId)) StopLocalRunner(message => LocalLoaderStatus.Text = message);
+    }
+
+    private void StopLocalRunner(Action<string> status)
+    {
+        if (_localValidationCts is { } validation) { _localValidationCancelled = true; validation.Cancel(); status("Canceling runner validation..."); return; }
         try
         {
             if (_localLoaderProcess is { HasExited: false } process)
             {
                 process.Kill(entireProcessTree: true);
                 StopLocalLoaderButton.IsEnabled = false;
-                LocalLoaderStatus.Text = "Stopping loader...";
+                status("Stopping loader...");
             }
         }
-        catch (Exception ex) { LocalLoaderStatus.Text = "Could not stop loader: " + ex.Message; }
+        catch (Exception ex) { status("Could not stop loader: " + ex.Message); }
     }
 
     private void UpdateLocalLoaderControls()
     {
         var running = _localLoaderProcess != null;
-        RunnerBox.IsEnabled = !running;
-        LocalLoaderEditor.IsEnabled = !running;
-        NewLocalLoaderButton.IsEnabled = !running;
-        SaveLocalLoaderButton.IsEnabled = !running;
-        LaunchLocalLoaderButton.IsEnabled = !running;
-        RemoveLocalLoaderButton.IsEnabled = !running && _editingLocalLoader != null;
-        StopLocalLoaderButton.IsEnabled = running;
+        var busy = running || _storageBusy;
+        RunnerBox.IsEnabled = !busy;
+        LocalLoaderEditor.IsEnabled = !busy;
+        NewLocalLoaderButton.IsEnabled = !busy;
+        SaveLocalLoaderButton.IsEnabled = !busy;
+        LaunchLocalLoaderButton.IsEnabled = !busy;
+        RemoveLocalLoaderButton.IsEnabled = !busy && _editingLocalLoader != null;
+        StopLocalLoaderButton.IsEnabled = _editingLocalLoader is { } editing && (editing.Id == _localProcessRunnerId || editing.Id == _localValidationRunnerId);
+        StopLocalLoaderButton.Content = _localValidationCts != null ? "Cancel check" : "Stop Loader";
+        RefreshDedicatedRunnerState();
+    }
+    private async Task<ProcessStartInfo> ValidateLocalDefinitionAsync(LocalLoader loader)
+    {
+        // Hold the file-work guard across the await. No save/process starts on the worker.
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        _localValidationCts = timeout; _localValidationRunnerId = loader.Id; _localValidationCancelled = false;
+        _storageBusy = true; UpdateLocalLoaderControls();
+        try
+        {
+            var start = await Task.Run(() => { ValidateLocalRuntimeData(loader); return LocalLoaderService.CreateStartInfo(loader, timeout.Token); }, timeout.Token);
+            timeout.Token.ThrowIfCancellationRequested();
+            return start;
+        }
+        catch (OperationCanceledException) when (_localValidationCancelled) { throw new OperationCanceledException("Runner validation canceled. No runner was started."); }
+        catch (OperationCanceledException) { throw new TimeoutException("Runtime validation took too long. Check that the package's drive is responding, then try again."); }
+        finally { _localValidationCts = null; _localValidationRunnerId = null; _storageBusy = false; UpdateLocalLoaderControls(); }
     }
 }

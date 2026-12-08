@@ -64,8 +64,9 @@ public partial class MainWindow
         if (row.Key.StartsWith("runner:")) { if (!TrayLaunchChoices().Any(c => "runner:" + c.Id == row.Key)) { GameLibraryStatus.Text = "This runner is unavailable. Remove this favorite or restore its runner."; return; } LaunchTarget(row.Key[7..]); return; }
         var loader = _config.LocalLoaders.FirstOrDefault(l => "loader:" + l.Id == row.Key);
         if (loader == null) { GameLibraryStatus.Text = "This favorite is unavailable. Remove it or add its loader again."; return; }
-        if (!CanDiscardLocalLoaderEdits()) return;
-        RefreshLocalLoaders(loader); LaunchNavButton.IsChecked = true; LaunchLocalLoader_Click(this, e);
+        var profile = new RunnerProfile { Id = "local-" + loader.Id, Name = loader.Name, LocalLoader = loader };
+        if (!OpenInstalledRunnerPage(profile) || ActiveRunnerPage is not { } page) { GameLibraryStatus.Text = "This loader file is unavailable. Check its path in Add runners."; return; }
+        RunnerPageAction(page, "launch");
     }
     private void SaveGameProfile_Click(object sender, RoutedEventArgs e)
     {

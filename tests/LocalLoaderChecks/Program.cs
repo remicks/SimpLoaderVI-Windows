@@ -87,6 +87,21 @@ try
         var old = Environment.GetEnvironmentVariable("LARP_TEST_INHERITED");
         try {
             Environment.SetEnvironmentVariable("LARP_TEST_INHERITED", "must not leak");
+            using (var cancelled = new CancellationTokenSource())
+            {
+                cancelled.Cancel(); var refused = false;
+                try { LocalLoaderService.InspectLarpRuntime(nativeExe, cancelled.Token); } catch (OperationCanceledException) { refused = true; }
+                Check(refused, "Cancelled runtime inspection must stop before filesystem validation.");
+                refused = false;
+                try { LocalLoaderService.CreateStartInfo(native, cancelled.Token); } catch (OperationCanceledException) { refused = true; }
+                Check(refused, "Cancelled launch validation must not return a start definition.");
+            }
+            for (var i = 0; i < 1000; i++) File.WriteAllText(Path.Combine(runtimeFolder, "shader-replace", $"fixture-{i}.dxil"), "fixture");
+            var timer = Stopwatch.StartNew();
+            var inspected = await Task.Run(() => LocalLoaderService.InspectLarpRuntime(nativeExe)); timer.Stop();
+            Check(inspected.Shaders == Path.Combine(runtimeFolder, "shader-replace"), "Large runtime inspection must preserve the chosen package identity.");
+            Console.WriteLine($"Native runtime fixture: 1,001 shader files inspected in {timer.ElapsedMilliseconds} ms (local filesystem; not a UI/FPS benchmark).");
+            for (var i = 0; i < 1000; i++) File.Delete(Path.Combine(runtimeFolder, "shader-replace", $"fixture-{i}.dxil"));
             var start = LocalLoaderService.CreateStartInfo(native);
             Check(start.ArgumentList.SequenceEqual(new[] { "run", gameExe, "--execute", "--console", "series-x" }) && !start.UseShellExecute, "Native Larp uses argument list and explicit console model.");
             Check(!start.Environment.ContainsKey("LARP_TEST_INHERITED") && start.Environment["LARP_DATA_DIR"] == native.DataDirectory && start.Environment["LARP_CACHE_DIR"] == native.CacheDirectory && start.Environment["LARP_FRAME_RATE"] == "60", "Native Larp clears inherited settings and applies only explicit profile values.");

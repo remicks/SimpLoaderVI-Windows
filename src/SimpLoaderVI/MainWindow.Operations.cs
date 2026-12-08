@@ -18,6 +18,7 @@ public partial class MainWindow
         OperationQueue.ItemsSource = _operations.Pending;
         _operations.Changed += () =>
         {
+            RefreshDedicatedRunnerState();
             if (_operations.HasWork) QueueExpander.IsExpanded = true;
             QueueActiveText.Text = _operations.Active is { } job ? "Running: " + job.Name : "No operation running";
             QueueCancelButton.IsEnabled = _operations.Active != null;

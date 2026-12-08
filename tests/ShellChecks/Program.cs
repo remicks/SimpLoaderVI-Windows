@@ -28,6 +28,7 @@ internal static class Program
             BrandingChecks.Run(Check);
             InstalledLibraryChecks.Run(Check);
             EditorDraftChecks.Run(Check);
+            RunnerPageChecks.Run(Check);
             GraphicsReportChecks.Run(Check);
             SaveActionLayoutChecks.Run(Check);
             foreach (var mode in new[] { "Dark", "Light" })

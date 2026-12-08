@@ -445,6 +445,8 @@
 
 
 
+                <Grid x:Name="InstalledRunnerView" Visibility="Collapsed" />
+
                 <!-- VIEW 1: LAUNCH -->
                 <Grid x:Name="LaunchView" Visibility="Collapsed">
 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Height="Auto" /></Grid.RowDefinitions>

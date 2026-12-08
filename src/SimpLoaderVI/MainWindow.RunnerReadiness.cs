@@ -7,26 +7,39 @@ namespace SimpLoaderVI;
 
 public partial class MainWindow
 {
-    private void RunnerReadiness_Click(object sender, RoutedEventArgs e)
+    private bool _runnerReadinessBusy;
+    private async Task<List<ReadinessItem>> InspectReadinessAsync(Func<CancellationToken, List<ReadinessItem>> inspect)
+    {
+        if (_runnerReadinessBusy) throw new InvalidOperationException("A readiness check is already running. Wait for it to finish.");
+        _runnerReadinessBusy = true;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        try { return await Task.Run(() => inspect(timeout.Token), timeout.Token); }
+        catch (OperationCanceledException) { throw new TimeoutException("Readiness inspection took too long. Check that the runner's drive is responding, then try again."); }
+        finally { _runnerReadinessBusy = false; }
+    }
+    private async void RunnerReadiness_Click(object sender, RoutedEventArgs e)
     {
         var key = (sender as FrameworkElement)?.Tag as string ?? "library";
-        List<ReadinessItem> rows;
+        try
+        {
+        // Capture every UI value before leaving the dispatcher.
+        var busy = StorageWorkActive;
+        string name, executable; string? game = null; SimpLoaderVI.Models.LocalLoader? local = null;
+        bool source = false, dirty;
         switch (key)
         {
-            case "darner": rows = RunnerReadiness.Inspect("Darner", NvidiaExe, null, null, StorageWorkActive, false, EditorDirty("darner")); break;
-            case "foxhound": rows = RunnerReadiness.Inspect("FoxHound", FoxHoundExe, FoxGameExeBox.Text, null, StorageWorkActive, false, EditorDirty("foxhound")); break;
-            case "revictory": rows = RunnerReadiness.Inspect("ReVIctory", ReVIctoryExe, ReVIctoryGameExeForArgs(), null, StorageWorkActive, false, EditorDirty("revictory")); break;
+            case "darner": name = "Darner"; executable = NvidiaExe; dirty = EditorDirty("darner"); break;
+            case "foxhound": name = "FoxHound"; executable = FoxHoundExe; game = FoxGameExeBox.Text; dirty = EditorDirty("foxhound"); break;
+            case "revictory": name = "ReVIctory"; executable = ReVIctoryExe; game = ReVIctoryGameExeForArgs(); dirty = EditorDirty("revictory"); break;
             default:
                 if (LocalRunnerDetails.Visibility == Visibility.Visible)
-                {
-                    var draft = ReadLocalLoaderEditor();
-                    rows = RunnerReadiness.Inspect(draft.Name, draft.FilePath, null, draft, StorageWorkActive, false, EditorDirty("local"));
-                }
+                { local = ReadLocalLoaderEditor(); name = local.Name; executable = local.FilePath; dirty = EditorDirty("local"); }
                 else if (Selected is { } profile)
-                    rows = RunnerReadiness.Inspect(profile.Name, profile.Id == "leila" ? LeilaExe : RunnerService.ExePath(profile), _config.GameExe, null, StorageWorkActive, profile.Id != "leila", false);
+                { name = profile.Name; executable = IsLeila(profile) ? LeilaExe : RunnerService.ExePath(profile); game = _config.GameExe; source = !IsLeila(profile); dirty = false; }
                 else { LocBox.Show(this, "Select a runner or local loader first.", "Readiness report", MessageBoxButton.OK, MessageBoxImage.Information); return; }
                 break;
         }
+        var rows = await InspectReadinessAsync(ct => RunnerReadiness.Inspect(name, executable, game, local, busy, source, dirty, ct));
         rows.Add(new("Next steps", "Information", key is "darner" or "foxhound" or "revictory" ? "Expand Game Settings on this page to review the paths/options. Install the runner only if its executable is missing." : "Edit the selected entry in Add runners. Shared game paths are in Settings."));
         var win = NewDialog("Readiness report", 720, 570);
         var body = new TextBox { Text = string.Join("\n\n", rows.Select(x => x.Item + " — " + x.Status + "\n" + x.Detail)), IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Height = 350, Tag = "UserContent", Padding = new Thickness(10) };
@@ -35,5 +48,7 @@ public partial class MainWindow
         settings.Click += (_, _) => { win.Close(); if (key == "darner") NvSettingsExpander.IsExpanded = true; else if (key == "foxhound") FoxSettingsExpander.IsExpanded = true; else if (key == "revictory") ReviSettingsExpander.IsExpanded = true; else SettingsNavButton.IsChecked = true; };
         win.Content = DialogLayout([body], settings, new Button { Content = "Close", IsCancel = true, Style = (Style)FindResource("SecondaryButton") });
         win.ShowDialog();
+        }
+        catch (Exception ex) { Log("Readiness check: " + ex.Message); }
     }
 }

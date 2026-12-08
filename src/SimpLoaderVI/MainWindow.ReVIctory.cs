@@ -268,6 +268,7 @@ public partial class MainWindow
     {
         if (!ReVIctoryInstalled || _reviRunning || _reviBusy) return;
         if (RefuseWhileStorageWorkActive("Starting ReVIctory")) return;   // also: one game at a time
+        if (!RecoverReviSettingsSave()) return;
         var exe = ReVIctoryExe;
         string[] arguments = [];
         if (withArguments)

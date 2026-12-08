@@ -248,6 +248,7 @@ public partial class MainWindow
     {
         if (Selected is not { IsCustom: true } profile || RefuseWhileStorageWorkActive("Removing a runner entry")) return;
         if (LocBox.Show(this, $"Remove '{profile.Name}' from the library? Its source, runtime and data folders stay on disk.", "Remove runner entry", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        if (RefuseWhileStorageWorkActive("Removing a runner entry")) return;
         var previous = _config.CustomRunnerProfiles;
         _config.CustomRunnerProfiles = previous.Where(p => p.Id != profile.Id).ToList();
         var wasRemoved = _config.RemovedRunnerIds.Contains(profile.Id);
@@ -263,10 +264,14 @@ public partial class MainWindow
 
     private void ChooseLibraryDataFolder_Click(object sender, RoutedEventArgs e)
     {
-        if (_librarySelection is not { } entry || RefuseWhileStorageWorkActive("Changing a runner's data location")) return;
-        var saves = (sender as FrameworkElement)?.Tag as string == "saves";
+        if (_librarySelection is { } entry) ChooseRunnerDataFolder(entry, (sender as FrameworkElement)?.Tag as string == "saves");
+    }
+    private void ChooseRunnerDataFolder(RunnerProfile entry, bool saves)
+    {
+        if (RefuseWhileStorageWorkActive("Changing a runner's data location")) return;
         var picker = new OpenFolderDialog { Title = saves ? "Choose this runner's saves folder" : "Choose this runner's mods folder" };
         if (picker.ShowDialog(this) != true) return;
+        if (RefuseWhileStorageWorkActive("Changing a runner's data location")) return;
         if (SafeStorage.ProblemWithRegisteredDataFolder(picker.FolderName) is { } problem) { LocBox.Show(this, problem, "Runner data folder", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
         var key = RunnerRegistry.Key(entry);
         var old = _config.RunnerDataLocations.GetValueOrDefault(key);

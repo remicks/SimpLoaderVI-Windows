@@ -83,11 +83,6 @@ public partial class MainWindow
         SaveShellState();
     }
 
-    /// <summary>After a failed install, build or update: points at Report a problem.</summary>
-    private void OfferProblemReport(Action<string> log)
-    {
-        log(Localizer.T("[!!] If this keeps happening, use Report a problem at the top of the Activity panel. You see everything before anything is sent."));
-    }
 
     // ---- Report a problem ----
 

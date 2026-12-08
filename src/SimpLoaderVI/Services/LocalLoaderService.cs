@@ -7,8 +7,9 @@ namespace SimpLoaderVI.Services;
 
 public static class LocalLoaderService
 {
-    public static ProcessStartInfo CreateStartInfo(LocalLoader loader)
+    public static ProcessStartInfo CreateStartInfo(LocalLoader loader, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         if (string.IsNullOrWhiteSpace(loader.Name))
             throw new ArgumentException("Give the loader a name.");
         var path = LocalPath(loader.FilePath);
@@ -39,7 +40,7 @@ public static class LocalLoaderService
             ValidateRuntimeFolder(data, path); ValidateRuntimeFolder(cache, path);
             if (IsInside(data, cache) || IsInside(cache, data)) throw new ArgumentException("Data and cache folders must be separate.");
             if (loader.Arguments.Count != 0) throw new ArgumentException("Native Larp launch uses the fields below. Clear extra arguments before enabling it.");
-            var runtime = InspectLarpRuntime(path);
+            var runtime = InspectLarpRuntime(path, ct);
             foreach (var key in start.Environment.Keys.Where(k => k.StartsWith("LARP_", StringComparison.OrdinalIgnoreCase)).ToArray()) start.Environment.Remove(key);
             start.Environment["LARP_DATA_DIR"] = data; start.Environment["LARP_CACHE_DIR"] = cache;
             start.Environment["LARP_FRAME_RATE"] = loader.FrameRate.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -84,8 +85,9 @@ public static class LocalLoaderService
     public sealed record LarpLayout(string Shaders, string? Dlss, string? Fsr);
 
     /// <summary>Reads only known package locations. Never runs setup scripts or changes the runtime/cache.</summary>
-    public static LarpLayout InspectLarpRuntime(string executable)
+    public static LarpLayout InspectLarpRuntime(string executable, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         var bin = Path.GetDirectoryName(LocalPath(executable))!;
         RefuseLinkedPath(executable);
         var shaders = Path.Combine(bin, "shader-replace");
@@ -96,6 +98,7 @@ public static class LocalLoaderService
         while (pending.TryPop(out var next))
             foreach (var entry in Directory.EnumerateFileSystemEntries(next.Folder))
             {
+                ct.ThrowIfCancellationRequested();
                 if (++count > 20000) throw new IOException("The replacement shader folder has too many entries to check.");
                 RefuseLinkedPath(entry);
                 if (Directory.Exists(entry))

@@ -20,6 +20,18 @@ public partial class MainWindow
     private bool _reviSetDirty;
 
     private static string ReVIctorySettingsPath(string file) => Path.Combine(ReVIctoryHome(), file);
+    private static string ReviSaveRecoveryRoot => Path.Combine(Paths.Root, "settings-save-recovery", "revictory",
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Path.GetFullPath(ReVIctoryHome()).ToUpperInvariant())))[..24]);
+    private bool RecoverReviSettingsSave()
+    {
+        try
+        {
+            if (Directory.Exists(ReviSaveRecoveryRoot)) StandaloneSetups.RecoverPendingSave("revictory", SetupPaths("revictory"), ReviSaveRecoveryRoot);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.Text.Json.JsonException)
+        { ReviSettingsStatus.Text = "Settings recovery needs attention: " + ex.Message; ReVIctoryLog(ReviSettingsStatus.Text); return false; }
+    }
 
     /// <summary>Builds a control for every setting, grouped: dropdowns and text fields first, then switches.</summary>
     private void BuildReVIctorySettings()
@@ -116,6 +128,7 @@ public partial class MainWindow
     private void LoadReVIctorySettings()
     {
         if (ReviSettingsPanel == null) return;
+        if (!StorageWorkActive && !RecoverReviSettingsSave()) { ReviSettingsBody.IsEnabled = false; return; }
         var exists = File.Exists(ReVIctorySettingsPath(ReVIctorySettings.LauncherFile));
         ReviSettingsBody.IsEnabled = exists;
         ReviSettingsLockText.Visibility = exists ? Visibility.Collapsed : Visibility.Visible;
@@ -189,25 +202,22 @@ public partial class MainWindow
 
     private void ReviSaveSettings_Click(object sender, RoutedEventArgs e)
     {
+        if (RefuseWhileStorageWorkActive("Saving ReVIctory settings")) return;
         try
         {
-            foreach (var file in new[] { ReVIctorySettings.LauncherFile, ReVIctorySettings.OverlayFile })
+            var setup = new StandaloneSetup { Runner = "revictory" };
+            foreach (var def in ReVIctorySettings.All.Where(d => _reviSetControls.ContainsKey(d.Key)))
             {
-                var wanted = ReVIctorySettings.All.Where(d => d.File == file && _reviSetControls.ContainsKey(d.Key)).Select(d =>
+                var value = _reviSetControls[def.Key] switch
                 {
-                    var value = _reviSetControls[d.Key] switch
-                    {
-                        CheckBox box => box.IsChecked == true ? "1" : "0",
-                        TextBox text => text.Text,
-                        ComboBox combo => NvSelectedTag(combo),
-                        _ => d.Default
-                    };
-                    return (d.Key, value, d.Default);
-                }).ToList();
-                var path = ReVIctorySettingsPath(file);
-                var lines = File.Exists(path) ? File.ReadAllLines(path) : Array.Empty<string>();
-                WriteTextAtomic(path, string.Join("\n", SetKeyValues(lines, wanted)) + "\n");
+                    CheckBox box => box.IsChecked == true ? "1" : "0",
+                    TextBox text => text.Text,
+                    ComboBox combo => NvSelectedTag(combo),
+                    _ => def.Default
+                };
+                setup.Values[def.File + "/" + def.Key] = value.Replace("\r", " ").Replace("\n", " ").Trim();
             }
+            StandaloneSetups.Save(setup, SetupPaths("revictory"), ReviSaveRecoveryRoot);
             _reviSetDirty = false;
             EditorCheckpoint("revictory", saved: true);
             ReviSettingsStatus.Text = Localizer.T(_reviRunning
@@ -215,7 +225,7 @@ public partial class MainWindow
                 : "Saved. ReVIctory Launcher uses them at its next start.");
             ReVIctoryLog(Localizer.T("Settings saved to") + " " + ReVIctoryHome());
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.Text.Json.JsonException)
         {
             ReviSettingsStatus.Text = Localizer.T("Could not save:") + " " + ex.Message;
         }

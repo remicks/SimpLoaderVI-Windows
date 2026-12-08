@@ -112,6 +112,17 @@ public static class StandaloneSetups
         return journal;
     }
     public static bool HasUndo(string runner, IReadOnlyDictionary<string, string> paths, string root) => ReadJournal(runner, paths, root) != null;
+    /// <summary>Ordinary saves use a separate recovery root, preserving named-setup Undo records.</summary>
+    public static int Save(StandaloneSetup setup, IReadOnlyDictionary<string, string> paths, string root, Action<int>? beforeWrite = null)
+    {
+        Validate(setup); CheckTargets(setup.Runner, paths);
+        RecoverPendingSave(setup.Runner, paths, root);
+        return Apply(setup, paths, root, beforeWrite);
+    }
+    public static void RecoverPendingSave(string runner, IReadOnlyDictionary<string, string> paths, string root)
+    {
+        if (ReadJournal(runner, paths, root) is { Committed: false }) Undo(runner, paths, root);
+    }
     public static int Apply(StandaloneSetup setup, IReadOnlyDictionary<string, string> paths, string root, Action<int>? beforeWrite = null)
     {
         Validate(setup); CheckTargets(setup.Runner, paths);

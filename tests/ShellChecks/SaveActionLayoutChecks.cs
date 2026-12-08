@@ -26,6 +26,7 @@ internal static class SaveActionLayoutChecks
         foreach (var a in source.DescendantsAndSelf().Attributes("Source").Where(a => a.Value.StartsWith("/assets/"))) a.Value = "/SimpLoaderVI;component" + a.Value;
         foreach (var e in source.Descendants().Where(e => e.Name.NamespaceName == "clr-namespace:SimpLoaderVI.Controls").ToArray()) e.Name = XName.Get(e.Name.LocalName, "clr-namespace:SimpLoaderVI.Controls;assembly=SimpLoaderVI");
         var cases = new[] {
+            (View: "InstalledRunnerView", Buttons: new[] { "FixtureRunnerSave", "FixtureRunnerRevert", "FixtureRunnerStop", "FixtureRunnerLaunch" }),
             (View: "NvidiaView", Buttons: new[] { "NvSaveSettingsButtonRevertButton", "NvSaveSettingsButton", "NvidiaStopButton", "NvidiaFramegenButton" }),
             (View: "FoxHoundView", Buttons: new[] { "FoxSaveButtonRevertButton", "FoxSaveButton", "FoxHoundOpenButton" }),
             (View: "ReVIctoryView", Buttons: new[] { "ReviSaveSettingsButtonRevertButton", "ReviSaveSettingsButton", "ReVIctoryStopButton", "ReVIctoryPlayArgsButton", "ReVIctoryPlayButton" }),
@@ -46,6 +47,14 @@ internal static class SaveActionLayoutChecks
             var border = new XElement(p + "Border", new XAttribute(XNamespace.Xmlns + "x", x.NamespaceName), new XAttribute(XNamespace.Xmlns + "controls", "clr-namespace:SimpLoaderVI.Controls;assembly=SimpLoaderVI"), new XAttribute("Background", "{DynamicResource WindowBrush}"), new XElement(p + "Border.Resources", source.Element(p + "Window.Resources")!.Nodes()), grid);
             var root = (FrameworkElement)XamlReader.Parse(border.ToString());
             sample = root;
+            if (scenario.View == "InstalledRunnerView")
+            {
+                var loader = new LocalLoader { Id = "fixture-series-x", Name = "CNF - Series X", FilePath = @"C:\fixture\series-x.cmd" };
+                var dedicated = new SimpLoaderVI.Controls.RunnerPage(new RunnerProfile { Id = "local-" + loader.Id, Name = loader.Name, LocalLoader = loader }, RunnerIcons.Choices[1].Glyph);
+                ((Grid)root.FindName("InstalledRunnerView")).Children.Add(dedicated);
+                root.RegisterName("FixtureRunnerSave", dedicated.SaveButton); root.RegisterName("FixtureRunnerRevert", dedicated.RevertButton);
+                root.RegisterName("FixtureRunnerStop", dedicated.StopButton); root.RegisterName("FixtureRunnerLaunch", dedicated.LaunchButton);
+            }
             ((ColumnDefinition)root.FindName("ActivityColumn")).Width = new GridLength(drawer ? 380 : 0);
             ((UIElement)root.FindName("ActivityPanel")).Visibility = drawer ? Visibility.Visible : Visibility.Collapsed;
             System.Windows.Documents.TextElement.SetForeground(root, ThemeService.Brush("TextBrush")); root.SetResourceReference(Control.FontFamilyProperty, "UiFontFamily");
@@ -64,6 +73,7 @@ internal static class SaveActionLayoutChecks
             if (scenario.View == "LaunchView") { ((UIElement)root.FindName("LocalRunnerDetails")).Visibility = Visibility.Visible; ((UIElement)root.FindName("SourceRunnerDetails")).Visibility = Visibility.Collapsed; }
             var navName = scenario.View switch { "NvidiaView" => "NvidiaNavButton", "FoxHoundView" => "FoxHoundNavButton", "ReVIctoryView" => "ReVIctoryNavButton", "LaunchView" => "LaunchNavButton", "SettingsView" => "SettingsNavButton", "SaveView" => "SaveNavButton", "ModsView" => "ModsNavButton", "RunnersView" => "RunnersNavButton", "PortStatusView" => "PortStatusNavButton", _ => "HomeNavButton" };
             ((RadioButton)root.FindName(navName)).IsChecked = true;
+            if (scenario.View == "InstalledRunnerView") fixtureNav.IsChecked = true;
             ((TabControl)root.FindName("ActivityTabs")).SelectedIndex = scenario.View switch { "NvidiaView" => 1, "ReVIctoryView" => 2, _ => 0 };
             void Layout()
             {

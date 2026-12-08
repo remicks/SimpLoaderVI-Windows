@@ -7,14 +7,15 @@ namespace SimpLoaderVI.Services;
 /// <summary>Selected-target checks only. Never starts a process, creates a folder or contacts a release server.</summary>
 public static class RunnerReadiness
 {
-    public static List<ReadinessItem> Inspect(string name, string executable, string? game, LocalLoader? local, bool busy, bool source, bool pendingEdits)
+    public static List<ReadinessItem> Inspect(string name, string executable, string? game, LocalLoader? local, bool busy, bool source, bool pendingEdits, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         var rows = new List<ReadinessItem> { new(name, "Information", "Checks apply only to this selected runner. Hardware compatibility remains advisory."),
             new("Current work", busy ? "Busy" : "Ready", busy ? "Wait for the current game or file operation." : "No tracked game or file operation is active."),
             new("Editor", pendingEdits ? "Needs attention" : "Ready", pendingEdits ? "Unsaved changes are open. Save or Revert before relying on saved settings." : "No pending changes in this editor.") };
         if (local != null)
         {
-            try { _ = LocalLoaderService.CreateStartInfo(local); rows.Add(new("Loader configuration", "Ready", "Paths, working folder and arguments passed launch validation. No process was started.")); }
+            try { _ = LocalLoaderService.CreateStartInfo(local, ct); rows.Add(new("Loader configuration", "Ready", "Paths, working folder and arguments passed launch validation. No process was started.")); }
             catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException or InvalidOperationException) { rows.Add(new("Loader configuration", "Needs attention", ex.Message)); }
             return rows;
         }

@@ -1,3 +1,11 @@
+# v3.1.2 — independent runner pages and review fixes
+
+Each Library runner has its own named page, independent local draft and fixed actions. Icon choices and checkbox content now use readable themed rendering. Favorites/tray launches retain their explicit targets. Ordinary ReVIctory Save uses recoverable two-file writes with its own per-target recovery record; named-setup Undo remains separate. Setup Apply/Undo/Keep recheck busy state after confirmation. Runtime validation runs off the dispatcher with cooperative cancellation and a visible Cancel check action; saved targets are rechecked after awaiting. Four verified unused private helpers and the obsolete navigation rollback field were removed.
+
+Local checks passed: 75 loader, 2,033 shell, 517 storage and 11 announcement safeguards. Installer/portable packages compiled; all 258 portable files and both package hashes were verified. The two P2 findings and both P3 code findings from the runner-page review are resolved. Package evidence is in [v3.1.2 validation](V3_1_2_VALIDATION.md). Full interactive UI/game/installer/DPI verification remains outstanding; tests use disposable fixtures and isolated production-XAML renders. No real installations, saves, mods or user loader registrations were modified during validation.
+
+---
+
 # v3.1.1 - clean HD VI identity and repository header links
 
 New vector VI artwork supplies the application, taskbar, tray, installer and in-app branding, with SVG/4096px HD sources and a 2048px Discord-safe avatar. Every ICO size is drawn directly from geometry; 11 application and 8 tray frames remain. Sidebar and title-bar branding are now keyboard-focusable links to the main GitHub repository. Discord's avatar/footer use the matching circular-safe artwork at immutable source commit 0d5a5e1b4bcc7931ea0baedc7dcaabb4a41377be.

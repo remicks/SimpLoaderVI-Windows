@@ -11,7 +11,6 @@ namespace SimpLoaderVI;
 
 public partial class MainWindow
 {
-    private RadioButton? _lastNavigationButton;
     private List<InstalledRunnerEntry> _installedNavigation = [];
     private bool _refreshingInstalledNavigation;
 
@@ -23,6 +22,8 @@ public partial class MainWindow
         {
             var entries = InstalledRunnerLibrary.Build(_config, _profiles, RunnerInstalled,
                 InstalledRunnerLibrary.Available(() => NvidiaInstalled), InstalledRunnerLibrary.Available(() => FoxHoundInstalled), InstalledRunnerLibrary.Available(() => ReVIctoryInstalled), File.Exists);
+            foreach (var entry in entries.Where(x => x.Profile != null))
+                if (_runnerPages.TryGetValue(entry.Key, out var page)) page.RefreshIdentity(entry.Profile!, entry.Glyph);
             foreach (var (button, key) in new[] { (NvidiaNavButton, "runner:nvidia"), (FoxHoundNavButton, "tool:foxhound"), (ReVIctoryNavButton, "tool:revictory") })
             {
                 button.Visibility = entries.Any(x => x.Key == key) ? Visibility.Visible : Visibility.Collapsed;
@@ -47,7 +48,7 @@ public partial class MainWindow
                 button.ContextMenu = IconMenu(entry.Key, entry.Name);
                 InstalledRunnerNavigation.Children.Add(button);
                 _navigationMargins[button] = button.Margin;
-                if (entry.Key == selected?.Key) { button.IsChecked = true; _lastNavigationButton = button; }
+                if (entry.Key == selected?.Key) button.IsChecked = true;
                 button.Checked += Nav_Checked;
             }
             if (selected != null && entries.All(x => x.Key != selected.Key)) LaunchNavButton.IsChecked = true;
@@ -72,24 +73,30 @@ public partial class MainWindow
 
     private bool AcceptInstalledNavigation(object sender)
     {
-        if (sender is not RadioButton { Tag: InstalledRunnerEntry entry }) return true;
-        if (entry.Profile == null) return true;
-        if (LocalRunnerDetails.Visibility == Visibility.Visible && (_librarySelection == null || RunnerRegistry.Key(_librarySelection) != entry.Key) && !CanDiscardLocalLoaderEdits())
+        FreezeDedicatedSourcePages();
+        if (sender is not RadioButton { Tag: InstalledRunnerEntry entry })
         {
-            if (_lastNavigationButton != null) _lastNavigationButton.IsChecked = true; else LaunchNavButton.IsChecked = true;
-            return false;
+            _activeRunnerPageKey = null;
+            if (ReferenceEquals(sender, LaunchNavButton) && Selected is { } catalog)
+            {
+                UpdateConsoleState(); UpdateGpuState(); UpdateRunnerLegendAndButtons(catalog); UpdateLeilaButtons(); _ = RefreshVersionAsync();
+            }
+            return true;
         }
-        // Refresh under the selection guard: selecting a navigation row never starts a runner.
-        RefreshRunnerLibrary(selectProfile: entry.Profile);
-        UpdateConsoleState(); UpdateGpuState(); UpdateRunnerLegendAndButtons(Selected); UpdateLeilaButtons();
-        _ = RefreshVersionAsync();
+        if (entry.Profile == null) return true;
+        ShowDedicatedRunner(entry.Profile);
         ActivityTabs.SelectedIndex = 0;
-        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(() =>
-        {
-            if (_librarySelection != null && RunnerRegistry.Key(_librarySelection) == entry.Key)
-                RunnerLibraryDetailsScroll.ScrollToVerticalOffset(RunnerAddTools.ActualHeight + 10);
-        }));
         return true;
+    }
+
+    private bool OpenInstalledRunnerPage(RunnerProfile profile)
+    {
+        RefreshInstalledNavigation();
+        var key = RunnerRegistry.Key(profile);
+        var button = InstalledRunnerNavigation.Children.OfType<RadioButton>().FirstOrDefault(x => x.Tag is InstalledRunnerEntry entry && entry.Key == key);
+        if (button == null) return false;
+        button.IsChecked = true;
+        return _activeRunnerPageKey == key;
     }
 
     private static TextBlock Glyph(string glyph) => new() { Text = glyph, FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 18, VerticalAlignment = VerticalAlignment.Center };
@@ -116,12 +123,7 @@ public partial class MainWindow
         var buttons = new List<RadioButton>();
         foreach (var choice in RunnerIcons.Choices)
         {
-            var content = new StackPanel { Orientation = Orientation.Horizontal };
-            content.Children.Add(Glyph(choice.Glyph));
-            content.Children.Add(new TextBlock { Text = Localizer.T(choice.Name), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
-            var button = new RadioButton { Content = content, GroupName = "RunnerIcon", IsChecked = choice.Id == selected,
-                Tag = choice.Id, MinHeight = 42, Width = 136, Margin = new Thickness(0, 0, 10, 8) };
-            AutomationProperties.SetName(button, Localizer.T(choice.Name));
+            var button = CreateRunnerIconChoice(choice, selected, (Style)FindResource("RunnerIconChoice"));
             buttons.Add(button); panel.Children.Add(button);
         }
         var error = new TextBlock { TextWrapping = TextWrapping.Wrap }; error.SetResourceReference(TextBlock.ForegroundProperty, "DangerBrush");
@@ -137,7 +139,9 @@ public partial class MainWindow
                 if (previous == null) _config.RunnerIcons.Remove(key); else _config.RunnerIcons[key] = previous;
                 error.Text = _configService.LastSaveError; return;
             }
-            RefreshRunnerLibrary(); RefreshInstalledNavigation(); RefreshGameLibrary(); win.Close();
+            RefreshRunnerLibrary(); RefreshInstalledNavigation(); RefreshGameLibrary();
+            if (_runnerPages.TryGetValue(key, out var page)) page.RefreshIdentity(page.Profile, RunnerIcons.Resolve(_config, key).Glyph);
+            win.Close();
         };
         var reset = new Button { Content = "Use default", Style = (Style)FindResource("SecondaryButton") };
         reset.Click += (_, _) => { foreach (var button in buttons) button.IsChecked = Equals(button.Tag, RunnerIcons.DefaultId(key)); };
@@ -145,5 +149,16 @@ public partial class MainWindow
         var title = new TextBlock { Text = name, Tag = "UserContent", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 12) };
         win.Content = DialogLayout([title, panel, error], reset, save, cancel);
         win.ShowDialog();
+    }
+    public static RadioButton CreateRunnerIconChoice(RunnerIcons.Choice choice, string selected, Style style)
+    {
+        var content = new StackPanel { Orientation = Orientation.Horizontal };
+        content.Children.Add(Glyph(choice.Glyph));
+        content.Children.Add(new TextBlock { Text = Localizer.T(choice.Name), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+        foreach (var label in content.Children.OfType<TextBlock>()) label.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+        var button = new RadioButton { Style = style, Content = content, GroupName = "RunnerIcon", IsChecked = choice.Id == selected,
+            Tag = choice.Id, MinHeight = 42, Width = 136, Margin = new Thickness(0, 0, 10, 8) };
+        AutomationProperties.SetName(button, Localizer.T(choice.Name));
+        return button;
     }
 }

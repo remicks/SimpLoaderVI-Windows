@@ -31,11 +31,13 @@ public partial class MainWindow
         try
         {
             StandaloneSetups.Validate(setup);
+            if (setup.Runner == "revictory" && !RecoverReviSettingsSave()) return false;
             var paths = SetupPaths(setup.Runner);
             var changes = await Task.Run(() => StandaloneSetups.Preview(setup, paths));
             if (ShowTextPreview("Runner setups", profile.Name + "\n\n" + string.Join("\n", paths.Select(x => x.Key + ": " + x.Value)) + "\n\n" + string.Join("\n", changes) +
                 "\n\nOnly the listed runner settings change. Unknown settings, saves and mods are kept. The runner is not launched. Missing keys restore the runner's default behavior. Undo keeps the previous file contents locally.", false, "Apply settings") == null) return false;
             if (RefuseWhileStorageWorkActive("Applying a runner setup") || !ConfirmSetupDraft(setup.Runner)) return false;
+            if (RefuseWhileStorageWorkActive("Applying a runner setup")) return false;
             // Recheck the active file mapping after the preview, including an inherited Darner override.
             if (paths.Any(x => !string.Equals(SetupPaths(setup.Runner)[x.Key], x.Value, StringComparison.OrdinalIgnoreCase))) throw new IOException("Settings targets changed. Review this setup again.");
             _storageBusy = true;
@@ -71,6 +73,7 @@ public partial class MainWindow
             try
             {
                 var paths = SetupPaths(runner);
+                if (runner == "revictory" && !RecoverReviSettingsSave()) return;
                 var primary = paths[runner == "darner" ? "darner-settings.txt" : runner == "foxhound" ? "launcher.ini" : ReVIctorySettings.LauncherFile];
                 if (!File.Exists(primary)) throw new IOException("Run the runner once to create its settings file before capturing a setup.");
                 StandaloneSetup snapshot;
@@ -95,11 +98,15 @@ public partial class MainWindow
         undo.Click += async (_, _) =>
         {
             if (working || RefuseWhileStorageWorkActive("Restoring runner settings") || !ConfirmSetupDraft(runner)) return;
+            if (RefuseWhileStorageWorkActive("Restoring runner settings")) return;
             try
             {
                 var paths = SetupPaths(runner);
+                if (runner == "revictory" && !RecoverReviSettingsSave()) return;
                 if (!StandaloneSetups.HasUndo(runner, paths, SetupRoot(runner))) { status.Text = "No setup change is available to undo."; return; }
                 if (LocBox.Show(win, "Restore the settings from before the last setup change? Later external edits will not be overwritten.", "Runner setups", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                if (RefuseWhileStorageWorkActive("Restoring runner settings")) return;
+                if (paths.Any(x => !string.Equals(SetupPaths(runner)[x.Key], x.Value, StringComparison.OrdinalIgnoreCase))) throw new IOException("Settings targets changed. Review this setup again.");
                 Busy(true); _storageBusy = true;
                 try { await Task.Run(() => StandaloneSetups.Undo(runner, paths, SetupRoot(runner))); }
                 finally { _storageBusy = false; }
@@ -119,6 +126,7 @@ public partial class MainWindow
         {
             if (working || RefuseWhileStorageWorkActive("Keeping runner settings")) return;
             if (LocBox.Show(win, "Keep the current settings files and archive the last recovery record? No runner files are changed. You can then apply a new setup.", "Runner setups", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            if (RefuseWhileStorageWorkActive("Keeping runner settings")) return;
             try { StandaloneSetups.KeepCurrent(runner, SetupPaths(runner), SetupRoot(runner)); status.Text = "Current files kept. Recovery record archived locally."; }
             catch (Exception ex) { status.Text = ex.Message; }
         };

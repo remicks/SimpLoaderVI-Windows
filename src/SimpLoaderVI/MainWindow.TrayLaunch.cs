@@ -98,8 +98,11 @@ public partial class MainWindow
             NvidiaFramegen_Click(this, new RoutedEventArgs());
             return;
         }
-        RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == profile.Id);
-        LaunchNavButton.IsChecked = true;
+        if (!OpenInstalledRunnerPage(profile))
+        {
+            LaunchNavButton.IsChecked = true;
+            RefreshRunnerLibrary(selectProfile: profile);
+        }
         if (!RunnerInstalled(profile))
         {
             RestoreFromTray();
