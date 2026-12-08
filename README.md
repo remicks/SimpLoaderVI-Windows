@@ -13,7 +13,7 @@ A .NET 10 Windows launcher for existing local loaders and supported compatibilit
 - Collapse navigation with **Ctrl+B** and toggle the right-side activity drawer with **Ctrl+J**.
 - Save named mod sets or Clean selections, preview enablement changes and recover interrupted moves without overwriting conflicts.
 - Save actions stay visible in fixed page and dialog footers while settings and editor content scrolls; Activity docks beside the page without covering its actions.
-- Use the Bowlby One "VI" application/tray icon throughout the app and installer. The tray menu offers Show/Hide, Add runners, Activity, Check for updates, and Exit.
+- Use the clean cyan-to-pink VI icon throughout the app, installer and Discord release announcements; HD PNG and SVG artwork are included in the source. The tray menu offers Show/Hide, Add runners, Activity, Check for updates, and Exit. Click the sidebar header or title-bar branding to open this repository.
 - Minimize-to-tray and close-to-tray are optional settings; save them in **Settings > Appearance and tray**.
 
 This working copy has its own `%LOCALAPPDATA%\SimpLoaderVI` settings directory. Settings > Check for updates installs new SimpLoaderVI releases from this repository (silently through Setup for installed copies, in place with a restore option for portable copies) and restarts the app; upstream Americas Launcher releases can never replace it.

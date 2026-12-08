@@ -1,0 +1,22 @@
+{
+  "description": "Clean geometric VI monogram. Vector refinement of vi-logo-concept.png; no font dependency.",
+  "paths": [
+    "M 40,200 L 252,200 L 390,582 L 528,200 L 740,200 L 504,824 L 276,824 Z",
+    "M 796,200 H 984 V 824 H 796 Z"
+  ],
+  "keyline": "#120822",
+  "stops": [
+    {
+      "offset": 0,
+      "color": "#4FF0F5"
+    },
+    {
+      "offset": 0.48,
+      "color": "#6861FF"
+    },
+    {
+      "offset": 1,
+      "color": "#FF4FAE"
+    }
+  ]
+}

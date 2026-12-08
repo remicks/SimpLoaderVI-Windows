@@ -77,6 +77,13 @@ internal static class SaveActionLayoutChecks
             var sidebar = (StackPanel)root.FindName("SidebarNavigation");
             check(sidebar.Children.IndexOf((UIElement)root.FindName("LaunchNavButton")) == sidebar.Children.IndexOf((UIElement)root.FindName("HomeNavButton")) + 1, "Add runners must appear directly beneath Home.");
             if (scenario.View == "LaunchView") check(((ScrollViewer)root.FindName("RunnerLibraryDetailsScroll")).ActualHeight >= 160, "Add runners editor must retain usable space beside Activity.");
+            foreach (var brandName in new[] { "SidebarRepositoryButton", "TitleRepositoryButton" })
+            {
+                var brand = (Button)root.FindName(brandName);
+                check(brand.Focusable && brand.Cursor == System.Windows.Input.Cursors.Hand && !string.IsNullOrWhiteSpace(System.Windows.Automation.AutomationProperties.GetName(brand)), "Repository branding must be keyboard accessible and identifiable.");
+                var brandBounds = brand.TransformToAncestor(root).TransformBounds(new Rect(brand.RenderSize));
+                check(brandBounds.Width > 20 && brandBounds.Height > 10 && brandBounds.Left >= 0 && brandBounds.Right <= size.Width, "Clickable branding must fit the window.");
+            }
             var page = (FrameworkElement)root.FindName(scenario.View);
             var viewBounds = page.TransformToAncestor(root).TransformBounds(new Rect(page.RenderSize));
             if (scenario.View == "HomeView")

@@ -25,6 +25,7 @@ internal static class Program
         string ColorOf(string key) => ((SolidColorBrush)ThemeService.Brush(key)).Color.ToString()[3..].Insert(0, "#");
         try
         {
+            BrandingChecks.Run(Check);
             InstalledLibraryChecks.Run(Check);
             EditorDraftChecks.Run(Check);
             GraphicsReportChecks.Run(Check);

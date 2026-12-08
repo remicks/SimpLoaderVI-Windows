@@ -11,6 +11,19 @@
  <SolidColorBrush x:Key="BrandBrush" Color="#202938" /><SolidColorBrush x:Key="NavMarkerBrush" Color="#BE2B4E" />
  <SolidColorBrush x:Key="StripeBrush" Color="#BE2B4E" /><FontStyle x:Key="BrandFontStyle">Italic</FontStyle><FontWeight x:Key="HeadingFontWeight">Bold</FontWeight><SolidColorBrush x:Key="BackdropBrush" Color="Transparent" /><SolidColorBrush x:Key="BackgroundImageBrush" Color="Transparent" /><SolidColorBrush x:Key="BackgroundScrimBrush" Color="Transparent" />
  <FontFamily x:Key="UiFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily><FontFamily x:Key="HeadingFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+ <!-- Clickable brand header, with theme-aware hover and keyboard focus. -->
+ <Style x:Key="BrandLinkButton" TargetType="Button">
+  <Setter Property="Background" Value="Transparent" /><Setter Property="BorderBrush" Value="Transparent" />
+  <Setter Property="BorderThickness" Value="1" /><Setter Property="Padding" Value="1" /><Setter Property="Margin" Value="0" /><Setter Property="Cursor" Value="Hand" />
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+   <Border x:Name="BrandBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="BrandBorder" Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" /></Trigger>
+    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="BrandBorder" Property="BorderBrush" Value="{DynamicResource AccentTextBrush}" /></Trigger>
+    <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value="0.8" /></Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate></Setter.Value></Setter>
+ </Style>
  <Style TargetType="Window"><Setter Property="Background" Value="{DynamicResource WindowBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextBrush}" /><Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" /><Setter Property="FontSize" Value="14" /><Setter Property="UseLayoutRounding" Value="True" /><Setter Property="TextOptions.TextFormattingMode" Value="Display" /></Style>
  <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style>
  <Style TargetType="ScrollViewer"><Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{DynamicResource TextBrush}" /></Style>

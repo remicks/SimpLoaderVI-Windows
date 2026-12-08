@@ -337,8 +337,10 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0"><Button Content="" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Style="{StaticResource CaptionButtonStyle}" Click="ToggleSidebar_Click" ToolTip="Toggle navigation (Ctrl+B)" AutomationProperties.Name="Toggle navigation" WindowChrome.IsHitTestVisibleInChrome="True" Margin="0,0,8,0" />
+                    <Button x:Name="TitleRepositoryButton" Style="{StaticResource BrandLinkButton}" Click="OpenMainRepository_Click" ToolTip="Open SimpLoaderVI on GitHub" AutomationProperties.Name="Open SimpLoaderVI GitHub repository" WindowChrome.IsHitTestVisibleInChrome="True"><StackPanel Orientation="Horizontal">
                     <Image Source="/assets/simp-loader-vi-tray.png" Width="18" Height="18" Stretch="Uniform" Margin="0,0,10,0" />
                     <TextBlock x:Name="TitleBarText" Text="SimpLoaderVI" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                    </StackPanel></Button>
                     <TextBlock x:Name="TitleUpdateText" Text="- New Update available" Visibility="Collapsed" Margin="8,0,0,0" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal"><Button x:Name="CancelDownloadButton" Content="Cancel download" Style="{StaticResource CaptionButtonStyle}" Padding="12,0" Visibility="Collapsed" Click="CancelDownload_Click" ToolTip="Stop the download that is running" AutomationProperties.Name="Cancel download" WindowChrome.IsHitTestVisibleInChrome="True" /><Button x:Name="ActivityToggleButton" Content="Activity" Style="{StaticResource CaptionButtonStyle}" Width="100" Click="ToggleActivity_Click" ToolTip="Toggle activity panel (Ctrl+J)" AutomationProperties.Name="Toggle activity" WindowChrome.IsHitTestVisibleInChrome="True" />
@@ -381,14 +383,16 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!-- Brand: the puppy and the name side by side (only the puppy when the sidebar is folded) -->
-                    <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,2">
+                    <!-- Brand: the VI mark and repository link; only the mark when navigation is folded. -->
+                    <Button x:Name="SidebarRepositoryButton" Grid.Row="0" Style="{StaticResource BrandLinkButton}" Click="OpenMainRepository_Click" ToolTip="Open SimpLoaderVI on GitHub" AutomationProperties.Name="Open SimpLoaderVI GitHub repository">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,2">
                         <Image Source="/assets/simp-loader-vi-tray.png" Width="40" Height="40" Stretch="Uniform" />
                         <StackPanel x:Name="SidebarBrandBlock" VerticalAlignment="Center" Margin="10,0,0,0">
                             <Viewbox StretchDirection="DownOnly" MaxWidth="150" HorizontalAlignment="Left"><TextBlock TextWrapping="NoWrap" x:Name="SidebarBrandText" Text="SimpLoaderVI" FontFamily="{DynamicResource HeadingFontFamily}" FontSize="19" FontWeight="{DynamicResource HeadingFontWeight}" FontStyle="{DynamicResource BrandFontStyle}" Foreground="{DynamicResource BrandBrush}" /></Viewbox>
                             <TextBlock x:Name="SidebarSubtitle" Text="Local loaders and runners" Foreground="{DynamicResource MutedBrush}" FontSize="10.5" Margin="0,1,0,0" />
                         </StackPanel>
                     </StackPanel>
+                    </Button>
 
                     <Border Grid.Row="1" Height="1" Background="{DynamicResource SubtleBorderBrush}" VerticalAlignment="Center" />
 

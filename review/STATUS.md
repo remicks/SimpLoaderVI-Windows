@@ -1,3 +1,11 @@
+# v3.1.1 - clean HD VI identity and repository header links
+
+New vector VI artwork supplies the application, taskbar, tray, installer and in-app branding, with SVG/4096px HD sources and a 2048px Discord-safe avatar. Every ICO size is drawn directly from geometry; 11 application and 8 tray frames remain. Sidebar and title-bar branding are now keyboard-focusable links to the main GitHub repository. Discord's avatar/footer will use the matching artwork at an immutable source commit.
+
+Local validation: Release build zero warnings/errors; 72 loader, 1661 shell and 507 storage checks passed (2240 app checks). New checks cover image dimensions/alpha, circular cropping safety and accessible branding button bounds across production-XAML renders. Full interactive UI/game/installed-upgrade testing remains unperformed. See V3_1_1_VALIDATION.md for coverage and subsequent publication evidence.
+
+---
+
 # v3.1.0 - cleaner Home, installed Library and runner setup
 
 Home removes the recommended-runner and local-loader promotional cards; Favorites folds with its remembered state. Add runners is directly below Home and retains repository/local-loader management and built-in installation entry points. Library reflects installed executable/registered-loader availability. Stable runner IDs retain saved generic icon choices, also shown in Favorites and entry cards.
