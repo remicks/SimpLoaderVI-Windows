@@ -130,3 +130,15 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: gh release edit "$TAG" --draft=false
+
+  discord:
+    name: Announce published release
+    needs: publish
+    permissions:
+      contents: read
+    uses: ./.github/workflows/discord-release.yml
+    with:
+      release_tag: ${{ github.ref_name }}
+      announce: true
+    secrets:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

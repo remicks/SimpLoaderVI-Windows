@@ -8,6 +8,8 @@ The authorized review fixes reject cross-runner saves/mods/derived-disabled over
 
 Validation: Release build zero warnings/errors; 72 loader, 1334 shell and 507 storage checks passed locally (1913 total). Shell rendered 168 production-XAML images; actual disposable script/executable fixtures passed. NuGet reported no known vulnerable packages. Native desktop automation was unavailable, and local junction fixtures were skipped. See V3_1_0_VALIDATION.md for precise coverage/publication evidence and OPT_REVIEW_2026-12-07.md for the review, reproduced fixes and remaining prioritized findings. Published latest stable v3.1.0 from 5c3226f519b9e93be35d04ea08eebf7f8743719f. Corrected-source release CI 47948681687 passed 1924 checks, including junction fixtures. Fresh public Setup/Portable downloads and the checksum manifest matched GitHub digests/sizes; portable assembly version is 3.1.0. The earlier candidate workflow was cancelled before publication; only the corrected candidate was released.
 
+Release announcement follow-up prepared: RMPCS-style reusable Discord workflow with SimpLoaderVI branding, exact uploaded-release preflight, installer/portable/checksum links and three compact highlights. Eleven offline safeguard tests and JS syntax checks passed; a preview was validated against public v3.1.0 metadata without sending a Discord request. Setup and source references are in .github/ANNOUNCEMENTS.md. Activation requires deploying the prepared workflow and configuring the DISCORD_WEBHOOK_URL Actions secret; no existing release is announced merely by adding the secret or pushing workflow files.
+
 ---
 
 # v3.0.7 - standalone runner setup profiles

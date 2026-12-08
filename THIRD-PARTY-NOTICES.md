@@ -42,3 +42,7 @@ The window backgrounds (Settings > Appearance > Background) are in `src/SimpLoad
 | `08-evening-palms.jpg` | [rawpixel 3303880](https://www.rawpixel.com/image/3303880/free-photo-image-palm-tree-tree-silhouette-nature), rawpixel public-domain collection | CC0 1.0 |
 | `09-sunset-grid.jpg`, `10-neon-skyline.jpg`, `11-palm-coast.jpg`, `12-wireframe-mountains.jpg` | Drawn for SimpLoaderVI (generated with WPF drawing code) | Same as this project |
 | `13-sad-puppy.jpg` | The project's text-free puppy (art/simp-loader-vi-puppy-hd.png) on a drawn Vice Nights sky, built by scripts/Build-Puppy-Background.ps1 | Same as this project |
+
+## Release announcement automation
+
+The reusable Discord workflow and announcement preflight/layout were adapted from [remicks/RMPCS-Windows](https://github.com/remicks/RMPCS-Windows), licensed under GNU GPL v3. Source blob references and setup instructions are in `.github/ANNOUNCEMENTS.md`. The pinned GitHub-to-Discord action runs only in GitHub Actions; no webhook URL or notification dependency is bundled with the desktop app.

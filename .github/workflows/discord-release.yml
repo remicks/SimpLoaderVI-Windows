@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Adapted from remicks/RMPCS-Windows; see .github/ANNOUNCEMENTS.md.
+name: Announce SimpLoaderVI releases
+on:
+  workflow_call:
+    inputs:
+      release_tag:
+        description: Exact published release tag
+        required: true
+        type: string
+      announce:
+        description: Send after preflight verification
+        default: true
+        type: boolean
+      test_message:
+        description: Label an explicitly requested test message
+        default: false
+        type: boolean
+    secrets:
+      DISCORD_WEBHOOK_URL:
+        required: true
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Exact published release tag (for example v3.1.0)
+        required: true
+        type: string
+      announce:
+        description: Send to Discord (leave off to validate only)
+        default: false
+        type: boolean
+      test_message:
+        description: Label this message as a test
+        default: false
+        type: boolean
+  release:
+    types: [published]
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/discord-release.yml
+      - .github/scripts/prepare-discord-release.cjs
+      - .github/scripts/prepare-discord-release.test.cjs
+permissions:
+  contents: read
+concurrency:
+  group: simploadervi-discord-${{ inputs.release_tag || github.event.release.tag_name || github.ref }}
+  cancel-in-progress: false
+jobs:
+  announce:
+    if: github.repository == 'remicks/SimpLoaderVI-Windows'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test announcement safeguards without network delivery
+        run: node --test .github/scripts/prepare-discord-release.test.cjs
+      - name: Verify secret and fully uploaded public release
+        if: github.event_name == 'release' || inputs.release_tag != ''
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
+          DISCORD_TEST: ${{ inputs.test_message }}
+        run: node .github/scripts/prepare-discord-release.cjs
+      - name: Announce verified release in Discord
+        if: steps.prepare.outcome == 'success' && (github.event_name == 'release' || inputs.announce == true)
+        timeout-minutes: 1
+        # Same immutable action pin as RMPCS; only this step receives the webhook.
+        uses: SethCohen/github-releases-to-discord@24d166886aee4646d448c8a389ff9e1ebcab3682
+        env:
+          GITHUB_EVENT_PATH: ${{ steps.prepare.outputs.event_path }}
+        with:
+          webhook_url: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          username: SimpLoaderVI Releases
+          avatar_url: https://raw.githubusercontent.com/remicks/SimpLoaderVI-Windows/5c3226f519b9e93be35d04ea08eebf7f8743719f/src/SimpLoaderVI/assets/simp-loader-vi-tray.png
+          color: '16732078'
+          content: ''
+          release_name: ${{ steps.prepare.outputs.name }}
+          release_body: ${{ steps.prepare.outputs.body }}
+          release_html_url: ${{ steps.prepare.outputs.url }}
+          footer_title: SimpLoaderVI
+          footer_icon_url: https://raw.githubusercontent.com/remicks/SimpLoaderVI-Windows/5c3226f519b9e93be35d04ea08eebf7f8743719f/src/SimpLoaderVI/assets/simp-loader-vi-tray.png
+          max_description: '1600'
+          reduce_headings: true
