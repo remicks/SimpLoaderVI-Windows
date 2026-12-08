@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 using System.Diagnostics;
 using System.IO;
+using System.Reflection.PortableExecutable;
 using SimpLoaderVI.Models;
 
 namespace SimpLoaderVI.Services;
@@ -110,13 +111,35 @@ public static class LocalLoaderService
             }
         if (!compiled) throw new IOException("No compiled replacement shaders (.dxil) were found. Use the full runtime package; a lone larp.exe is not sufficient.");
         var sdl = Path.Combine(bin, "SDL3.dll"); RefuseLinkedPath(sdl);
-        if (!File.Exists(sdl) || new FileInfo(sdl).Length == 0) throw new IOException("The Larp runtime is incomplete: SDL3.dll is missing or empty beside larp.exe.");
+        if (RequiresSdl3(executable) && (!File.Exists(sdl) || new FileInfo(sdl).Length == 0)) throw new IOException("The Larp runtime is incomplete: this build imports SDL3.dll, but it is missing or empty beside larp.exe.");
         string? OptionalFolder(string name)
         {
             var folder = Path.Combine(bin, name); RefuseLinkedPath(folder);
             return Directory.Exists(folder) ? folder : null;
         }
         return new(shaders, OptionalFolder("dlss"), OptionalFolder("fsr"));
+    }
+    /// <summary>Some Larp forks link SDL statically. Do not demand a DLL their PE does not import.</summary>
+    public static bool RequiresSdl3(string executable)
+    {
+        try
+        {
+            using var stream = File.OpenRead(executable); using var pe = new PEReader(stream);
+            var table = pe.PEHeaders.PEHeader?.ImportTableDirectory ?? throw new BadImageFormatException();
+            if (table.RelativeVirtualAddress == 0) return false;
+            var block = pe.GetSectionData(table.RelativeVirtualAddress);
+            var reader = block.GetReader(0, Math.Min(block.Length, Math.Min(table.Size, 20 * 512)));
+            while (reader.RemainingBytes >= 20)
+            {
+                var thunk = reader.ReadUInt32(); var time = reader.ReadUInt32(); var forward = reader.ReadUInt32(); var name = reader.ReadUInt32(); var address = reader.ReadUInt32();
+                if ((thunk | time | forward | name | address) == 0) return false;
+                var module = pe.GetSectionData(checked((int)name)); var bytes = module.GetContent(0, Math.Min(512, module.Length)).ToArray();
+                var end = Array.IndexOf(bytes, (byte)0); if (end < 0) throw new BadImageFormatException();
+                if (System.Text.Encoding.ASCII.GetString(bytes, 0, end).Equals("SDL3.dll", StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return true; // Truncated/unrecognized imports cannot waive the dependency check.
+        }
+        catch (Exception ex) when (ex is IOException or BadImageFormatException or ArgumentException or OverflowException) { return true; }
     }
 
     private static void RefuseLinkedPath(string path)

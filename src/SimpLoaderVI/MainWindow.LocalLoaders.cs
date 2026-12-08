@@ -226,7 +226,7 @@ public partial class MainWindow
             throw new InvalidOperationException("This runner changed in another editor. Revert to reload its saved settings before saving or launching.");
     }
 
-    private async Task StartLocalRunnerAsync(LocalLoader loader, Action<string> status)
+    private async Task StartLocalRunnerAsync(LocalLoader loader, Action<string> status, Action? verifyCurrent = null, Action<CancellationToken>? extraValidation = null)
     {
         if (_localLoaderProcess != null || RefuseWhileStorageWorkActive("Starting the loader")) return;
         Process? process = null;
@@ -234,9 +234,9 @@ public partial class MainWindow
         {
             var expected = System.Text.Json.JsonSerializer.Serialize(loader);
             status("Checking runner files...");
-            var start = await ValidateLocalDefinitionAsync(loader);
+            var start = await ValidateLocalDefinitionAsync(loader, extraValidation);
             if (RefuseWhileStorageWorkActive("Starting the loader")) return;
-            EnsureLocalDefinitionCurrent(loader.Id, expected);
+            if (verifyCurrent == null) EnsureLocalDefinitionCurrent(loader.Id, expected); else verifyCurrent();
             if (loader.LarpRuntime) { Directory.CreateDirectory(loader.DataDirectory); Directory.CreateDirectory(loader.CacheDirectory); }
             process = new Process { StartInfo = start };
             if (!process.Start()) throw new InvalidOperationException("The loader could not be started.");
@@ -288,7 +288,7 @@ public partial class MainWindow
         StopLocalLoaderButton.Content = _localValidationCts != null ? "Cancel check" : "Stop Loader";
         RefreshDedicatedRunnerState();
     }
-    private async Task<ProcessStartInfo> ValidateLocalDefinitionAsync(LocalLoader loader)
+    private async Task<ProcessStartInfo> ValidateLocalDefinitionAsync(LocalLoader loader, Action<CancellationToken>? extraValidation = null)
     {
         // Hold the file-work guard across the await. No save/process starts on the worker.
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
@@ -296,7 +296,7 @@ public partial class MainWindow
         _storageBusy = true; UpdateLocalLoaderControls();
         try
         {
-            var start = await Task.Run(() => { ValidateLocalRuntimeData(loader); return LocalLoaderService.CreateStartInfo(loader, timeout.Token); }, timeout.Token);
+            var start = await Task.Run(() => { ValidateLocalRuntimeData(loader); extraValidation?.Invoke(timeout.Token); return LocalLoaderService.CreateStartInfo(loader, timeout.Token); }, timeout.Token);
             timeout.Token.ThrowIfCancellationRequested();
             return start;
         }

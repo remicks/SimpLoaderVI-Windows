@@ -21,7 +21,7 @@ public static class RepositoryDetection
         var larp = Regex.IsMatch(workspace, "[\"']apps/larp[\"']", RegexOptions.IgnoreCase) || Package(text, "larp");
         var victory = Regex.IsMatch(workspace, "[\"']apps/victory[\"']", RegexOptions.IgnoreCase) || Package(text, "victory");
         if (larp && victory) return new("unknown", "Both VIctory and Larp packages are present. Choose the intended type.");
-        return larp ? new("larp", "CNF / Larp package found in Cargo.toml. Native runtime setup is required after building.")
+        return larp ? new("larp", "CNF / Larp package found in Cargo.toml. Install a complete Windows release package; a source build is optional.")
             : victory ? new("victory", "VIctory package found in Cargo.toml. Review launch options before first launch.")
             : new("unknown", "No unambiguous VIctory or CNF / Larp package was found. Choose a type manually.");
     }
@@ -57,7 +57,7 @@ public static class RepositoryDetection
             ReadManifestAsync(prefix + "apps/victory/Cargo.toml", timeout.Token));
         var kinds = manifests.Where(x => x != null).Select(x => InspectCargo(x!).Kind).Where(x => x != "unknown").Distinct().ToList();
         return kinds.Count == 1 ? new(kinds[0], kinds[0] == "larp"
-            ? "CNF / Larp app package detected. Build creates larp.exe; a complete runtime package is still required."
+            ? "CNF / Larp app package detected. Install a complete Windows release package, including its launchers and runtime companions."
             : "VIctory app package detected. Review launch options before first launch.")
             : new("unknown", kinds.Count > 1 ? "Both VIctory and Larp packages are present. Choose the intended type." : result.Detail);
     }

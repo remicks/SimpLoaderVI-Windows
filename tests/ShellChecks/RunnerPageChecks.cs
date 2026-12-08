@@ -48,12 +48,15 @@ internal static class RunnerPageChecks
         check(s.Dirty && s.ReadLocal().Name == "Unsaved S draft" && s.SavedDefinition == System.Text.Json.JsonSerializer.Serialize(updated), "Refreshing another editor must retain both the dirty draft and its conflict baseline.");
         s.LoadLocal(localS);
         var source = new RunnerPage(new RunnerProfile { Id = "fixture-source", Name = "VIctory - SandBar" }, RunnerIcons.Choices[0].Glyph);
+        var native = new RunnerPage(new RunnerProfile { Id = "custom-native-page", Name = "Native Larp", GitUrl = "https://github.com/example/larp", RepositoryKind = "larp", NativeLaunch = new LocalLoader { Name = "Native Larp", FilePath = @"C:\fixture\Larp\series-x.cmd", DataDirectory = @"C:\fixture\data", CacheDirectory = @"C:\fixture\cache" } }, RunnerIcons.Choices[0].Glyph);
+        check(native.HasLocalSettings && native.SaveButton.Visibility == Visibility.Visible && native.InstallButton.Visibility == Visibility.Visible, "A native repository needs both managed installation actions and its own editable launch settings.");
+        native.SetPath("arguments", "example"); check(native.Dirty, "Native launch settings must have their own independent draft.");
         check(source.SaveButton.Visibility == Visibility.Collapsed && source.InstallButton.Visibility == Visibility.Visible, "Source pages must expose source actions rather than a local loader editor.");
         foreach (var mode in new[] { "Dark", "Light" })
         {
             ThemeService.Apply(new AppConfig { ThemeMode = mode });
             foreach (var width in new[] { 340, 850 })
-            foreach (var page in new[] { s, x, source })
+            foreach (var page in new[] { s, x, source, native })
             {
                 var root = new Border { Child = page, Background = ThemeService.Brush("WindowBrush"), Resources = WindowResources() };
                 if (width == 340) page.Status.Text = string.Join(" ", Enumerable.Repeat("A long runner error must not hide Save or Launch.", 100));
@@ -64,7 +67,7 @@ internal static class RunnerPageChecks
                     check(expander.Header is TextBlock header && Equals(header.Foreground, ThemeService.Brush("TextBrush")), "Runner section headers must carry the theme foreground through the header toggle.");
                 }
                 check(!Visuals(page).OfType<ListBox>().Any(), "Dedicated runner pages must not contain the Add runners selector.");
-                var buttons = page.IsLocal ? new[] { page.SaveButton, page.RevertButton, page.StopButton, page.LaunchButton } : new[] { page.StopButton, page.LaunchButton };
+                var buttons = page.HasLocalSettings ? new[] { page.SaveButton, page.RevertButton, page.StopButton, page.LaunchButton } : new[] { page.StopButton, page.LaunchButton };
                 var before = buttons.Select(b => b.TransformToAncestor(root).TransformBounds(new Rect(b.RenderSize))).ToArray();
                 page.Scroller.ScrollToEnd(); Layout();
                 for (var i = 0; i < buttons.Length; i++)
@@ -74,6 +77,7 @@ internal static class RunnerPageChecks
                     check(bounds == before[i], "Runner footer must not move while settings scroll.");
                 }
                 if (page == s) Render(root, width, 540, $"runner-page-{mode}-{width}.png");
+                if (page == native) Render(root, width, 540, $"native-runner-page-{mode}-{width}.png");
                 page.Status.Text = "";
                 root.Child = null;
             }

@@ -1,0 +1,279 @@
+// SPDX-License-Identifier: GPL-3.0-only
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Reflection.PortableExecutable;
+using System.Text.RegularExpressions;
+using SimpLoaderVI.Models;
+
+namespace SimpLoaderVI.Services;
+
+/// <summary>Complete native Windows runtimes. No archive scripts are executed during installation.</summary>
+public static class NativePackages
+{
+    public sealed record Asset(string Tag, bool Preview, string Name, string Url, long Bytes, string Sha256)
+    { public override string ToString() => Tag + (Preview ? " (preview)" : "") + " — " + Name; }
+    public sealed record Layout(string RuntimeExe, List<string> Launchers, List<string> ConfigureScripts);
+    public sealed record Manifest(int Format, string Repository, string Version, string Asset, Layout Layout, List<FolderSnapshots.Entry> Files);
+    private const string Metadata = ".simploader-native.json";
+    public static string PersistentRoot => Path.Combine(Paths.LocalData, "SimpLoaderVI-NativeData");
+    public static string Root => Path.Combine(RunnerService.EffectiveRunnersRoot, "native-runtimes");
+    public static string OriginKey(RunnerProfile profile) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(RunnerService.NormalizeGitUrl(profile.GitUrl))))[..16];
+    public static string DirectoryFor(RunnerProfile profile) => RunnerRegistry.ValidId(profile.Id) ? Path.Combine(Root, profile.Id, OriginKey(profile)) : throw new InvalidDataException("Invalid runner identity.");
+    public static string LoaderId(RunnerProfile profile) => "native-" + profile.Id;
+    public static string? GitHubRepository(string url)
+    {
+        if (RunnerService.ProblemWithGitUrl(url) != null || !Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Host != "github.com") return null;
+        var parts = uri.AbsolutePath.Trim('/').Split('/');
+        return parts.Length == 2 ? parts[0] + "/" + (parts[1].EndsWith(".git", StringComparison.OrdinalIgnoreCase) ? parts[1][..^4] : parts[1]) : null;
+    }
+    public static List<Asset> ParseAssets(string json, string repository)
+    {
+        if (GitHubRepository("https://github.com/" + repository) != repository) throw new InvalidDataException("Invalid release repository.");
+        using var document = JsonDocument.Parse(json);
+        var result = new List<Asset>();
+        foreach (var release in document.RootElement.EnumerateArray().Take(50))
+        {
+            if (release.GetProperty("draft").GetBoolean()) continue;
+            var tag = release.GetProperty("tag_name").GetString() ?? "";
+            foreach (var asset in release.GetProperty("assets").EnumerateArray().Take(100))
+            {
+                var name = asset.GetProperty("name").GetString() ?? "";
+                var lower = name.ToLowerInvariant();
+                if (!lower.EndsWith(".zip") || new[] { "update", "linux", "proton", "darwin", "macos", "arm64", "aarch64", "source", "symbols", "pdb" }.Any(lower.Contains)) continue;
+                var url = asset.GetProperty("browser_download_url").GetString() ?? "";
+                if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != "https" || uri.Host != "github.com" || uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0 || !uri.AbsolutePath.StartsWith("/" + repository + "/releases/download/", StringComparison.Ordinal)) continue;
+                var size = asset.GetProperty("size").GetInt64();
+                var digest = asset.TryGetProperty("digest", out var hash) ? hash.GetString() ?? "" : "";
+                if (size <= 0 || size > 1L << 30 || !digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) || !DownloadService.IsSha256(digest[7..])) continue;
+                result.Add(new(tag, release.GetProperty("prerelease").GetBoolean(), name, url, size, digest[7..]));
+            }
+        }
+        return result;
+    }
+    public static async Task<List<Asset>> ReleasesAsync(RunnerProfile profile, CancellationToken ct)
+    {
+        var repository = GitHubRepository(profile.GitUrl) ?? throw new InvalidDataException("Runtime release installation currently supports GitHub repositories. Use a complete local package for other hosts.");
+        return ParseAssets(await DownloadService.GetApiTextAsync("https://api.github.com/repos/" + repository + "/releases?per_page=30", ct), repository);
+    }
+    public static Layout Inspect(string directory, CancellationToken ct = default)
+    {
+        var files = FolderSnapshots.EnumerateFiles(directory, ct).ToList();
+        var runtimes = files.Where(p => Path.GetFileName(p).Equals("larp.exe", StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (runtimes.Length != 1) throw new InvalidDataException("Choose a complete Windows runtime ZIP containing exactly one larp.exe, not an UPDATE or source-code archive.");
+        ValidateExecutable(runtimes[0]);
+        LocalLoaderService.InspectLarpRuntime(runtimes[0], ct);
+        string Relative(string path) => Path.GetRelativePath(directory, path);
+        bool Script(string path) => Path.GetExtension(path).ToLowerInvariant() is ".cmd" or ".bat";
+        bool Setup(string path) => Path.GetFileNameWithoutExtension(path).Equals("configure", StringComparison.OrdinalIgnoreCase);
+        var launchers = files.Where(p => Script(p) && System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileNameWithoutExtension(p), @"^(series[-_ ]?[sx]|launcher|launch|start|play|run)([-_ ].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase) && !new[] { "admin", "defender", "exclusion", "install", "update", "reset", "clean", "delete", "clear", "compile" }.Any(x => Path.GetFileNameWithoutExtension(p).Contains(x, StringComparison.OrdinalIgnoreCase)))
+            .Concat(files.Where(p => Path.GetExtension(p).Equals(".exe", StringComparison.OrdinalIgnoreCase) && (Path.GetFileNameWithoutExtension(p).Contains("launcher", StringComparison.OrdinalIgnoreCase) || Path.GetFileNameWithoutExtension(p).Equals("launch", StringComparison.OrdinalIgnoreCase))))
+            .Append(runtimes[0]).Select(Relative).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToList();
+        var configurations = files.Where(p => Script(p) && Setup(p)).Select(Relative).ToList();
+        foreach (var file in launchers.Concat(configurations).Where(p => Script(p))) ScriptReferences(directory, FolderSnapshots.Resolve(directory, file));
+        return new(Relative(runtimes[0]), launchers, configurations);
+    }
+    public static Manifest? Read(RunnerProfile profile)
+    {
+        var directory = DirectoryFor(profile); var file = Path.Combine(directory, Metadata);
+        if (!File.Exists(file)) return null;
+        if (SafeStorage.HasReparsePoint(file) || new FileInfo(file).Length > 8L << 20) throw new InvalidDataException("Invalid native runtime metadata.");
+        var manifest = JsonSerializer.Deserialize<Manifest>(File.ReadAllText(file));
+        if (manifest is not { Format: 1, Layout: not null, Files: not null } || manifest.Repository != RunnerService.NormalizeGitUrl(profile.GitUrl) || manifest.Files.Count > FolderSnapshots.MaxFiles || string.IsNullOrWhiteSpace(manifest.Layout.RuntimeExe) || manifest.Layout.Launchers == null || manifest.Layout.Launchers.Count > 256 || manifest.Layout.ConfigureScripts == null || manifest.Layout.ConfigureScripts.Count > 32) throw new InvalidDataException("Invalid native runtime metadata.");
+        foreach (var relative in manifest.Layout.Launchers.Concat(manifest.Layout.ConfigureScripts).Append(manifest.Layout.RuntimeExe)) FolderSnapshots.Resolve(directory, relative);
+        foreach (var entry in manifest.Files) { if (entry == null || entry.Bytes < 0 || !DownloadService.IsSha256(entry.Sha256)) throw new InvalidDataException("Invalid runtime file metadata."); FolderSnapshots.Resolve(directory, entry.Path); }
+        return manifest;
+    }
+    public static string? ActiveExe(RunnerProfile profile)
+    {
+        try
+        {
+            var manifest = Read(profile); if (manifest == null) return null;
+            var exe = FolderSnapshots.Resolve(DirectoryFor(profile), manifest.Layout.RuntimeExe);
+            ValidateExecutable(exe);
+            var directory = DirectoryFor(profile); var bin = Path.GetDirectoryName(exe)!;
+            var shaderPrefix = Path.GetRelativePath(directory, Path.Combine(bin, "shader-replace")) + Path.DirectorySeparatorChar;
+            var shader = manifest.Files.Any(entry => entry.Path.StartsWith(shaderPrefix, StringComparison.OrdinalIgnoreCase) && Path.GetExtension(entry.Path).Equals(".dxil", StringComparison.OrdinalIgnoreCase) && File.Exists(FolderSnapshots.Resolve(directory, entry.Path)) && new FileInfo(FolderSnapshots.Resolve(directory, entry.Path)).Length > 0);
+            if (!shader) return null;
+            var sdl = Path.Combine(bin, "SDL3.dll");
+            if (LocalLoaderService.RequiresSdl3(exe) && (SafeStorage.HasReparsePoint(sdl) || !File.Exists(sdl) || new FileInfo(sdl).Length == 0)) return null;
+            return exe;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or BadImageFormatException or JsonException or ArgumentException or UnauthorizedAccessException) { return null; }
+    }
+
+    public static string EntryPath(RunnerProfile profile, string relative)
+    {
+        var manifest = Read(profile) ?? throw new InvalidDataException("Install the complete runtime package first.");
+        if (!manifest.Layout.Launchers.Concat(manifest.Layout.ConfigureScripts).Contains(relative, StringComparer.OrdinalIgnoreCase)) throw new InvalidDataException("The selected file is not a packaged launcher.");
+        var path = FolderSnapshots.Resolve(DirectoryFor(profile), relative);
+        if (!File.Exists(path)) throw new FileNotFoundException("The selected launcher is missing. Reinstall the complete package.", path);
+        return path;
+    }
+    public static LocalLoader DefaultLoader(RunnerProfile profile, string game = "")
+    {
+        var loader = profile.NativeLaunch == null ? new LocalLoader { Id = LoaderId(profile), Name = profile.Name, GameExecutable = game } : JsonSerializer.Deserialize<LocalLoader>(JsonSerializer.Serialize(profile.NativeLaunch))!;
+        loader.Id = LoaderId(profile); loader.Name = profile.Name;
+        loader.FilePath ??= ""; loader.WorkingDirectory ??= ""; loader.GameExecutable ??= "";
+        loader.DataDirectory ??= ""; loader.CacheDirectory ??= "";
+        loader.Arguments = (loader.Arguments ?? []).Where(x => x != null).ToList();
+        if (loader.ConsoleModel is not ("series-s" or "series-x")) loader.ConsoleModel = "series-s";
+        if (loader.FrameRate is < 1 or > 240) loader.FrameRate = 30;
+        if (string.IsNullOrWhiteSpace(loader.FilePath) && Read(profile) is { } manifest)
+        {
+            var choices = manifest.Layout.Launchers.Where(x => !Path.GetFileName(x).Equals("larp.exe", StringComparison.OrdinalIgnoreCase)).ToArray();
+            var gui = choices.FirstOrDefault(x => Path.GetFileNameWithoutExtension(x).Equals("launcher", StringComparison.OrdinalIgnoreCase));
+            if (gui != null || choices.Length == 1) loader.FilePath = EntryPath(profile, gui ?? choices[0]);
+        }
+        var home = Path.Combine(PersistentRoot, profile.Id, OriginKey(profile));
+        if (string.IsNullOrEmpty(loader.DataDirectory)) loader.DataDirectory = Path.Combine(home, "data");
+        if (string.IsNullOrEmpty(loader.CacheDirectory)) loader.CacheDirectory = Path.Combine(home, "cache");
+        return loader;
+    }
+    public static void ValidateLaunch(RunnerProfile profile, LocalLoader loader, CancellationToken ct = default)
+    {
+        if (loader.Id != LoaderId(profile)) throw new InvalidDataException("The native runner identity changed.");
+        var manifest = Read(profile) ?? throw new InvalidDataException("Install the complete runtime package first.");
+        var runtime = FolderSnapshots.Resolve(DirectoryFor(profile), manifest.Layout.RuntimeExe);
+        ValidateExecutable(runtime); LocalLoaderService.InspectLarpRuntime(runtime, ct);
+        foreach (var entry in manifest.Files.Where(x => !Mutable(x.Path)))
+        {
+            ct.ThrowIfCancellationRequested();
+            var companion = FolderSnapshots.Resolve(DirectoryFor(profile), entry.Path);
+            if (!File.Exists(companion) || new FileInfo(companion).Length == 0 && entry.Bytes > 0)
+                throw new InvalidDataException("A packaged runtime file is missing or empty: " + entry.Path + ". Reinstall the complete package.");
+        }
+        var allowed = manifest.Layout.Launchers.Concat(manifest.Layout.ConfigureScripts).Select(x => EntryPath(profile, x));
+        if (!allowed.Contains(loader.FilePath, StringComparer.OrdinalIgnoreCase)) throw new InvalidDataException("Choose a launcher from this runner's installed package. Use Add local runner for files outside that package.");
+        if (Path.GetFileNameWithoutExtension(loader.FilePath).ToLowerInvariant() is "series-s" or "series-x")
+        {
+            foreach (var reference in ScriptReferences(DirectoryFor(profile), loader.FilePath))
+            {
+                var script = File.ReadAllText(reference);
+                if (!script.Contains("run configure.cmd first", StringComparison.OrdinalIgnoreCase) || !script.Contains("game-dir.txt", StringComparison.OrdinalIgnoreCase)) continue;
+                var gameFile = Path.Combine(Path.GetDirectoryName(loader.FilePath)!, "game-dir.txt");
+                if (!File.Exists(gameFile)) throw new InvalidDataException("Run configure.cmd once for this installed package before launching Series S/X. It saves the game location; you do not need to enter it again in SimpLoader.");
+                if (SafeStorage.HasReparsePoint(gameFile) || new FileInfo(gameFile).Length > 32768) throw new InvalidDataException("The package's saved game location is invalid. Run configure.cmd again.");
+                var game = File.ReadAllText(gameFile).Trim().Trim('"');
+                if (script.Contains("game_scarlett_master.exe", StringComparison.OrdinalIgnoreCase) && (!Path.IsPathFullyQualified(game) || !File.Exists(Path.Combine(game, "game_scarlett_master.exe")))) throw new InvalidDataException("This package's saved game folder no longer contains game_scarlett_master.exe. Run its configure.cmd again; SimpLoader does not need a second game path.");
+            }
+        }
+        if (Path.GetFileName(loader.FilePath).Equals("larp.exe", StringComparison.OrdinalIgnoreCase) && !loader.LarpRuntime) throw new InvalidDataException("Direct larp.exe launch needs the advanced game/data/cache settings. A packaged launcher script or launcher application handles its own setup.");
+    }
+    public static void InstallArchive(RunnerProfile profile, string archive, Asset asset, CancellationToken ct = default)
+    {
+        ValidateLocation(profile);
+        if (!DownloadService.IsSha256(asset.Sha256) || !FolderSnapshots.Hash(archive, ct).Equals(asset.Sha256, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Runtime ZIP checksum mismatch. The current installation was kept.");
+        if (new FileInfo(archive).Length != asset.Bytes) throw new InvalidDataException("Runtime ZIP size mismatch.");
+        var directory = DirectoryFor(profile); var staging = directory + ".new-" + Guid.NewGuid().ToString("N");
+        try
+        {
+            SafeStorage.ExtractZip(archive, staging, FolderSnapshots.MaxFiles, FolderSnapshots.MaxBytes, name => Path.GetFileName(name).Equals(Metadata, StringComparison.OrdinalIgnoreCase) ? throw new InvalidDataException("The archive contains reserved ownership metadata.") : name);
+            PublishStaging(profile, staging, asset.Tag, asset.Name, ct);
+        }
+        finally { if (Directory.Exists(staging)) SafeStorage.DeleteOwnedDirectory(staging, Root); }
+    }
+    public static void PublishBuild(RunnerProfile profile, string builtExe, string version, CancellationToken ct)
+    {
+        ValidateLocation(profile);
+        LocalLoaderService.InspectLarpRuntime(builtExe, ct);
+        var staging = DirectoryFor(profile) + ".new-" + Guid.NewGuid().ToString("N");
+        try
+        {
+            FolderSnapshots.CopyBounded(Path.GetDirectoryName(builtExe)!, staging, ct, relative => relative.Replace('\\', '/').Split('/').Any(x => x is "deps" or "build" or "incremental" or ".fingerprint" or ".git") || new[] { ".pdb", ".rlib", ".rmeta", ".lib", ".exp", ".d" }.Contains(Path.GetExtension(relative), StringComparer.OrdinalIgnoreCase));
+            PublishStaging(profile, staging, version, "Source build", ct);
+        }
+        finally { if (Directory.Exists(staging)) SafeStorage.DeleteOwnedDirectory(staging, Root); }
+    }
+    private static void PublishStaging(RunnerProfile profile, string staging, string version, string asset, CancellationToken ct)
+    {
+        if (RunnerService.StorageRootProblem is { } problem) throw new InvalidDataException(problem);
+        var layout = Inspect(staging, ct); var directory = DirectoryFor(profile);
+        var payload = FolderSnapshots.EnumerateFiles(staging, ct).Select(file => new FolderSnapshots.Entry(Path.GetRelativePath(staging, file), new FileInfo(file).Length, FolderSnapshots.Hash(file, ct))).ToList();
+        if (Directory.Exists(directory))
+        {
+            var previous = Read(profile) ?? throw new InvalidDataException("The existing runtime folder has no ownership record. Its files were kept.");
+            if (PackageHome(previous.Layout) != PackageHome(layout)) throw new InvalidDataException("This release changes the runtime folder layout. Add it as a separate runner entry so existing data and folder registrations remain intact.");
+            var managed = previous.Files.ToDictionary(x => x.Path, StringComparer.OrdinalIgnoreCase);
+            foreach (var old in previous.Files.Where(x => Path.GetExtension(x.Path).ToLowerInvariant() is ".cmd" or ".bat" or ".ps1"))
+            {
+                var path = FolderSnapshots.Resolve(directory, old.Path);
+                if (File.Exists(path) && !FolderSnapshots.Hash(path, ct).Equals(old.Sha256, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("A packaged script has been edited: " + old.Path + ". The current installation was kept; review your edits before updating.");
+            }
+            var preserve = staging + ".state";
+            try
+            {
+                // Copy only mutable/unmanaged state. Limits fail before the live installation is touched.
+                FolderSnapshots.CopyBounded(directory, preserve, ct, relative => relative == Metadata || managed.ContainsKey(relative) && !Mutable(relative) && !Directory.Exists(Path.Combine(directory, relative)));
+                foreach (var entry in FolderSnapshots.EnumerateFiles(preserve, ct))
+                {
+                    var relative = Path.GetRelativePath(preserve, entry); var target = FolderSnapshots.Resolve(staging, relative);
+                    if (File.Exists(target) && !Mutable(relative)) throw new InvalidDataException("A user file conflicts with the new package: " + relative + ". The current installation was kept.");
+                    Directory.CreateDirectory(Path.GetDirectoryName(target)!); File.Copy(entry, target, true);
+                }
+            }
+            finally { if (Directory.Exists(preserve)) SafeStorage.DeleteOwnedDirectory(preserve, Root); }
+        }
+        Inspect(staging, ct); // Preserved files must not invalidate the package.
+        File.WriteAllText(Path.Combine(staging, Metadata), JsonSerializer.Serialize(new Manifest(1, RunnerService.NormalizeGitUrl(profile.GitUrl), version, asset, layout, payload)));
+        ct.ThrowIfCancellationRequested(); SafeStorage.SwapDirectory(staging, directory);
+    }
+    private static bool Mutable(string relative) => RuntimePackages.IsMutable(relative) || Path.GetFileName(relative).Equals("game-dir.txt", StringComparison.OrdinalIgnoreCase);
+    private static void ValidateExecutable(string file)
+    {
+        using var input = File.OpenRead(file); using var pe = new PEReader(input);
+        if (pe.PEHeaders.CoffHeader.Machine != Machine.Amd64 || pe.PEHeaders.PEHeader?.Magic != PEMagic.PE32Plus) throw new InvalidDataException("The runtime is not a Windows x64 executable. Source archives and Git LFS pointer files are not runnable packages.");
+    }
+    private static List<string> ScriptReferences(string directory, string script)
+    {
+        if (new FileInfo(script).Length > 1L << 20) throw new InvalidDataException("Launcher script exceeds its inspection limit.");
+        var result = new List<string>();
+        foreach (Match match in Regex.Matches(File.ReadAllText(script), "(?i)-File\\s+\"%~dp0([^\"%\\r\\n]+\\.ps1)\""))
+        {
+            var file = FolderSnapshots.Resolve(Path.GetDirectoryName(script)!, match.Groups[1].Value);
+            if (!SafeStorage.IsStrictlyInside(file, directory) || !File.Exists(file) || new FileInfo(file).Length == 0 || new FileInfo(file).Length > 1L << 20) throw new InvalidDataException("The packaged launcher helper is missing, linked or invalid: " + match.Groups[1].Value);
+            result.Add(file);
+        }
+        return result;
+    }
+    public static (List<string> Roots, List<string> Data) Protection()
+    {
+        var result = new List<string>(); var data = new List<string>();
+        if (!Directory.Exists(Root) || SafeStorage.HasReparsePoint(Root)) return (result, data);
+        var count = 0;
+        foreach (var entry in Directory.EnumerateDirectories(Root).Take(501))
+        {
+            if (!RunnerRegistry.ValidId(Path.GetFileName(entry)) || SafeStorage.HasReparsePoint(entry)) continue;
+            foreach (var origin in Directory.EnumerateDirectories(entry).Take(65))
+            {
+                if (++count > 1000) throw new IOException("Too many native runtimes to protect safely.");
+                if (!Regex.IsMatch(Path.GetFileName(origin), "^[A-F0-9]{16}$") || SafeStorage.HasReparsePoint(origin)) continue;
+                result.Add(origin); // Orphaned/corrupt runtime data is not cleanup debris.
+                try
+                {
+                    var file = Path.Combine(origin, Metadata);
+                    if (!File.Exists(file) || SafeStorage.HasReparsePoint(file) || new FileInfo(file).Length > 8L << 20) continue;
+                    var manifest = JsonSerializer.Deserialize<Manifest>(File.ReadAllText(file));
+                    if (manifest?.Layout == null || string.IsNullOrWhiteSpace(manifest.Layout.RuntimeExe) || !File.Exists(FolderSnapshots.Resolve(origin, manifest.Layout.RuntimeExe))) continue;
+                    var relative = PackageHome(manifest.Layout);
+                    var home = relative.Length == 0 ? origin : FolderSnapshots.Resolve(origin, relative);
+                    foreach (var name in new[] { "data", "cache", "mods" }) data.Add(Path.Combine(home, name));
+                }
+                catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException or ArgumentException or UnauthorizedAccessException) { }
+            }
+        }
+        return (result, data);
+    }
+    private static string PackageHome(Layout layout)
+    {
+        var directory = Path.GetDirectoryName(layout.RuntimeExe) ?? "";
+        return Path.GetFileName(directory).Equals("bin", StringComparison.OrdinalIgnoreCase) ? Path.GetDirectoryName(directory) ?? "" : directory;
+    }
+    private static void ValidateLocation(RunnerProfile profile)
+    {
+        if (!profile.IsNativeRepository) throw new InvalidDataException("This entry is not a native runtime repository.");
+        if (RunnerService.StorageRootProblem is { } problem) throw new InvalidDataException(problem);
+        if (SafeStorage.HasReparsePoint(DirectoryFor(profile))) throw new InvalidDataException("Linked runtime installation folders are refused.");
+    }
+}

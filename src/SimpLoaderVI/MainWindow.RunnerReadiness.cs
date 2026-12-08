@@ -25,6 +25,7 @@ public partial class MainWindow
         // Capture every UI value before leaving the dispatcher.
         var busy = StorageWorkActive;
         string name, executable; string? game = null; SimpLoaderVI.Models.LocalLoader? local = null;
+        SimpLoaderVI.Models.RunnerProfile? native = null;
         bool source = false, dirty;
         switch (key)
         {
@@ -35,11 +36,11 @@ public partial class MainWindow
                 if (LocalRunnerDetails.Visibility == Visibility.Visible)
                 { local = ReadLocalLoaderEditor(); name = local.Name; executable = local.FilePath; dirty = EditorDirty("local"); }
                 else if (Selected is { } profile)
-                { name = profile.Name; executable = IsLeila(profile) ? LeilaExe : RunnerService.ExePath(profile); game = _config.GameExe; source = !IsLeila(profile); dirty = false; }
+                { name = profile.Name; executable = IsLeila(profile) ? LeilaExe : RunnerService.ExePath(profile); game = _config.GameExe; source = !IsLeila(profile); dirty = false; if (profile.IsNativeRepository) { native = profile; local = NativePackages.DefaultLoader(profile); executable = local.FilePath; game = null; } }
                 else { LocBox.Show(this, "Select a runner or local loader first.", "Readiness report", MessageBoxButton.OK, MessageBoxImage.Information); return; }
                 break;
         }
-        var rows = await InspectReadinessAsync(ct => RunnerReadiness.Inspect(name, executable, game, local, busy, source, dirty, ct));
+        var rows = await InspectReadinessAsync(ct => native != null ? RunnerReadiness.InspectNative(native, local!, busy, dirty, ct) : RunnerReadiness.Inspect(name, executable, game, local, busy, source, dirty, ct));
         rows.Add(new("Next steps", "Information", key is "darner" or "foxhound" or "revictory" ? "Expand Game Settings on this page to review the paths/options. Install the runner only if its executable is missing." : "Edit the selected entry in Add runners. Shared game paths are in Settings."));
         var win = NewDialog("Readiness report", 720, 570);
         var body = new TextBox { Text = string.Join("\n\n", rows.Select(x => x.Item + " — " + x.Status + "\n" + x.Detail)), IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Height = 350, Tag = "UserContent", Padding = new Thickness(10) };

@@ -127,6 +127,8 @@ public partial class MainWindow
     private bool EditRepository(RunnerProfile? profile)
     {
         if (RefuseWhileStorageWorkActive("Editing a repository")) return false;
+        if (profile != null && _runnerPages.TryGetValue(RunnerRegistry.Key(profile), out var draft) && draft.HasLocalSettings && draft.Dirty)
+        { LocBox.Show(this, "Save or Revert this runner's launch settings before editing its repository.", "Runner settings", MessageBoxButton.OK, MessageBoxImage.Information); return false; }
         if (profile != null && !profile.IsCustom)
         { LocBox.Show(this, "This is a built-in runner. Use Launch options to customize it, or add your own repository entry.", "Add runners", MessageBoxButton.OK, MessageBoxImage.Information); return false; }
         var win = NewDialog(profile == null ? "Add repository" : "Edit repository", 660, 640);
@@ -189,7 +191,7 @@ public partial class MainWindow
                 if (string.IsNullOrWhiteSpace(name.Text)) throw new InvalidDataException("Enter a runner name.");
                 var existing = profile;
                 var item = existing ?? RunnerRegistry.CreateCustom(ConfigService.LoadProfiles().First(p => p.IsCustom), name.Text, url.Text);
-                var old = (item.Name, item.GitUrl, item.Exe, item.RepositoryKind, item.BuildCommands, item.LaunchArgs, item.Notes);
+                var old = (item.Name, item.GitUrl, item.Exe, item.RepositoryKind, item.BuildCommands, item.LaunchArgs, item.Notes, item.NativeLaunch);
                 var selectedKind = kind.SelectedIndex switch { 0 => result!.Kind, 1 => "victory", 2 => "larp", _ => item.RepositoryKind };
                 if (kind.SelectedIndex != 3)
                 {
@@ -197,24 +199,27 @@ public partial class MainWindow
                     item.BuildCommands = [selectedKind == "larp" ? "cargo build --release --locked -p larp" : "cargo build --release --locked -p victory"];
                     item.LaunchArgs = selectedKind == "larp" ? "" : "run \"{gameExe}\" --execute";
                     if (selectedKind == "victory" && ConfigService.LoadProfiles().FirstOrDefault(p => !p.IsCustom && RunnerService.NormalizeGitUrl(p.GitUrl) == RunnerService.NormalizeGitUrl(url.Text)) is { } known) item.LaunchArgs = known.LaunchArgs;
-                    item.Notes = selectedKind == "larp" ? "CNF / Larp source. Build the executable, then use a complete native runtime package in Add local runner." : "VIctory source. Review launch options for this fork before first launch.";
+                    item.Notes = selectedKind == "larp" ? "CNF / Larp. Install a complete Windows release package and choose its CMD/EXE launcher. Source builds are optional." : "VIctory source. Review launch options for this fork before first launch.";
                 }
                 var originChanged = RunnerService.NormalizeGitUrl(item.GitUrl) != RunnerService.NormalizeGitUrl(url.Text) || item.Exe != exe.Text.Trim() || old.RepositoryKind != item.RepositoryKind || !old.BuildCommands.SequenceEqual(item.BuildCommands);
                 item.Name = name.Text.Trim(); item.GitUrl = url.Text.Trim(); item.Exe = exe.Text.Trim();
                 var oldTrust = new List<string>(_config.TrustedSources);
                 var oldVersion = _config.InstalledVersions.GetValueOrDefault(item.Id);
-                if (originChanged) { _config.TrustedSources.Remove(item.Id); _config.InstalledVersions.Remove(item.Id); }
+                if (originChanged) { item.NativeLaunch = null; _config.TrustedSources.Remove(item.Id); _config.InstalledVersions.Remove(item.Id); }
                 if (existing == null) _config.CustomRunnerProfiles.Add(item);
                 if (!_configService.Save(_config))
                 {
                     if (existing == null) _config.CustomRunnerProfiles.Remove(item);
                     _config.TrustedSources = oldTrust;
                     if (oldVersion == null) _config.InstalledVersions.Remove(item.Id); else _config.InstalledVersions[item.Id] = oldVersion;
-                    (item.Name, item.GitUrl, item.Exe, item.RepositoryKind, item.BuildCommands, item.LaunchArgs, item.Notes) = old;
+                    (item.Name, item.GitUrl, item.Exe, item.RepositoryKind, item.BuildCommands, item.LaunchArgs, item.Notes, item.NativeLaunch) = old;
                     throw new IOException(_configService.LastSaveError);
                 }
                 if (existing == null) { _profiles.Add(item); _launchProfiles.Add(item); }
+                if ((old.RepositoryKind == "larp") != item.IsNativeRepository && _runnerPages.Remove(RunnerRegistry.Key(item), out var oldPage))
+                { InstalledRunnerView.Children.Remove(oldPage); if (_activeRunnerPageKey == RunnerRegistry.Key(item)) LaunchNavButton.IsChecked = true; }
                 RunnerService.ForgetRemoteHeads();
+                ApplyRegistryDataProtection();
                 RefreshRunnerLibrary(selectProfile: item);
                 accepted = true; win.Close();
             }
@@ -227,21 +232,6 @@ public partial class MainWindow
             new TextBlock { Text = "Built executable (relative to source)" }, exe, error], save, cancel);
         win.ShowDialog();
         return accepted;
-    }
-
-    private void ConfigureNativeRepository(RunnerProfile profile)
-    {
-        if (!CanDiscardLocalLoaderEdits()) return;
-        LaunchNavButton.IsChecked = true;
-        RefreshLocalLoaders(null); ShowLocalRunnerDraft();
-        LocalLoaderNameBox.Text = profile.Name;
-        LocalLoaderPathBox.Text = RunnerService.ExePath(profile);
-        LocalLoaderFolderBox.Text = System.IO.Path.GetDirectoryName(LocalLoaderPathBox.Text) ?? "";
-        LocalLarpBox.IsChecked = true;
-        LocalLarpExpander.IsExpanded = true;
-        LocalLarpGameBox.Text = _config.GameExe;
-        LocalLoaderStatus.Text = "Choose larp.exe in a complete runtime package (SDL3 and shaders included), then set separate data/cache folders and Save Loader. A source build alone does not include the full runtime.";
-        LocalLoaderPathBox.Focus();
     }
 
     private void RemoveRepository_Click(object sender, RoutedEventArgs e)
@@ -290,9 +280,13 @@ public partial class MainWindow
     { if (_librarySelection is { } entry) { _saveRunner = RunnerRegistry.Key(entry); SaveNavButton.IsChecked = true; RefreshSavePage(); } }
     private void LibraryViewMods_Click(object sender, RoutedEventArgs e)
     { if (_librarySelection is { } entry) { _modsRunner = RunnerRegistry.Key(entry); ModsNavButton.IsChecked = true; RefreshModsPage(); } }
-    private void ApplyRegistryDataProtection() => SafeStorage.ProtectRegisteredDataFolders(
+    private void ApplyRegistryDataProtection()
+    {
+        var native = NativePackages.Protection(); SafeStorage.ProtectManagedRuntimeFolders(native.Roots, native.Data);
+        SafeStorage.ProtectRegisteredDataFolders(
         _config.RunnerDataLocations.Values.Where(x => x != null).SelectMany(x => new[] { x.Saves, x.Mods })
-            .Concat(_config.LocalLoaders.Where(x => x.LarpRuntime).SelectMany(x => new[] { x.DataDirectory, x.CacheDirectory })),
+            .Concat(_config.LocalLoaders.Concat(_config.CustomRunnerProfiles.Where(p => p.NativeLaunch != null).Select(p => p.NativeLaunch!)).Where(x => x.LarpRuntime).SelectMany(x => new[] { x.DataDirectory, x.CacheDirectory })).Append(NativePackages.PersistentRoot),
         _config.RunnerDataLocations.Values.Where(x => x != null).Select(x => x.Saves));
+    }
 
 }

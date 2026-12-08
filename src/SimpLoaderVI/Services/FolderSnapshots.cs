@@ -169,7 +169,7 @@ public static class FolderSnapshots
         return entries;
     }
 
-    private static IEnumerable<string> EnumerateFiles(string root, CancellationToken ct, Func<string, bool>? exclude = null, Action<string>? onDirectory = null)
+    internal static IEnumerable<string> EnumerateFiles(string root, CancellationToken ct, Func<string, bool>? exclude = null, Action<string>? onDirectory = null)
     {
         var pending = new Stack<string>(); pending.Push(root); var count = 0;
         while (pending.TryPop(out var folder))
@@ -185,7 +185,7 @@ public static class FolderSnapshots
             }
         }
     }
-    private static string Hash(string path, CancellationToken ct)
+    internal static string Hash(string path, CancellationToken ct)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);

@@ -7,6 +7,13 @@ namespace SimpLoaderVI.Services;
 /// <summary>Selected-target checks only. Never starts a process, creates a folder or contacts a release server.</summary>
 public static class RunnerReadiness
 {
+    public static List<ReadinessItem> InspectNative(RunnerProfile profile, LocalLoader loader, bool busy, bool pendingEdits, CancellationToken ct)
+    {
+        var rows = Inspect(profile.Name, loader.FilePath, null, loader, busy, false, pendingEdits, ct);
+        try { NativePackages.ValidateLaunch(profile, loader, ct); rows.Add(new("Complete runtime / setup", "Ready", "Runtime companions, packaged launcher and its saved game setup passed inspection. No script or game was started.")); }
+        catch (Exception ex) when (ex is ArgumentException or IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException or BadImageFormatException) { rows.Add(new("Complete runtime / setup", "Needs attention", ex.Message)); }
+        return rows;
+    }
     public static List<ReadinessItem> Inspect(string name, string executable, string? game, LocalLoader? local, bool busy, bool source, bool pendingEdits, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();

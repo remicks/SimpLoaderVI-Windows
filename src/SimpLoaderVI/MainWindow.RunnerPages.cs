@@ -45,7 +45,7 @@ public partial class MainWindow
         page.RefreshIdentity(profile, RunnerIcons.Resolve(_config, key).Glyph);
         if (InstalledRunnerView.Children.Count != 1 || !ReferenceEquals(InstalledRunnerView.Children[0], page)) { InstalledRunnerView.Children.Clear(); InstalledRunnerView.Children.Add(page); }
         UpdateDedicatedFolders(page); RefreshDedicatedRunnerState();
-        if (!profile.IsLocalLoader)
+        if (!profile.IsLocalLoader && !profile.IsNativeRepository)
         {
             void Bind(DependencyObject target, DependencyProperty property, object source, string name) => BindingOperations.SetBinding(target, property, new Binding(name) { Source = source, Mode = BindingMode.OneWay });
             if (!IsLeila(profile)) { Bind(page.InstallButton, IsEnabledProperty, InstallButton, "IsEnabled"); Bind(page.InstallButton, ContentControl.ContentProperty, InstallButton, "Content"); }
@@ -54,6 +54,7 @@ public partial class MainWindow
             Bind(page.Version, TextBlock.TextProperty, VersionText, "Text"); Bind(page.Status, TextBlock.TextProperty, StatusText, "Text");
             UpdateConsoleState(); UpdateGpuState(); UpdateRunnerLegendAndButtons(profile); UpdateLeilaButtons(); _ = RefreshVersionAsync();
         }
+        else if (profile.IsNativeRepository) RefreshNativePage(profile);
     }
     private void FreezeDedicatedSourcePages()
     {
@@ -76,8 +77,9 @@ public partial class MainWindow
     {
         foreach (var page in _runnerPages.Values)
         {
-            var validating = page.Profile.LocalLoader is { } target && _localValidationRunnerId == target.Id;
-            var own = page.Profile.LocalLoader is { } local ? _localProcessRunnerId == local.Id || validating : _launchCts != null && _launchProfile?.Id == page.Profile.Id;
+            var id = page.Profile.LocalLoader?.Id ?? (page.Profile.IsNativeRepository ? NativePackages.LoaderId(page.Profile) : null);
+            var validating = id != null && _localValidationRunnerId == id;
+            var own = id != null ? _localProcessRunnerId == id || validating : _launchCts != null && _launchProfile?.Id == page.Profile.Id;
             page.SetRunning(StorageWorkActive, own, validating);
         }
     }
@@ -93,24 +95,43 @@ public partial class MainWindow
             if (action == "mods") { _modsRunner = page.Key; ModsNavButton.IsChecked = true; return; }
             if (action == "readiness")
             {
-                var profile = page.Profile; var local = profile.IsLocalLoader ? page.ReadLocal() : null;
+                var profile = page.Profile; var local = page.HasLocalSettings ? page.ReadLocal() : null;
                 var path = local?.FilePath ?? (IsLeila(profile) ? LeilaExe : RunnerService.ExePath(profile));
                 var busy = StorageWorkActive; var game = _config.GameExe; var dirty = page.Dirty;
                 var name = profile.Name; var source = !profile.IsLocalLoader && !IsLeila(profile);
-                var report = await InspectReadinessAsync(ct => RunnerReadiness.Inspect(name, path, local == null ? game : null, local, busy, source, dirty, ct));
+                var report = await InspectReadinessAsync(ct => profile.IsNativeRepository ? RunnerReadiness.InspectNative(profile, local!, busy, dirty, ct) : RunnerReadiness.Inspect(name, path, local == null ? game : null, local, busy, source, dirty, ct));
                 ShowTextPreview("Readiness report", string.Join("\n\n", report.Select(x => x.Item + " - " + x.Status + "\n" + x.Detail)), false, "Close"); return;
             }
+            if (action == "revert" && page.Profile.IsNativeRepository) { page.LoadLocal(NativePackages.DefaultLoader(page.Profile)); return; }
+            if (action == "native-launcher") { ChooseNativeLauncher(page); return; }
+            if (action == "native-configure") { await RunNativeConfigurationAsync(page); return; }
+            if (action == "native-folder") { OpenFolder(NativePackages.DirectoryFor(page.Profile)); return; }
+            if (action == "native-build") { await BuildNativeRepositoryAsync(page.Profile); return; }
+            if (action == "remove" && page.Profile.IsNativeRepository) { RemoveRepository_Click(this, new RoutedEventArgs()); return; }
             if (action == "revert") { if (page.Profile.LocalLoader is { } saved && _config.LocalLoaders.FirstOrDefault(x => x.Id == saved.Id) is { } current) page.LoadLocal(current); return; }
-            if (page.IsLocal)
+            if (page.HasLocalSettings && action is ("stop" or "remove" or "save" or "launch"))
             {
-                if (action == "stop") { if (_localProcessRunnerId == page.Profile.LocalLoader!.Id || _localValidationRunnerId == page.Profile.LocalLoader.Id) StopLocalRunner(message => page.Status.Text = message); return; }
+                if (action == "stop") { if (_localProcessRunnerId == (page.Profile.LocalLoader?.Id ?? NativePackages.LoaderId(page.Profile)) || _localValidationRunnerId == (page.Profile.LocalLoader?.Id ?? NativePackages.LoaderId(page.Profile))) StopLocalRunner(message => page.Status.Text = message); return; }
                 if (action == "remove") { RemoveDedicatedLocal(page); return; }
                 if (action is not ("save" or "launch")) return;
                 if (RefuseWhileStorageWorkActive(action == "save" ? "Saving runner settings" : "Starting the runner")) return;
                 var local = page.ReadLocal();
-                EnsureLocalDefinitionCurrent(local.Id, page.SavedDefinition);
-                if (action == "save" || page.Dirty) { await SaveLocalDefinitionAsync(local, page.SavedDefinition); page.LoadLocal(local); page.RefreshIdentity(new RunnerProfile { Id = "local-" + local.Id, Name = local.Name, LocalLoader = local }, RunnerIcons.Resolve(_config, page.Key).Glyph); page.Status.Text = "Runner settings saved."; }
-                if (action == "launch") await StartLocalRunnerAsync(local, text => page.Status.Text = text);
+                var native = page.Profile.IsNativeRepository;
+                if (native) EnsureNativeDefinitionCurrent(page.Profile, page.SavedDefinition); else EnsureLocalDefinitionCurrent(local.Id, page.SavedDefinition);
+                if (action == "save" || page.Dirty || native && page.Profile.NativeLaunch == null)
+                {
+                    if (native) await SaveNativeDefinitionAsync(page.Profile, local, page.SavedDefinition); else await SaveLocalDefinitionAsync(local, page.SavedDefinition);
+                    page.LoadLocal(local);
+                    page.RefreshIdentity(native ? page.Profile : new RunnerProfile { Id = "local-" + local.Id, Name = local.Name, LocalLoader = local }, RunnerIcons.Resolve(_config, page.Key).Glyph);
+                    page.Status.Text = "Runner settings saved.";
+                }
+                if (action == "launch")
+                {
+                    var expected = page.SavedDefinition;
+                    await StartLocalRunnerAsync(local, text => page.Status.Text = text,
+                        native ? () => EnsureNativeDefinitionCurrent(page.Profile, expected) : null,
+                        native ? ct => NativePackages.ValidateLaunch(page.Profile, local, ct) : null);
+                }
                 return;
             }
             // A queued async completion may outlive its page. Source actions require this page to still be active.
@@ -119,7 +140,7 @@ public partial class MainWindow
             {
                 case "install": if (IsLeila(page.Profile)) LeilaInstallLast_Click(page.InstallButton, new RoutedEventArgs()); else Install_Click(page.InstallButton, new RoutedEventArgs()); break;
                 case "source": UpdateSource_Click(page.SourceButton, new RoutedEventArgs()); break;
-                case "updates": await RefreshVersionAsync(); break;
+                case "updates": if (page.Profile.IsNativeRepository) await InstallNativeRepositoryAsync(page.Profile); else await RefreshVersionAsync(); break;
                 case "options": ShowRunnerSettingsPopup(page.Profile, false, false); break;
                 case "edit-repository": EditRepository(page.Profile); page.RefreshIdentity(page.Profile, RunnerIcons.Resolve(_config, page.Key).Glyph); break;
                 case "remove": RemoveRepository_Click(this, new RoutedEventArgs()); break;
@@ -138,7 +159,7 @@ public partial class MainWindow
         if (field is "file" or "game")
         {
             var dialog = new OpenFileDialog { Filter = field == "file" ? "Supported loaders|*.exe;*.cmd;*.bat" : "Game executable|*.exe", CheckFileExists = true };
-            if (dialog.ShowDialog(this) == true) page.SetPath(field, dialog.FileName);
+            if (dialog.ShowDialog(this) == true) { if (field == "file" && page.Profile.IsNativeRepository) page.SetNativeFile(dialog.FileName); else page.SetPath(field, dialog.FileName); }
         }
         else
         {

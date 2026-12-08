@@ -26,7 +26,7 @@ public sealed class RunnerService
     /// The runner's built exe. A Custom Runner that builds Darner makes darner.exe instead of victory.exe: when
     /// victory.exe is not there but darner.exe is, beside it in the same folder, that one is used.
     /// </summary>
-    public static string ExePath(RunnerProfile p) => RuntimePackages.ActiveExe(p) ?? BuildExePath(p);
+    public static string ExePath(RunnerProfile p) => p.IsNativeRepository ? NativePackages.ActiveExe(p) ?? BuildExePath(p) : RuntimePackages.ActiveExe(p) ?? BuildExePath(p);
 
     public static string BuildExePath(RunnerProfile p)
     {
@@ -89,11 +89,12 @@ public sealed class RunnerService
     }
 
 
-    public bool IsInstalled(RunnerProfile p) => File.Exists(ExePath(p));
+    public bool IsInstalled(RunnerProfile p) => p.IsNativeRepository ? NativePackages.ActiveExe(p) != null : File.Exists(ExePath(p));
 
     /// <summary>Short git revision of the installed source, or "" if unknown.</summary>
     public async Task<string> GetInstalledVersionAsync(RunnerProfile p, CancellationToken ct = default)
     {
+        if (p.IsNativeRepository) return NativePackages.Read(p)?.Version ?? "";
         if (RuntimePackages.Read(RuntimePackages.DirectoryFor(p)) is { } runtime) return runtime.Version;
         var dir = SourceDir(p);
         if (!Directory.Exists(Path.Combine(dir, ".git"))) return "";
@@ -178,6 +179,7 @@ public sealed class RunnerService
     /// <summary>Compares the installed revision with the remote default branch (needs internet).</summary>
     public async Task<UpdateStatus> CheckForUpdateAsync(RunnerProfile p, CancellationToken ct = default, bool sourceOnly = false)
     {
+        if (p.IsNativeRepository && !sourceOnly) return IsInstalled(p) ? UpdateStatus.Unknown : UpdateStatus.NotInstalled;
         // sourceOnly: runners without a built exe (Nvidia page) count as installed when the git clone exists.
         if (sourceOnly ? !HasSource(p) : !IsInstalled(p)) return UpdateStatus.NotInstalled;
         try
@@ -205,6 +207,7 @@ public sealed class RunnerService
     {
         try
         {
+            if (p.IsNativeRepository) return IsInstalled(p) ? RunnerHealthState.Unknown : RunnerHealthState.NotInstalled;
             if (!IsInstalled(p)) return RunnerHealthState.NotInstalled;
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(15));
@@ -248,6 +251,7 @@ public sealed class RunnerService
     /// <summary>The kept exe of the build before the current one, or null.</summary>
     public static string? PreviousExe(RunnerProfile p)
     {
+        if (p.IsNativeRepository) return null; // EXE-only history is not a complete native runtime.
         if (RuntimePackages.PreviousSnapshot(p) is { } snapshot) {
             var entry = FolderSnapshots.List(RuntimePackages.History(p)).FirstOrDefault(x => x.Path == snapshot)?.Metadata.EntryPoint ?? Path.GetFileName(ExePath(p));
             var payload = FolderSnapshots.Resolve(Path.Combine(snapshot, "payload"), entry); return File.Exists(payload) ? payload : null;
@@ -279,6 +283,7 @@ public sealed class RunnerService
     /// </summary>
     public static string RestorePreviousBuild(RunnerProfile p, string currentVersion)
     {
+        if (p.IsNativeRepository) throw new InvalidDataException("Choose a complete native release in Install runtime / Update. An EXE-only rollback can mismatch its DLLs and shaders.");
         var exe = ExePath(p);
         if (RuntimePackages.PreviousSnapshot(p) != null) return RuntimePackages.Restore(p, exe, currentVersion);
         var previous = PreviousExe(p) ?? throw new FileNotFoundException("There is no previous build of " + p.Name + ".");
@@ -355,7 +360,7 @@ public sealed class RunnerService
     {
         if (StorageRootProblem is { } storageProblem) throw new InvalidOperationException("Choose a safe runner storage folder in Settings: " + storageProblem);
         // Preserve the complete legacy output before git changes files beside its executable.
-        if (RuntimePackages.ActiveExe(p) == null && File.Exists(BuildExePath(p)))
+        if (!p.IsNativeRepository && RuntimePackages.ActiveExe(p) == null && File.Exists(BuildExePath(p)))
         {
             var version = await GetInstalledVersionAsync(p, ct);
             await Task.Run(() => RuntimePackages.Publish(p, BuildExePath(p), version, BuildExePath(p), ct), ct);
@@ -501,7 +506,7 @@ public sealed class RunnerService
             return false;
         }
 
-        if (RuntimePackages.ActiveExe(p) == null && File.Exists(BuildExePath(p)))
+        if (!p.IsNativeRepository && RuntimePackages.ActiveExe(p) == null && File.Exists(BuildExePath(p)))
             await Task.Run(() => RuntimePackages.Publish(p, BuildExePath(p), config.InstalledVersions.GetValueOrDefault(p.Id, "unknown"), BuildExePath(p), ct), ct);
         // 1) Requirements (git, build tools, rust ...)
         log($"=== {p.Name}: checking requirements ===");
@@ -531,7 +536,7 @@ public sealed class RunnerService
             log("Windows 10: this runner was built without the D3D12 Agility SDK; building it again.");
         string? previousSnapshot = null;
         // Keep the active payload safe; publish the previous-version pointer only when the new runtime succeeds.
-        if (IsInstalled(p) && !missingWindows10Support)
+        if (!p.IsNativeRepository && IsInstalled(p) && !missingWindows10Support)
         {
             try
             {
@@ -638,7 +643,8 @@ public sealed class RunnerService
                     "\"the device supports SM 0x65 only\" (not a Rust/cargo runner?).");
         }
 
-        await Task.Run(() => RuntimePackages.Publish(p, BuildExePath(p), after, File.Exists(ExePath(p)) ? ExePath(p) : null, ct), ct);
+        if (p.IsNativeRepository) await Task.Run(() => NativePackages.PublishBuild(p, BuildExePath(p), after, ct), ct);
+        else await Task.Run(() => RuntimePackages.Publish(p, BuildExePath(p), after, File.Exists(ExePath(p)) ? ExePath(p) : null, ct), ct);
         if (previousSnapshot != null) RuntimePackages.SetPrevious(p, previousSnapshot);
         config.InstalledVersions[p.Id] = after;
         log($"[ok] {p.Name} is ready ({after}).");

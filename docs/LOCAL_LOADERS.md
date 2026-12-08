@@ -23,7 +23,7 @@ The editor warns before discarding edits when selecting another entry, starting 
 
 ## Other improvements
 
-Native Larp profiles require the full runtime: a nonempty SDL3.dll and compiled .dxil files in shader-replace beside larp.exe. The launcher checks known package locations without executing setup scripts or changing caches. Shader, DLSS and FSR folders use explicit absolute paths when present, so a different working folder does not redirect their lookup. These checks detect missing files; they do not certify package authenticity or game compatibility. First launch can compile pipelines for several minutes before accepting input.
+Native Larp profiles require the full runtime: compiled .dxil files and a nonempty SDL3.dll when the executable imports it in shader-replace beside larp.exe. The launcher checks known package locations without executing setup scripts or changing caches. Shader, DLSS and FSR folders use explicit absolute paths when present, so a different working folder does not redirect their lookup. These checks detect missing files; they do not certify package authenticity or game compatibility. First launch can compile pipelines for several minutes before accepting input.
 
 After registering a runner's actual saves folder in Add runners, Auto Save offers that entry as an explicit destination. Saves also offers Load kept save for offline loading of an already-kept archive. Each replacement first makes a verified snapshot available through Restore backup. Choose only compatible save formats: only the selected saves folder is replaced, with no conversion or transfer of a separate storage folder. Missing or overlapping selected destinations are refused.
 
@@ -43,3 +43,13 @@ dotnet run --project tests/ShellChecks/ShellChecks.csproj -c Release
 The dependency-free checks execute only their own executable and temporary batch fixtures. They cover actual executable argument round trips, working folders, `.bat`/`.cmd` execution and exit codes, special characters in script paths, rejection of unsafe batch arguments and invalid paths, and configuration compatibility. Both build and release workflows run them before packaging.
 
 The application and checks target .NET 10. See `review/STATUS.md` for current build/check results and the distinction between fixture, isolated-render and live application coverage.
+
+## GitHub CNF / Larp installation
+
+Add a repository as **CNF / Larp**, then choose **Install / Update**. Pick a complete Windows release ZIP for your GPU; preview releases are included because AMD channels may be previews. UPDATE-only, source and non-Windows archives are excluded. Packages need a GitHub SHA-256 digest and are checked again before extraction. A FULL package needs no Rust/C++ compilation. The nested folder layout stays intact under the selected runner storage folder's `native-runtimes` directory.
+
+Open the installed entry in Library. **Choose packaged launcher** lists its Series S/X CMD files and launcher application, if present. **Run configure.cmd** starts setup only when you explicitly request it; Series S/X use the game location it saves. A launcher application may provide its own setup. Leave advanced direct mode off for scripts. The installer never runs maintenance, Defender exclusion or administrator scripts.
+
+Updates stage and validate the entire package before replacement, preserving options, game-dir.txt, saves, mods, cache and untracked files. Edited packaged scripts, conflicting user files and changed package-home layouts stop the update and keep the current installation. Removing a repository or cleaning source/build files keeps installed native runtimes and data. Advanced direct-launch data is stored separately in `%LOCALAPPDATA%\SimpLoaderVI-NativeData` by default.
+
+**Build from source** remains an explicit fallback. An EXE without its compiled shaders and required runtime companions is rejected instead of appearing installed. Build output must be a complete runnable layout; fork-specific packaging recipes are not inferred or executed. Complete runtime versions are selected through the release picker, avoiding EXE-only rollback against mismatched shaders/DLLs.

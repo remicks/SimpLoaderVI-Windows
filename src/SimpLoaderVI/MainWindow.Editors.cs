@@ -53,7 +53,7 @@ public partial class MainWindow
             new Control[] { AppearanceModeBox, AppearanceAccentBox, AppearanceHexBox, AppearanceFontBox, AppearanceHeadingFontBox, AppearanceBackgroundBox });
         InputBindings.Add(new KeyBinding(new ShellCommand(() =>
         {
-            if (ActiveRunnerPage is { IsLocal: true, IsVisible: true } page) { if (page.SaveButton.IsEnabled) page.SaveButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); return; }
+            if (ActiveRunnerPage is { HasLocalSettings: true, IsVisible: true } page) { if (page.SaveButton.IsEnabled) page.SaveButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); return; }
             var editor = _editors.Values.FirstOrDefault(x => x.Page.IsVisible);
             if (editor?.Save.IsEnabled == true) editor.Save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }), new KeyGesture(Key.S, ModifierKeys.Control)));

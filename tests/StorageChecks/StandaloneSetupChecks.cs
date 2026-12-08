@@ -9,6 +9,7 @@ internal static class StandaloneSetupChecks
 {
     public static void Run(string root, Action<bool, string> check)
     {
+        NativePackageChecks.Run(root, check);
         OrdinarySettingsSaveChecks.Run(root, check);
         var home = Path.Combine(root, "standalone-home"); Directory.CreateDirectory(home);
         var recovery = Path.Combine(root, "standalone-recovery");

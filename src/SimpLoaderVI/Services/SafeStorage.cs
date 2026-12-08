@@ -21,6 +21,15 @@ public static class SafeStorage
 
     private static string[] _registeredDataFolders = [];
     private static string[] _registeredSaveFolders = [];
+    private static string[] _managedRuntimeFolders = [];
+    private static string[] _managedRuntimeDataFolders = [];
+    public static void ProtectManagedRuntimeFolders(IEnumerable<string> folders, IEnumerable<string> dataFolders)
+    {
+        var roots = folders.Select(Normalize).Where(x => IsStrictlyInside(x, NativePackages.Root) && !HasReparsePoint(x)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var data = dataFolders.Select(Normalize).Where(x => roots.Any(root => IsStrictlyInside(x, root)) && !HasReparsePoint(x)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        Interlocked.Exchange(ref _managedRuntimeFolders, roots); Interlocked.Exchange(ref _managedRuntimeDataFolders, data);
+    }
+    private static bool ManagedRuntimeData(string path) => Volatile.Read(ref _managedRuntimeDataFolders).Any(root => IsSameOrInside(path, root));
     public static void ProtectRegisteredDataFolders(IEnumerable<string> folders, IEnumerable<string>? saves = null)
     {
         var roots = new List<string>();
@@ -69,8 +78,10 @@ public static class SafeStorage
         try { full = Normalize(path); } catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return "Invalid data folder path."; }
         if (full.StartsWith(@"\\?\") || full.StartsWith(@"\\.\") || IsDriveOrShareRoot(full)) return "A drive, share or device root cannot be a data folder.";
         if (ProtectedFolders().Any(p => IsSameOrInside(p, full)) || SystemTrees().Any(p => IsSameOrInside(full, p))) return "Choose a dedicated folder outside Windows and protected user folders.";
+        foreach (var runtime in Volatile.Read(ref _managedRuntimeFolders))
+            if ((IsSameOrInside(full, runtime) || IsSameOrInside(runtime, full)) && !ManagedRuntimeData(full)) return "Choose the native runtime's data/mods subfolder, not its executable installation folder.";
         foreach (var owned in new[] { Paths.Root, RunnerService.SourcesRoot, RunnerService.PipelineCacheDir, RuntimePackages.Root, RunnerService.PreviousRoot })
-            if (IsSameOrInside(full, owned) || IsSameOrInside(owned, full)) return "Data folders must not overlap launcher settings, source or cache cleanup locations.";
+            if ((IsSameOrInside(full, owned) || IsSameOrInside(owned, full)) && !ManagedRuntimeData(full)) return "Data folders must not overlap launcher settings, source or cache cleanup locations.";
         if (HasReparsePoint(full)) return "Linked data folders are not supported.";
         return null;
     }
@@ -197,7 +208,8 @@ public static class SafeStorage
                 return "That folder holds game saves or mods. Choose a dedicated folder.";
         }
         foreach (var data in Volatile.Read(ref _registeredDataFolders))
-            if (IsSameOrInside(full, data) || IsSameOrInside(data, full)) return "Storage must not overlap a registered runner's persistent data folder.";
+            if ((IsSameOrInside(full, data) || IsSameOrInside(data, full)) && !ManagedRuntimeData(data)) return "Storage must not overlap a registered runner's persistent data folder.";
+        if (Volatile.Read(ref _managedRuntimeFolders).Any(root => IsSameOrInside(full, root))) return "Source/cache storage cannot be placed inside an installed native runtime.";
         if (IsSameOrInside(full, Paths.Root)) return "Choose a folder outside SimpLoaderVI's settings folder.";
         if (HasReparsePoint(full)) return "That folder is (or is inside) a link or junction. Choose a normal folder.";
         return null;
@@ -224,6 +236,8 @@ public static class SafeStorage
         }
         foreach (var data in Volatile.Read(ref _registeredDataFolders))
             if (IsSameOrInside(data, t) || IsSameOrInside(t, data)) return "It contains registered runner saves or mods.";
+        foreach (var runtime in Volatile.Read(ref _managedRuntimeFolders))
+            if (IsSameOrInside(runtime, t) || IsSameOrInside(t, runtime)) return "It contains an installed native runtime and its persistent data.";
         if (HasReparsePoint(t)) return "It is, or is inside, a link or junction.";
         return null;
     }

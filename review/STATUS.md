@@ -1,3 +1,13 @@
+# v3.1.3 - complete CNF/Larp repository installation
+
+GitHub CNF/Larp entries now install verified complete Windows release ZIPs, retaining CMD launchers, helper scripts, shaders and nested runtime layouts. GPU-specific stable/preview releases require explicit selection. Each native Library page owns launcher settings, fixed actions, packaged-launcher selection and explicit configure.cmd setup. Configured scripts reuse their saved game location; source fallback cannot publish incomplete EXE-only output. Statically linked forks no longer falsely require SDL3.dll.
+
+Runtime updates stage and inspect before swapping, preserve configuration/user data, and stop on edited scripts, conflicting files or changed package-home layouts. Whole native runtimes and orphan data are protected from broad cleanup. Native machine-local paths do not transfer through preferences. Native readiness catches missing setup and packaged files before launch.
+
+Local validation passed 75 loader, 2,083 shell and 555 storage checks (including both official AMD ZIPs extracted in disposable fixtures), plus 11 announcement safeguards. The self-contained installer and portable ZIP compiled; all 258 portable files and both manifest hashes were verified, with assembly version 3.1.3.0. Dependency query reported no vulnerable packages. No vendor scripts or real games were run; no real registrations/installations/data were changed. External source compilation and full interactive setup/game/installer/DPI testing remain unverified. See [v3.1.3 validation](V3_1_3_VALIDATION.md) for archive provenance and exact coverage.
+
+---
+
 # v3.1.2 — independent runner pages and review fixes
 
 Each Library runner has its own named page, independent local draft and fixed actions. Icon choices and checkbox content now use readable themed rendering. Favorites/tray launches retain their explicit targets. Ordinary ReVIctory Save uses recoverable two-file writes with its own per-target recovery record; named-setup Undo remains separate. Setup Apply/Undo/Keep recheck busy state after confirmation. Runtime validation runs off the dispatcher with cooperative cancellation and a visible Cancel check action; saved targets are rechecked after awaiting. Four verified unused private helpers and the obsolete navigation rollback field were removed.

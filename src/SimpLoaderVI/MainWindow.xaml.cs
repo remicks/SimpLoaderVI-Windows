@@ -1915,6 +1915,11 @@ public partial class MainWindow : Window
             if (!await DeleteOwnedFolderAsync(profile.Name, RunnerService.SourceDir(profile), RunnerService.SourcesRoot)) return;
             if (!await DeleteOwnedFolderAsync(profile.Name + " runtime (including files kept beside it)", RuntimePackages.DirectoryFor(profile), RuntimePackages.Root)) return;
             await Task.Run(() => RunnerService.DeletePreviousBuild(profile));
+            if (profile.IsNativeRepository)
+            {
+                Log("Source/build files removed. The installed native runtime and its persistent data were kept at " + NativePackages.DirectoryFor(profile));
+                await RefreshVersionAsync(); await RefreshStorageAsync(); return;
+            }
             _config.PinnedRunnerVersions.Remove(profile.Id);
             _config.InstalledVersions.Remove(profile.Id);
             _configService.Save(_config);
@@ -2345,6 +2350,19 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (profile.IsNativeRepository)
+        {
+            NativePackages.Manifest? runtime;
+            try { runtime = NativePackages.Read(profile); }
+            catch (Exception ex) { VersionText.Text = "Runtime needs attention"; SetStatus(ex.Message, "WarningBrush"); return; }
+            var installed = NativePackages.ActiveExe(profile) != null;
+            VersionText.Text = !installed ? "No complete native runtime installed" : runtime!.Version + " — " + runtime.Asset;
+            profile.HealthState = !installed ? RunnerHealthState.NotInstalled : RunnerHealthState.Unknown;
+            UpdateRunnerLegendAndButtons(profile); UpdateSourceButton.Visibility = Visibility.Visible;
+            InstallButton.Content = "Install runtime / Update";
+            SetStatus(!installed ? "Install a complete Windows ZIP; a bare source-built exe or missing runtime files cannot launch." : "Use this runner's page to choose and configure its packaged launcher.", "MutedBrush");
+            return;
+        }
         if (IsLeila(profile))
         {
             VersionText.Text = LeilaInstalled ? "Leila: " + _config.LeilaTag : "Leila: not installed";
@@ -2583,7 +2601,7 @@ public partial class MainWindow : Window
             _ => review ? "Black: Runner is not built yet." : "Black: Runner is not installed yet."
         };
 
-        LaunchButton.Content = profile.IsNativeRepository ? "Set up native runtime" : _launchCts != null ? "Stop Game" : "▶  Launch Game";
+        LaunchButton.Content = profile.IsNativeRepository ? "Launch runner" : _launchCts != null ? "Stop Game" : "▶  Launch Game";
         var missingCustom = IsMissingCustomUrl(profile);
         var enabled = profile.HealthState != RunnerHealthState.Broken && (!_mainBusy || _operations.HasWork) && _launchCts == null && !missingCustom;
         UpdateSourceButton.IsEnabled = enabled;
@@ -2677,6 +2695,7 @@ public partial class MainWindow : Window
     {
         if (Selected is not { } profile || RefusePinned(profile.Id)) return;
         if (IsLeila(profile)) { await LeilaInstallAsync(null, null); return; }
+        if (profile.IsNativeRepository) { await InstallNativeRepositoryAsync(profile); return; }
         if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl, RunnerInstalled(profile) || RunnerService.HasSource(profile))) return;
         await QueueOperationAsync("runner:" + profile.Id, "Install / build: " + profile.Name, () => RunnerDefinition(profile), async ct => {
             if (RefusePinned(profile.Id)) return;
@@ -2724,7 +2743,12 @@ public partial class MainWindow : Window
         if (RefuseWhileStorageWorkActive("Starting the game")) return;
         FlushLaunchOptionsSave();
 
-        if (profile.IsNativeRepository) { ConfigureNativeRepository(profile); return; }
+        if (profile.IsNativeRepository)
+        {
+            if (!RunnerInstalled(profile)) { await InstallNativeRepositoryAsync(profile); return; }
+            if (OpenInstalledRunnerPage(profile) && ActiveRunnerPage is { } page) RunnerPageAction(page, "launch");
+            return;
+        }
 
         if (IsLeila(profile))
         {

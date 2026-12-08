@@ -55,6 +55,7 @@ public static class SettingsTransfer
     {
         selection ??= new ExportOptions(true, true, true); // compatibility for existing service callers
         var copy = Clone(config);
+        foreach (var profile in copy.CustomRunnerProfiles) profile.NativeLaunch = null; // Machine-local runtime paths/configuration never transfer.
         var defaults = new AppConfig();
         foreach (var p in typeof(AppConfig).GetProperties().Where(p => p.CanRead && p.CanWrite && MachineOnly.Contains(p.Name)))
             p.SetValue(copy, p.GetValue(defaults));
@@ -177,6 +178,7 @@ public static class SettingsTransfer
                 { skipped.Add("Invalid custom repository: " + profile.Id); continue; }
                 var at = merged.CustomRunnerProfiles.FindIndex(x => x?.Id == profile.Id);
                 var old = at >= 0 ? merged.CustomRunnerProfiles[at] : null;
+                profile.NativeLaunch = old != null && old.IsNativeRepository && profile.IsNativeRepository && RunnerService.NormalizeGitUrl(old.GitUrl) == RunnerService.NormalizeGitUrl(profile.GitUrl) ? old.NativeLaunch : null;
                 if (old == null || RunnerService.NormalizeGitUrl(old.GitUrl) != RunnerService.NormalizeGitUrl(profile.GitUrl) || old.Exe != profile.Exe || !(old.BuildCommands ?? []).SequenceEqual(profile.BuildCommands ?? []))
                     merged.TrustedSources.Remove(profile.Id);
                 if (at < 0) merged.CustomRunnerProfiles.Add(profile); else merged.CustomRunnerProfiles[at] = profile;

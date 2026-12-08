@@ -51,9 +51,10 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     [JsonIgnore] public string IconGlyph { get; set; } = "\uE7FC";
     [JsonIgnore] public LocalLoader? LocalLoader { get; set; }
     [JsonPropertyName("repositoryKind")] public string RepositoryKind { get; set; } = "manual";
+    [JsonPropertyName("nativeLaunch")] public LocalLoader? NativeLaunch { get; set; }
     [JsonIgnore] public bool IsNativeRepository => IsCustom && RepositoryKind == "larp";
     [JsonIgnore] public bool IsLocalLoader => LocalLoader != null;
-    [JsonIgnore] public string KindLabel => IsLocalLoader ? LocalLoader!.LarpRuntime ? "CNF / Larp" : "Local runner" : IsNativeRepository ? "CNF / Larp source" : IsCustom ? "Custom source" : Id == "leila" ? "Prebuilt" : "Source runner";
+    [JsonIgnore] public string KindLabel => IsLocalLoader ? LocalLoader!.LarpRuntime ? "CNF / Larp" : "Local runner" : IsNativeRepository ? "CNF / Larp runtime" : IsCustom ? "Custom source" : Id == "leila" ? "Prebuilt" : "Source runner";
     public event PropertyChangedEventHandler? PropertyChanged;
 
     private RunnerHealthState _healthState = RunnerHealthState.NotInstalled;
