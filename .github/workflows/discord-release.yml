@@ -78,13 +78,13 @@ jobs:
         with:
           webhook_url: ${{ secrets.DISCORD_WEBHOOK_URL }}
           username: SimpLoaderVI Releases
-          avatar_url: https://raw.githubusercontent.com/remicks/SimpLoaderVI-Windows/5c3226f519b9e93be35d04ea08eebf7f8743719f/src/SimpLoaderVI/assets/simp-loader-vi-tray.png
+          avatar_url: https://raw.githubusercontent.com/remicks/SimpLoaderVI-Windows/0d5a5e1b4bcc7931ea0baedc7dcaabb4a41377be/src/SimpLoaderVI/assets/simp-loader-vi-discord.png
           color: '16732078'
           content: ''
           release_name: ${{ steps.prepare.outputs.name }}
           release_body: ${{ steps.prepare.outputs.body }}
           release_html_url: ${{ steps.prepare.outputs.url }}
           footer_title: SimpLoaderVI
-          footer_icon_url: https://raw.githubusercontent.com/remicks/SimpLoaderVI-Windows/5c3226f519b9e93be35d04ea08eebf7f8743719f/src/SimpLoaderVI/assets/simp-loader-vi-tray.png
+          footer_icon_url: https://raw.githubusercontent.com/remicks/SimpLoaderVI-Windows/0d5a5e1b4bcc7931ea0baedc7dcaabb4a41377be/src/SimpLoaderVI/assets/simp-loader-vi-discord.png
           max_description: '1600'
           reduce_headings: true

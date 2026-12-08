@@ -12,7 +12,7 @@ Prepared for SimpLoaderVI using the same reusable GitHub Actions workflow and co
 ## Layout and behavior
 
 - Username/footer: SimpLoaderVI Releases / SimpLoaderVI.
-- Avatar and footer icon: the approved cyan/pink VI PNG, served from an immutable source commit in this repository. No separate Discord avatar upload is required for workflow announcements.
+- Avatar and footer icon: the refined 2048px cyan/pink VI PNG with circular-crop margins, served from immutable artwork commit 0d5a5e1b4bcc7931ea0baedc7dcaabb4a41377be in this repository. No separate Discord avatar upload is required for workflow announcements.
 - Embed title: SimpLoaderVI vX.Y.Z (previews labelled separately).
 - Installer and portable links, followed by checksums.
 - Three short changelog highlights, capped at 140 characters each, then a full release-notes/downloads link.

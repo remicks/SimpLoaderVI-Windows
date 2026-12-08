@@ -1,6 +1,6 @@
 # v3.1.1 - clean HD VI identity and repository header links
 
-New vector VI artwork supplies the application, taskbar, tray, installer and in-app branding, with SVG/4096px HD sources and a 2048px Discord-safe avatar. Every ICO size is drawn directly from geometry; 11 application and 8 tray frames remain. Sidebar and title-bar branding are now keyboard-focusable links to the main GitHub repository. Discord's avatar/footer will use the matching artwork at an immutable source commit.
+New vector VI artwork supplies the application, taskbar, tray, installer and in-app branding, with SVG/4096px HD sources and a 2048px Discord-safe avatar. Every ICO size is drawn directly from geometry; 11 application and 8 tray frames remain. Sidebar and title-bar branding are now keyboard-focusable links to the main GitHub repository. Discord's avatar/footer use the matching circular-safe artwork at immutable source commit 0d5a5e1b4bcc7931ea0baedc7dcaabb4a41377be.
 
 Local validation: Release build zero warnings/errors; 72 loader, 1661 shell and 507 storage checks passed (2240 app checks). New checks cover image dimensions/alpha, circular cropping safety and accessible branding button bounds across production-XAML renders. Full interactive UI/game/installed-upgrade testing remains unperformed. See V3_1_1_VALIDATION.md for coverage and subsequent publication evidence.
 
