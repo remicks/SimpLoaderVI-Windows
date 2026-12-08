@@ -6,6 +6,8 @@ Local checks passed: 75 loader, 2,117 shell and 566 storage checks (2,758 app ch
 
 No real installation, game, saves, mods or registrations were changed. Real game/driver integration, interactive diagnostics/tray, high DPI and installer upgrade/uninstall remain unverified. No CPU/FPS gain is claimed. See [v3.1.4 validation](V3_1_4_VALIDATION.md) for provenance, bounds and limitations. Other upstream comparison proposals remain unselected.
 
+Published latest stable v3.1.4 from 2b837838fb8f2c980f082391bb7cea799d946507. Release workflow 48183921039 passed 2,771 app checks (75 loader, 2,119 shell, 577 storage) plus 11 announcement safeguards, including activation and junction fixtures in CI. Automatic Discord delivery and main CI succeeded. Fresh public assets matched GitHub sizes/digests and the checksum manifest; public portable version is 3.1.4.0.
+
 ---
 
 # v3.1.3 - complete CNF/Larp repository installation

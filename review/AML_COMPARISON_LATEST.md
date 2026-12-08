@@ -44,4 +44,4 @@ The six baseline catalog id/gitUrl/exe tuples were compared with the local catal
 
 Build the shared registration/migration and merged library first, then connect Saves/Mods, version/recovery and queue services to it, then add the manual CNF adapter. Finish with source/fixture/render and available interactive checks, installer/portable builds, commit/push and public release verification. Detailed accepted scope and the active checklist are in V3_IMPLEMENTATION_PLAN.md.
 
-Items 1, 2 and 8 from the December 8 comparison were subsequently selected for v3.1.4 with +cpr. Remaining recommendations are not authorized for implementation.
+Items 1, 2 and 8 from the December 8 comparison were subsequently implemented and published as v3.1.4 with +cpr; see V3_1_4_VALIDATION.md. Remaining recommendations are not authorized for implementation.
