@@ -15,4 +15,12 @@ Both sidebar branding and title-bar branding use a keyboard-focusable, theme-awa
 
 ## Publication
 
-Release workflow, public asset verification and automated Discord delivery will be recorded after publication. Prior published release tags remain unchanged.
+Published latest stable [v3.1.1](https://github.com/remicks/SimpLoaderVI-Windows/releases/tag/v3.1.1) from d452d6fb9e37ff4480b5bd80b07511a625d3bf3d. [Release workflow 47956715580](https://github.com/remicks/SimpLoaderVI-Windows/actions/runs/47956715580) passed 72 loader, 1661 shell and 518 storage checks (2251 app checks, including junction coverage), plus 11 announcement safeguards. The automatic Discord delivery step completed successfully using the pinned circle-safe VI artwork. No additional manual announcement was sent.
+
+Fresh public package downloads matched SHA256SUMS.txt and GitHub asset digests/sizes; the manifest matched its own asset digest. Portable had 258 entries, embedded assembly version 3.1.1 and no user/review configuration. The public pinned avatar was independently downloaded and byte-hash matched to the approved local export. Neither package was installed against user data. Prior published release tags remain unchanged; later documentation commits only record this evidence.
+
+| Asset | Bytes | SHA-256 |
+| --- | ---: | --- |
+| SHA256SUMS.txt | 213 | f65661e282e35a9b26bad74cdf983478af40b897317ce826dc7e8b4b88bb438f |
+| Portable ZIP | 75122691 | 7afba51813102b10c39e2296501d848ee41b15684b4c4773ccfac21a62b4b406 |
+| Setup EXE | 56302390 | 071e00d71753c5949eee72c8d7721da60785889f86b18d18a7b6dd148c3ca7db |
