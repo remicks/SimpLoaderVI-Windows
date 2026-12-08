@@ -93,6 +93,7 @@ public partial class MainWindow
             if (action is "choose-saves" or "choose-mods") { ChooseRunnerDataFolder(page.Profile, action == "choose-saves"); UpdateDedicatedFolders(page); return; }
             if (action == "saves") { _saveRunner = page.Key; SaveNavButton.IsChecked = true; return; }
             if (action == "mods") { _modsRunner = page.Key; ModsNavButton.IsChecked = true; return; }
+            if (action == "native-diagnostics") { await InspectNativeLogsAsync(page); return; }
             if (action == "readiness")
             {
                 var profile = page.Profile; var local = page.HasLocalSettings ? page.ReadLocal() : null;

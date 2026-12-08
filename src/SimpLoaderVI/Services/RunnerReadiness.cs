@@ -24,6 +24,8 @@ public static class RunnerReadiness
         {
             try { _ = LocalLoaderService.CreateStartInfo(local, ct); rows.Add(new("Loader configuration", "Ready", "Paths, working folder and arguments passed launch validation. No process was started.")); }
             catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException or InvalidOperationException) { rows.Add(new("Loader configuration", "Needs attention", ex.Message)); }
+            try { if (NativeRunDiagnostics.Resolve(local) is { } target) rows.Add(NativeRunDiagnostics.InspectGame(target)); }
+            catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException or InvalidOperationException) { rows.Add(new("Native game content", "Needs attention", ex.Message)); }
             return rows;
         }
         rows.Add(new("Runner executable", File.Exists(executable) ? "Ready" : "Missing", executable));

@@ -1,3 +1,13 @@
+# v3.1.4 - lighter translation, native diagnostics and mod guidance
+
+Selected December 8 comparison items 1, 2 and 8 are implemented. Recurring translations skip hidden/minimized windows and refresh inactive visible windows every 2 seconds, retaining immediate language/show/activation refresh. Native launches check documented game layout and interpret bounded new play/crash-log evidence, with stale/replaced/shortened logs excluded or marked incomplete. Inspect native logs rereads the same in-memory launch baseline for detached launchers; it does not discover/own detached processes. MFG Unlocker and Vice Mods VI have manual official-link catalog guidance with current compatibility and proxy-DLL notes.
+
+Local checks passed: 75 loader, 2,117 shell and 566 storage checks (2,758 app checks), plus 11 announcement safeguards. The final installer and portable ZIP compiled; all 258 portable files and both artifact hashes were verified, with version 3.1.4.0. NuGet query reported no vulnerable packages. Shell checks cover offscreen hidden/minimized/restored/shown fixture windows, manual catalog entries/default selection, dark/light production-XAML layouts and unchanged fixed footers. The OS declined offscreen activation locally; that branch remains source-inspected here. Native tests include actual harmless CMD output and bounded/UTF-16/stale/rotated/partial log cases.
+
+No real installation, game, saves, mods or registrations were changed. Real game/driver integration, interactive diagnostics/tray, high DPI and installer upgrade/uninstall remain unverified. No CPU/FPS gain is claimed. See [v3.1.4 validation](V3_1_4_VALIDATION.md) for provenance, bounds and limitations. Other upstream comparison proposals remain unselected.
+
+---
+
 # v3.1.3 - complete CNF/Larp repository installation
 
 GitHub CNF/Larp entries now install verified complete Windows release ZIPs, retaining CMD launchers, helper scripts, shaders and nested runtime layouts. GPU-specific stable/preview releases require explicit selection. Each native Library page owns launcher settings, fixed actions, packaged-launcher selection and explicit configure.cmd setup. Configured scripts reuse their saved game location; source fallback cannot publish incomplete EXE-only output. Statically linked forks no longer falsely require SDL3.dll.

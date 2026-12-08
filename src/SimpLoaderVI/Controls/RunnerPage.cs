@@ -65,6 +65,7 @@ public sealed class RunnerPage : UserControl
         InstallButton = Action(tools, "Install / Update", "install"); SourceButton = Action(tools, "Update source", "source");
         if (IsLocal) { InstallButton.Visibility = SourceButton.Visibility = Visibility.Collapsed; }
         else { Action(tools, "Check for updates", "updates"); Action(tools, "Releases page", "release"); }
+        if (HasLocalSettings) Action(tools, "Inspect native logs", "native-diagnostics");
         Action(tools, "Check readiness", "readiness"); Action(tools, "Choose icon", "icon");
         runner.Children.Add(tools); runner.Children.Add(Version); body.Children.Add(Card(runner));
         var settings = new StackPanel();

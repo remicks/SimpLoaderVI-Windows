@@ -226,6 +226,17 @@ public partial class MainWindow
             throw new InvalidOperationException("This runner changed in another editor. Revert to reload its saved settings before saving or launching.");
     }
 
+    private readonly Dictionary<string, (string Definition, NativeRunDiagnostics.Session Session)> _nativeLogSessions = [];
+    private async Task InspectNativeLogsAsync(SimpLoaderVI.Controls.RunnerPage page)
+    {
+        var loader = page.ReadLocal();
+        var definition = System.Text.Json.JsonSerializer.Serialize(loader);
+        if (!_nativeLogSessions.TryGetValue(loader.Id, out var session) || session.Definition != definition)
+        { page.Status.Text = "No matching native launch baseline in this session. Save and launch this runner first, then inspect again. Historical logs are not treated as a new failure."; return; }
+        var report = await InspectReadinessAsync(ct => [new ReadinessItem("Native logs since the last tracked launch", "Advisory", session.Session.Finish(ct))]);
+        if (_activeRunnerPageKey != page.Key || System.Text.Json.JsonSerializer.Serialize(page.ReadLocal()) != definition) return;
+        ShowTextPreview("Native log evidence", report[0].Detail, false, "Close");
+    }
     private async Task StartLocalRunnerAsync(LocalLoader loader, Action<string> status, Action? verifyCurrent = null, Action<CancellationToken>? extraValidation = null)
     {
         if (_localLoaderProcess != null || RefuseWhileStorageWorkActive("Starting the loader")) return;
@@ -234,17 +245,36 @@ public partial class MainWindow
         {
             var expected = System.Text.Json.JsonSerializer.Serialize(loader);
             status("Checking runner files...");
-            var start = await ValidateLocalDefinitionAsync(loader, extraValidation);
+            NativeRunDiagnostics.Session? diagnostics = null;
+            var start = await ValidateLocalDefinitionAsync(loader, ct =>
+            {
+                extraValidation?.Invoke(ct);
+                var target = NativeRunDiagnostics.Resolve(loader);
+                if (target != null) { NativeRunDiagnostics.ValidateGame(target); diagnostics = NativeRunDiagnostics.Capture(target); }
+            });
             if (RefuseWhileStorageWorkActive("Starting the loader")) return;
             if (verifyCurrent == null) EnsureLocalDefinitionCurrent(loader.Id, expected); else verifyCurrent();
             if (loader.LarpRuntime) { Directory.CreateDirectory(loader.DataDirectory); Directory.CreateDirectory(loader.CacheDirectory); }
             process = new Process { StartInfo = start };
             if (!process.Start()) throw new InvalidOperationException("The loader could not be started.");
             _localLoaderProcess = process; _localProcessRunnerId = loader.Id;
+            if (diagnostics != null)
+            {
+                _nativeLogSessions[loader.Id] = (expected, diagnostics);
+                if (_nativeLogSessions.Count > 64) _nativeLogSessions.Remove(_nativeLogSessions.Keys.First());
+            }
             UpdateLocalLoaderControls();
             status($"Running {loader.Name}. Stop stops this process and its attached children. Programs it starts separately may continue independently.");
             await process.WaitForExitAsync();
-            status($"{LaunchDiagnosis.Describe(process.ExitCode)} Programs it started separately may still be running.");
+            var result = LaunchDiagnosis.Describe(process.ExitCode) + " Programs it started separately may still be running.";
+            if (diagnostics != null)
+            {
+                // Keep the operation/owned-process guard until bounded log inspection finishes.
+                var evidence = await Task.Run(() => diagnostics.Finish());
+                result += " " + evidence;
+                Log("[Native diagnostics] " + evidence);
+            }
+            status(result);
         }
         catch (Exception ex) { status("Could not run loader: " + ex.Message); }
         finally

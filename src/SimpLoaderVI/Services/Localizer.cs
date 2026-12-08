@@ -169,8 +169,12 @@ public static partial class Localizer
 
     private static readonly ConditionalWeakTable<object, Entry> Entries = new();
     private static DispatcherTimer? _timer;
+    private static readonly ConditionalWeakTable<Window, object> WatchedWindows = new();
+    private static bool _windowHookRegistered;
+    private static readonly TimeSpan ActiveRefresh = TimeSpan.FromMilliseconds(300);
+    private static readonly TimeSpan BackgroundRefresh = TimeSpan.FromSeconds(2);
 
-    /// <summary>Sets the language and updates every open window. Russian keeps a timer running for text that code sets later.</summary>
+    /// <summary>Updates all labels once; subsequent refreshes follow window visibility and activation.</summary>
     public static void SetLanguage(string language)
     {
         Language = language switch
@@ -186,12 +190,24 @@ public static partial class Localizer
             _ => English
         };
         Cache.Clear();
+        if (Application.Current == null) return;
+        if (!_windowHookRegistered)
+        {
+            EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((sender, e) =>
+            {
+                if (sender is Window window && ReferenceEquals(e.OriginalSource, window))
+                { WatchWindow(window); if (Translating) { Apply(window); UpdateRefreshInterval(); } }
+            }));
+            _windowHookRegistered = true;
+        }
+        foreach (Window window in Application.Current.Windows) WatchWindow(window);
         ApplyAll();
         if (Translating)
         {
             _timer ??= new DispatcherTimer(DispatcherPriority.Background, Application.Current.Dispatcher) { Interval = TimeSpan.FromMilliseconds(300) };
             _timer.Tick -= OnTick;
             _timer.Tick += OnTick;
+            UpdateRefreshInterval();
             _timer.Start();
         }
         else
@@ -200,12 +216,34 @@ public static partial class Localizer
         }
     }
 
-    private static void OnTick(object? sender, EventArgs e) => ApplyAll();
+    private static void WatchWindow(Window window)
+    {
+        if (WatchedWindows.TryGetValue(window, out _)) return;
+        WatchedWindows.Add(window, new object());
+        window.Activated += (_, _) => { if (Translating) { Apply(window); UpdateRefreshInterval(); } };
+        window.StateChanged += (_, _) => UpdateRefreshInterval();
+        window.IsVisibleChanged += (_, _) => { if (Translating && window.IsVisible && window.WindowState != WindowState.Minimized) Apply(window); UpdateRefreshInterval(); };
+    }
+    private static Window[] VisibleTranslationWindows() => Application.Current == null ? [] : Application.Current.Windows.Cast<Window>()
+        .Where(w => w.IsVisible && w.WindowState != WindowState.Minimized).ToArray();
+    private static void UpdateRefreshInterval()
+    {
+        if (_timer == null) return;
+        var interval = VisibleTranslationWindows().Any(w => w.IsActive) ? ActiveRefresh : BackgroundRefresh;
+        if (_timer.Interval != interval) _timer.Interval = interval;
+    }
+    private static void OnTick(object? sender, EventArgs e)
+    {
+        if (!Translating) return;
+        var windows = VisibleTranslationWindows();
+        foreach (var window in windows) { WatchWindow(window); Apply(window); }
+        UpdateRefreshInterval();
+    }
 
     public static void ApplyAll()
     {
         if (Application.Current == null) return;
-        foreach (Window window in Application.Current.Windows)
+        foreach (var window in Application.Current.Windows.Cast<Window>().ToArray())
             Apply(window);
     }
 

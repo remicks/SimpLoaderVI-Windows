@@ -94,6 +94,17 @@ internal static class SaveActionLayoutChecks
                 var brandBounds = brand.TransformToAncestor(root).TransformBounds(new Rect(brand.RenderSize));
                 check(brandBounds.Width > 20 && brandBounds.Height > 10 && brandBounds.Left >= 0 && brandBounds.Right <= size.Width, "Clickable branding must fit the window.");
             }
+            if (scenario.View == "ModsView")
+            {
+                var mod = ModCatalog.Entries.Single(x => x.Id == (drawer ? "vice-mods" : "mfg-unlocker"));
+                ((ComboBox)root.FindName("ModCatalogBox")).ItemsSource = ModCatalog.Entries;
+                ((ComboBox)root.FindName("ModCatalogBox")).SelectedItem = mod;
+                ((TextBlock)root.FindName("ModCatalogDescription")).Text = mod.Description;
+                ((TextBlock)root.FindName("ModCatalogCompatibility")).Text = mod.Compatibility;
+                ((TextBlock)root.FindName("ModCatalogRequirements")).Text = mod.Requirements;
+                ((UIElement)root.FindName("CatalogWorldSmithPanel")).Visibility = Visibility.Collapsed;
+                Layout();
+            }
             var page = (FrameworkElement)root.FindName(scenario.View);
             var viewBounds = page.TransformToAncestor(root).TransformBounds(new Rect(page.RenderSize));
             if (scenario.View == "HomeView")
@@ -102,6 +113,13 @@ internal static class SaveActionLayoutChecks
                 var notes = (FrameworkElement)root.FindName("ReleaseNotesColumn");
                 check(viewBounds.Width >= 720 || (Grid.GetRow(notes) == 1 && main.ActualWidth >= viewBounds.Width - 25), "Narrow Home must stack release notes below full-width Quick Play.");
             }
+            if (scenario.View == "ModsView")
+                foreach (var name in new[] { "ModCatalogDescription", "ModCatalogCompatibility", "ModCatalogRequirements" })
+                {
+                    var field = (TextBlock)root.FindName(name);
+                    var bounds = field.TransformToAncestor(root).TransformBounds(new Rect(field.RenderSize));
+                    check(field.TextWrapping == TextWrapping.Wrap && bounds.Width > 20 && bounds.Right <= viewBounds.Right + 1, "External mod guidance must wrap within the page beside Activity: " + name);
+                }
             void Render(string suffix)
             {
                 var bitmap = new RenderTargetBitmap(size.Width, size.Height, 96, 96, PixelFormats.Pbgra32); bitmap.Render(root);

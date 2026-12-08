@@ -1,3 +1,11 @@
+# Latest upstream comparison — December 8, 2026
+
+Current report: [after SimpLoaderVI v3.1.3](AML_COMPARISON_2026-12-08.md).
+
+Compared local `ccf59eb`, AmericasLauncher `26b5bf1763a3` (latest release v2.5.3, plus main-only idle throttling), and VILauncher `81d7970aa5b4` (latest release v2.3.0; newer 2.4.0 work remains untagged). Highest priorities are independent idle-translation throttling, native session diagnostics, owned graceful stopping and a conflict-safe native settings/bindings editor. Completed v3.1.3 native package installation is excluded from new work. The report distinguishes per-file license gates, already shipped capabilities and carried-forward proposals. Comparison only; no application changes or publishing were performed.
+
+---
+
 # Latest upstream comparison — December 7, 2026
 
 Current comparison: [after v3.0.0](AML_COMPARISON_2026-12-07.md). AmericasLauncher is now bff610d51c / v2.4.6 (four newer main-history records); VILauncher remains bd3e604549 / v2.3.0. The new report checks the shipped runner library, queue, runtime recovery, native Larp adapter and curated mod catalog before recommending remaining work. Top priorities: native runtime preflight, registered Auto Save destinations, source commit/tag selection and verified World Smith version choices. No implementation or publication is authorized by this comparison.
@@ -35,3 +43,5 @@ The six baseline catalog id/gitUrl/exe tuples were compared with the local catal
 ## v3.0.0 sequence
 
 Build the shared registration/migration and merged library first, then connect Saves/Mods, version/recovery and queue services to it, then add the manual CNF adapter. Finish with source/fixture/render and available interactive checks, installer/portable builds, commit/push and public release verification. Detailed accepted scope and the active checklist are in V3_IMPLEMENTATION_PLAN.md.
+
+Items 1, 2 and 8 from the December 8 comparison were subsequently selected for v3.1.4 with +cpr. Remaining recommendations are not authorized for implementation.

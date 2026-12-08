@@ -5,7 +5,7 @@
 A .NET 10 Windows launcher for existing local loaders and supported compatibility runners.
 
 - Add `.bat`, `.cmd`, and `.exe` loaders with saved arguments, working folders, and console options.
-- Check native Larp runtime companions before launch, and load kept or downloaded Auto Saves into explicitly registered saves folders with verified backups.
+- Check native Larp runtime companions and documented game layout before launch; interpret bounded new-session failure logs, and load kept or downloaded Auto Saves into explicitly registered saves folders with verified backups.
 - Pin runners and local loaders as Home favorites; save shared game setups or named Darner, FoxHound and ReVIctory settings setups with preview and Undo.
 - Check local readiness from Home, including per-adapter graphics capabilities and advisory compatibility guidance; preview save-backup differences and choose backup retention limits.
 - Preview settings imports and choose which private sections to include in exports.
@@ -39,4 +39,8 @@ Choose an entry's actual saves and mods subfolders to use them in **Saves** and 
 
 For **CNF / Larp**, choose a complete Windows release ZIP matching your GPU in **Install / Update**. The app preserves the package folder layout and exposes its CMD/EXE launchers on the runner's Library page. Run **configure.cmd** once when the package requires it; configured scripts already know the game path. No build is needed for a complete ZIP. Advanced direct `larp.exe` mode remains optional with separate game/data/cache settings. See [native installation details](docs/LOCAL_LOADERS.md#github-cnf--larp-installation).
 
+Translated interface refreshes skip hidden/minimized windows and slow down while inactive; showing or activating a window refreshes its labels immediately.
+
 **Mods > Discover mods** lists project-documented compatibility, requirements and official links. Kerosene's managed install targets the documented Darner/VIctory package and requires its GitHub SHA-256 digest; existing mods are backed up before staged replacement. World Smith requires its official DLL digest. Menyoo-DX12 proxy DLLs, Chiev VI, ScriptHook VI and standalone ViceX use project/download instructions. Catalog compatibility is not a claim of local game testing or a security certification. See [catalog provenance](review/MOD_CATALOG.md).
+
+MFG Unlocker and Vice Mods VI have curated compatibility/instruction entries, with official links only. No external app, setup or proxy DLL is installed from those entries. Native log diagnostics are advisory: replaced/shortened logs are marked incomplete, and a finished launcher script does not confirm a detached game started.

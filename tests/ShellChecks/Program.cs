@@ -25,6 +25,13 @@ internal static class Program
         string ColorOf(string key) => ((SolidColorBrush)ThemeService.Brush(key)).Color.ToString()[3..].Insert(0, "#");
         try
         {
+            TranslationScheduleChecks.Run(Check);
+            foreach (var id in new[] { "mfg-unlocker", "vice-mods" })
+            {
+                var mod = ModCatalog.Entries.Single(x => x.Id == id);
+                Check(mod.InstallKind == "manual" && new Uri(mod.Project).Scheme == "https" && new Uri(mod.Downloads).Scheme == "https", "New external mod guidance must expose HTTPS links and no managed installer.");
+            }
+            Check(ModCatalog.Entries.First().Id == "worldsmith", "New guidance must retain the existing catalog's default selection.");
             BrandingChecks.Run(Check);
             InstalledLibraryChecks.Run(Check);
             EditorDraftChecks.Run(Check);
