@@ -25,7 +25,7 @@ internal static class V3Checks
             RuntimePackages.Publish(profile, RunnerService.BuildExePath(profile), "old", null);
             var active = Path.GetDirectoryName(RunnerService.ExePath(profile))!;
             check(active != build && File.ReadAllText(Path.Combine(active, "support.dll")) == "old DLL", "runtime published separately from build checkout with DLLs and assets");
-            RuntimePackages.Keep(profile, RunnerService.ExePath(profile), "old");
+            RuntimePackages.SetPrevious(profile, RuntimePackages.Capture(profile, RunnerService.ExePath(profile), "old"));
             File.WriteAllText(Path.Combine(build, "victory.exe"), "new exe"); File.WriteAllText(Path.Combine(build, "support.dll"), "new DLL");
             File.WriteAllText(Path.Combine(build, "new-runtime.dll"), "new companion");
             File.WriteAllText(Path.Combine(build, "assets", "shader.bin"), "new shader");
@@ -46,7 +46,7 @@ internal static class V3Checks
             using var cancel = new CancellationTokenSource(); cancel.Cancel();
             try { RuntimePackages.Publish(profile, RunnerService.BuildExePath(profile), "cancelled", RunnerService.ExePath(profile), cancel.Token); throw new Exception("Cancelled publish accepted"); }
             catch (OperationCanceledException) { check(RuntimePackages.Read(active)!.Version == "new", "cancelled runtime staging keeps active installation unchanged"); }
-            RuntimePackages.Keep(profile, RunnerService.ExePath(profile), "new");
+            RuntimePackages.SetPrevious(profile, RuntimePackages.Capture(profile, RunnerService.ExePath(profile), "new"));
             var renamed = Path.Combine(build, "renamed.exe"); File.WriteAllText(renamed, "renamed payload");
             RuntimePackages.Publish(profile, renamed, "renamed", RunnerService.ExePath(profile));
             RuntimePackages.Restore(profile, RunnerService.ExePath(profile), "renamed");

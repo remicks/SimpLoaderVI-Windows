@@ -38,7 +38,7 @@ internal static class SafetyFeatureChecks
         Directory.CreateDirectory(Path.Combine(saves, "slot"));
         File.WriteAllText(Path.Combine(saves, "slot", "a.sav"), "one");
         File.WriteAllText(Path.Combine(saves, "b.sav"), "two");
-        var backup = SaveBackups.CreateVerified(saves, new DateTime(2026, 12, 5, 10, 0, 0));
+        var backup = SaveBackups.Create(saves, new DateTime(2026, 12, 5, 10, 0, 0));
         check(backup != null && SaveBackups.DifferenceBetween(saves, backup) == null, "A checked backup must match the saves.");
         File.WriteAllText(Path.Combine(backup!, "b.sav"), "changed");
         check(SaveBackups.DifferenceBetween(saves, backup!)?.Contains("b.sav") == true, "A changed file must be found.");
@@ -46,7 +46,7 @@ internal static class SafetyFeatureChecks
         check(SaveBackups.DifferenceBetween(saves, backup!) != null, "A missing file must be found.");
         var emptySaves = Path.Combine(root, "safety-empty", "saves");
         Directory.CreateDirectory(emptySaves);
-        check(SaveBackups.CreateVerified(emptySaves, DateTime.Now) == null, "Empty saves need no backup.");
+        check(SaveBackups.Create(emptySaves, DateTime.Now) == null, "Empty saves need no backup.");
 
         // ---- Previous build and build leftovers (runners folder pointed at the fixture) ----
         var before = RunnerService.CustomRunnersRoot;
@@ -57,11 +57,8 @@ internal static class SafetyFeatureChecks
             var exe = RunnerService.ExePath(p);
             Directory.CreateDirectory(Path.GetDirectoryName(exe)!);
             check(RunnerService.PreviousExe(p) == null, "A runner starts with no previous build.");
-            RunnerService.KeepPreviousBuild(p, "v1");   // nothing built yet: nothing kept
-            check(RunnerService.PreviousExe(p) == null, "Without a build nothing is kept.");
-
             File.WriteAllText(exe, "build-1");
-            RunnerService.KeepPreviousBuild(p, "v1");
+            RuntimePackages.SetPrevious(p, RuntimePackages.Capture(p, exe, "v1"));   // as an update does before replacing a build
             File.WriteAllText(exe, "build-2");
             check(RunnerService.PreviousExe(p) is { } kept && File.ReadAllText(kept) == "build-1" && RunnerService.PreviousVersion(p) == "v1",
                 "The build before an update must be kept with its version.");

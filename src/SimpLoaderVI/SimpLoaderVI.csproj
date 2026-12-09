@@ -30,10 +30,8 @@
     </Content>
     <!-- Window background pictures: see THIRD-PARTY-NOTICES.md for sources and licences. -->
     <Resource Include="assets\backgrounds\*.jpg" />
-    <Resource Include="assets\simp-loader-vi.png" />
     <Resource Include="assets\simp-loader-vi.ico" />
     <EmbeddedResource Include="assets\simp-loader-vi.ico" LogicalName="SimpLoaderVI.Icon"/>
-    <Resource Include="assets\simp-loader-vi-puppy.png" />
     <Resource Include="assets\simp-loader-vi-tray.png" />
     <EmbeddedResource Include="assets\simp-loader-vi-tray.ico" LogicalName="SimpLoaderVI.TrayIcon" />
   </ItemGroup>

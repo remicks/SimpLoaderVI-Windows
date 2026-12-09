@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 namespace SimpLoaderVI.Services;
 
-// English text ||| Turkish text. {0}, {1}: any text; {n0}: a number. Lines starting with # are comments.
 public static partial class Localizer
 {
     private const string TrData = """
@@ -9,7 +8,6 @@ public static partial class Localizer
 Minimize ||| Küçült
 Maximize / Restore ||| Büyüt / Geri yükle
 Close ||| Kapat
-Github Page ||| GitHub sayfası
 Home ||| Ana sayfa
 Launch ||| Başlat
 Save ||| Kaydet
@@ -18,18 +16,12 @@ Port Status ||| Port durumu
 Runners ||| Runner'lar
 Settings ||| Ayarlar
 Language ||| Dil
-A new launcher update is available ||| Yeni bir launcher güncellemesi mevcut
-Questions & Requests? ||| Sorular ve istekler?
-Click here ||| Buraya tıkla
-Rename this runner ||| Bu runner'ı yeniden adlandır
-Launch options for this runner ||| Bu runner için başlatma seçenekleri
 Runner Status ||| Runner durumu
 Please select a runner ||| Lütfen bir runner seçin
 Runner Settings ||| Runner ayarları
 GPU: Off ||| GPU: Kapalı
 Console: N/A ||| Konsol: Yok
 Choose your graphics card (AMD, Nvidia, or Off). When Off, recommended settings are disabled. ||| Ekran kartınızı seçin (AMD, Nvidia veya Kapalı). Kapalıyken önerilen ayarlar devre dışı kalır.
-Click to cycle between Xbox Series X, Xbox Series S, and OFF for this runner. ||| Bu runner için Xbox Series X, Xbox Series S ve KAPALI arasında geçiş yapmak için tıklayın.
 ↻  Update Source ||| ↻  Kaynağı güncelle
 Download or update the runner's source with git. Nothing is built or run. ||| Runner'ın kaynağını git ile indirin veya güncelleyin. Hiçbir şey derlenmez veya çalıştırılmaz.
 Install / Update ||| Kur / Güncelle
@@ -51,18 +43,13 @@ Source newer than build ||| Kaynak, derlemeden daha yeni
 Up to date ||| Güncel
 New update available ||| Yeni güncelleme var
 Could not check for updates ||| Güncellemeler kontrol edilemedi
-Best with Both ||| En iyisi: İkisi de
-Best with AMD ||| En iyisi: AMD
 Best with Nvidia ||| En iyisi: Nvidia
-Best with Unknown ||| En iyisi: Bilinmiyor
 Custom GitHub Repository ||| Özel GitHub deposu
 Green: Runner is installed and up to date. ||| Yeşil: Runner kurulu ve güncel.
-Red: Runner repository was deleted or is no longer working. ||| Kırmızı: Runner deposu silinmiş veya artık çalışmıyor.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| Sarı: Üst akışta yeni kaynak var (Kaynağı güncelle) ya da indirildi ama henüz derlenmedi (Derle).
 Yellow: Runner is installed, but an update is available. ||| Sarı: Runner kurulu, ama bir güncelleme var.
 Black: Runner is not built yet. ||| Siyah: Runner henüz derlenmedi.
 Black: Runner is not installed yet. ||| Siyah: Runner henüz kurulu değil.
-Welcome to Americas Launcher ||| Americas Launcher'a hoş geldiniz
 Install a runner, choose your settings and launch your own copy of the game. The Launcher is free and will always remain free. ||| Bir runner kurun, ayarlarınızı seçin ve oyunun kendi kopyanızı başlatın. Launcher ücretsizdir ve her zaman ücretsiz kalacaktır.
 Quick Play ||| Hızlı oyun
 Start setup ||| Kurulumu başlat
@@ -74,16 +61,10 @@ Quick Play settings ||| Hızlı oyun ayarları
 Change Settings ||| Ayarları değiştir
 New Setup ||| Yeni kurulum
 Delete Setup ||| Kurulumu sil
-Planned / Future Updates ||| Planlanan / gelecek güncellemeler
-•  More launcher languages will be added over time (English, Russian, Spanish, French, Turkish, Polish, Portuguese and Simplified Chinese are already available). ||| •  Zamanla daha fazla launcher dili eklenecek (İngilizce, Rusça, İspanyolca, Fransızca, Türkçe, Lehçe, Portekizce ve Basitleştirilmiş Çince zaten mevcut).
-•  The Kelvaroq runner will be added. It is still being built by its own developer and will be added here once it is published. ||| •  Kelvaroq runner'ı eklenecek. Hâlâ geliştiricisi tarafından yapılıyor ve yayınlandığında buraya eklenecek.
-•  Runner updates will be supported, and the launcher will be kept up to date with them. ||| •  Runner güncellemeleri desteklenecek ve launcher bunlarla güncel tutulacak.
 Release Notes ||| Sürüm notları
 Buy me a coffee ||| Bana bir kahve ısmarla
 Runner: {0}. Check Update, Build, then Play. ||| Runner: {0}. Güncellemeyi kontrol et, derle, sonra oyna.
-Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| Bir kez kurun: bir runner ve ayarlarını seçin. Bundan sonra yalnızca Güncellemeyi kontrol et, Derle ve Oyna.
 Darner has nothing to build: Update downloads darner.exe. ||| Darner'ın derlenecek bir şeyi yok: Güncelle, darner.exe'yi indirir.
-Setup saved. Press Check Update. ||| Kurulum kaydedildi. Güncellemeyi kontrol et'e basın.
 Checking... ||| Kontrol ediliyor...
 darner.exe is not downloaded yet. Press Update. ||| darner.exe henüz indirilmedi. Güncelle'ye basın.
 A new release is available ({0}). Press Update. ||| Yeni bir sürüm var ({0}). Güncelle'ye basın.
@@ -94,22 +75,17 @@ This Custom Runner has no GitHub URL yet. Use the gear > Change Settings. ||| Bu
 Could not read the latest release. ||| En son sürüm okunamadı.
 Could not check (offline or git missing). ||| Kontrol edilemedi (çevrimdışı veya git yok).
 Could not check: {0} ||| Kontrol edilemedi: {0}
-Rename runner ||| Runner'ı yeniden adlandır
-Name for this Custom Runner: ||| Bu Özel Runner için ad:
 OK ||| Tamam
 Cancel ||| İptal
 Next ||| İleri
 1. Choose the runner for Quick Play: ||| 1. Hızlı oyun için runner'ı seçin:
 Darner: DLSS settings ||| Darner: DLSS ayarları
-{0}: Custom Runner settings ||| {0}: Özel Runner ayarları
 {0}: Recommended settings & Launch options ||| {0}: Önerilen ayarlar ve başlatma seçenekleri
 Save and finish setup ||| Kaydet ve kurulumu bitir
 Save and close ||| Kaydet ve kapat
-Enter the GitHub URL of this Custom Runner first. ||| Önce bu Özel Runner'ın GitHub adresini girin.
 Delete the Quick Play setup? Installed runners and their settings are kept. ||| Hızlı oyun kurulumu silinsin mi? Kurulu runner'lar ve ayarları korunur.
 Start a new setup? It replaces the current one. ||| Yeni bir kurulum başlatılsın mı? Mevcut kurulumun yerini alır.
   by TrustNo1-Coder |||   by TrustNo1-Coder
-Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Play with Framegen starts it and shows its log below. ||| Eski adı Nvidia - VIctory: Darner olarak yeniden adlandırıldı, ama aynı şekilde çalışıyor. En iyisi: Nvidia. Kur, git.gtahub.st'deki Darner sürümlerinden en yeni darner.exe'yi indirir; Play with Framegen bunu başlatır ve günlüğünü aşağıda gösterir.
 1. Get the runner ||| 1. Runner'ı al
 Install ▾ ||| Kur ▾
 Install last ||| Son sürümü kur
@@ -119,23 +95,17 @@ Pick an earlier release of darner.exe, for when the newest one is broken. ||| En
 Install an older version ||| Eski bir sürümü kur
 Choose a release of darner.exe to download: ||| İndirmek için bir darner.exe sürümü seçin:
 Loading releases... ||| Sürümler yükleniyor...
-Could not load the releases: {0} ||| Sürümler yüklenemedi: {0}
-No releases with a darner.exe were found. ||| darner.exe içeren hiçbir sürüm bulunamadı.
 {0}  (installed) ||| {0}  (kurulu)
 Install old ||| Eski sürümü kur
 Checks whether the runner has a newer release. ||| Runner'ın daha yeni bir sürümü olup olmadığını kontrol eder.
-2. Play ||| 2. Oyna
 Play with Framegen ||| Framegen ile oyna
 Starts the downloaded darner.exe. ||| İndirilen darner.exe'yi başlatır.
 Stop ||| Durdur
-3. DLSS settings ||| 3. DLSS ayarları
 The same settings as the game's F1 menu, saved to darner-settings.txt (only these are changed; the rest of the file stays as it is). Applies at the next start. ||| Oyunun F1 menüsüyle aynı ayarlar, darner-settings.txt dosyasına kaydedilir (yalnızca bunlar değişir; dosyanın geri kalanı olduğu gibi kalır). Bir sonraki başlatmada uygulanır.
 To change these settings, install the Darner runner and run the game once. The settings file is created automatically when it runs. ||| Bu ayarları değiştirmek için Darner runner'ını kurun ve oyunu bir kez çalıştırın. Ayar dosyası çalıştığında otomatik oluşturulur.
 FRAME GEN TYPE ||| KARE ÜRETİM TÜRÜ
 FRAME RATE CAP ||| KARE HIZI SINIRI
 CONSOLE ||| KONSOL
-SERIES X PICTURE ||| SERIES X GÖRÜNTÜSÜ
-SERIES S PICTURE (sets the DLSS mode) ||| SERIES S GÖRÜNTÜSÜ (DLSS modunu ayarlar)
 DLSS MODEL ||| DLSS MODELİ
 MFG Unlocker (mod, RTX 20/30) ||| MFG Unlocker (mod, RTX 20/30)
 A mod, not from this project: DLSS frame generation on RTX 20 and 30 cards. ||| Bu projeden olmayan bir mod: RTX 20 ve 30 kartlarında DLSS kare üretimi.
@@ -159,8 +129,6 @@ Installed: {0} (release {1}) ||| Kurulu: {0} (sürüm {1})
 Installed: {0} ||| Kurulu: {0}
 Not installed yet. Click Install. ||| Henüz kurulu değil. Kur'a tıklayın.
 Downloading darner.exe... ||| darner.exe indiriliyor...
-Downloading darner.exe... {n0}% ||| darner.exe indiriliyor... %{n0}
-Downloading darner.exe... {n0} MB ||| darner.exe indiriliyor... {n0} MB
 Install failed: {0} ||| Kurulum başarısız: {0}
 Latest release: {0}. The installed version is unknown: click Install to update. ||| En son sürüm: {0}. Kurulu sürüm bilinmiyor: güncellemek için Kur'a tıklayın.
 Up to date (release {0}). ||| Güncel (sürüm {0}).
@@ -191,40 +159,28 @@ D-pad up ||| D-pad yukarı
 D-pad down ||| D-pad aşağı
 D-pad left ||| D-pad sol
 D-pad right ||| D-pad sağ
-Data is fetched live from  ||| Veriler canlı olarak şuradan alınır:
 Loading... ||| Yükleniyor...
 Refresh ||| Yenile
-Overall progress · closest effort to playable ||| Genel ilerleme · oynanabilirliğe en yakın çaba
 Top 3 avg: --% ||| İlk 3 ort.: --%
 Top 3 avg: {0}% · Reached: {1} ||| İlk 3 ort.: %{0} · Ulaşılan: {1}
-Story progress ||| Hikâye ilerlemesi
 Rendering ||| Render
 Performance ||| Performans
-Stability ||| Kararlılık
 What changed ||| Neler değişti
-Click any runner to open its GitHub repository in your browser. ||| Tarayıcınızda GitHub deposunu açmak için herhangi bir runner'a tıklayın.
 Open GitHub ↗ ||| GitHub'ı aç ↗
-Standalone program. Opens its GitHub repository. ||| Bağımsız program. GitHub deposunu açar.
 Report a test ||| Test bildir
 Failed to load: {0} ||| Yüklenemedi: {0}
-All Victory-based runners support this page. ||| Tüm Victory tabanlı runner'lar bu sayfayı destekler.
 Save folder ||| Kayıt klasörü
 Found automatically: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| Otomatik bulundu: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. Oyun kimliği her bilgisayarda farklıdır, bu yüzden launcher bunu sizin için bulur. Birden fazla varsa hangi oyun kimliğinin kullanılacağını seçebilirsiniz.
 Open save folder ||| Kayıt klasörünü aç
 No save folder yet. Install the Darner runner and run the game once; the folder is created automatically. ||| Henüz kayıt klasörü yok. Darner runner'ını kurun ve oyunu bir kez çalıştırın; klasör otomatik oluşturulur.
-Only works with the Darner based runner. ||| Yalnızca Darner tabanlı runner ile çalışır.
 Mods folder ||| Mod klasörü
 %LOCALAPPDATA%\darner\mods. The launcher creates it if it is missing. The runner loads every .dll in it at the next start. The folder cannot be changed here. ||| %LOCALAPPDATA%\darner\mods. Eksikse launcher bunu oluşturur. Runner bir sonraki başlatmada içindeki her .dll dosyasını yükler. Klasör buradan değiştirilemez.
 Open mods folder ||| Mod klasörünü aç
 No mods are installed. ||| Hiçbir mod kurulu değil.
 Installed in the mods folder: {0} ||| Mod klasöründe kurulu: {0}
-The mods folder could not be created: {0} ||| Mod klasörü oluşturulamadı: {0}
 Open folder ||| Klasörü aç
 Could not open the folder: {0} ||| Klasör açılamadı: {0}
-Configure your game directory, executable path, storage, and launcher updates. ||| Oyun dizinini, exe yolunu, depolamayı ve launcher güncellemelerini yapılandırın.
 Check for Updates ||| Güncellemeleri kontrol et
-Auto Update: OFF ||| Otomatik güncelleme: KAPALI
-Auto Update: ON ||| Otomatik güncelleme: AÇIK
 Current version ||| Geçerli sürüm
 Current version: v{0} ||| Geçerli sürüm: v{0}
 Update Now ||| Şimdi güncelle
@@ -259,7 +215,6 @@ Remove every variable for this runner ||| Bu runner için tüm değişkenleri ka
 Storage & Cache ||| Depolama ve önbellek
 Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything. ||| Kurulu runner'lar, pipeline / shader önbelleği ve özel klasörler. Cool Start her şeyi sıfırlar.
 Cool Start (Reset) ||| Cool Start (Sıfırla)
-Delete all runners, cache, and Americas Launcher local files to start fresh ||| Baştan başlamak için tüm runner'ları, önbelleği ve Americas Launcher yerel dosyalarını sil
 Refresh Sizes ||| Boyutları yenile
 Custom Directories ||| Özel dizinler
 Runners Folder ||| Runner klasörü
@@ -270,8 +225,6 @@ Pipeline / Shader Cache ||| Pipeline / shader önbelleği
 Delete Cache ||| Önbelleği sil
 Installed Runners ||| Kurulu runner'lar
 Delete ||| Sil
-Review Before Build: OFF ||| Derlemeden önce incele: KAPALI
-Review Before Build: ON ||| Derlemeden önce incele: AÇIK
 Splits Install / Update into Update Source (downloads the runner with git, builds and runs nothing) and Build (builds the downloaded source without updating it), so a runner's new code can be checked before it is built. ||| Kur / Güncelle'yi, Kaynağı güncelle (runner'ı git ile indirir, hiçbir şey derlemez veya çalıştırmaz) ve Derle (indirilen kaynağı güncellemeden derler) olarak böler; böylece runner'ın yeni kodu derlenmeden önce incelenebilir.
 Select Custom Runners Directory ||| Özel runner'lar dizinini seç
 Select Custom Pipeline / Shader Cache Directory ||| Özel pipeline / shader önbellek dizinini seç
@@ -305,12 +258,10 @@ You are up to date (v{0}). ||| Güncelsiniz (v{0}).
 Latest release: {0} (current: v{1}). ||| En son sürüm: {0} (geçerli: v{1}).
 Could not check for updates: {0} ||| Güncellemeler kontrol edilemedi: {0}
 Update failed: {0} ||| Güncelleme başarısız: {0}
-Update {0} found, but its download is not ready yet. ||| Güncelleme {0} bulundu, ama indirmesi henüz hazır değil.
 Updating to {0}... the launcher restarts by itself. ||| {0} sürümüne güncelleniyor... launcher kendi kendini yeniden başlatır.
 Updating to {0}: {1} ||| {0} sürümüne güncelleniyor: {1}
 Auto Update failed: {0} ||| Otomatik güncelleme başarısız: {0}
 Downloading update... ||| Güncelleme indiriliyor...
-Extracting update... ||| Güncelleme çıkarılıyor...
 Restarting launcher... ||| Launcher yeniden başlatılıyor...
 Downloading update... {0}% ||| Güncelleme indiriliyor... %{0}
 Checking the download... ||| İndirme kontrol ediliyor...
@@ -336,13 +287,10 @@ Update available: {0} (current: v{1}). Its download is not ready yet. ||| Günce
 Checking the release checksums... ||| Sürüm sağlama toplamları kontrol ediliyor...
 Unpacking the update... ||| Güncelleme açılıyor...
 Starting the installer... ||| Yükleyici başlatılıyor...
-GitHub is limiting update checks right now. Try again later. ||| GitHub şu anda güncelleme kontrollerini sınırlıyor. Daha sonra tekrar deneyin.
 This copy of SimpLoaderVI cannot update itself. Download the new version from the release page. ||| Bu SimpLoaderVI kopyası kendini güncelleyemez. Yeni sürümü sürüm sayfasından indirin.
 Error ||| Hata
 Cool Start (Clean Reset) ||| Cool Start (Temiz sıfırlama)
 Cool Start will delete all installed runners (Victory / XCL), pipeline/shader cache, and reset Americas Launcher local files. ||| Cool Start, kurulu tüm runner'ları (Victory / XCL), pipeline/shader önbelleğini siler ve Americas Launcher yerel dosyalarını sıfırlar.
-Are you sure you want to start fresh? ||| Baştan başlamak istediğinizden emin misiniz?
-Cool Start complete. All runners and local files have been reset. ||| Cool Start tamamlandı. Tüm runner'lar ve yerel dosyalar sıfırlandı.
 Cool Start failed: {0} ||| Cool Start başarısız: {0}
 Remove all {n0} environment variable(s) for {1}? ||| {1} için tüm {n0} ortam değişkeni kaldırılsın mı?
 Remove all variables ||| Tüm değişkenleri kaldır
@@ -380,7 +328,6 @@ On: Reflections get a stand-in for what they would show, in place of the sky. It
 Fog cap ||| Sis sınırı
 The most light the fog and haze may have. Lower keeps fog from glowing too bright. None: As the game makes it. ||| Sis ve puslu havanın alabileceği en fazla ışık. Düşük değer, sisin çok parlamasını önler. Yok: Oyunun yaptığı gibi.
 Ray tracing ||| Işın izleme
-The ray tracing of the game: Light, shadows, reflections. Looks best, but slower, and it needs more card memory. Off: Light estimate stands in. ||| Oyunun ışın izlemesi: Işık, gölgeler, yansımalar. En iyi görünür, ama daha yavaştır ve daha fazla kart belleği ister. Kapalı: Işık tahmini yerini alır.
 Water light ||| Su ışığı
 On: The water gets the light of its own depth. Off: The water is darker and bluer, a little faster. ||| Açık: Su kendi derinliğinin ışığını alır. Kapalı: Su daha koyu ve mavi olur, biraz daha hızlı.
 Face relocation and heat haze ||| Yüz yeniden konumlandırma ve sıcak hava bulanıklığı
@@ -425,27 +372,17 @@ Controls and display ||| Kontroller ve ekran
 Frame generation ||| Kare üretimi
 Performance (advanced) ||| Performans (gelişmiş)
 Picture ||| Görüntü
-Hardware ray tracing ||| Donanım ışın izleme
-The rays of the game on the ray tracing cores of the card. A trial: in place of Ray tracing above, not with it. The ray tracing shaders are translated again. ||| Oyunun ışınları kartın ışın izleme çekirdeklerinde. Bir deneme: Yukarıdaki Işın izleme yerine, onunla birlikte değil. Işın izleme shader'ları yeniden çevrilir.
 More options ||| Diğer seçenekler
 Delete darner.exe in folder ||| Klasördeki darner.exe'yi sil
 Deletes the darner.exe in the folder you chose. ||| Seçtiğiniz klasördeki darner.exe'yi siler.
 Stop the game before deleting darner.exe. ||| darner.exe'yi silmeden önce oyunu durdurun.
 There is no darner.exe to delete yet. Install the runner first. ||| Henüz silinecek bir darner.exe yok. Önce runner'ı kurun.
 Could not delete darner.exe: {0} ||| darner.exe silinemedi: {0}
-1. Custom Runner 1 ||| 1. Özel Runner 1
-2. Custom Runner 2 ||| 2. Özel Runner 2
-3. Custom Runner 3 ||| 3. Özel Runner 3
 1. Get FoxHound ||| 1. FoxHound'u al
 1080p to 1440p ||| 1080p'den 1440p'ye
-1113x626 (Balanced) ||| 1113x626 (Dengeli)
-1280x720 (Quality) ||| 1280x720 (Kalite)
 2. Game Settings ||| 2. Oyun ayarları
-3. Settings ||| 3. Ayarlar
 30 (the game) ||| 30 (oyun)
-640x360 (Ultra Performance, fastest) ||| 640x360 (Ultra Performans, en hızlı)
 6x (most) ||| 6x (en fazla)
-960x540 (Performance) ||| 960x540 (Performans)
 Auto ||| Otomatik
 Auto (by mode) ||| Otomatik (moda göre)
 Balanced ||| Dengeli
@@ -466,23 +403,19 @@ Medium ||| Orta
 Needs a restart. Loading screens and menu art stay at full resolution on every setting. ||| Yeniden başlatma gerektirir. Yükleme ekranları ve menü grafikleri her ayarda tam çözünürlükte kalır.
 None ||| Yok
 Off ||| Kapalı
-Open FoxHound ||| FoxHound'u aç
 PROCESS PRIORITY ||| İŞLEM ÖNCELİĞİ
 PROFILE ||| PROFİL
 Quality ||| Kalite
 RESOLUTION ||| ÇÖZÜNÜRLÜK
 Releases page ||| Sürümler sayfası
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Bağımsız çalışır. Kur, FoxHound zip dosyasını indirir ve açar; FoxHound'u aç, kendi ayarlar penceresi olan Foxhound.exe'yi başlatır (ayarları için oyunda F1'e basın).
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| STREAMLINE KLASÖRÜ (DLSS için; NVIDIA'nın Streamline SDK'sının bin\x64 klasörü)
 Series S (faster) ||| Series S (daha hızlı)
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| Foxhound.exe'yi başlatır. Ayarları (çözünürlük, DLSS, klasörler...) kendi penceresinde.
 TEXTURE LOADING ||| DOKU YÜKLEME
-TEXTURE QUALITY (lower uses less video memory) ||| DOKU KALİTESİ (düşük değerler daha az video belleği kullanır)
 Ultra Performance ||| Ultra Performans
 VRAM LIMIT (GB, or auto) ||| VRAM SINIRI (GB, veya otomatik)
 WATER (value from launcher.ini) ||| SU (launcher.ini'deki değer)
 Written as it is. Use the value your launcher.ini already has. ||| Olduğu gibi yazılır. launcher.ini dosyanızdaki mevcut değeri kullanın.
-Americas Launcher crashed ||| Americas Launcher çöktü
 Turn on "Mouse and keyboard" and save. In the game, press F1 > Key bindings (mouse and keyboard) to change the keys. ||| "Fare ve klavye"yi açın ve kaydedin. Tuşları değiştirmek için oyunda F1 > Tuş atamaları (fare ve klavye) yolunu izleyin.
 Could not save: ||| Kaydedilemedi:
 Downloading FoxHound... ||| FoxHound indiriliyor...
@@ -494,7 +427,6 @@ Unpacking... ||| Açılıyor...
 The mods folder could not be created: ||| Mod klasörü oluşturulamadı:
 Could not check: ||| Kontrol edilemedi:
 Custom Runner ||| Özel Runner
-Auto Update failed: ||| Otomatik güncelleme başarısız:
 Could not check for updates: ||| Güncellemeler kontrol edilemedi:
 Failed to load: ||| Yüklenemedi:
 Install failed: ||| Kurulum başarısız:
@@ -513,10 +445,6 @@ Install last downloads the newest stable FoxHound. Install old lets you pick any
 Downloads the newest stable foxhound-windows-x64.zip. Experimental releases are not used. ||| En yeni kararlı foxhound-windows-x64.zip'i indirir. Deneysel sürümler kullanılmaz.
 Pick any FoxHound release, including experimental ones. ||| Deneysel olanlar dahil herhangi bir FoxHound sürümünü seçin.
 Darner Save ||| Darner Kayıtları
-VIctory Based Runners Save ||| VIctory tabanlı runner'ların kayıtları
-Darner Mods ||| Darner Modları
-VIctory Based Runners Mods ||| VIctory tabanlı runner'ların modları
-Works with the Victory based runners. ||| Victory tabanlı runner'larla çalışır.
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| Henüz kayıt klasörü yok. Bir Victory tabanlı runner'ı bir kez çalıştırın; klasör otomatik oluşturulur.
 Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| Otomatik bulunur: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. Title ID her bilgisayarda farklıdır, bu yüzden launcher onu sizin için bulur. Birden fazla varsa hangi oyun kimliğinin kullanılacağını seçebilirsiniz.
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods. Yoksa launcher oluşturur. Klasör burada değiştirilemez.
@@ -534,7 +462,6 @@ Saves ||| Kayıtlar
 Sources ||| Kaynaklar
 A launcher update is available ||| Bir başlatıcı güncellemesi var
 Based on Americas Launcher ||| Americas Launcher tabanlı
-Add .bat, .cmd, or .exe files already on your PC. Only add files you trust; they run with your current permissions. ||| Bilgisayarınızda zaten olan .bat, .cmd veya .exe dosyalarını ekleyin. Yalnızca güvendiğiniz dosyaları ekleyin; mevcut izinlerinizle çalışırlar.
 Add Loader ||| Yükleyici ekle
 _Name ||| _Ad
 _Loader file ||| _Yükleyici dosyası
@@ -583,8 +510,6 @@ No releases with a leila.exe were found. ||| leila.exe içeren sürüm bulunamad
 Choose a release of leila.exe to download: ||| İndirilecek leila.exe sürümünü seçin:
 Choose the folder for leila.exe (Leila sets up its game folder on first start) ||| leila.exe için klasör seçin (Leila oyun klasörünü ilk açılışta ayarlar)
 Install latest downloads the newest darner.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| En yenisini yükle en yeni darner.exe'yi indirir. Diğer sürümler daha eski bir sürümü seçmenizi sağlar. İkisi de nereye kaydedileceğini sorar.
-Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Play with Framegen starts it; its output is in the Activity panel. ||| Eski adı Nvidia - VIctory: adı Darner oldu ama aynı şekilde çalışır. En iyisi Nvidia ile. Yükle, git.gtahub.st üzerindeki Darner sürümlerinden en yeni darner.exe'yi indirir; Framegen ile oyna onu başlatır; çıktısı Etkinlik panelindedir.
-Show Darner's log ||| Darner günlüğünü göster
 Opens the Activity panel on Darner's output (Ctrl+J). ||| Etkinlik panelini Darner çıktısında açar (Ctrl+J).
 Could not load the releases from the release page: {0} ||| Sürümler sürüm sayfasından yüklenemedi: {0}
 No releases with a darner.exe were found on the release page. ||| Sürüm sayfasında darner.exe içeren sürüm bulunamadı.
@@ -611,14 +536,8 @@ Profile {n0} ||| Profil {n0}
 Choose game folder ||| Oyun klasörünü seç
 Pick the folder with the game; its exe is found for you. ||| Oyunun klasörünü seçin; exe dosyası sizin için bulunur.
 The game folder and game exe are not chosen yet. ||| Oyun klasörü ve oyun exe'si henüz seçilmedi.
-A clear path from setup to play ||| Kurulumdan oyuna net bir yol
-Download a runner, review its source, then build and launch. Build and game output appear in the Activity panel. ||| Bir runner indirin, kaynağını inceleyin, sonra derleyip başlatın. Derleme ve oyun çıktısı Etkinlik panelinde görünür.
-Add a local .bat, .cmd, or .exe loader ||| Yerel bir .bat, .cmd veya .exe yükleyici ekleyin
 Welcome to SimpLoaderVI ||| SimpLoaderVI'ya hoş geldiniz
 Set up Quick Play once, then check for updates and play your own copy of the game. Runners, loaders, saves and mods each have their own page. SimpLoaderVI is free and always will be. ||| Hızlı Oyun'u bir kez kurun, sonra güncellemeleri denetleyip kendi oyun kopyanızı oynayın. Runner'lar, yükleyiciler, kayıtlar ve modların her birinin kendi sayfası var. SimpLoaderVI ücretsizdir ve hep öyle kalacak.
-Your own loaders ||| Kendi yükleyicileriniz
-Add an existing .bat, .cmd, or .exe file. Save its arguments and working folder, then launch it whenever you need it. ||| Var olan bir .bat, .cmd veya .exe dosyası ekleyin. Bağımsız değişkenlerini ve çalışma klasörünü kaydedin, sonra istediğinizde başlatın.
-Open Local Loaders ||| Yerel yükleyicileri aç
 Set up once: pick a runner and its settings. After that it is just Check for updates, Build and Play. ||| Bir kez kurun: bir runner ve ayarlarını seçin. Sonrası yalnızca Güncellemeleri denetle, Derle ve Oyna.
 Setup saved. Press Check for updates. ||| Kurulum kaydedildi. Güncellemeleri denetle'ye basın.
 Top 10 of The race, from ||| The race ilk 10, kaynak:
@@ -632,12 +551,7 @@ Open this build's test report on portwatch-vi.xyz ||| Bu derlemenin test raporun
 GitHub ↗ ||| GitHub ↗
 Open this project's repository ||| Bu projenin deposunu aç
 Where each runner and tool comes from. Click one to open its repository in your browser. ||| Her runner ve aracın nereden geldiği. Deposunu tarayıcıda açmak için birine tıklayın.
-Darner saves folder ||| Darner kayıt klasörü
-Victory-based runners saves folder ||| Victory tabanlı runner'ların kayıt klasörü
-Darner mods folder ||| Darner mod klasörü
-Victory-based runners mods folder ||| Victory tabanlı runner'ların mod klasörü
 Auto Save ||| Auto Save
-Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. ||| github.com/isaac-btw/AmericasLauncher saves klasöründen hazır kayıtlar. Seçili kaydı yükle, seçileni Darner'a, Victory tabanlı runner'lara veya ikisine koyar. Her yüklemeden önce mevcut kayıtlarınızın yedeği alınır (en yeni 5 yedek saklanır), böylece geri yüklemek için birini seçebilirsiniz.
 Install selected save ||| Seçili kaydı yükle
 Restore previous saves ||| Önceki kayıtları geri yükle
 Loading saves... ||| Kayıtlar yükleniyor...
@@ -672,16 +586,12 @@ Choose the backup to bring back. Your current saves are backed up first, so you 
 Restore ||| Geri yükle
 Replace the current {0} saves with the backup from {1}? ||| Mevcut {0} kayıtları {1} tarihli yedekle değiştirilsin mi?
 Appearance, game folder, runner settings and launch options, storage and cleanup. ||| Görünüm, oyun klasörü, runner ayarları ve başlatma seçenekleri, depolama ve temizlik.
-Appearance and tray ||| Görünüm ve tepsi
 Theme mode ||| Tema modu
 Accent palette ||| Vurgu paleti
 Custom accent ||| Özel vurgu
 Interface font ||| Arayüz yazı tipi
 Heading font ||| Başlık yazı tipi
 Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback. ||| Hex renginizi kullanmak için Vurgu paletinde Özel'i seçin. Yazı tipleri Windows'ta yüklü olanlardan gelir, yedek olarak Segoe UI kullanılır.
-Minimize to the system tray ||| Sistem tepsisine küçült
-Close to the system tray (use Exit to quit) ||| Sistem tepsisine kapat (çıkmak için Çıkış'ı kullanın)
-Save appearance and tray settings ||| Görünüm ve tepsi ayarlarını kaydet
 Update automatically ||| Otomatik güncelle
 What each runner's project recommends (pick your GPU on the Runners page) and your own extra arguments and variables for it. Yours win over the recommended ones. ||| Her runner'ın projesinin önerdikleri (GPU'nuzu Runner'lar sayfasında seçin) ve kendi ek bağımsız değişkenleriniz ve değişkenleriniz. Sizinkiler önerilenlerin önüne geçer.
 Use the recommended settings ||| Önerilen ayarları kullan
@@ -690,10 +600,7 @@ Deletes the downloaded runners, the shader caches and SimpLoaderVI's own files. 
 Pipeline / shared cache for Darner ||| Darner için pipeline / paylaşılan önbellek
 Review before build ||| Derlemeden önce incele
 Enter a color in #RRGGBB format. ||| #RRGGBB biçiminde bir renk girin.
-Appearance and tray settings saved. ||| Görünüm ve tepsi ayarları kaydedildi.
 Could not save settings: {0} ||| Ayarlar kaydedilemedi: {0}
-Not saved. {0} ||| Kaydedilmedi. {0}
-Cleared. This Custom Runner's buttons are disabled until a GitHub URL is set. ||| Temizlendi. Bir GitHub URL'si ayarlanana kadar bu Custom Runner'ın düğmeleri devre dışı.
 That folder cannot be used: {0} ||| Bu klasör kullanılamaz: {0}
 Choose a folder ||| Bir klasör seçin
 Changing the runners folder ||| Runner klasörünü değiştirme
@@ -721,7 +628,6 @@ Installing a save ||| Kayıt yükleme
 Restoring previous saves ||| Önceki kayıtları geri yükleme
 Installing FoxHound ||| FoxHound yükleme
 Starting Darner ||| Darner'ı başlatma
-Updating the source ||| Kaynağı güncelleme
 Installing or building ||| Yükleme veya derleme
 Starting the game ||| Oyunu başlatma
 A download, install or save operation is still running. Wait for it to finish, then exit. ||| Bir indirme, yükleme veya kayıt işlemi hâlâ sürüyor. Bitmesini bekleyin, sonra çıkın.
@@ -777,14 +683,10 @@ Get NVIDIA DLSS files ||| NVIDIA DLSS dosyalarını al
 Get AMD FSR files ||| AMD FSR dosyalarını al
 Open darner-settings.txt ||| darner-settings.txt'yi aç
 Auto Mod Installer ||| Otomatik Mod Yükleyici
-ViceX-Darner, for Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched. ||| ViceX-Darner, yalnızca Darner için. Yükle ve Güncelle, vicex.dll'yi ve vicex klasörünü Darner'ın mod klasörüne koyar; diğer modlara dokunulmaz.
 Open project page ||| Proje sayfasını aç
 Not installed for any runner. ||| Hiçbir runner için yüklü değil.
 Installed for Darner: ||| Darner için yüklü:
-Warning: mods are the responsibility of their authors. Check the project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check them for safety, and their releases publish no checksum to verify. ||| Uyarı: modların sorumluluğu yazarlarına aittir. Bir modu yüklemeden veya güncellemeden önce proje sayfasını kendiniz inceleyin ve ona güvendiğinizden emin olun. SimpLoaderVI modların güvenliğini denetlemez ve sürümleri doğrulanacak bir sağlama toplamı yayımlamaz.
 Clear all mods ||| Tüm modları temizle
-Deletes everything inside Darner's mods folder. The folder itself stays. ||| Darner'ın mod klasörünün içindeki her şeyi siler. Klasörün kendisi kalır.
-Deletes everything inside the Victory-based runners' mods folder. The folder itself stays. ||| Victory tabanlı runner'ların mod klasörünün içindeki her şeyi siler. Klasörün kendisi kalır.
 The mods folder is already empty. ||| Mod klasörü zaten boş.
 Some files could not be deleted: ||| Bazı dosyalar silinemedi:
 Install darner.exe first (Install last or Install old). ||| Önce darner.exe'yi yükleyin (Son sürümü yükle veya Eski sürümü yükle).
@@ -802,11 +704,7 @@ Could not delete everything about darner: ||| darner ile ilgili her şey silinem
 Working... ||| Çalışıyor...
 Update available: ||| Güncelleme var:
 Latest version: ||| Son sürüm:
-Could not read the ViceX-Darner release page: ||| ViceX-Darner sürüm sayfası okunamadı:
 Delete ViceX-Darner (vicex.dll and the vicex folder) from Darner's mods folder? Other mods are not touched. ||| ViceX-Darner (vicex.dll ve vicex klasörü) Darner'ın mod klasöründen silinsin mi? Diğer modlara dokunulmaz.
-Could not delete ViceX-Darner: ||| ViceX-Darner silinemedi:
-Downloading ViceX-Darner... ||| ViceX-Darner indiriliyor...
-Could not install ViceX-Darner: ||| ViceX-Darner yüklenemedi:
 FPS and stats position ||| FPS ve istatistik konumu
 Which corner the frame-rate line and the stats panel sit in. Pick one where they do not cover the game's own display, such as health (top left) or cash and ammo (top right). ||| FPS satırının ve istatistik panelinin hangi köşede duracağı. Oyunun kendi göstergelerini, örneğin canı (sol üst) ya da parayı ve cephaneyi (sağ üst) kapatmayan birini seçin.
 Top left ||| Sol üst
@@ -840,29 +738,16 @@ Console and resolution ||| Konsol ve çözünürlük
 Display and controls ||| Ekran ve kontroller
 TEXTURE QUALITY ||| DOKU KALİTESİ
 Lower uses less video memory. Needs a restart. Loading screens and menu art stay at full resolution on every setting. ||| Düşük olan daha az video belleği kullanır. Yeniden başlatma gerekir. Yükleme ekranları ve menü görselleri her ayarda tam çözünürlükte kalır.
-2. Settings ||| 2. Ayarlar
 Advanced ||| Gelişmiş
-Recommended runners for now ||| Şimdilik önerilen runner'lar
 Files ||| Dosyalar
-Runs next to the game. Install downloads victory.exe into the folder with the game's exe; Launch ReVIctory starts it with that game. Its output is in the Activity panel's ReVIctory tab. ||| Oyunun yanında çalışır. Yükle, victory.exe'yi oyunun exe dosyasının klasörüne indirir; ReVIctory'yi Başlat onu bu oyunla başlatır. Çıktısı Etkinlik panelinin ReVIctory sekmesindedir.
 1. Get ReVIctory ||| 1. ReVIctory'yi edinin
 Install latest downloads the newest victory.exe. Other versions lets you pick any release. ||| En sonuncuyu yükle en yeni victory.exe'yi indirir. Diğer sürümler istediğiniz sürümü seçmenizi sağlar.
 Downloads the newest victory.exe into the game exe's folder. ||| En yeni victory.exe'yi oyunun exe klasörüne indirir.
 Pick any ReVIctory release. ||| İstediğiniz ReVIctory sürümünü seçin.
 Show log ||| Günlüğü göster
-Launch ReVIctory ||| ReVIctory'yi başlat
-Starts victory.exe with the game exe chosen at install. ||| victory.exe'yi kurulumda seçilen oyun exe'siyle başlatır.
-For Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched. ||| Yalnızca Darner için. Yükle ve Güncelle, vicex.dll'yi ve vicex klasörünü Darner'ın mod klasörüne koyar; diğer modlara dokunulmaz.
-For Darner and the Victory-based runners. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched. ||| Darner ve Victory tabanlı runner'lar için. Yükle ve Güncelle, worldsmith.dll'yi seçtiğiniz mod klasörlerine koyar; diğer modlara dokunulmaz.
 Asks which runners to install it for. Run it again to add another runner or update. ||| Hangi runner'lar için kurulacağını sorar. Başka bir runner eklemek veya güncellemek için tekrar çalıştırın.
-Warning: this applies to every mod here, and to mods you add yourself. Mods are the responsibility of their authors. Check each project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check mods for safety. ||| Uyarı: bu, buradaki her mod ve kendi eklediğiniz modlar için geçerlidir. Modlar yazarlarının sorumluluğundadır. Her projenin sayfasını kendiniz kontrol edin ve yüklemeden veya güncellemeden önce moda güvendiğinizden emin olun. SimpLoaderVI modların güvenliğini kontrol etmez.
 Add mods... ||| Mod ekle...
-Copies the mod files you choose (.dll and the like) into Darner's mods folder. ||| Seçtiğiniz mod dosyalarını (.dll ve benzerleri) Darner'ın mod klasörüne kopyalar.
 Add folder... ||| Klasör ekle...
-Copies a mod's folder into Darner's mods folder. ||| Bir modun klasörünü Darner'ın mod klasörüne kopyalar.
-Or drop mod files and folders onto this card. They are copied; the originals stay where they are. ||| Ya da mod dosyalarını ve klasörlerini bu karta bırakın. Kopyalanırlar; orijinaller yerinde kalır.
-Copies the mod files you choose (.dll and the like) into the Victory-based runners' mods folder. ||| Seçtiğiniz mod dosyalarını (.dll ve benzerleri) Victory tabanlı runner'ların mod klasörüne kopyalar.
-Copies a mod's folder into the Victory-based runners' mods folder. ||| Bir modun klasörünü Victory tabanlı runner'ların mod klasörüne kopyalar.
 this mods folder cannot be used: ||| bu mod klasörü kullanılamaz:
 invalid path. ||| geçersiz yol.
 not found. ||| bulunamadı.
@@ -886,16 +771,12 @@ release ||| sürüm
 Could not load the ReVIctory releases: ||| ReVIctory sürümleri yüklenemedi:
 No releases with a victory.exe were found. ||| victory.exe içeren sürüm bulunamadı.
 Choose a ReVIctory release to download: ||| İndirilecek ReVIctory sürümünü seçin:
-victory.exe must be downloaded into the folder where your game files and the game's exe are (the folder that contains game_scarlett_master.exe). ||| victory.exe, oyun dosyalarınızın ve oyunun exe dosyasının bulunduğu klasöre (game_scarlett_master.exe'yi içeren klasör) indirilmelidir.
-Next, choose the game's exe. ||| Ardından oyunun exe dosyasını seçin.
 Choose the game exe (game_scarlett_master.exe) ||| Oyunun exe dosyasını seçin (game_scarlett_master.exe)
 Downloading victory.exe... ||| victory.exe indiriliyor...
 The newest release has no victory.exe. ||| En yeni sürümde victory.exe yok.
 Latest release: ||| En son sürüm:
 Click Install to download it. ||| İndirmek için Yükle'ye tıklayın.
 Click Install to update. ||| Güncellemek için Yükle'ye tıklayın.
-The game exe chosen at install was not found. Click Install and choose it again. ||| Kurulumda seçilen oyun exe'si bulunamadı. Yükle'ye tıklayıp yeniden seçin.
-victory.exe exited with code {0}. ||| victory.exe {0} koduyla kapandı.
 Stopped. ||| Durduruldu.
 Installed for: ||| Şunlar için yüklü:
 the newest release has no worldsmith.dll. ||| en yeni sürümde worldsmith.dll yok.
@@ -914,7 +795,6 @@ Startup ||| Başlangıç
 Start SimpLoaderVI with Windows ||| SimpLoaderVI'yi Windows ile başlat
 Starts when you sign in to Windows (this Windows account only). ||| Windows'ta oturum açtığınızda başlar (yalnızca bu Windows hesabı).
 Start minimized to the tray ||| Tepsiye küçültülmüş başlat
-When Windows starts SimpLoaderVI, it opens only as the tray icon. Click the icon to open it. ||| Windows SimpLoaderVI'yi başlattığında yalnızca tepsi simgesi olarak açılır. Açmak için simgeye tıklayın.
 Windows starts a SimpLoaderVI from another folder. Turn the switch off and on to use this copy. ||| Windows başka bir klasördeki SimpLoaderVI'yi başlatıyor. Bu kopyayı kullanmak için anahtarı kapatıp açın.
 Window and tray ||| Pencere ve tepsi
 Minimize to the tray ||| Tepsiye küçült
@@ -967,16 +847,11 @@ To change these settings, install ReVIctory and start it once with ReVIctory Lau
 Open launcher.txt ||| launcher.txt'yi aç
 The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first. ||| Bu runner'ın yüklediği kayıt: kendi kayıtlarınız veya Auto Save ile yüklenen bir kayıt. Kaydı yükle onu kayıt klasörüne koyar; kendi kayıtlarınız saklanır ve mevcut olanlar önce yedeklenir.
 Load save ||| Kaydı yükle
-ReVIctory saves folder ||| ReVIctory kayıt klasörü
 Found automatically: %LOCALAPPDATA%\revictory\data\<TITLE_ID>\saves, or save-profiles\<NAME> for the save profile ReVIctory starts with. If there is more than one title, you can choose which one to use. ||| Otomatik bulunur: %LOCALAPPDATA%\revictory\data\<TITLE_ID>\saves veya ReVIctory'nin başladığı kayıt profili için save-profiles\<NAME>. Birden fazla başlık varsa hangisinin kullanılacağını seçebilirsiniz.
 The save profile ReVIctory starts with: Default (your own saves), a profile made in ReVIctory, or a save installed with Auto Save (it becomes a profile). Nothing is overwritten. ||| ReVIctory'nin başladığı kayıt profili: Default (kendi kayıtlarınız), ReVIctory'de oluşturulan bir profil veya Auto Save ile yüklenen bir kayıt (profil olur). Hiçbir şeyin üzerine yazılmaz.
 Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so each saves card can load one again as its default save. ||| github.com/isaac-btw/AmericasLauncher saves klasöründen hazır kayıtlar. Seçili kaydı yükle, seçileni Darner'a, Victory tabanlı runner'lara veya ReVIctory'ye (kendi kayıt profili olarak) koyar. Mevcut kayıtlarınız her yüklemeden önce yedeklenir (en yeni 5'i saklanır), böylece geri yüklemek için birini seçebilirsiniz. Yüklenen kayıtlar saklanır, böylece her kayıt kartı birini yeniden varsayılan kayıt olarak yükleyebilir.
 For Darner, the Victory-based runners and ReVIctory. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched. ||| Darner, Victory tabanlı runner'lar ve ReVIctory için. Yükle ve Güncelle, worldsmith.dll'yi seçtiğiniz mod klasörlerine koyar; diğer modlara dokunulmaz.
-ReVIctory mods folder ||| ReVIctory mod klasörü
 %LOCALAPPDATA%\revictory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\revictory\mods. Yoksa başlatıcı oluşturur. Klasör burada değiştirilemez.
-Copies the mod files you choose (.dll and the like) into ReVIctory's mods folder. ||| Seçtiğiniz mod dosyalarını (.dll vb.) ReVIctory'nin mod klasörüne kopyalar.
-Copies a mod's folder into ReVIctory's mods folder. ||| Bir modun klasörünü ReVIctory'nin mod klasörüne kopyalar.
-Deletes everything inside ReVIctory's mods folder. The folder itself stays. ||| ReVIctory'nin mod klasöründeki her şeyi siler. Klasörün kendisi kalır.
 Becomes a save profile of its own in ReVIctory, used at its next start. ReVIctory's own saves stay as they are. ||| ReVIctory'de kendi kayıt profili olur ve bir sonraki başlatmada kullanılır. ReVIctory'nin kendi kayıtları olduğu gibi kalır.
 ReVIctory already has a save profile named {0}. Replace it with this save? It is backed up first. No uses it as it is. ||| ReVIctory'de zaten {0} adlı bir kayıt profili var. Bu kayıtla değiştirilsin mi? Önce yedeklenir. Hayır, olduğu gibi kullanır.
 Settings saved to ||| Ayarlar şuraya kaydedildi:
@@ -1158,7 +1033,6 @@ That backup is kept: it is never removed automatically. ||| Bu yedek saklanıyor
 That backup is no longer kept: it is removed when it gets old, like the others. ||| Bu yedek artık saklanmıyor: diğerleri gibi eskidiğinde silinir.
 The update from SimpLoaderVI v{0} to v{1} did not finish, so some files are from each version. Put v{0} back now and restart? ||| SimpLoaderVI v{0} sürümünden v{1} sürümüne güncelleme tamamlanmadı, bu yüzden dosyaların bir kısmı her iki sürümden. v{0} şimdi geri yüklenip yeniden başlatılsın mı?
 The zip has a suspicious compression ratio: ||| Zip dosyasının sıkıştırma oranı şüpheli:
-The zip has no vicex.dll. ||| Zip dosyasında vicex.dll yok.
 The zip has too many entries. ||| Zip dosyasında çok fazla öğe var.
 The zip holds a link: ||| Zip dosyası bir bağlantı içeriyor:
 The zip is too large once unpacked. ||| Zip dosyası açıldığında çok büyük.
@@ -1208,12 +1082,6 @@ Saves your settings, launch options and loaders to a .zip file. It holds the fol
 Takes over the settings, launch options and loaders from an exported file, then restarts SimpLoaderVI. ||| Dışa aktarılmış bir dosyadaki ayarları, başlatma seçeneklerini ve yükleyicileri alır, ardından SimpLoaderVI'yı yeniden başlatır.
 SimpLoaderVI settings ||| SimpLoaderVI ayarları
 Settings exported to {0}. ||| Ayarlar {0} dosyasına aktarıldı.
-The settings could not be exported: ||| Ayarlar dışa aktarılamadı:
-The settings could not be imported: ||| Ayarlar içe aktarılamadı:
-Take over the settings, launch options and loaders from this file? SimpLoaderVI restarts to use them. ||| Bu dosyadaki ayarlar, başlatma seçenekleri ve yükleyiciler alınsın mı? SimpLoaderVI bunları kullanmak için yeniden başlar.
-Loaders in the file: {0}. ||| Dosyadaki yükleyiciler: {0}.
-{0} of them point to a program that is not on this PC; fix them on the Loaders page. ||| Bunlardan {0} tanesi bu bilgisayarda olmayan bir programı gösteriyor; Yükleyiciler sayfasında düzeltin.
-These folders are not on this PC, so the ones set here stay: ||| Bu klasörler bu bilgisayarda yok, bu yüzden buradakiler kalır:
 Settings imported. Close and start SimpLoaderVI again to use them all. ||| Ayarlar içe aktarıldı. Hepsini kullanmak için SimpLoaderVI'yı kapatıp yeniden başlatın.
 Launch from the tray menu ||| Tepsi menüsünden başlat
 Adds Launch and the runner's name to the tray icon's right-click menu, so you can start it without opening the window. ||| Tepsi simgesinin sağ tık menüsüne Başlat ve runner'ın adını ekler; böylece pencereyi açmadan başlatabilirsiniz.
@@ -1222,7 +1090,6 @@ Right-click the tray icon and choose Launch {0}. ||| Tepsi simgesine sağ tıkla
 Launch {0} ||| {0} başlat
 {0} is not installed yet: install it here, then the tray menu can launch it. ||| {0} henüz kurulu değil: burada kurun, ardından tepsi menüsü onu başlatabilir.
 Other runners ||| Diğer runner'lar
-Other runners: Custom Runners and the runners built from source ||| Diğer runner'lar: özel runner'lar ve kaynaktan derlenen runner'lar
 YOUR GAME ||| OYUNUN
 Restore previous build ||| Önceki derlemeyi geri yükle
 Show more ||| Daha fazla göster
@@ -1271,7 +1138,6 @@ Open GitHub issue ||| GitHub sorun kaydı aç
 Copy ||| Kopyala
 The browser could not be opened. Use Copy and paste the text into a new issue. ||| Tarayıcı açılamadı. Kopyala'yı kullanıp metni yeni bir sorun kaydına yapıştırın.
 Copied ||| Kopyalandı
-This opens a new issue on GitHub with the text below. Folders, user and computer names, MAC addresses and Steam IDs are hidden. Nothing is sent until you press Submit on GitHub, and you can change the text there first. ||| Bu, aşağıdaki metinle GitHub'da yeni bir sorun kaydı açar. Klasörler, kullanıcı ve bilgisayar adları, MAC adresleri ve Steam kimlikleri gizlenir. GitHub'da Submit'e basana kadar hiçbir şey gönderilmez ve metni önce orada değiştirebilirsiniz.
 Build files ||| Derleme dosyaları
 No previous build ||| Önceki derleme yok
 Previous build ||| Önceki derleme

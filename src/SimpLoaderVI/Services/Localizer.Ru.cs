@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 namespace SimpLoaderVI.Services;
 
-// English text ||| Russian text. {0}, {1}: any text; {n0}: a number. Lines starting with # are comments.
 public static partial class Localizer
 {
     private const string RuData = """
@@ -10,7 +9,6 @@ public static partial class Localizer
 Minimize ||| Свернуть
 Maximize / Restore ||| Развернуть / Восстановить
 Close ||| Закрыть
-Github Page ||| Страница на GitHub
 Home ||| Главная
 Launch ||| Запуск
 Save ||| Сохранить
@@ -19,19 +17,13 @@ Port Status ||| Статус порта
 Runners ||| Раннеры
 Settings ||| Настройки
 Language ||| Язык
-A new launcher update is available ||| Доступно обновление лаунчера
-Questions & Requests? ||| Вопросы и предложения?
-Click here ||| Нажмите здесь
 # ---- launch page
-Rename this runner ||| Переименовать этот раннер
-Launch options for this runner ||| Параметры запуска для этого раннера
 Runner Status ||| Статус раннера
 Please select a runner ||| Выберите раннер
 Runner Settings ||| Настройки раннера
 GPU: Off ||| GPU: выкл.
 Console: N/A ||| Консоль: н/д
 Choose your graphics card (AMD, Nvidia, or Off). When Off, recommended settings are disabled. ||| Выберите видеокарту (AMD, Nvidia или выкл.). При значении «выкл.» рекомендуемые настройки отключены.
-Click to cycle between Xbox Series X, Xbox Series S, and OFF for this runner. ||| Нажмите, чтобы переключать Xbox Series X, Xbox Series S и ВЫКЛ для этого раннера.
 ↻  Update Source ||| ↻  Обновить исходники
 Download or update the runner's source with git. Nothing is built or run. ||| Скачать или обновить исходный код раннера через git. Ничего не собирается и не запускается.
 Install / Update ||| Установить / Обновить
@@ -53,19 +45,14 @@ Source newer than build ||| Исходники новее сборки
 Up to date ||| Актуально
 New update available ||| Доступно обновление
 Could not check for updates ||| Не удалось проверить обновления
-Best with Both ||| Лучше всего: оба
-Best with AMD ||| Лучше всего: AMD
 Best with Nvidia ||| Лучше всего: Nvidia
-Best with Unknown ||| Лучше всего: неизвестно
 Custom GitHub Repository ||| Свой репозиторий GitHub
 Green: Runner is installed and up to date. ||| Зелёный: раннер установлен и актуален.
-Red: Runner repository was deleted or is no longer working. ||| Красный: репозиторий раннера удалён или больше не работает.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| Жёлтый: в репозитории есть новые исходники («Обновить исходники») или они скачаны, но ещё не собраны («Собрать»).
 Yellow: Runner is installed, but an update is available. ||| Жёлтый: раннер установлен, но доступно обновление.
 Black: Runner is not built yet. ||| Чёрный: раннер ещё не собран.
 Black: Runner is not installed yet. ||| Чёрный: раннер ещё не установлен.
 # ---- home
-Welcome to Americas Launcher ||| Добро пожаловать в Americas Launcher
 Install a runner, choose your settings and launch your own copy of the game. The Launcher is free and will always remain free. ||| Установите раннер, выберите настройки и запустите свою копию игры. Лаунчер бесплатен и всегда останется бесплатным.
 Quick Play ||| Быстрая игра
 Start setup ||| Начать настройку
@@ -77,16 +64,10 @@ Quick Play settings ||| Настройки быстрой игры
 Change Settings ||| Изменить настройки
 New Setup ||| Новая настройка
 Delete Setup ||| Удалить настройку
-Planned / Future Updates ||| Планируемые обновления
-•  More launcher languages will be added over time (English, Russian, Spanish, French, Turkish, Polish, Portuguese and Simplified Chinese are already available). ||| •  Языки лаунчера будут добавляться (уже доступны английский, русский, испанский, французский, турецкий, польский, португальский и упрощённый китайский).
-•  The Kelvaroq runner will be added. It is still being built by its own developer and will be added here once it is published. ||| •  Будет добавлен раннер Kelvaroq. Его ещё разрабатывает автор, и он появится здесь после публичного выпуска.
-•  Runner updates will be supported, and the launcher will be kept up to date with them. ||| •  Обновления раннеров будут поддерживаться, и лаунчер будет к ним обновляться.
 Release Notes ||| Примечания к выпуску
 Buy me a coffee ||| Угостите меня кофе
 Runner: {0}. Check Update, Build, then Play. ||| Раннер: {0}. Проверить обновления, Собрать, затем Играть.
-Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| Настройте один раз: выберите раннер и его настройки. Дальше остаётся: «Проверить обновления», «Собрать» и «Играть».
 Darner has nothing to build: Update downloads darner.exe. ||| У Darner нечего собирать: «Обновить» скачивает darner.exe.
-Setup saved. Press Check Update. ||| Настройка сохранена. Нажмите «Проверить обновления».
 Checking... ||| Проверка...
 darner.exe is not downloaded yet. Press Update. ||| darner.exe ещё не скачан. Нажмите «Обновить».
 A new release is available ({0}). Press Update. ||| Доступен новый релиз ({0}). Нажмите «Обновить».
@@ -97,23 +78,18 @@ This Custom Runner has no GitHub URL yet. Use the gear > Change Settings. ||| У
 Could not read the latest release. ||| Не удалось прочитать последний релиз.
 Could not check (offline or git missing). ||| Не удалось проверить (нет сети или не установлен git).
 Could not check: {0} ||| Не удалось проверить: {0}
-Rename runner ||| Переименовать раннер
-Name for this Custom Runner: ||| Название этого Custom Runner:
 OK ||| OK
 Cancel ||| Отмена
 Next ||| Далее
 1. Choose the runner for Quick Play: ||| 1. Выберите раннер для быстрой игры:
 Darner: DLSS settings ||| Darner: настройки DLSS
-{0}: Custom Runner settings ||| {0}: настройки Custom Runner
 {0}: Recommended settings & Launch options ||| {0}: рекомендуемые настройки и параметры запуска
 Save and finish setup ||| Сохранить и завершить настройку
 Save and close ||| Сохранить и закрыть
-Enter the GitHub URL of this Custom Runner first. ||| Сначала введите URL GitHub для этого Custom Runner.
 Delete the Quick Play setup? Installed runners and their settings are kept. ||| Удалить настройку быстрой игры? Установленные раннеры и их настройки сохранятся.
 Start a new setup? It replaces the current one. ||| Начать новую настройку? Она заменит текущую.
 # ---- nvidia page
   by TrustNo1-Coder |||   от TrustNo1-Coder
-Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Play with Framegen starts it and shows its log below. ||| Раньше назывался Nvidia - VIctory: переименован в Darner, но работает так же. Лучше всего с Nvidia. «Установить» скачивает новейший darner.exe из релизов Darner на git.gtahub.st; «Играть с Framegen» запускает его и показывает лог ниже.
 1. Get the runner ||| 1. Получить раннер
 Install ▾ ||| Установить ▾
 Install last ||| Установить последнюю
@@ -123,23 +99,17 @@ Pick an earlier release of darner.exe, for when the newest one is broken. ||| В
 Install an older version ||| Установка старой версии
 Choose a release of darner.exe to download: ||| Выберите релиз darner.exe для скачивания:
 Loading releases... ||| Загрузка списка релизов...
-Could not load the releases: {0} ||| Не удалось загрузить список релизов: {0}
-No releases with a darner.exe were found. ||| Релизы с darner.exe не найдены.
 {0}  (installed) ||| {0}  (установлена)
 Install old ||| Установить старую
 Checks whether the runner has a newer release. ||| Проверяет, есть ли у раннера более новый релиз.
-2. Play ||| 2. Игра
 Play with Framegen ||| Играть с Framegen
 Starts the downloaded darner.exe. ||| Запускает скачанный darner.exe.
 Stop ||| Остановить
-3. DLSS settings ||| 3. Настройки DLSS
 The same settings as the game's F1 menu, saved to darner-settings.txt (only these are changed; the rest of the file stays as it is). Applies at the next start. ||| Те же настройки, что в меню F1 игры; сохраняются в darner-settings.txt (меняются только они, остальная часть файла не затрагивается). Применяются при следующем запуске.
 To change these settings, install the Darner runner and run the game once. The settings file is created automatically when it runs. ||| Чтобы менять эти настройки, установите раннер Darner и один раз запустите игру. Файл настроек создаётся автоматически при запуске.
 FRAME GEN TYPE ||| ТИП ГЕНЕРАЦИИ КАДРОВ
 FRAME RATE CAP ||| ОГРАНИЧЕНИЕ FPS
 CONSOLE ||| КОНСОЛЬ
-SERIES X PICTURE ||| КАРТИНКА SERIES X
-SERIES S PICTURE (sets the DLSS mode) ||| КАРТИНКА SERIES S (задаёт режим DLSS)
 DLSS MODEL ||| МОДЕЛЬ DLSS
 MFG Unlocker (mod, RTX 20/30) ||| MFG Unlocker (мод, RTX 20/30)
 A mod, not from this project: DLSS frame generation on RTX 20 and 30 cards. ||| Мод, не из этого проекта: генерация кадров DLSS на картах RTX 20 и 30.
@@ -163,8 +133,6 @@ Installed: {0} (release {1}) ||| Установлено: {0} (релиз {1})
 Installed: {0} ||| Установлено: {0}
 Not installed yet. Click Install. ||| Ещё не установлено. Нажмите «Установить».
 Downloading darner.exe... ||| Скачивание darner.exe...
-Downloading darner.exe... {n0}% ||| Скачивание darner.exe... {n0}%
-Downloading darner.exe... {n0} MB ||| Скачивание darner.exe... {n0} МБ
 Install failed: {0} ||| Не удалось установить: {0}
 Latest release: {0}. The installed version is unknown: click Install to update. ||| Последний релиз: {0}. Установленная версия неизвестна: нажмите «Установить», чтобы обновить.
 Up to date (release {0}). ||| Актуально (релиз {0}).
@@ -197,42 +165,30 @@ D-pad down ||| Крестовина вниз
 D-pad left ||| Крестовина влево
 D-pad right ||| Крестовина вправо
 # ---- port status
-Data is fetched live from  ||| Данные загружаются напрямую с 
 Loading... ||| Загрузка...
 Refresh ||| Обновить
-Overall progress · closest effort to playable ||| Общий прогресс · ближайший к играбельности проект
 Top 3 avg: --% ||| Среднее топ-3: --%
 Top 3 avg: {0}% · Reached: {1} ||| Среднее топ-3: {0}% · Достигнуто: {1}
-Story progress ||| Прогресс сюжета
 Rendering ||| Рендеринг
 Performance ||| Производительность
-Stability ||| Стабильность
 What changed ||| Что изменилось
-Click any runner to open its GitHub repository in your browser. ||| Нажмите на любой раннер, чтобы открыть его репозиторий GitHub в браузере.
 Open GitHub ↗ ||| Открыть GitHub ↗
-Standalone program. Opens its GitHub repository. ||| Самостоятельная программа. Открывает её репозиторий GitHub.
 Report a test ||| Сообщить о тесте
 Failed to load: {0} ||| Не удалось загрузить: {0}
 # ---- save and mods
-All Victory-based runners support this page. ||| Эту страницу поддерживают все раннеры на основе Victory.
 Save folder ||| Папка сохранений
 Found automatically: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| Находится автоматически: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. Title ID у каждого компьютера свой, поэтому лаунчер определяет его сам. Если их несколько, можно выбрать, какой title использовать.
 Open save folder ||| Открыть папку сохранений
 No save folder yet. Install the Darner runner and run the game once; the folder is created automatically. ||| Папки сохранений пока нет. Установите раннер Darner и один раз запустите игру: папка создаётся автоматически.
-Only works with the Darner based runner. ||| Работает только с раннером на основе Darner.
 Mods folder ||| Папка модов
 %LOCALAPPDATA%\darner\mods. The launcher creates it if it is missing. The runner loads every .dll in it at the next start. The folder cannot be changed here. ||| %LOCALAPPDATA%\darner\mods. Лаунчер создаёт её, если её нет. Раннер загружает все .dll из неё при следующем запуске. Папку здесь изменить нельзя.
 Open mods folder ||| Открыть папку модов
 No mods are installed. ||| Моды не установлены.
 Installed in the mods folder: {0} ||| В папке модов: {0}
-The mods folder could not be created: {0} ||| Не удалось создать папку модов: {0}
 Open folder ||| Открыть папку
 Could not open the folder: {0} ||| Не удалось открыть папку: {0}
 # ---- settings
-Configure your game directory, executable path, storage, and launcher updates. ||| Настройте папку игры, путь к exe, хранилище и обновления лаунчера.
 Check for Updates ||| Проверить обновления
-Auto Update: OFF ||| Автообновление: ВЫКЛ
-Auto Update: ON ||| Автообновление: ВКЛ
 Current version ||| Текущая версия
 Current version: v{0} ||| Текущая версия: v{0}
 Update Now ||| Обновить сейчас
@@ -267,7 +223,6 @@ Remove every variable for this runner ||| Удалить все переменн
 Storage & Cache ||| Хранилище и кэш
 Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything. ||| Установленные раннеры, кэш конвейеров / шейдеров и пользовательские папки. Cool Start сбрасывает всё.
 Cool Start (Reset) ||| Cool Start (сброс)
-Delete all runners, cache, and Americas Launcher local files to start fresh ||| Удалить все раннеры, кэш и локальные файлы Americas Launcher, чтобы начать с чистого листа
 Refresh Sizes ||| Обновить размеры
 Custom Directories ||| Пользовательские папки
 Runners Folder ||| Папка раннеров
@@ -278,8 +233,6 @@ Pipeline / Shader Cache ||| Кэш конвейеров / шейдеров
 Delete Cache ||| Удалить кэш
 Installed Runners ||| Установленные раннеры
 Delete ||| Удалить
-Review Before Build: OFF ||| Проверка перед сборкой: ВЫКЛ
-Review Before Build: ON ||| Проверка перед сборкой: ВКЛ
 Splits Install / Update into Update Source (downloads the runner with git, builds and runs nothing) and Build (builds the downloaded source without updating it), so a runner's new code can be checked before it is built. ||| Разделяет «Установить / Обновить» на «Обновить исходники» (скачивает раннер через git, ничего не собирает и не запускает) и «Собрать» (собирает скачанные исходники без обновления), чтобы новый код раннера можно было проверить до сборки.
 Select Custom Runners Directory ||| Выберите папку для своих раннеров
 Select Custom Pipeline / Shader Cache Directory ||| Выберите папку для кэша конвейеров / шейдеров
@@ -314,12 +267,10 @@ You are up to date (v{0}). ||| У вас актуальная версия (v{0}
 Latest release: {0} (current: v{1}). ||| Последний релиз: {0} (текущая: v{1}).
 Could not check for updates: {0} ||| Не удалось проверить обновления: {0}
 Update failed: {0} ||| Не удалось обновиться: {0}
-Update {0} found, but its download is not ready yet. ||| Найдено обновление {0}, но файл для загрузки ещё не готов.
 Updating to {0}... the launcher restarts by itself. ||| Обновление до {0}... лаунчер перезапустится сам.
 Updating to {0}: {1} ||| Обновление до {0}: {1}
 Auto Update failed: {0} ||| Автообновление не удалось: {0}
 Downloading update... ||| Загрузка обновления...
-Extracting update... ||| Распаковка обновления...
 Restarting launcher... ||| Перезапуск лаунчера...
 Downloading update... {0}% ||| Загрузка обновления... {0}%
 Checking the download... ||| Проверка загрузки...
@@ -345,14 +296,11 @@ Update available: {0} (current: v{1}). Its download is not ready yet. ||| Дос
 Checking the release checksums... ||| Проверка контрольных сумм релиза...
 Unpacking the update... ||| Распаковка обновления...
 Starting the installer... ||| Запуск установщика...
-GitHub is limiting update checks right now. Try again later. ||| GitHub сейчас ограничивает проверки обновлений. Попробуйте позже.
 This copy of SimpLoaderVI cannot update itself. Download the new version from the release page. ||| Эта копия SimpLoaderVI не может обновиться сама. Скачайте новую версию со страницы релиза.
 # ---- dialogs
 Error ||| Ошибка
 Cool Start (Clean Reset) ||| Cool Start (полный сброс)
 Cool Start will delete all installed runners (Victory / XCL), pipeline/shader cache, and reset Americas Launcher local files. ||| Cool Start удалит все установленные раннеры (Victory / XCL), кэш конвейеров/шейдеров и сбросит локальные файлы Americas Launcher.
-Are you sure you want to start fresh? ||| Вы уверены, что хотите начать с чистого листа?
-Cool Start complete. All runners and local files have been reset. ||| Cool Start завершён. Все раннеры и локальные файлы сброшены.
 Cool Start failed: {0} ||| Cool Start не удался: {0}
 Remove all {n0} environment variable(s) for {1}? ||| Удалить все переменные среды ({n0}) для {1}?
 Remove all variables ||| Удалить все переменные
@@ -390,7 +338,6 @@ On: Reflections get a stand-in for what they would show, in place of the sky. It
 Fog cap ||| Предел света тумана
 The most light the fog and haze may have. Lower keeps fog from glowing too bright. None: As the game makes it. ||| Максимум света, который может быть у тумана и дымки. Меньше — туман не светится слишком ярко. None: как делает игра.
 Ray tracing ||| Трассировка лучей
-The ray tracing of the game: Light, shadows, reflections. Looks best, but slower, and it needs more card memory. Off: Light estimate stands in. ||| Трассировка лучей в игре: свет, тени, отражения. Выглядит лучше всего, но медленнее и требует больше памяти видеокарты. Off: вместо неё используется оценка освещения.
 Water light ||| Освещение воды
 On: The water gets the light of its own depth. Off: The water is darker and bluer, a little faster. ||| Вкл.: вода получает свет своей глубины. Выкл.: вода темнее и синее, немного быстрее.
 Face relocation and heat haze ||| Перенос лиц и тепловое марево
@@ -435,27 +382,17 @@ Controls and display ||| Управление и экран
 Frame generation ||| Генерация кадров
 Performance (advanced) ||| Производительность (расширенно)
 Picture ||| Картинка
-Hardware ray tracing ||| Аппаратная трассировка лучей
-The rays of the game on the ray tracing cores of the card. A trial: in place of Ray tracing above, not with it. The ray tracing shaders are translated again. ||| Лучи игры на RT-ядрах видеокарты. Эксперимент: вместо трассировки лучей выше, а не вместе с ней. Шейдеры трассировки лучей транслируются заново.
 More options ||| Дополнительные параметры
 Delete darner.exe in folder ||| Удалить darner.exe в папке
 Deletes the darner.exe in the folder you chose. ||| Удаляет darner.exe в выбранной вами папке.
 Stop the game before deleting darner.exe. ||| Остановите игру перед удалением darner.exe.
 There is no darner.exe to delete yet. Install the runner first. ||| Удалять пока нечего: darner.exe не скачан. Сначала установите раннер.
 Could not delete darner.exe: {0} ||| Не удалось удалить darner.exe: {0}
-1. Custom Runner 1 ||| 1. Пользовательский runner 1
-2. Custom Runner 2 ||| 2. Пользовательский runner 2
-3. Custom Runner 3 ||| 3. Пользовательский runner 3
 1. Get FoxHound ||| 1. Получить FoxHound
 1080p to 1440p ||| 1080p до 1440p
-1113x626 (Balanced) ||| 1113x626 (Сбалансированный)
-1280x720 (Quality) ||| 1280x720 (Качество)
 2. Game Settings ||| 2. Настройки игры
-3. Settings ||| 3. Настройки
 30 (the game) ||| 30 (игра)
-640x360 (Ultra Performance, fastest) ||| 640x360 (Ультрапроизводительность, самый быстрый)
 6x (most) ||| 6x (максимум)
-960x540 (Performance) ||| 960x540 (Производительность)
 Auto ||| Авто
 Auto (by mode) ||| Авто (по режиму)
 Balanced ||| Сбалансированный
@@ -476,23 +413,19 @@ Medium ||| Средняя
 Needs a restart. Loading screens and menu art stay at full resolution on every setting. ||| Требуется перезапуск. Экраны загрузки и графика меню остаются в полном разрешении при любой настройке.
 None ||| Нет
 Off ||| Выкл.
-Open FoxHound ||| Открыть FoxHound
 PROCESS PRIORITY ||| ПРИОРИТЕТ ПРОЦЕССА
 PROFILE ||| ПРОФИЛЬ
 Quality ||| Качество
 RESOLUTION ||| РАЗРЕШЕНИЕ
 Releases page ||| Страница релизов
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Работает автономно. Установить скачивает zip FoxHound и распаковывает его; Открыть FoxHound запускает Foxhound.exe, у которого есть своё окно настроек (в игре нажмите F1 для её настроек).
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| ПАПКА STREAMLINE (для DLSS; bin\x64 из SDK Streamline от NVIDIA)
 Series S (faster) ||| Series S (быстрее)
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| Запускает Foxhound.exe. Его настройки (разрешение, DLSS, папки...) находятся в его собственном окне.
 TEXTURE LOADING ||| ЗАГРУЗКА ТЕКСТУР
-TEXTURE QUALITY (lower uses less video memory) ||| КАЧЕСТВО ТЕКСТУР (низкие значения используют меньше видеопамяти)
 Ultra Performance ||| Ультрапроизводительность
 VRAM LIMIT (GB, or auto) ||| ЛИМИТ VRAM (ГБ или авто)
 WATER (value from launcher.ini) ||| ВОДА (значение из launcher.ini)
 Written as it is. Use the value your launcher.ini already has. ||| Записывается как есть. Используйте значение, которое уже есть в launcher.ini.
-Americas Launcher crashed ||| Americas Launcher аварийно завершил работу
 Turn on "Mouse and keyboard" and save. In the game, press F1 > Key bindings (mouse and keyboard) to change the keys. ||| Включите «Мышь и клавиатура» и сохраните. В игре нажмите F1 > Управление (мышь и клавиатура), чтобы изменить клавиши.
 Could not save: ||| Не удалось сохранить:
 Downloading FoxHound... ||| Скачивание FoxHound...
@@ -504,7 +437,6 @@ Unpacking... ||| Распаковка...
 The mods folder could not be created: ||| Не удалось создать папку модов:
 Could not check: ||| Не удалось проверить:
 Custom Runner ||| Пользовательский runner
-Auto Update failed: ||| Автообновление не удалось:
 Could not check for updates: ||| Не удалось проверить обновления:
 Failed to load: ||| Не удалось загрузить:
 Install failed: ||| Установка не удалась:
@@ -523,10 +455,6 @@ Install last downloads the newest stable FoxHound. Install old lets you pick any
 Downloads the newest stable foxhound-windows-x64.zip. Experimental releases are not used. ||| Скачивает новейший стабильный foxhound-windows-x64.zip. Экспериментальные релизы не используются.
 Pick any FoxHound release, including experimental ones. ||| Выбрать любой релиз FoxHound, включая экспериментальные.
 Darner Save ||| Сохранения Darner
-VIctory Based Runners Save ||| Сохранения раннеров на базе VIctory
-Darner Mods ||| Моды Darner
-VIctory Based Runners Mods ||| Моды раннеров на базе VIctory
-Works with the Victory based runners. ||| Работает с раннерами на базе Victory.
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| Папки сохранений пока нет. Запустите раннер на базе Victory один раз; папка создастся автоматически.
 Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| Находится автоматически: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. Title ID у каждого компьютера свой, поэтому лаунчер находит его сам. Если их несколько, можно выбрать, какой title использовать.
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods. Лаунчер создаёт её, если её нет. Папку здесь нельзя изменить.
@@ -544,7 +472,6 @@ Saves ||| Сохранения
 Sources ||| Источники
 A launcher update is available ||| Доступно обновление лаунчера
 Based on Americas Launcher ||| Основан на Americas Launcher
-Add .bat, .cmd, or .exe files already on your PC. Only add files you trust; they run with your current permissions. ||| Добавьте файлы .bat, .cmd или .exe, которые уже есть на компьютере. Добавляйте только файлы, которым доверяете: они запускаются с вашими текущими правами.
 Add Loader ||| Добавить загрузчик
 _Name ||| _Имя
 _Loader file ||| _Файл загрузчика
@@ -593,8 +520,6 @@ No releases with a leila.exe were found. ||| Выпуски с leila.exe не н
 Choose a release of leila.exe to download: ||| Выберите выпуск leila.exe для загрузки:
 Choose the folder for leila.exe (Leila sets up its game folder on first start) ||| Выберите папку для leila.exe (Leila настроит папку игры при первом запуске)
 Install latest downloads the newest darner.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| «Установить последнюю» скачивает новейший darner.exe. «Другие версии» позволяет выбрать более ранний выпуск. Оба спрашивают, куда сохранить.
-Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Play with Framegen starts it; its output is in the Activity panel. ||| Раньше Nvidia - VIctory: теперь называется Darner, но работает так же. Лучше всего с Nvidia. «Установить» скачивает новейший darner.exe из выпусков Darner на git.gtahub.st; «Играть с Framegen» запускает его; его вывод — на панели «Активность».
-Show Darner's log ||| Показать журнал Darner
 Opens the Activity panel on Darner's output (Ctrl+J). ||| Открывает панель «Активность» с выводом Darner (Ctrl+J).
 Could not load the releases from the release page: {0} ||| Не удалось загрузить выпуски со страницы выпусков: {0}
 No releases with a darner.exe were found on the release page. ||| На странице выпусков не найдено выпусков с darner.exe.
@@ -621,14 +546,8 @@ Profile {n0} ||| Профиль {n0}
 Choose game folder ||| Выбрать папку игры
 Pick the folder with the game; its exe is found for you. ||| Выберите папку с игрой; её exe будет найден автоматически.
 The game folder and game exe are not chosen yet. ||| Папка игры и exe игры ещё не выбраны.
-A clear path from setup to play ||| Понятный путь от настройки до игры
-Download a runner, review its source, then build and launch. Build and game output appear in the Activity panel. ||| Скачайте раннер, проверьте исходный код, затем соберите и запустите. Вывод сборки и игры появляется на панели «Активность».
-Add a local .bat, .cmd, or .exe loader ||| Добавьте локальный загрузчик .bat, .cmd или .exe
 Welcome to SimpLoaderVI ||| Добро пожаловать в SimpLoaderVI
 Set up Quick Play once, then check for updates and play your own copy of the game. Runners, loaders, saves and mods each have their own page. SimpLoaderVI is free and always will be. ||| Настройте «Быструю игру» один раз, затем проверяйте обновления и играйте в свою копию игры. У раннеров, загрузчиков, сохранений и модов есть свои страницы. SimpLoaderVI бесплатен и всегда будет бесплатным.
-Your own loaders ||| Ваши загрузчики
-Add an existing .bat, .cmd, or .exe file. Save its arguments and working folder, then launch it whenever you need it. ||| Добавьте существующий файл .bat, .cmd или .exe. Сохраните его аргументы и рабочую папку и запускайте, когда нужно.
-Open Local Loaders ||| Открыть локальные загрузчики
 Set up once: pick a runner and its settings. After that it is just Check for updates, Build and Play. ||| Настройте один раз: выберите раннер и его настройки. Дальше — только «Проверить обновления», «Собрать» и «Играть».
 Setup saved. Press Check for updates. ||| Настройка сохранена. Нажмите «Проверить обновления».
 Top 10 of The race, from ||| Топ-10 The race, с
@@ -642,12 +561,7 @@ Open this build's test report on portwatch-vi.xyz ||| Открыть отчёт 
 GitHub ↗ ||| GitHub ↗
 Open this project's repository ||| Открыть репозиторий этого проекта
 Where each runner and tool comes from. Click one to open its repository in your browser. ||| Откуда взят каждый раннер и инструмент. Нажмите, чтобы открыть его репозиторий в браузере.
-Darner saves folder ||| Папка сохранений Darner
-Victory-based runners saves folder ||| Папка сохранений раннеров на основе Victory
-Darner mods folder ||| Папка модов Darner
-Victory-based runners mods folder ||| Папка модов раннеров на основе Victory
 Auto Save ||| Auto Save
-Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. ||| Готовые сохранения из папки saves в github.com/isaac-btw/AmericasLauncher. «Установить выбранное сохранение» помещает его в Darner, в раннеры на основе Victory или в оба. Перед каждой установкой текущие сохранения копируются (хранятся 5 последних копий), и любую из них можно восстановить.
 Install selected save ||| Установить выбранное сохранение
 Restore previous saves ||| Восстановить прежние сохранения
 Loading saves... ||| Загрузка сохранений...
@@ -682,16 +596,12 @@ Choose the backup to bring back. Your current saves are backed up first, so you 
 Restore ||| Восстановить
 Replace the current {0} saves with the backup from {1}? ||| Заменить текущие сохранения {0} копией от {1}?
 Appearance, game folder, runner settings and launch options, storage and cleanup. ||| Внешний вид, папка игры, настройки и параметры запуска раннеров, хранилище и очистка.
-Appearance and tray ||| Внешний вид и трей
 Theme mode ||| Режим темы
 Accent palette ||| Палитра акцента
 Custom accent ||| Свой акцент
 Interface font ||| Шрифт интерфейса
 Heading font ||| Шрифт заголовков
 Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback. ||| Выберите «Свой» в палитре акцента, чтобы использовать свой hex-цвет. Шрифты берутся из установленных в Windows, запасной — Segoe UI.
-Minimize to the system tray ||| Сворачивать в системный трей
-Close to the system tray (use Exit to quit) ||| Закрывать в системный трей (для выхода — «Выход»)
-Save appearance and tray settings ||| Сохранить настройки внешнего вида и трея
 Update automatically ||| Обновлять автоматически
 What each runner's project recommends (pick your GPU on the Runners page) and your own extra arguments and variables for it. Yours win over the recommended ones. ||| Что рекомендует проект каждого раннера (выберите GPU на странице «Раннеры»), и ваши собственные аргументы и переменные. Ваши важнее рекомендуемых.
 Use the recommended settings ||| Использовать рекомендуемые настройки
@@ -700,10 +610,7 @@ Deletes the downloaded runners, the shader caches and SimpLoaderVI's own files. 
 Pipeline / shared cache for Darner ||| Кэш конвейеров / общий кэш для Darner
 Review before build ||| Проверять перед сборкой
 Enter a color in #RRGGBB format. ||| Введите цвет в формате #RRGGBB.
-Appearance and tray settings saved. ||| Настройки внешнего вида и трея сохранены.
 Could not save settings: {0} ||| Не удалось сохранить настройки: {0}
-Not saved. {0} ||| Не сохранено. {0}
-Cleared. This Custom Runner's buttons are disabled until a GitHub URL is set. ||| Очищено. Кнопки этого Custom Runner отключены, пока не задан адрес GitHub.
 That folder cannot be used: {0} ||| Эту папку нельзя использовать: {0}
 Choose a folder ||| Выберите папку
 Changing the runners folder ||| Смена папки раннеров
@@ -731,7 +638,6 @@ Installing a save ||| Установка сохранения
 Restoring previous saves ||| Восстановление прежних сохранений
 Installing FoxHound ||| Установка FoxHound
 Starting Darner ||| Запуск Darner
-Updating the source ||| Обновление исходного кода
 Installing or building ||| Установка или сборка
 Starting the game ||| Запуск игры
 A download, install or save operation is still running. Wait for it to finish, then exit. ||| Ещё идёт загрузка, установка или операция с сохранениями. Дождитесь завершения, затем выйдите.
@@ -787,14 +693,10 @@ Get NVIDIA DLSS files ||| Получить файлы NVIDIA DLSS
 Get AMD FSR files ||| Получить файлы AMD FSR
 Open darner-settings.txt ||| Открыть darner-settings.txt
 Auto Mod Installer ||| Автоустановщик модов
-ViceX-Darner, for Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched. ||| ViceX-Darner, только для Darner. «Установить» и «Обновить» кладут vicex.dll и папку vicex в папку модов Darner; другие моды не затрагиваются.
 Open project page ||| Открыть страницу проекта
 Not installed for any runner. ||| Не установлен ни для одного раннера.
 Installed for Darner: ||| Установлен для Darner:
-Warning: mods are the responsibility of their authors. Check the project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check them for safety, and their releases publish no checksum to verify. ||| Внимание: за моды отвечают их авторы. Сами проверьте страницу проекта и убедитесь, что доверяете моду, прежде чем устанавливать или обновлять его. SimpLoaderVI не проверяет их безопасность, а их выпуски не публикуют контрольных сумм.
 Clear all mods ||| Удалить все моды
-Deletes everything inside Darner's mods folder. The folder itself stays. ||| Удаляет всё содержимое папки модов Darner. Сама папка остаётся.
-Deletes everything inside the Victory-based runners' mods folder. The folder itself stays. ||| Удаляет всё содержимое папки модов раннеров на основе Victory. Сама папка остаётся.
 The mods folder is already empty. ||| Папка модов уже пуста.
 Some files could not be deleted: ||| Не удалось удалить некоторые файлы:
 Install darner.exe first (Install last or Install old). ||| Сначала установите darner.exe («Установить последнюю» или «Установить старую»).
@@ -812,11 +714,7 @@ Could not delete everything about darner: ||| Не удалось удалить
 Working... ||| Выполняется...
 Update available: ||| Доступно обновление:
 Latest version: ||| Последняя версия:
-Could not read the ViceX-Darner release page: ||| Не удалось прочитать страницу выпусков ViceX-Darner:
 Delete ViceX-Darner (vicex.dll and the vicex folder) from Darner's mods folder? Other mods are not touched. ||| Удалить ViceX-Darner (vicex.dll и папку vicex) из папки модов Darner? Другие моды не затрагиваются.
-Could not delete ViceX-Darner: ||| Не удалось удалить ViceX-Darner:
-Downloading ViceX-Darner... ||| Загрузка ViceX-Darner...
-Could not install ViceX-Darner: ||| Не удалось установить ViceX-Darner:
 FPS and stats position ||| Положение FPS и статистики
 Which corner the frame-rate line and the stats panel sit in. Pick one where they do not cover the game's own display, such as health (top left) or cash and ammo (top right). ||| В каком углу находятся строка FPS и панель статистики. Выберите тот, где они не закрывают данные игры, например здоровье (слева вверху) или деньги и патроны (справа вверху).
 Top left ||| Слева вверху
@@ -850,29 +748,16 @@ Console and resolution ||| Консоль и разрешение
 Display and controls ||| Экран и управление
 TEXTURE QUALITY ||| КАЧЕСТВО ТЕКСТУР
 Lower uses less video memory. Needs a restart. Loading screens and menu art stay at full resolution on every setting. ||| Ниже — меньше видеопамяти. Нужен перезапуск. Экраны загрузки и картинки меню остаются в полном разрешении при любом значении.
-2. Settings ||| 2. Настройки
 Advanced ||| Дополнительно
-Recommended runners for now ||| Рекомендуемые раннеры на сейчас
 Files ||| Файлы
-Runs next to the game. Install downloads victory.exe into the folder with the game's exe; Launch ReVIctory starts it with that game. Its output is in the Activity panel's ReVIctory tab. ||| Работает рядом с игрой. «Установить» скачивает victory.exe в папку с exe игры; «Запустить ReVIctory» запускает его с этой игрой. Его вывод — на вкладке ReVIctory панели «Активность».
 1. Get ReVIctory ||| 1. Получить ReVIctory
 Install latest downloads the newest victory.exe. Other versions lets you pick any release. ||| «Установить последнюю» скачивает самый новый victory.exe. «Другие версии» позволяет выбрать любой релиз.
 Downloads the newest victory.exe into the game exe's folder. ||| Скачивает самый новый victory.exe в папку с exe игры.
 Pick any ReVIctory release. ||| Выберите любой релиз ReVIctory.
 Show log ||| Показать журнал
-Launch ReVIctory ||| Запустить ReVIctory
-Starts victory.exe with the game exe chosen at install. ||| Запускает victory.exe с exe игры, выбранным при установке.
-For Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched. ||| Только для Darner. «Установить» и «Обновить» кладут vicex.dll и папку vicex в папку модов Darner; другие моды не затрагиваются.
-For Darner and the Victory-based runners. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched. ||| Для Darner и раннеров на базе Victory. «Установить» и «Обновить» кладут worldsmith.dll в выбранные папки модов; другие моды не затрагиваются.
 Asks which runners to install it for. Run it again to add another runner or update. ||| Спрашивает, для каких раннеров установить. Запустите снова, чтобы добавить другой раннер или обновить.
-Warning: this applies to every mod here, and to mods you add yourself. Mods are the responsibility of their authors. Check each project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check mods for safety. ||| Внимание: это относится ко всем модам здесь и к модам, которые вы добавляете сами. За моды отвечают их авторы. Сами проверьте страницу каждого проекта и убедитесь, что доверяете моду, прежде чем устанавливать или обновлять его. SimpLoaderVI не проверяет безопасность модов.
 Add mods... ||| Добавить моды...
-Copies the mod files you choose (.dll and the like) into Darner's mods folder. ||| Копирует выбранные файлы модов (.dll и т. п.) в папку модов Darner.
 Add folder... ||| Добавить папку...
-Copies a mod's folder into Darner's mods folder. ||| Копирует папку мода в папку модов Darner.
-Or drop mod files and folders onto this card. They are copied; the originals stay where they are. ||| Или перетащите файлы и папки модов на эту карточку. Они копируются; оригиналы остаются на месте.
-Copies the mod files you choose (.dll and the like) into the Victory-based runners' mods folder. ||| Копирует выбранные файлы модов (.dll и т. п.) в папку модов раннеров на базе Victory.
-Copies a mod's folder into the Victory-based runners' mods folder. ||| Копирует папку мода в папку модов раннеров на базе Victory.
 this mods folder cannot be used: ||| эту папку модов нельзя использовать:
 invalid path. ||| недопустимый путь.
 not found. ||| не найдено.
@@ -896,16 +781,12 @@ release ||| релиз
 Could not load the ReVIctory releases: ||| Не удалось загрузить релизы ReVIctory:
 No releases with a victory.exe were found. ||| Релизы с victory.exe не найдены.
 Choose a ReVIctory release to download: ||| Выберите релиз ReVIctory для загрузки:
-victory.exe must be downloaded into the folder where your game files and the game's exe are (the folder that contains game_scarlett_master.exe). ||| victory.exe нужно скачать в папку, где лежат файлы игры и её exe (папка с game_scarlett_master.exe).
-Next, choose the game's exe. ||| Далее выберите exe игры.
 Choose the game exe (game_scarlett_master.exe) ||| Выберите exe игры (game_scarlett_master.exe)
 Downloading victory.exe... ||| Загрузка victory.exe...
 The newest release has no victory.exe. ||| В самом новом релизе нет victory.exe.
 Latest release: ||| Последний релиз:
 Click Install to download it. ||| Нажмите «Установить», чтобы скачать его.
 Click Install to update. ||| Нажмите «Установить», чтобы обновить.
-The game exe chosen at install was not found. Click Install and choose it again. ||| Exe игры, выбранный при установке, не найден. Нажмите «Установить» и выберите его снова.
-victory.exe exited with code {0}. ||| victory.exe завершился с кодом {0}.
 Stopped. ||| Остановлено.
 Installed for: ||| Установлено для:
 the newest release has no worldsmith.dll. ||| в самом новом релизе нет worldsmith.dll.
@@ -924,7 +805,6 @@ Startup ||| Запуск
 Start SimpLoaderVI with Windows ||| Запускать SimpLoaderVI вместе с Windows
 Starts when you sign in to Windows (this Windows account only). ||| Запускается при входе в Windows (только для этой учётной записи Windows).
 Start minimized to the tray ||| Запускать свёрнутым в трей
-When Windows starts SimpLoaderVI, it opens only as the tray icon. Click the icon to open it. ||| Когда Windows запускает SimpLoaderVI, он открывается только значком в трее. Нажмите на значок, чтобы открыть его.
 Windows starts a SimpLoaderVI from another folder. Turn the switch off and on to use this copy. ||| Windows запускает SimpLoaderVI из другой папки. Выключите и снова включите переключатель, чтобы использовать эту копию.
 Window and tray ||| Окно и трей
 Minimize to the tray ||| Сворачивать в трей
@@ -977,16 +857,11 @@ To change these settings, install ReVIctory and start it once with ReVIctory Lau
 Open launcher.txt ||| Открыть launcher.txt
 The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first. ||| Сохранение, которое загружает этот раннер: ваши собственные сохранения или установленные через Auto Save. «Загрузить сохранение» помещает его в папку сохранений; ваши сохранения остаются, а текущие сначала копируются.
 Load save ||| Загрузить сохранение
-ReVIctory saves folder ||| Папка сохранений ReVIctory
 Found automatically: %LOCALAPPDATA%\revictory\data\<TITLE_ID>\saves, or save-profiles\<NAME> for the save profile ReVIctory starts with. If there is more than one title, you can choose which one to use. ||| Находится автоматически: %LOCALAPPDATA%\revictory\data\<TITLE_ID>\saves или save-profiles\<NAME> для профиля сохранений, с которым запускается ReVIctory. Если тайтлов несколько, можно выбрать нужный.
 The save profile ReVIctory starts with: Default (your own saves), a profile made in ReVIctory, or a save installed with Auto Save (it becomes a profile). Nothing is overwritten. ||| Профиль сохранений, с которым запускается ReVIctory: Default (ваши собственные сохранения), профиль, созданный в ReVIctory, или сохранение из Auto Save (оно становится профилем). Ничего не перезаписывается.
 Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so each saves card can load one again as its default save. ||| Готовые сохранения из папки saves в github.com/isaac-btw/AmericasLauncher. «Установить выбранное» помещает его в Darner, раннеры на базе Victory или ReVIctory (как отдельный профиль сохранений). Текущие сохранения копируются перед каждой установкой (хранятся 5 последних), так что можно выбрать одно для восстановления. Установленные сохранения хранятся, поэтому каждая карточка сохранений может снова загрузить одно как сохранение по умолчанию.
 For Darner, the Victory-based runners and ReVIctory. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched. ||| Для Darner, раннеров на базе Victory и ReVIctory. «Установить» и «Обновить» кладут worldsmith.dll в выбранные папки модов; другие моды не затрагиваются.
-ReVIctory mods folder ||| Папка модов ReVIctory
 %LOCALAPPDATA%\revictory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\revictory\mods. Лаунчер создаёт её, если её нет. Папку здесь изменить нельзя.
-Copies the mod files you choose (.dll and the like) into ReVIctory's mods folder. ||| Копирует выбранные файлы модов (.dll и подобные) в папку модов ReVIctory.
-Copies a mod's folder into ReVIctory's mods folder. ||| Копирует папку мода в папку модов ReVIctory.
-Deletes everything inside ReVIctory's mods folder. The folder itself stays. ||| Удаляет всё содержимое папки модов ReVIctory. Сама папка остаётся.
 Becomes a save profile of its own in ReVIctory, used at its next start. ReVIctory's own saves stay as they are. ||| Становится отдельным профилем сохранений в ReVIctory и используется при следующем запуске. Сохранения ReVIctory остаются как есть.
 ReVIctory already has a save profile named {0}. Replace it with this save? It is backed up first. No uses it as it is. ||| В ReVIctory уже есть профиль сохранений {0}. Заменить его этим сохранением? Сначала он будет скопирован. «Нет» — использовать как есть.
 Settings saved to ||| Настройки сохранены в
@@ -1168,7 +1043,6 @@ That backup is kept: it is never removed automatically. ||| Эта копия с
 That backup is no longer kept: it is removed when it gets old, like the others. ||| Эта копия больше не сохраняется: она будет удалена, когда устареет, как и остальные.
 The update from SimpLoaderVI v{0} to v{1} did not finish, so some files are from each version. Put v{0} back now and restart? ||| Обновление SimpLoaderVI с v{0} до v{1} не завершилось, поэтому часть файлов от одной версии, часть от другой. Вернуть v{0} сейчас и перезапустить?
 The zip has a suspicious compression ratio: ||| У zip-архива подозрительная степень сжатия:
-The zip has no vicex.dll. ||| В zip-архиве нет vicex.dll.
 The zip has too many entries. ||| В zip-архиве слишком много записей.
 The zip holds a link: ||| В zip-архиве есть ссылка:
 The zip is too large once unpacked. ||| После распаковки zip-архив слишком большой.
@@ -1218,12 +1092,6 @@ Saves your settings, launch options and loaders to a .zip file. It holds the fol
 Takes over the settings, launch options and loaders from an exported file, then restarts SimpLoaderVI. ||| Переносит настройки, параметры запуска и загрузчики из экспортированного файла, затем перезапускает SimpLoaderVI.
 SimpLoaderVI settings ||| Настройки SimpLoaderVI
 Settings exported to {0}. ||| Настройки экспортированы в {0}.
-The settings could not be exported: ||| Не удалось экспортировать настройки:
-The settings could not be imported: ||| Не удалось импортировать настройки:
-Take over the settings, launch options and loaders from this file? SimpLoaderVI restarts to use them. ||| Перенести настройки, параметры запуска и загрузчики из этого файла? SimpLoaderVI перезапустится, чтобы их применить.
-Loaders in the file: {0}. ||| Загрузчиков в файле: {0}.
-{0} of them point to a program that is not on this PC; fix them on the Loaders page. ||| {0} из них указывают на программу, которой нет на этом ПК; исправьте их на странице загрузчиков.
-These folders are not on this PC, so the ones set here stay: ||| Этих папок нет на этом ПК, поэтому остаются заданные здесь:
 Settings imported. Close and start SimpLoaderVI again to use them all. ||| Настройки импортированы. Закройте и снова запустите SimpLoaderVI, чтобы применить их все.
 Launch from the tray menu ||| Запуск из меню в трее
 Adds Launch and the runner's name to the tray icon's right-click menu, so you can start it without opening the window. ||| Добавляет «Запустить» и имя раннера в меню правой кнопки значка в трее, чтобы запускать его, не открывая окно.
@@ -1232,7 +1100,6 @@ Right-click the tray icon and choose Launch {0}. ||| Щёлкните право
 Launch {0} ||| Запустить {0}
 {0} is not installed yet: install it here, then the tray menu can launch it. ||| {0} ещё не установлен: установите его здесь, и тогда меню в трее сможет его запускать.
 Other runners ||| Другие раннеры
-Other runners: Custom Runners and the runners built from source ||| Другие раннеры: свои раннеры и раннеры, собираемые из исходников
 YOUR GAME ||| ВАША ИГРА
 Restore previous build ||| Вернуть предыдущую сборку
 Show more ||| Показать больше
@@ -1281,7 +1148,6 @@ Open GitHub issue ||| Открыть задачу на GitHub
 Copy ||| Копировать
 The browser could not be opened. Use Copy and paste the text into a new issue. ||| Не удалось открыть браузер. Нажмите «Копировать» и вставьте текст в новую задачу.
 Copied ||| Скопировано
-This opens a new issue on GitHub with the text below. Folders, user and computer names, MAC addresses and Steam IDs are hidden. Nothing is sent until you press Submit on GitHub, and you can change the text there first. ||| Откроется новая задача на GitHub с текстом ниже. Папки, имена пользователя и компьютера, MAC-адреса и Steam ID скрыты. Ничего не отправляется, пока вы не нажмёте Submit на GitHub, и там можно сначала изменить текст.
 Build files ||| Файлы сборки
 No previous build ||| Предыдущей сборки нет
 Previous build ||| Предыдущая сборка

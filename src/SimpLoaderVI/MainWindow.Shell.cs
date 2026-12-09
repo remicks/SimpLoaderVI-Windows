@@ -228,7 +228,6 @@ public partial class MainWindow
     }
     private void OpenMainRepository_Click(object sender, RoutedEventArgs e) => OpenSite("https://github.com/remicks/SimpLoaderVI-Windows");
 
-    private void OpenLocalLoaders_Click(object sender, RoutedEventArgs e) => LaunchNavButton.IsChecked = true;
     private void GoDarner_Click(object sender, RoutedEventArgs e) => NvidiaNavButton.IsChecked = true;
     private void GoFoxHound_Click(object sender, RoutedEventArgs e) => FoxHoundNavButton.IsChecked = true;
     private void GoReVIctory_Click(object sender, RoutedEventArgs e) => ReVIctoryNavButton.IsChecked = true;

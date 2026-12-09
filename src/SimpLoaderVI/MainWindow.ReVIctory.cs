@@ -172,7 +172,7 @@ public partial class MainWindow
         UpdateReVIctoryState();
         try
         {
-            if (!ConfirmTrust(TrustReVIctory, "ReVIctory", "https://github.com/" + ReVIctoryRepo, ReVIctoryInstalled)) return;
+            if (!ConfirmTrust(TrustReVIctory, "ReVIctory", "https://github.com/" + ReVIctoryRepo)) return;
             if (ReVIctoryInstalled && !await BackupSavesBeforeUpdateAsync(AutoSaveReVIctory, "ReVIctory", ReVIctoryLog)) return;
             if (string.IsNullOrWhiteSpace(_config.GameFolder) || !Directory.Exists(_config.GameFolder))
             {
@@ -378,9 +378,7 @@ public partial class MainWindow
         string? problem = null;
         try
         {
-            string hash;
-            await using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, useAsync: true))
-                hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(fs)).ToLowerInvariant();
+            var hash = (await DownloadService.Sha256FileAsync(path)).ToLowerInvariant();
             ReVIctoryLog("victory.exe SHA-256: " + hash);
             tag = await FindReVIctoryReleaseByHashAsync(hash) ?? "unknown";
         }

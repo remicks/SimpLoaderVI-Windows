@@ -1,7 +1,7 @@
 <h1 align="center">☕ <a href="https://buymeacoffee.com/americaslauncher"><b>BUY ME A COFFEE</b></a></h1>
 <p align="center"><b>You can buy me a coffee to support and develop Americas Launcher. Remember, the Launcher is free and will always remain free!</b></p>
 
-**English** | [Türkçe](readme/README.tr.md) | [Русский](readme/README.ru.md) | [中文](readme/README.zh.md) | [Español](readme/README.es.md) | [Italiano](readme/README.it.md) | [Polski](readme/README.pl.md) | [Português (BR)](readme/README.pt-BR.md) | [हिन्दी](readme/README.hi.md) | [Українська](readme/README.uk.md) | [Français](readme/README.fr.md) | [ไทย](readme/README.th.md)
+**English** | [Türkçe](../readme/README.tr.md) | [Русский](../readme/README.ru.md) | [中文](../readme/README.zh.md) | [Español](../readme/README.es.md) | [Italiano](../readme/README.it.md) | [Polski](../readme/README.pl.md) | [Português (BR)](../readme/README.pt-BR.md) | [हिन्दी](../readme/README.hi.md) | [Українська](../readme/README.uk.md) | [Français](../readme/README.fr.md) | [ไทย](../readme/README.th.md)
 
 **Windows Build:** ✅ Working &nbsp;·&nbsp; 
 
@@ -36,9 +36,9 @@ A modern Windows launcher that automatically sets up, updates, builds, and launc
 
 > This project is intended **only for games you legally own**, unpacked on your own PC. Americas Launcher does **not** include, download, or distribute games, keys, or console SDK files..
 
-![Americas Launcher - Home](docs/images/home-view.png)
+![Americas Launcher - Home](images/home-view.png)
 
-![Americas Launcher - Launch View](docs/images/launch-view.png)
+![Americas Launcher - Launch View](images/launch-view.png)
 
 ## Features
 
@@ -66,7 +66,7 @@ A modern Windows launcher that automatically sets up, updates, builds, and launc
 
 The **Nvidia - VIctory** page (under **Launch**):
 
-![Americas Launcher - Nvidia - VIctory page](docs/images/nvidia-view.png)
+![Americas Launcher - Nvidia - VIctory page](images/nvidia-view.png)
 
 ## How to Use
 
@@ -135,7 +135,7 @@ Only add files you trust. Executables launch directly; batch files use the syste
 **Stop Loader** stops the tracked process and its attached children; separately detached programs may continue running.
 Closing the launcher leaves a running loader alone. Local loaders do not download, build, or update anything automatically.
 
-See [Local Loader details and checks](docs/LOCAL_LOADERS.md).
+See [Local Loader details and checks](LOCAL_LOADERS.md).
 
 ### Quick Play on the Home screen
 
@@ -152,7 +152,7 @@ The **Release Notes** are on the right side of Home, and the **Planned / Future 
 
 ## Supported Runners
 
-Runners are configured in [`src/AmericasLauncher/Data/runners.json`](src/AmericasLauncher/Data/runners.json). Click any of the runner cards on the **Launch** screen to switch between them (five built-in runners and three Custom Runner slots). The "Best with" column is the hint shown on each card.
+Runners are configured in [`src/AmericasLauncher/Data/runners.json`](../src/SimpLoaderVI/Data/runners.json). Click any of the runner cards on the **Launch** screen to switch between them (five built-in runners and three Custom Runner slots). The "Best with" column is the hint shown on each card.
 
 | Runner | Based On | Best with | Repository |
 |---|---|---|---|
@@ -174,7 +174,7 @@ The **Port Status** tab fetches live data directly from **[Portwatch VI](https:/
 
 ## Settings
 
-![Americas Launcher - Settings](docs/images/settings-view.png)
+![Americas Launcher - Settings](images/settings-view.png)
 
 - **Game Folder & Game Executable:** Select your game directory and `.exe` file once; the launcher remembers them automatically.
 - **Storage & Cache:** View how much disk space each installed runner and the VIctory shader/pipeline cache (`%LocalAppData%\victory\cache`) use, and delete any runner or clear the pipeline cache with one click.
@@ -241,7 +241,7 @@ Add an entry to `src/AmericasLauncher/Data/runners.json`:
 
 ## License
 
-[GNU GPL v3](LICENSE) (`GPL-3.0-only`).
+[GNU GPL v3](../LICENSE) (`GPL-3.0-only`).
 
 ## Disclaimer
 

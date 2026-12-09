@@ -22,9 +22,9 @@ public partial class MainWindow
 
     /// <summary>
     /// Before the first install of <paramref name="name"/>: says where its code comes from and asks whether the user
-    /// trusts it. Asked once per runner; one already installed counts as trusted.
+    /// trusts it. Asked once per runner and source address.
     /// </summary>
-    private bool ConfirmTrust(string id, string name, string source, bool alreadyInstalled)
+    private bool ConfirmTrust(string id, string name, string source)
     {
         var identity = id + "|" + RunnerService.NormalizeGitUrl(source);
         if (_config.TrustedSources.Contains(identity, StringComparer.OrdinalIgnoreCase)) return true;
@@ -55,7 +55,7 @@ public partial class MainWindow
                 var count = 0;
                 foreach (var title in SaveBackups.FindTitles(AutoSaveDataFolder(label), strict: true))
                 {
-                    if (SaveBackups.CreateVerified(title.SavesPath, DateTime.Now) == null) continue;
+                    if (SaveBackups.Create(title.SavesPath, DateTime.Now) == null) continue;
                     SaveBackups.Prune(title.SavesPath);
                     count++;
                 }

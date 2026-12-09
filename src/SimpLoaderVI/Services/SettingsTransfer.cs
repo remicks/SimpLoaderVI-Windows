@@ -33,7 +33,7 @@ public static class SettingsTransfer
         nameof(AppConfig.WindowMaximized), nameof(AppConfig.LastLauncherUpdateCheck),
         nameof(AppConfig.ActivityWindowLeft), nameof(AppConfig.ActivityWindowTop), nameof(AppConfig.ActivityWindowWidth), nameof(AppConfig.ActivityWindowHeight),
         nameof(AppConfig.NvidiaTag), nameof(AppConfig.FoxHoundTag), nameof(AppConfig.ReVIctoryTag), nameof(AppConfig.LeilaTag),
-        nameof(AppConfig.InstalledVersions), nameof(AppConfig.ViceXInstalled), nameof(AppConfig.WorldSmithInstalled),
+        nameof(AppConfig.InstalledVersions), nameof(AppConfig.WorldSmithInstalled),
         nameof(AppConfig.PinnedRunnerVersions), nameof(AppConfig.RemovedRunnerIds), nameof(AppConfig.AutoSaveInstalled), nameof(AppConfig.KnownDownloads), nameof(AppConfig.SaveTitle), nameof(AppConfig.TrustedSources)
     };
 

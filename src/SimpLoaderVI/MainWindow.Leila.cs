@@ -142,7 +142,7 @@ public partial class MainWindow
     private async Task LeilaInstallAsyncCore(string? releaseTag, string? downloadUrl, string? githubSha256)
     {
         if (_leilaBusy || _launchCts != null) return;
-        if (!ConfirmTrust(LeilaId, "Leila", "https://github.com/" + LeilaRepo, LeilaInstalled)) return;
+        if (!ConfirmTrust(LeilaId, "Leila", "https://github.com/" + LeilaRepo)) return;
         var dlg = new OpenFolderDialog
         {
             Title = Localizer.T("Choose the folder for leila.exe (Leila sets up its game folder on first start)"),
@@ -177,9 +177,7 @@ public partial class MainWindow
             if (listed != null) Log($"SHA-256 verified for {tag}.");
             else
             {
-                string hash;
-                await using (var check = File.OpenRead(target))
-                    hash = Convert.ToHexString(await SHA256.HashDataAsync(check)).ToLowerInvariant();
+                var hash = (await DownloadService.Sha256FileAsync(target)).ToLowerInvariant();
                 Log($"GitHub gives no digest for this older release and the launcher does not list it ({hash}); it is not verified.");
             }
             _config.LeilaFolder = folder;

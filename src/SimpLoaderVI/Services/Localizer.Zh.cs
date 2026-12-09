@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 namespace SimpLoaderVI.Services;
 
-// English text ||| Simplified Chinese text. {0}, {1}: any text; {n0}: a number. Lines starting with # are comments.
 public static partial class Localizer
 {
     private const string ZhData = """
@@ -9,7 +8,6 @@ public static partial class Localizer
 Minimize ||| 最小化
 Maximize / Restore ||| 最大化 / 还原
 Close ||| 关闭
-Github Page ||| GitHub 页面
 Home ||| 主页
 Launch ||| 启动
 Save ||| 保存
@@ -18,18 +16,12 @@ Port Status ||| 移植进度
 Runners ||| 运行器
 Settings ||| 设置
 Language ||| 语言
-A new launcher update is available ||| 启动器有新版本可用
-Questions & Requests? ||| 有问题与建议？
-Click here ||| 点击这里
-Rename this runner ||| 重命名此运行器
-Launch options for this runner ||| 此运行器的启动选项
 Runner Status ||| 运行器状态
 Please select a runner ||| 请选择运行器
 Runner Settings ||| 运行器设置
 GPU: Off ||| GPU：关闭
 Console: N/A ||| 主机：不适用
 Choose your graphics card (AMD, Nvidia, or Off). When Off, recommended settings are disabled. ||| 选择你的显卡（AMD、Nvidia 或关闭）。关闭时，推荐设置将被禁用。
-Click to cycle between Xbox Series X, Xbox Series S, and OFF for this runner. ||| 点击可在此运行器的 Xbox Series X、Xbox Series S 和关闭之间循环切换。
 ↻  Update Source ||| ↻  更新源码
 Download or update the runner's source with git. Nothing is built or run. ||| 使用 git 下载或更新运行器的源码。不会构建或运行任何内容。
 Install / Update ||| 安装 / 更新
@@ -52,18 +44,13 @@ Source newer than build ||| 源码比构建版本新
 Up to date ||| 已是最新
 New update available ||| 有新的更新可用
 Could not check for updates ||| 无法检查更新
-Best with Both ||| 最佳搭配：两者
-Best with AMD ||| 最佳搭配：AMD
 Best with Nvidia ||| 最佳搭配：Nvidia
-Best with Unknown ||| 最佳搭配：未知
 Custom GitHub Repository ||| 自定义 GitHub 仓库
 Green: Runner is installed and up to date. ||| 绿色：运行器已安装且为最新。
-Red: Runner repository was deleted or is no longer working. ||| 红色：运行器仓库已被删除或已失效。
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| 黄色：上游有新源码（更新源码），或已下载但尚未构建（构建）。
 Yellow: Runner is installed, but an update is available. ||| 黄色：运行器已安装，但有可用更新。
 Black: Runner is not built yet. ||| 黑色：运行器尚未构建。
 Black: Runner is not installed yet. ||| 黑色：运行器尚未安装。
-Welcome to Americas Launcher ||| 欢迎使用 Americas Launcher
 Install a runner, choose your settings and launch your own copy of the game. The Launcher is free and will always remain free. ||| 安装一个运行器，选择你的设置，然后启动你自己的游戏副本。本启动器永久免费。
 Quick Play ||| 快速开始
 Start setup ||| 开始配置
@@ -75,16 +62,10 @@ Quick Play settings ||| 快速开始设置
 Change Settings ||| 更改设置
 New Setup ||| 新建配置
 Delete Setup ||| 删除配置
-Planned / Future Updates ||| 计划 / 未来更新
-•  More launcher languages will be added over time (English, Russian, Spanish, French, Turkish, Polish, Portuguese and Simplified Chinese are already available). ||| •  更多启动器语言将陆续添加（英语、俄语、西班牙语、法语、土耳其语、波兰语、葡萄牙语和简体中文已可用）。
-•  The Kelvaroq runner will be added. It is still being built by its own developer and will be added here once it is published. ||| •  将加入 Kelvaroq 运行器。它仍由其开发者制作中，发布后会加入这里。
-•  Runner updates will be supported, and the launcher will be kept up to date with them. ||| •  将支持运行器更新，启动器也会随之保持最新。
 Release Notes ||| 更新日志
 Buy me a coffee ||| 请我喝杯咖啡
 Runner: {0}. Check Update, Build, then Play. ||| 运行器：{0}。请依次检查更新、构建，然后开始游戏。
-Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| 只需配置一次：选择运行器及其设置。之后只需检查更新、构建和开始游戏。
 Darner has nothing to build: Update downloads darner.exe. ||| Darner 无需构建：更新会直接下载 darner.exe。
-Setup saved. Press Check Update. ||| 配置已保存。请按检查更新。
 Checking... ||| 正在检查...
 darner.exe is not downloaded yet. Press Update. ||| darner.exe 尚未下载。请按更新。
 A new release is available ({0}). Press Update. ||| 有新版本可用（{0}）。请按更新。
@@ -95,22 +76,17 @@ This Custom Runner has no GitHub URL yet. Use the gear > Change Settings. ||| �
 Could not read the latest release. ||| 无法读取最新版本。
 Could not check (offline or git missing). ||| 无法检查（离线或缺少 git）。
 Could not check: {0} ||| 无法检查：{0}
-Rename runner ||| 重命名运行器
-Name for this Custom Runner: ||| 此自定义运行器的名称：
 OK ||| 确定
 Cancel ||| 取消
 Next ||| 下一步
 1. Choose the runner for Quick Play: ||| 1. 选择用于快速开始的运行器：
 Darner: DLSS settings ||| Darner：DLSS 设置
-{0}: Custom Runner settings ||| {0}：自定义运行器设置
 {0}: Recommended settings & Launch options ||| {0}：推荐设置与启动选项
 Save and finish setup ||| 保存并完成配置
 Save and close ||| 保存并关闭
-Enter the GitHub URL of this Custom Runner first. ||| 请先输入此自定义运行器的 GitHub 网址。
 Delete the Quick Play setup? Installed runners and their settings are kept. ||| 删除快速开始配置？已安装的运行器及其设置会保留。
 Start a new setup? It replaces the current one. ||| 开始新的配置？它将替换当前配置。
   by TrustNo1-Coder |||   作者：TrustNo1-Coder
-Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Play with Framegen starts it and shows its log below. ||| 原为 Nvidia - VIctory：已更名为 Darner，但运行方式不变。搭配 Nvidia 效果最佳。安装会从 git.gtahub.st 上的 Darner 发布页下载最新的 darner.exe；使用帧生成开始游戏会启动它并在下方显示日志。
 1. Get the runner ||| 1. 获取运行器
 Install ▾ ||| 安装 ▾
 Install last ||| 安装最新版
@@ -121,22 +97,16 @@ Pick an earlier release of darner.exe, for when the newest one is broken. ||| �
 Install an older version ||| 安装旧版本
 Choose a release of darner.exe to download: ||| 选择要下载的 darner.exe 版本：
 Loading releases... ||| 正在加载版本列表...
-Could not load the releases: {0} ||| 无法加载版本列表：{0}
-No releases with a darner.exe were found. ||| 未找到包含 darner.exe 的版本。
 {0}  (installed) ||| {0}  （已安装）
 Checks whether the runner has a newer release. ||| 检查运行器是否有更新的版本。
-2. Play ||| 2. 开始游戏
 Play with Framegen ||| 使用帧生成开始游戏
 Starts the downloaded darner.exe. ||| 启动已下载的 darner.exe。
 Stop ||| 停止
-3. DLSS settings ||| 3. DLSS 设置
 The same settings as the game's F1 menu, saved to darner-settings.txt (only these are changed; the rest of the file stays as it is). Applies at the next start. ||| 与游戏内 F1 菜单相同的设置，保存到 darner-settings.txt（只修改这些项，文件其余内容保持不变）。在下次启动时生效。
 To change these settings, install the Darner runner and run the game once. The settings file is created automatically when it runs. ||| 要更改这些设置，请安装 Darner 运行器并运行一次游戏。运行时设置文件会自动创建。
 FRAME GEN TYPE ||| 帧生成类型
 FRAME RATE CAP ||| 帧率上限
 CONSOLE ||| 主机模式
-SERIES X PICTURE ||| Series X 画面
-SERIES S PICTURE (sets the DLSS mode) ||| Series S 画面（设置 DLSS 模式）
 DLSS MODEL ||| DLSS 模型
 MFG Unlocker (mod, RTX 20/30) ||| 多帧生成（MFG）解锁器（模组，RTX 20/30）
 A mod, not from this project: DLSS frame generation on RTX 20 and 30 cards. ||| 非本项目提供的模组：在 RTX 20/30 系列显卡上启用 DLSS 帧生成。
@@ -160,8 +130,6 @@ Installed: {0} (release {1}) ||| 已安装：{0}（版本 {1}）
 Installed: {0} ||| 已安装：{0}
 Not installed yet. Click Install. ||| 尚未安装。请点击安装。
 Downloading darner.exe... ||| 正在下载 darner.exe...
-Downloading darner.exe... {n0}% ||| 正在下载 darner.exe... {n0}%
-Downloading darner.exe... {n0} MB ||| 正在下载 darner.exe... {n0} MB
 Install failed: {0} ||| 安装失败：{0}
 Latest release: {0}. The installed version is unknown: click Install to update. ||| 最新版本：{0}。已安装版本未知：点击安装以更新。
 Up to date (release {0}). ||| 已是最新（版本 {0}）。
@@ -192,39 +160,27 @@ D-pad up ||| 方向键上
 D-pad down ||| 方向键下
 D-pad left ||| 方向键左
 D-pad right ||| 方向键右
-Data is fetched live from  ||| 数据实时获取自 
 Loading... ||| 正在加载...
 Refresh ||| 刷新
-Overall progress · closest effort to playable ||| 总体进度 · 最接近可玩程度
 Top 3 avg: --% ||| 前 3 平均：--%
 Top 3 avg: {0}% · Reached: {1} ||| 前 3 平均：{0}% · 已达成：{1}
-Story progress ||| 剧情进度
 Rendering ||| 渲染
 Performance ||| 性能
-Stability ||| 稳定性
 What changed ||| 更新内容
-Click any runner to open its GitHub repository in your browser. ||| 点击任意运行器，在浏览器中打开其 GitHub 仓库。
 Open GitHub ↗ ||| 打开 GitHub ↗
-Standalone program. Opens its GitHub repository. ||| 独立程序。打开其 GitHub 仓库。
 Report a test ||| 报告测试结果
 Failed to load: {0} ||| 加载失败：{0}
-All Victory-based runners support this page. ||| 所有基于 Victory 的运行器都支持此页面。
 Save folder ||| 存档文件夹
 Found automatically: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| 自动查找：%LOCALAPPDATA%\darner\data\<TITLE_ID>\saves。每台电脑的标题 ID 不同，因此启动器会为你查找。如果有多个，你可以选择要使用的标题。
 Open save folder ||| 打开存档文件夹
 No save folder yet. Install the Darner runner and run the game once; the folder is created automatically. ||| 还没有存档文件夹。请安装 Darner 运行器并运行一次游戏；文件夹会自动创建。
-Only works with the Darner based runner. ||| 仅适用于基于 Darner 的运行器。
 Mods folder ||| 模组文件夹
 %LOCALAPPDATA%\darner\mods. The launcher creates it if it is missing. The runner loads every .dll in it at the next start. The folder cannot be changed here. ||| %LOCALAPPDATA%\darner\mods。若不存在，启动器会创建它。运行器会在下次启动时加载其中的每个 .dll。此处无法更改文件夹。
 Open mods folder ||| 打开模组文件夹
 No mods are installed. ||| 未安装任何模组。
 Installed in the mods folder: {0} ||| 模组文件夹中已安装：{0}
-The mods folder could not be created: {0} ||| 无法创建模组文件夹：{0}
 Open folder ||| 打开文件夹
 Could not open the folder: {0} ||| 无法打开文件夹：{0}
-Configure your game directory, executable path, storage, and launcher updates. ||| 配置游戏目录、可执行文件路径、存储和启动器更新。
-Auto Update: OFF ||| 自动更新：关闭
-Auto Update: ON ||| 自动更新：开启
 Current version ||| 当前版本
 Current version: v{0} ||| 当前版本：v{0}
 Update Now ||| 立即更新
@@ -259,7 +215,6 @@ Remove every variable for this runner ||| 移除此运行器的所有变量
 Storage & Cache ||| 存储与缓存
 Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything. ||| 已安装的运行器、管线 / 着色器缓存和自定义文件夹。酷启会重置所有内容。
 Cool Start (Reset) ||| 酷启（重置）
-Delete all runners, cache, and Americas Launcher local files to start fresh ||| 删除所有运行器、缓存和 Americas Launcher 本地文件，以全新状态开始
 Refresh Sizes ||| 刷新大小
 Custom Directories ||| 自定义目录
 Runners Folder ||| 运行器文件夹
@@ -270,8 +225,6 @@ Pipeline / Shader Cache ||| 管线 / 着色器缓存
 Delete Cache ||| 删除缓存
 Installed Runners ||| 已安装的运行器
 Delete ||| 删除
-Review Before Build: OFF ||| 构建前审查：关闭
-Review Before Build: ON ||| 构建前审查：开启
 Splits Install / Update into Update Source (downloads the runner with git, builds and runs nothing) and Build (builds the downloaded source without updating it), so a runner's new code can be checked before it is built. ||| 将安装 / 更新拆分为“更新源码”（用 git 下载运行器，不构建也不运行）和“构建”（构建已下载的源码，不更新），以便在构建前检查运行器的新代码。
 Select Custom Runners Directory ||| 选择自定义运行器目录
 Select Custom Pipeline / Shader Cache Directory ||| 选择自定义管线 / 着色器缓存目录
@@ -304,18 +257,14 @@ You are up to date (v{0}). ||| 已是最新（v{0}）。
 Latest release: {0} (current: v{1}). ||| 最新版本：{0}（当前：v{1}）。
 Could not check for updates: {0} ||| 无法检查更新：{0}
 Update failed: {0} ||| 更新失败：{0}
-Update {0} found, but its download is not ready yet. ||| 发现更新 {0}，但其下载尚未准备好。
 Updating to {0}... the launcher restarts by itself. ||| 正在更新到 {0}... 启动器会自动重启。
 Updating to {0}: {1} ||| 正在更新到 {0}：{1}
 Auto Update failed: {0} ||| 自动更新失败：{0}
 Downloading update... ||| 正在下载更新...
-Extracting update... ||| 正在解压更新...
 Restarting launcher... ||| 正在重启启动器...
 Error ||| 错误
 Cool Start (Clean Reset) ||| 酷启（完全重置）
 Cool Start will delete all installed runners (Victory / XCL), pipeline/shader cache, and reset Americas Launcher local files. ||| 酷启将删除所有已安装的运行器（Victory / XCL）、管线/着色器缓存，并重置 Americas Launcher 本地文件。
-Are you sure you want to start fresh? ||| 确定要重新开始吗？
-Cool Start complete. All runners and local files have been reset. ||| 酷启完成。所有运行器和本地文件已重置。
 Cool Start failed: {0} ||| 酷启失败：{0}
 Remove all {n0} environment variable(s) for {1}? ||| 要移除 {n0} 个环境变量（{1}）吗？
 Remove all variables ||| 移除所有变量
@@ -353,7 +302,6 @@ On: Reflections get a stand-in for what they would show, in place of the sky. It
 Fog cap ||| 雾气亮度上限
 The most light the fog and haze may have. Lower keeps fog from glowing too bright. None: As the game makes it. ||| 雾和霾允许的最大亮度。数值越低，雾气越不容易过亮；无：保持游戏默认。
 Ray tracing ||| 光线追踪
-The ray tracing of the game: Light, shadows, reflections. Looks best, but slower, and it needs more card memory. Off: Light estimate stands in. ||| 游戏的光线追踪：光照、阴影、反射。画质最好，但速度较慢且占用更多显存。关闭：由光照估算替代。
 Water light ||| 水面光照
 On: The water gets the light of its own depth. Off: The water is darker and bluer, a little faster. ||| 开启：水面会根据自身深度获得光照。关闭：水面更暗、更蓝，速度略快。
 Face relocation and heat haze ||| 面部重定位与热浪
@@ -397,27 +345,17 @@ On: Work for the card is sent from a thread of ours, in order. Lets frame genera
 Controls and display ||| 控制与显示
 Performance (advanced) ||| 性能（高级）
 Picture ||| 画面
-Hardware ray tracing ||| 硬件光线追踪
-The rays of the game on the ray tracing cores of the card. A trial: in place of Ray tracing above, not with it. The ray tracing shaders are translated again. ||| 使用显卡的光线追踪核心处理游戏光线。试验项：替代上方的光线追踪，不能同时使用。光线追踪着色器会重新转换。
 More options ||| 更多选项
 Delete darner.exe in folder ||| 删除文件夹中的 darner.exe
 Deletes the darner.exe in the folder you chose. ||| 删除你所选文件夹中的 darner.exe。
 Stop the game before deleting darner.exe. ||| 删除 darner.exe 前请先停止游戏。
 There is no darner.exe to delete yet. Install the runner first. ||| 还没有可删除的 darner.exe。请先安装运行器。
 Could not delete darner.exe: {0} ||| 无法删除 darner.exe：{0}
-1. Custom Runner 1 ||| 1. 自定义运行器 1
-2. Custom Runner 2 ||| 2. 自定义运行器 2
-3. Custom Runner 3 ||| 3. 自定义运行器 3
 1. Get FoxHound ||| 1. 获取 FoxHound
 1080p to 1440p ||| 1080p 到 1440p
-1113x626 (Balanced) ||| 1113x626（均衡）
-1280x720 (Quality) ||| 1280x720（质量）
 2. Game Settings ||| 2. 游戏设置
-3. Settings ||| 3. 设置
 30 (the game) ||| 30（游戏默认）
-640x360 (Ultra Performance, fastest) ||| 640x360（超级性能，最快）
 6x (most) ||| 6 倍（最高）
-960x540 (Performance) ||| 960x540（性能）
 Auto ||| 自动
 Auto (by mode) ||| 自动（按模式）
 Balanced ||| 均衡
@@ -438,23 +376,19 @@ Medium ||| 中
 Needs a restart. Loading screens and menu art stay at full resolution on every setting. ||| 需要重启。无论何种设置，加载界面和菜单美术都保持完整分辨率。
 None ||| 无
 Off ||| 关闭
-Open FoxHound ||| 打开 FoxHound
 PROCESS PRIORITY ||| 进程优先级
 PROFILE ||| 配置文件
 Quality ||| 质量
 RESOLUTION ||| 分辨率
 Releases page ||| 发布页面
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| 独立运行。安装会下载 FoxHound 压缩包并解压；打开 FoxHound 会启动 Foxhound.exe，它有自己的设置窗口（在游戏中按 F1 打开其设置）。
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| STREAMLINE 文件夹（用于 DLSS；NVIDIA Streamline SDK 的 bin\x64）
 Series S (faster) ||| Series S（更快）
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| 启动 Foxhound.exe。其设置（分辨率、DLSS、文件夹等）在其自己的窗口中。
 TEXTURE LOADING ||| 纹理加载
-TEXTURE QUALITY (lower uses less video memory) ||| 纹理质量（越低占用显存越少）
 Ultra Performance ||| 超级性能
 VRAM LIMIT (GB, or auto) ||| 显存限制（GB，或自动）
 WATER (value from launcher.ini) ||| 水面（取自 launcher.ini 的值）
 Written as it is. Use the value your launcher.ini already has. ||| 按原样写入。请使用 launcher.ini 中已有的值。
-Americas Launcher crashed ||| Americas Launcher 意外退出
 Turn on "Mouse and keyboard" and save. In the game, press F1 > Key bindings (mouse and keyboard) to change the keys. ||| 开启“鼠标和键盘”并保存。在游戏内按 F1 > 按键绑定（鼠标和键盘）更改按键。
 Could not save: ||| 无法保存：
 Downloading FoxHound... ||| 正在下载 FoxHound...
@@ -465,7 +399,6 @@ Unpacking... ||| 正在解压...
 The mods folder could not be created: ||| 无法创建模组文件夹：
 Could not check: ||| 无法检查：
 Custom Runner ||| 自定义运行器
-Auto Update failed: ||| 自动更新失败：
 Could not check for updates: ||| 无法检查更新：
 Failed to load: ||| 加载失败：
 Install failed: ||| 安装失败：
@@ -495,7 +428,6 @@ Update available: {0} (current: v{1}). Its download is not ready yet. ||| 有可
 Checking the release checksums... ||| 正在校验版本的校验和...
 Unpacking the update... ||| 正在解压更新...
 Starting the installer... ||| 正在启动安装程序...
-GitHub is limiting update checks right now. Try again later. ||| GitHub 目前正在限制更新检查。请稍后再试。
 This copy of SimpLoaderVI cannot update itself. Download the new version from the release page. ||| 此 SimpLoaderVI 副本无法自行更新。请从发布页面下载新版本。
 Launch options could not be opened ({0}). Changes will not be saved until the launcher is restarted. ||| 无法打开启动选项（{0}）。重启启动器之前，所做的更改不会保存。
 Launch options could not be read ({0}). Changes will not be saved until the launcher is restarted. ||| 无法读取启动选项（{0}）。重启启动器之前，所做的更改不会保存。
@@ -509,7 +441,6 @@ On ||| 开启
 4x ||| 4 倍
 5x ||| 5 倍
 FSR 4 (experimental) ||| FSR 4（实验性）
-1920x1080 (DLAA) ||| 1920x1080（DLAA）
 Memory ||| 显存
 Tools ||| 工具
 Keyboard ||| 键盘
@@ -567,10 +498,6 @@ Install last downloads the newest stable FoxHound. Install old lets you pick any
 Downloads the newest stable foxhound-windows-x64.zip. Experimental releases are not used. ||| 下载最新的稳定版 foxhound-windows-x64.zip。不会使用实验版。
 Pick any FoxHound release, including experimental ones. ||| 选择任意 FoxHound 版本，包括实验版。
 Darner Save ||| Darner 存档
-VIctory Based Runners Save ||| 基于 VIctory 的运行器存档
-Darner Mods ||| Darner 模组
-VIctory Based Runners Mods ||| 基于 VIctory 的运行器模组
-Works with the Victory based runners. ||| 适用于基于 Victory 的运行器。
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| 尚无存档文件夹。运行一次基于 Victory 的运行器，文件夹会自动创建。
 Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| 自动查找：%LOCALAPPDATA%\victory\data\<TITLE_ID>\saves。每台电脑的 title ID 不同，启动器会为您查找。如果有多个，你可以选择要使用的标题。
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods。缺失时启动器会自动创建。此处无法更改该文件夹。
@@ -588,7 +515,6 @@ Saves ||| 存档
 Sources ||| 来源
 A launcher update is available ||| 启动器有可用更新
 Based on Americas Launcher ||| 基于 Americas Launcher
-Add .bat, .cmd, or .exe files already on your PC. Only add files you trust; they run with your current permissions. ||| 添加电脑上已有的 .bat、.cmd 或 .exe 文件。只添加你信任的文件：它们以你当前的权限运行。
 Add Loader ||| 添加加载器
 _Name ||| 名称(_N)
 _Loader file ||| 加载器文件(_L)
@@ -637,8 +563,6 @@ No releases with a leila.exe were found. ||| 未找到包含 leila.exe 的版本
 Choose a release of leila.exe to download: ||| 选择要下载的 leila.exe 版本：
 Choose the folder for leila.exe (Leila sets up its game folder on first start) ||| 选择 leila.exe 的文件夹(Leila 会在首次启动时设置其游戏文件夹)
 Install latest downloads the newest darner.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| “安装最新版”下载最新的 darner.exe。“其他版本”可选择更早的版本。两者都会询问保存位置。
-Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Play with Framegen starts it; its output is in the Activity panel. ||| 原名 Nvidia - VIctory：已更名为 Darner，但运行方式不变。最适合 Nvidia。“安装”会从 git.gtahub.st 上的 Darner 版本下载最新的 darner.exe；“使用 Framegen 游玩”会启动它；其输出显示在活动面板中。
-Show Darner's log ||| 显示 Darner 日志
 Opens the Activity panel on Darner's output (Ctrl+J). ||| 在活动面板中打开 Darner 的输出 (Ctrl+J)。
 Could not load the releases from the release page: {0} ||| 无法从版本页面加载版本：{0}
 No releases with a darner.exe were found on the release page. ||| 版本页面上未找到包含 darner.exe 的版本。
@@ -657,14 +581,8 @@ Profile {n0} ||| 配置 {n0}
 Choose game folder ||| 选择游戏文件夹
 Pick the folder with the game; its exe is found for you. ||| 选择游戏所在文件夹，会自动找到它的 exe。
 The game folder and game exe are not chosen yet. ||| 尚未选择游戏文件夹和游戏 exe。
-A clear path from setup to play ||| 从设置到游玩，一目了然
-Download a runner, review its source, then build and launch. Build and game output appear in the Activity panel. ||| 下载运行器，查看其源码，然后构建并启动。构建和游戏输出显示在活动面板中。
-Add a local .bat, .cmd, or .exe loader ||| 添加本地 .bat、.cmd 或 .exe 加载器
 Welcome to SimpLoaderVI ||| 欢迎使用 SimpLoaderVI
 Set up Quick Play once, then check for updates and play your own copy of the game. Runners, loaders, saves and mods each have their own page. SimpLoaderVI is free and always will be. ||| 只需设置一次快速游玩，之后检查更新即可游玩你自己的游戏副本。运行器、加载器、存档和模组各有独立页面。SimpLoaderVI 免费，并将永远免费。
-Your own loaders ||| 你自己的加载器
-Add an existing .bat, .cmd, or .exe file. Save its arguments and working folder, then launch it whenever you need it. ||| 添加现有的 .bat、.cmd 或 .exe 文件。保存其参数和工作文件夹，需要时随时启动。
-Open Local Loaders ||| 打开本地加载器
 Set up once: pick a runner and its settings. After that it is just Check for updates, Build and Play. ||| 只需设置一次：选择运行器及其设置。之后只需“检查更新”“构建”和“游玩”。
 Setup saved. Press Check for updates. ||| 设置已保存。请点击“检查更新”。
 Top 10 of The race, from ||| The race 前 10 名，来自
@@ -678,12 +596,7 @@ Open this build's test report on portwatch-vi.xyz ||| 在 portwatch-vi.xyz 上�
 GitHub ↗ ||| GitHub ↗
 Open this project's repository ||| 打开此项目的代码仓库
 Where each runner and tool comes from. Click one to open its repository in your browser. ||| 每个运行器和工具的来源。点击即可在浏览器中打开其代码仓库。
-Darner saves folder ||| Darner 存档文件夹
-Victory-based runners saves folder ||| 基于 Victory 的运行器存档文件夹
-Darner mods folder ||| Darner 模组文件夹
-Victory-based runners mods folder ||| 基于 Victory 的运行器模组文件夹
 Auto Save ||| Auto Save
-Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. ||| 来自 github.com/isaac-btw/AmericasLauncher 的 saves 文件夹的现成存档。“安装所选存档”会将其放入 Darner、基于 Victory 的运行器或两者。每次安装前都会备份当前存档（保留最新的 5 份），你可以选择其中一份恢复。
 Install selected save ||| 安装所选存档
 Restore previous saves ||| 恢复之前的存档
 Loading saves... ||| 正在加载存档...
@@ -718,16 +631,12 @@ Choose the backup to bring back. Your current saves are backed up first, so you 
 Restore ||| 恢复
 Replace the current {0} saves with the backup from {1}? ||| 用 {1} 的备份替换当前的 {0} 存档？
 Appearance, game folder, runner settings and launch options, storage and cleanup. ||| 外观、游戏文件夹、运行器设置和启动选项、存储与清理。
-Appearance and tray ||| 外观和托盘
 Theme mode ||| 主题模式
 Accent palette ||| 强调色方案
 Custom accent ||| 自定义强调色
 Interface font ||| 界面字体
 Heading font ||| 标题字体
 Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback. ||| 在“强调色方案”中选择“自定义”即可使用你的十六进制颜色。字体使用 Windows 已安装的字体，后备为 Segoe UI。
-Minimize to the system tray ||| 最小化到系统托盘
-Close to the system tray (use Exit to quit) ||| 关闭到系统托盘(使用“退出”来退出)
-Save appearance and tray settings ||| 保存外观和托盘设置
 Update automatically ||| 自动更新
 What each runner's project recommends (pick your GPU on the Runners page) and your own extra arguments and variables for it. Yours win over the recommended ones. ||| 每个运行器项目推荐的设置(在“运行器”页面选择你的 GPU)以及你自己额外的参数和变量。你的设置优先于推荐设置。
 Use the recommended settings ||| 使用推荐设置
@@ -736,10 +645,7 @@ Deletes the downloaded runners, the shader caches and SimpLoaderVI's own files. 
 Pipeline / shared cache for Darner ||| Darner 的管线/共享缓存
 Review before build ||| 构建前审查
 Enter a color in #RRGGBB format. ||| 请输入 #RRGGBB 格式的颜色。
-Appearance and tray settings saved. ||| 外观和托盘设置已保存。
 Could not save settings: {0} ||| 无法保存设置：{0}
-Not saved. {0} ||| 未保存。{0}
-Cleared. This Custom Runner's buttons are disabled until a GitHub URL is set. ||| 已清除。在设置 GitHub URL 之前，此 Custom Runner 的按钮不可用。
 That folder cannot be used: {0} ||| 无法使用该文件夹：{0}
 Choose a folder ||| 选择文件夹
 Changing the runners folder ||| 更改运行器文件夹
@@ -767,7 +673,6 @@ Installing a save ||| 安装存档
 Restoring previous saves ||| 恢复之前的存档
 Installing FoxHound ||| 安装 FoxHound
 Starting Darner ||| 启动 Darner
-Updating the source ||| 更新源码
 Installing or building ||| 安装或构建
 Starting the game ||| 启动游戏
 A download, install or save operation is still running. Wait for it to finish, then exit. ||| 仍有下载、安装或存档操作在进行。请等待其完成后再退出。
@@ -823,14 +728,10 @@ Get NVIDIA DLSS files ||| 获取 NVIDIA DLSS 文件
 Get AMD FSR files ||| 获取 AMD FSR 文件
 Open darner-settings.txt ||| 打开 darner-settings.txt
 Auto Mod Installer ||| 自动模组安装器
-ViceX-Darner, for Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched. ||| ViceX-Darner，仅适用于 Darner。安装和更新会把 vicex.dll 和 vicex 文件夹放入 Darner 的模组文件夹；其他模组不受影响。
 Open project page ||| 打开项目页面
 Not installed for any runner. ||| 尚未为任何运行器安装。
 Installed for Darner: ||| 已为 Darner 安装：
-Warning: mods are the responsibility of their authors. Check the project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check them for safety, and their releases publish no checksum to verify. ||| 警告：模组由其作者负责。安装或更新前，请亲自查看项目页面并确认你信任该模组。SimpLoaderVI 不检查其安全性，其发布版本也不提供校验和。
 Clear all mods ||| 清除所有模组
-Deletes everything inside Darner's mods folder. The folder itself stays. ||| 删除 Darner 模组文件夹中的全部内容。文件夹本身保留。
-Deletes everything inside the Victory-based runners' mods folder. The folder itself stays. ||| 删除基于 Victory 的运行器模组文件夹中的全部内容。文件夹本身保留。
 The mods folder is already empty. ||| 模组文件夹已经是空的。
 Some files could not be deleted: ||| 部分文件无法删除：
 Install darner.exe first (Install last or Install old). ||| 请先安装 darner.exe（安装最新版或安装旧版）。
@@ -848,11 +749,7 @@ Could not delete everything about darner: ||| 无法删除 darner 的全部内�
 Working... ||| 正在处理...
 Update available: ||| 有可用更新：
 Latest version: ||| 最新版本：
-Could not read the ViceX-Darner release page: ||| 无法读取 ViceX-Darner 发布页面：
 Delete ViceX-Darner (vicex.dll and the vicex folder) from Darner's mods folder? Other mods are not touched. ||| 从 Darner 的模组文件夹中删除 ViceX-Darner（vicex.dll 和 vicex 文件夹）？其他模组不受影响。
-Could not delete ViceX-Darner: ||| 无法删除 ViceX-Darner：
-Downloading ViceX-Darner... ||| 正在下载 ViceX-Darner...
-Could not install ViceX-Darner: ||| 无法安装 ViceX-Darner：
 FPS and stats position ||| FPS 和统计信息位置
 Which corner the frame-rate line and the stats panel sit in. Pick one where they do not cover the game's own display, such as health (top left) or cash and ammo (top right). ||| 帧率行和统计面板所在的角落。请选择不会遮挡游戏自身信息的位置，例如生命值（左上）或金钱和弹药（右上）。
 Top left ||| 左上
@@ -886,29 +783,16 @@ Console and resolution ||| 主机与分辨率
 Display and controls ||| 显示与控制
 TEXTURE QUALITY ||| 纹理质量
 Lower uses less video memory. Needs a restart. Loading screens and menu art stay at full resolution on every setting. ||| 越低占用的显存越少。需要重启。加载画面和菜单图片在任何设置下都保持全分辨率。
-2. Settings ||| 2. 设置
 Advanced ||| 高级
-Recommended runners for now ||| 目前推荐的运行器
 Files ||| 文件
-Runs next to the game. Install downloads victory.exe into the folder with the game's exe; Launch ReVIctory starts it with that game. Its output is in the Activity panel's ReVIctory tab. ||| 在游戏旁运行。“安装”会把 victory.exe 下载到游戏 exe 所在的文件夹；“启动 ReVIctory”会用该游戏启动它。其输出在“活动”面板的 ReVIctory 标签页中。
 1. Get ReVIctory ||| 1. 获取 ReVIctory
 Install latest downloads the newest victory.exe. Other versions lets you pick any release. ||| “安装最新版”会下载最新的 victory.exe。“其他版本”可选择任意发布版本。
 Downloads the newest victory.exe into the game exe's folder. ||| 将最新的 victory.exe 下载到游戏 exe 所在的文件夹。
 Pick any ReVIctory release. ||| 选择任意 ReVIctory 发布版本。
 Show log ||| 显示日志
-Launch ReVIctory ||| 启动 ReVIctory
-Starts victory.exe with the game exe chosen at install. ||| 使用安装时选择的游戏 exe 启动 victory.exe。
-For Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched. ||| 仅适用于 Darner。“安装”和“更新”会把 vicex.dll 和 vicex 文件夹放入 Darner 的 mods 文件夹；其他模组不受影响。
-For Darner and the Victory-based runners. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched. ||| 适用于 Darner 和基于 Victory 的运行器。“安装”和“更新”会把 worldsmith.dll 放入你选择的 mods 文件夹；其他模组不受影响。
 Asks which runners to install it for. Run it again to add another runner or update. ||| 询问要为哪些运行器安装。再次使用可添加其他运行器或更新。
-Warning: this applies to every mod here, and to mods you add yourself. Mods are the responsibility of their authors. Check each project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check mods for safety. ||| 警告：这适用于此处的每个模组，以及你自己添加的模组。模组由其作者负责。在安装或更新之前，请自行查看每个项目页面并确认你信任该模组。SimpLoaderVI 不会检查模组的安全性。
 Add mods... ||| 添加模组...
-Copies the mod files you choose (.dll and the like) into Darner's mods folder. ||| 将你选择的模组文件（.dll 等）复制到 Darner 的 mods 文件夹。
 Add folder... ||| 添加文件夹...
-Copies a mod's folder into Darner's mods folder. ||| 将模组的文件夹复制到 Darner 的 mods 文件夹。
-Or drop mod files and folders onto this card. They are copied; the originals stay where they are. ||| 或者将模组文件和文件夹拖放到此卡片上。它们会被复制；原文件保留在原处。
-Copies the mod files you choose (.dll and the like) into the Victory-based runners' mods folder. ||| 将你选择的模组文件（.dll 等）复制到基于 Victory 的运行器的 mods 文件夹。
-Copies a mod's folder into the Victory-based runners' mods folder. ||| 将模组的文件夹复制到基于 Victory 的运行器的 mods 文件夹。
 this mods folder cannot be used: ||| 无法使用此 mods 文件夹：
 invalid path. ||| 路径无效。
 not found. ||| 未找到。
@@ -932,16 +816,12 @@ release ||| 版本
 Could not load the ReVIctory releases: ||| 无法加载 ReVIctory 发布版本：
 No releases with a victory.exe were found. ||| 未找到包含 victory.exe 的发布版本。
 Choose a ReVIctory release to download: ||| 选择要下载的 ReVIctory 发布版本：
-victory.exe must be downloaded into the folder where your game files and the game's exe are (the folder that contains game_scarlett_master.exe). ||| victory.exe 必须下载到游戏文件和游戏 exe 所在的文件夹（即包含 game_scarlett_master.exe 的文件夹）。
-Next, choose the game's exe. ||| 接下来，选择游戏的 exe。
 Choose the game exe (game_scarlett_master.exe) ||| 选择游戏 exe（game_scarlett_master.exe）
 Downloading victory.exe... ||| 正在下载 victory.exe...
 The newest release has no victory.exe. ||| 最新发布版本中没有 victory.exe。
 Latest release: ||| 最新发布版本：
 Click Install to download it. ||| 点击“安装”下载。
 Click Install to update. ||| 点击“安装”更新。
-The game exe chosen at install was not found. Click Install and choose it again. ||| 未找到安装时选择的游戏 exe。请点击“安装”并重新选择。
-victory.exe exited with code {0}. ||| victory.exe 已退出，代码 {0}。
 Stopped. ||| 已停止。
 Installed for: ||| 已为以下项安装：
 the newest release has no worldsmith.dll. ||| 最新发布版本中没有 worldsmith.dll。
@@ -960,7 +840,6 @@ Startup ||| 启动
 Start SimpLoaderVI with Windows ||| 随 Windows 启动 SimpLoaderVI
 Starts when you sign in to Windows (this Windows account only). ||| 登录 Windows 时启动（仅限此 Windows 帐户）。
 Start minimized to the tray ||| 启动时最小化到托盘
-When Windows starts SimpLoaderVI, it opens only as the tray icon. Click the icon to open it. ||| 当 Windows 启动 SimpLoaderVI 时，它只以托盘图标打开。点击图标即可打开。
 Windows starts a SimpLoaderVI from another folder. Turn the switch off and on to use this copy. ||| Windows 启动的是另一个文件夹中的 SimpLoaderVI。关闭再打开此开关即可使用这份副本。
 Window and tray ||| 窗口与托盘
 Minimize to the tray ||| 最小化到托盘
@@ -1013,16 +892,11 @@ To change these settings, install ReVIctory and start it once with ReVIctory Lau
 Open launcher.txt ||| 打开 launcher.txt
 The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first. ||| 此运行器加载的存档：你自己的存档，或用 Auto Save 安装的存档。“加载存档”会把它放入存档文件夹；你自己的存档会保留，当前存档会先备份。
 Load save ||| 加载存档
-ReVIctory saves folder ||| ReVIctory 存档文件夹
 Found automatically: %LOCALAPPDATA%\revictory\data\<TITLE_ID>\saves, or save-profiles\<NAME> for the save profile ReVIctory starts with. If there is more than one title, you can choose which one to use. ||| 自动查找：%LOCALAPPDATA%\revictory\data\<TITLE_ID>\saves，或 ReVIctory 启动时使用的存档配置文件 save-profiles\<NAME>。如果有多个标题，可以选择使用哪一个。
 The save profile ReVIctory starts with: Default (your own saves), a profile made in ReVIctory, or a save installed with Auto Save (it becomes a profile). Nothing is overwritten. ||| ReVIctory 启动时使用的存档配置文件：Default（你自己的存档）、在 ReVIctory 中创建的配置文件，或用 Auto Save 安装的存档（会成为一个配置文件）。不会覆盖任何内容。
 Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so each saves card can load one again as its default save. ||| 来自 github.com/isaac-btw/AmericasLauncher 的 saves 文件夹的现成存档。“安装所选存档”会把它放入 Darner、基于 Victory 的运行器或 ReVIctory（作为独立的存档配置文件）。每次安装前都会备份你当前的存档（保留最新 5 个），你可以选择其中一个恢复。已安装的存档会保留，因此每张存档卡片都可以再次把它加载为默认存档。
 For Darner, the Victory-based runners and ReVIctory. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched. ||| 适用于 Darner、基于 Victory 的运行器和 ReVIctory。“安装”和“更新”会把 worldsmith.dll 放入你选择的 mods 文件夹；其他模组不受影响。
-ReVIctory mods folder ||| ReVIctory mods 文件夹
 %LOCALAPPDATA%\revictory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\revictory\mods。如果不存在，启动器会创建它。此处无法更改该文件夹。
-Copies the mod files you choose (.dll and the like) into ReVIctory's mods folder. ||| 把你选择的模组文件（.dll 等）复制到 ReVIctory 的 mods 文件夹。
-Copies a mod's folder into ReVIctory's mods folder. ||| 把模组的文件夹复制到 ReVIctory 的 mods 文件夹。
-Deletes everything inside ReVIctory's mods folder. The folder itself stays. ||| 删除 ReVIctory 的 mods 文件夹中的所有内容。文件夹本身保留。
 Becomes a save profile of its own in ReVIctory, used at its next start. ReVIctory's own saves stay as they are. ||| 会成为 ReVIctory 中一个独立的存档配置文件，在下次启动时使用。ReVIctory 自己的存档保持不变。
 ReVIctory already has a save profile named {0}. Replace it with this save? It is backed up first. No uses it as it is. ||| ReVIctory 已有名为 {0} 的存档配置文件。要用此存档替换它吗？会先备份。选“否”则按原样使用。
 Settings saved to ||| 设置已保存到
@@ -1203,7 +1077,6 @@ That backup is kept: it is never removed automatically. ||| 该备份已保留�
 That backup is no longer kept: it is removed when it gets old, like the others. ||| 该备份不再保留：和其他备份一样，过旧时会被删除。
 The update from SimpLoaderVI v{0} to v{1} did not finish, so some files are from each version. Put v{0} back now and restart? ||| SimpLoaderVI 从 v{0} 到 v{1} 的更新未完成，部分文件来自两个不同版本。现在恢复 v{0} 并重新启动吗？
 The zip has a suspicious compression ratio: ||| 该 zip 的压缩率可疑：
-The zip has no vicex.dll. ||| 该 zip 中没有 vicex.dll。
 The zip has too many entries. ||| 该 zip 的条目过多。
 The zip holds a link: ||| 该 zip 包含链接：
 The zip is too large once unpacked. ||| 该 zip 解压后过大。
@@ -1253,12 +1126,6 @@ Saves your settings, launch options and loaders to a .zip file. It holds the fol
 Takes over the settings, launch options and loaders from an exported file, then restarts SimpLoaderVI. ||| 从导出的文件中应用设置、启动选项和加载器，然后重新启动 SimpLoaderVI。
 SimpLoaderVI settings ||| SimpLoaderVI 设置
 Settings exported to {0}. ||| 设置已导出到 {0}。
-The settings could not be exported: ||| 无法导出设置：
-The settings could not be imported: ||| 无法导入设置：
-Take over the settings, launch options and loaders from this file? SimpLoaderVI restarts to use them. ||| 要应用此文件中的设置、启动选项和加载器吗？SimpLoaderVI 会重新启动以使用它们。
-Loaders in the file: {0}. ||| 文件中的加载器：{0}。
-{0} of them point to a program that is not on this PC; fix them on the Loaders page. ||| 其中 {0} 个指向此电脑上没有的程序；请在加载器页面修正。
-These folders are not on this PC, so the ones set here stay: ||| 这些文件夹不在此电脑上，因此保留这里设置的文件夹：
 Settings imported. Close and start SimpLoaderVI again to use them all. ||| 设置已导入。关闭并重新启动 SimpLoaderVI 以全部生效。
 Launch from the tray menu ||| 从托盘菜单启动
 Adds Launch and the runner's name to the tray icon's right-click menu, so you can start it without opening the window. ||| 在托盘图标的右键菜单中添加“启动”和运行器名称，无需打开窗口即可启动它。
@@ -1267,7 +1134,6 @@ Right-click the tray icon and choose Launch {0}. ||| 右键单击托盘图标并
 Launch {0} ||| 启动 {0}
 {0} is not installed yet: install it here, then the tray menu can launch it. ||| {0} 尚未安装：请在此处安装，之后托盘菜单即可启动它。
 Other runners ||| 其他运行器
-Other runners: Custom Runners and the runners built from source ||| 其他运行器：自定义运行器和从源码构建的运行器
 YOUR GAME ||| 你的游戏
 Restore previous build ||| 恢复上一个构建
 Show more ||| 显示更多
@@ -1316,7 +1182,6 @@ Open GitHub issue ||| 打开 GitHub 问题
 Copy ||| 复制
 The browser could not be opened. Use Copy and paste the text into a new issue. ||| 无法打开浏览器。请使用“复制”并把文本粘贴到新问题中。
 Copied ||| 已复制
-This opens a new issue on GitHub with the text below. Folders, user and computer names, MAC addresses and Steam IDs are hidden. Nothing is sent until you press Submit on GitHub, and you can change the text there first. ||| 这会用下方文本在 GitHub 上新建一个问题。文件夹、用户名和计算机名、MAC 地址和 Steam ID 都会被隐藏。在你于 GitHub 上点击 Submit 之前不会发送任何内容，你也可以先在那里修改文本。
 Build files ||| 构建文件
 No previous build ||| 没有上一个构建
 Previous build ||| 上一个构建

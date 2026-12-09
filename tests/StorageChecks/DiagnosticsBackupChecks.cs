@@ -56,7 +56,7 @@ internal static class DiagnosticsBackupChecks
 
         var title = Path.Combine(root, "data", "TITLE"); var saves = Path.Combine(title, "saves"); Directory.CreateDirectory(saves);
         File.WriteAllText(Path.Combine(saves, "same.sav"), "same");
-        var backup = SaveBackups.CreateVerified(saves, DateTime.Now)!;
+        var backup = SaveBackups.Create(saves, DateTime.Now)!;
         File.WriteAllText(Path.Combine(saves, "same.sav"), "changed"); File.WriteAllText(Path.Combine(saves, "new.sav"), "new");
         var changes = SaveBackups.DescribeChanges(backup, saves, CancellationToken.None);
         check(changes.Any(x => x.Contains("Changed: same.sav")) && changes.Any(x => x.Contains("Only in current saves: new.sav")), "Backup preview must identify changed and added files.");
@@ -64,8 +64,8 @@ internal static class DiagnosticsBackupChecks
         try
         {
             SaveBackups.RetentionCount = 2; SaveBackups.RetentionBytes = 1;
-            SaveBackups.CreateVerified(saves, DateTime.Now.AddSeconds(1));
-            var newest = SaveBackups.CreateVerified(saves, DateTime.Now.AddSeconds(2))!;
+            SaveBackups.Create(saves, DateTime.Now.AddSeconds(1));
+            var newest = SaveBackups.Create(saves, DateTime.Now.AddSeconds(2))!;
             SaveBackups.SetPinned(SaveBackups.List(saves).Single(x => x.Path == backup), true);
             SaveBackups.Prune(saves, homes: [Path.Combine(root, "data")]);
             var left = SaveBackups.List(saves);

@@ -283,11 +283,8 @@ public sealed class LauncherUpdateService
         onStatus("Checking the download...");
         if (release.AssetSize > 0 && new FileInfo(partial).Length != release.AssetSize)
             throw new InvalidDataException("The download is incomplete.");
-        await using (var file = File.OpenRead(partial))
-        {
-            var hash = Convert.ToHexString(await SHA256.HashDataAsync(file, ct)).ToLowerInvariant();
-            if (hash != expected) throw new InvalidDataException("The download does not match the release checksum.");
-        }
+        if (!string.Equals(await DownloadService.Sha256FileAsync(partial, ct), expected, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("The download does not match the release checksum.");
         File.Move(partial, target);
         return target;
     }

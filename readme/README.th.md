@@ -139,7 +139,7 @@ runner ส่วนใหญ่ทำตามขั้นตอนข้าง�
 
 ## runner ที่รองรับ
 
-runner ถูกกำหนดค่าไว้ใน [`src/AmericasLauncher/Data/runners.json`](../src/AmericasLauncher/Data/runners.json) คลิกการ์ด runner ใดก็ได้บนหน้า **Launch** เพื่อสลับระหว่างกัน (runner ในตัวห้าตัว และช่อง Custom Runner สามช่อง) คอลัมน์ "Best with" คือคำแนะนำที่แสดงบนการ์ดแต่ละใบ
+runner ถูกกำหนดค่าไว้ใน [`src/AmericasLauncher/Data/runners.json`](../src/SimpLoaderVI/Data/runners.json) คลิกการ์ด runner ใดก็ได้บนหน้า **Launch** เพื่อสลับระหว่างกัน (runner ในตัวห้าตัว และช่อง Custom Runner สามช่อง) คอลัมน์ "Best with" คือคำแนะนำที่แสดงบนการ์ดแต่ละใบ
 
 | Runner | พื้นฐานจาก | Best with | Repository |
 |---|---|---|---|

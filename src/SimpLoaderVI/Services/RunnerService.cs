@@ -301,16 +301,6 @@ public sealed class RunnerService
     }
 
     /// <summary>
-    /// Keeps a copy of the current build's exe before a new build replaces it. Written under a temporary name and
-    /// moved into place, so an interrupted copy never takes the place of a good one.
-    /// </summary>
-    public static void KeepPreviousBuild(RunnerProfile p, string version)
-    {
-        var exe = ExePath(p);
-        if (File.Exists(exe)) RuntimePackages.Keep(p, exe, version);
-    }
-
-    /// <summary>
     /// Swaps the current build and the previous one, so a restore can be undone the same way. Both copies are made
     /// beside their targets first; nothing is replaced unless both copies worked. Returns the version now in use.
     /// </summary>
