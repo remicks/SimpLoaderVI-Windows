@@ -26,6 +26,7 @@ internal static class Program
         try
         {
             TranslationScheduleChecks.Run(Check);
+            TranslationCoverageChecks.Run(Check);
             foreach (var id in new[] { "mfg-unlocker", "vice-mods" })
             {
                 var mod = ModCatalog.Entries.Single(x => x.Id == id);

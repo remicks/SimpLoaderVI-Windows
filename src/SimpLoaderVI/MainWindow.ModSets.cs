@@ -18,7 +18,7 @@ public partial class MainWindow
         var list = new ListBox { MinHeight = 110, MaxHeight = 230, Tag = "UserContent" };
         var status = Txt("Save the current enabled/disabled selection under a name, or save a Clean set that disables every current mod. Newly added mods stay unchanged. This manages enablement only, not load order or compatibility.");
         var capture = new Button { Content = "Save current set", Style = (Style)FindResource("FooterPrimaryButton") };
-        var clean = new Button { Content = "Save Clean set", Style = (Style)FindResource("FooterButton") };
+        var clean = new Button { Content = "Save clean set", Style = (Style)FindResource("FooterButton") };
         var apply = new Button { Content = "Preview and apply", Style = (Style)FindResource("FooterButton") };
         var undo = new Button { Content = "Undo last change", Style = (Style)FindResource("FooterButton") };
         var remove = new Button { Content = "Remove set", Style = (Style)FindResource("FooterDangerButton") };

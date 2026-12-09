@@ -187,7 +187,7 @@ internal static class SaveActionLayoutChecks
         layout.Measure(new Size(420, 260)); layout.Arrange(new Rect(0, 0, 420, 260)); layout.UpdateLayout();
         var rect = save.TransformToAncestor(layout).TransformBounds(new Rect(save.RenderSize));
         check(rect.Top >= 0 && rect.Bottom <= 260 && rect.Height > 20, "Dialog Save must remain visible with an oversized body.");
-        var modActions = new[] { "Save current set", "Save Clean set", "Preview and apply", "Undo last change", "Remove set", "Close" }
+        var modActions = new[] { "Save current set", "Save clean set", "Preview and apply", "Undo last change", "Remove set", "Close" }
             .Select(label => new Button { Content = label, Style = (Style)sample.FindResource("FooterButton") }).ToArray();
         var modLayout = (FrameworkElement)typeof(SimpLoaderVI.MainWindow).GetMethod("DialogLayout", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [new UIElement[] { new Border { Height = 1800 } }, modActions])!;
         modLayout.Measure(new Size(420, 320)); modLayout.Arrange(new Rect(0, 0, 420, 320)); modLayout.UpdateLayout();

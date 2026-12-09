@@ -133,7 +133,7 @@ public partial class MainWindow
         var list = new ComboBox { ItemsSource = choices.Select(x => x.Name + " — " + x.Version), SelectedIndex = 0, Margin = new Thickness(0, 10, 0, 10) };
         var state = new TextBlock { TextWrapping = TextWrapping.Wrap };
         var pin = new Button { Style = (Style)FindResource("PrimaryActionButton") };
-        var restore = new Button { Content = "Restore previous release", Style = (Style)FindResource("SecondaryButton") };
+        var restore = new Button { Content = "Restore previous build", Style = (Style)FindResource("SecondaryButton") };
         string? ProviderExe(string id) => id switch { "darner" => NvidiaExe, "leila" => LeilaExe, "revictory" => ReVIctoryExe, _ => null };
         restore.Click += async (_, _) => {
             var item = choices[list.SelectedIndex];
@@ -158,7 +158,7 @@ public partial class MainWindow
         list.SelectionChanged += (_, _) => Refresh();
         pin.Click += (_, _) => { if (RefuseWhileStorageWorkActive("Changing a version pin")) return; var item = choices[list.SelectedIndex]; var old = _config.PinnedRunnerVersions.GetValueOrDefault(item.Id); if (old != null) _config.PinnedRunnerVersions.Remove(item.Id); else _config.PinnedRunnerVersions[item.Id] = item.Version; if (!_configService.Save(_config)) { if (old != null) _config.PinnedRunnerVersions[item.Id] = old; else _config.PinnedRunnerVersions.Remove(item.Id); } Refresh(); };
         var win = NewDialog("Runner versions", 560, 310);
-        win.Content = DialogLayout([Txt("Pin a working version. Restore previous runtime is available on each source runner's detail panel; release-based runners also offer Other versions."), list, state], pin, restore, new Button { Content = "Close", IsCancel = true });
+        win.Content = DialogLayout([Txt("Pin a working version. Restore previous build is available on each source runner's detail panel; release-based runners also offer Other versions."), list, state], pin, restore, new Button { Content = "Close", IsCancel = true });
         Refresh(); win.ShowDialog();
     }
 }

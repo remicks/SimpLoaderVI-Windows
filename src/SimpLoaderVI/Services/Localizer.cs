@@ -72,6 +72,7 @@ public static partial class Localizer
             Add(line[..at], line[(at + 5)..]);
         }
         foreach (var (english, translations) in ReviewTranslations) Add(english, translations[ReviewLanguageIndex]);
+        foreach (var (english, translations) in LabelTranslations) Add(english, translations[ReviewLanguageIndex]);
     }
 
     private static void Add(string english, string translation)
@@ -100,6 +101,15 @@ public static partial class Localizer
         Load();
         if (Cache.Count > 4000) Cache.Clear();
         return Cache.GetOrAdd(text, Translate);
+    }
+
+    /// <summary>Whether the current language has an entry for the text, even one spelled the same as the English.</summary>
+    public static bool Has(string text)
+    {
+        if (!Translating) return true;
+        Load();
+        var trimmed = text.Trim();
+        return Exact.ContainsKey(trimmed) || Patterns.Any(p => p.Pattern.IsMatch(trimmed));
     }
 
     private static string Translate(string s)

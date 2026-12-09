@@ -315,7 +315,7 @@ public partial class MainWindow
         LaunchLocalLoaderButton.IsEnabled = !busy;
         RemoveLocalLoaderButton.IsEnabled = !busy && _editingLocalLoader != null;
         StopLocalLoaderButton.IsEnabled = _editingLocalLoader is { } editing && (editing.Id == _localProcessRunnerId || editing.Id == _localValidationRunnerId);
-        StopLocalLoaderButton.Content = _localValidationCts != null ? "Cancel check" : "Stop Loader";
+        StopLocalLoaderButton.Content = _localValidationCts != null ? "Cancel check" : "Stop loader";
         RefreshDedicatedRunnerState();
     }
     private async Task<ProcessStartInfo> ValidateLocalDefinitionAsync(LocalLoader loader, Action<CancellationToken>? extraValidation = null)
