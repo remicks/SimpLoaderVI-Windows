@@ -34,13 +34,48 @@ public static class RuntimePackages
         foreach (var file in value.Files) FolderSnapshots.Resolve(directory, file);
         return value;
     }
+    // Read() checks every listed file; the UI asks "is it installed?" many times, so the answer is kept until the
+    // manifest file itself changes (size or write time). Install, restore and publish still use the full Read().
+    private static readonly Dictionary<string, (long Length, DateTime Written, Manifest Value)> ReadCache = new(StringComparer.OrdinalIgnoreCase);
+
+    private static Manifest? ReadCached(string directory)
+    {
+        var path = Path.Combine(directory, ManifestName);
+        var info = new FileInfo(path);
+        if (!info.Exists) { lock (ReadCache) ReadCache.Remove(directory); return null; }
+        lock (ReadCache)
+            if (ReadCache.TryGetValue(directory, out var hit) && hit.Length == info.Length && hit.Written == info.LastWriteTimeUtc) return hit.Value;
+        var value = Read(directory)!;
+        lock (ReadCache) ReadCache[directory] = (info.Length, info.LastWriteTimeUtc, value);
+        return value;
+    }
+
+    /// <summary>Why the installed runtime cannot be used (damaged manifest, missing exe), or null when it is fine or absent.</summary>
+    public static string? Problem(RunnerProfile p)
+    {
+        try
+        {
+            var dir = DirectoryFor(p); var manifest = ReadCached(dir);
+            if (manifest == null) return null;
+            return File.Exists(FolderSnapshots.Resolve(dir, manifest.Exe)) ? null : "its " + manifest.Exe + " is missing (antivirus may have removed it)";
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException or ArgumentException or UnauthorizedAccessException or NotSupportedException) { return ex.Message; }
+    }
+
+    /// <summary>
+    /// The installed runtime's exe, or null when there is none or it cannot be used (a damaged manifest, or an exe that
+    /// antivirus removed). Never throws: callers treat an unusable runtime as not installed, and a build repairs it.
+    /// </summary>
     public static string? ActiveExe(RunnerProfile p)
     {
-        var dir = DirectoryFor(p); var manifest = Read(dir);
-        if (manifest == null) return null;
-        var exe = FolderSnapshots.Resolve(dir, manifest.Exe);
-        if (!File.Exists(exe)) throw new FileNotFoundException("The installed runtime is incomplete. Restore a backup or reinstall.", exe);
-        return exe;
+        try
+        {
+            var dir = DirectoryFor(p); var manifest = ReadCached(dir);
+            if (manifest == null) return null;
+            var exe = FolderSnapshots.Resolve(dir, manifest.Exe);
+            return File.Exists(exe) ? exe : null;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException or ArgumentException or UnauthorizedAccessException or NotSupportedException) { return null; }
     }
     public static string? PreviousSnapshot(RunnerProfile p)
     {
@@ -85,10 +120,15 @@ public static class RuntimePackages
                 if (files.Count != expected.Count || files.Any(x => !expected.TryGetValue(x.Path, out var old) || x.Bytes != old.Bytes || !x.Sha256.Equals(old.Sha256, StringComparison.OrdinalIgnoreCase))) throw new InvalidDataException("Runtime backup changed during staging.");
             }
             var managed = files.Where(x => !IsMutable(x.Path)).Select(x => x.Path).ToList();
-            if (currentExe != null && Directory.Exists(Path.GetDirectoryName(currentExe)))
+            // No usable current exe, but a runtime folder is there (damaged manifest or a removed exe): its state is kept.
+            var stateDir = currentExe != null ? Path.GetDirectoryName(currentExe) : Directory.Exists(destination) ? destination : null;
+            if (stateDir != null && Directory.Exists(stateDir))
             {
-                var oldDir = Path.GetDirectoryName(currentExe)!;
-                var oldManifest = Read(oldDir);
+                var oldDir = stateDir;
+                // A damaged ownership list counts as none: then only recognized state (saves, settings, mods...) is copied.
+                Manifest? oldManifest;
+                try { oldManifest = Read(oldDir); }
+                catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException or ArgumentException or UnauthorizedAccessException) { oldManifest = null; }
                 // Legacy output has no ownership list. Copy only recognized state; never relocate its whole source tree.
                 var oldManaged = oldManifest?.Files.ToHashSet(StringComparer.OrdinalIgnoreCase);
                 var preserve = staging + ".state";

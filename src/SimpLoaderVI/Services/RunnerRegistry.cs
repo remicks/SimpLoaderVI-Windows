@@ -14,6 +14,62 @@ public static class RunnerRegistry
     public static string LoaderKey(string id) => "loader:" + id;
     public static string Key(RunnerProfile profile) => profile.LocalLoader is { } loader ? LoaderKey(loader.Id) : SourceKey(profile.Id);
 
+    // ---- What a custom repository may run ----
+    // Build commands run through cmd and dependencies through winget, so only these known sets are ever taken from a
+    // settings file. The repository editor itself only writes these.
+    private static readonly string[] VictoryBuild = ["cargo build --release --locked -p victory"];
+    private static readonly string[] LarpBuild = ["cargo build --release --locked -p larp"];
+    private static readonly string[] CustomBuild = ["rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal", "cargo +stable-x86_64-pc-windows-msvc build --release --workspace"];
+    private static readonly Dependency[] KnownDependencies =
+    [
+        new() { Name = "Git", WingetId = "Git.Git", Check = "command:git" },
+        new() { Name = "Visual Studio Build Tools (C++)", WingetId = "Microsoft.VisualStudio.2022.BuildTools", Check = "vsbuildtools",
+                WingetOverride = "--wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended" },
+        new() { Name = "Rust (rustup)", WingetId = "Rustlang.Rustup", Check = "command:rustup" },
+    ];
+
+    /// <summary>The build commands the repository editor writes for a repository type.</summary>
+    public static List<string> BuildCommandsFor(string? kind) => kind switch { "larp" => [.. LarpBuild], "victory" => [.. VictoryBuild], _ => [.. CustomBuild] };
+
+    public static bool IsKnownBuild(IEnumerable<string>? commands) =>
+        commands != null && new[] { VictoryBuild, LarpBuild, CustomBuild }.Any(known => known.SequenceEqual(commands));
+
+    /// <summary>Only the known dependencies, exactly as shipped (a changed winget id, check or override is dropped).</summary>
+    public static List<Dependency> KnownOnly(IEnumerable<Dependency?>? dependencies) =>
+        (dependencies ?? []).Where(d => d != null && KnownDependencies.Any(k => k.WingetId == d.WingetId && k.Check == d.Check && k.WingetOverride == d.WingetOverride))
+            .Select(d => KnownDependencies.First(k => k.WingetId == d!.WingetId))
+            .Select(k => new Dependency { Name = k.Name, WingetId = k.WingetId, Check = k.Check, WingetOverride = k.WingetOverride })
+            .DistinctBy(d => d.WingetId).ToList();
+
+    /// <summary>
+    /// A custom repository from a settings file: what runs on this PC (build commands, dependencies, launch arguments,
+    /// recommended presets) is taken only when it is one of the known safe forms; otherwise the existing entry's own
+    /// (<paramref name="existing"/>) or the editor's defaults are used. Returns what was replaced, for the import summary.
+    /// </summary>
+    public static List<string> SanitizeImported(RunnerProfile profile, RunnerProfile? existing)
+    {
+        var changed = new List<string>();
+        if (!IsKnownBuild(profile.BuildCommands))
+        {
+            profile.BuildCommands = existing != null && IsKnownBuild(existing.BuildCommands) ? [.. existing.BuildCommands] : BuildCommandsFor(profile.RepositoryKind);
+            changed.Add("build commands");
+        }
+        var dependencies = KnownOnly(profile.Dependencies);
+        if (dependencies.Count != (profile.Dependencies?.Count ?? 0)) changed.Add("dependencies");
+        profile.Dependencies = dependencies.Count > 0 ? dependencies : KnownOnly(existing?.Dependencies);
+        if (LaunchOptionsService.CheckArgs(profile.LaunchArgs) != null)
+        {
+            profile.LaunchArgs = existing != null && LaunchOptionsService.CheckArgs(existing.LaunchArgs) == null ? existing.LaunchArgs : "";
+            changed.Add("launch arguments");
+        }
+        foreach (var (key, preset) in (profile.Recommended ?? []).ToList())
+        {
+            if (preset == null || LaunchOptionsService.CheckArgs(preset.Args) != null || (preset.Env ?? []).Any(e => e == null || LaunchOptionsService.BlockedName(e.Name) != null))
+            { profile.Recommended!.Remove(key); changed.Add("recommended preset " + key); }
+        }
+        return changed;
+    }
+
     public static RunnerProfile Clone(RunnerProfile profile) =>
         JsonSerializer.Deserialize<RunnerProfile>(JsonSerializer.Serialize(profile))!;
 

@@ -163,7 +163,9 @@ public partial class MainWindow
     /// </summary>
     private List<string> LoadZipIntoSaves(string label, string saves, string zip)
     {
-        if (!_config.AutoSaveInstalled.ContainsKey(label)) SaveLibrary.KeepOwnSaves(saves);
+        // Own saves are kept per saves folder: a runner can have several titles, and the "installed save" mark is per
+        // runner, so a title without its own saves.own yet always gets one.
+        if (!_config.AutoSaveInstalled.ContainsKey(label) || !Directory.Exists(SaveLibrary.OwnSavesFor(saves))) SaveLibrary.KeepOwnSaves(saves);
         SaveBackups.Create(saves, DateTime.Now);   // throws, and nothing is installed, when the backup fails
         ReplaceSavesFolder(zip, saves);
         return SaveBackups.Prune(saves);

@@ -197,10 +197,15 @@ public static class SaveBackups
     }
 
     /// <summary>A free saves.bak-&lt;time&gt; path beside <paramref name="saves"/> (nothing is created).</summary>
-    public static string NewBackupPath(string saves, DateTime nowLocal)
+    public static string NewBackupPath(string saves, DateTime nowLocal) => NewStampedPath(saves, nowLocal, BackupPrefix);
+
+    /// <summary>A saves.keep-&lt;time&gt; path: listed and restorable like a backup, but never removed automatically.</summary>
+    public static string NewKeptPath(string saves, DateTime nowLocal) => NewStampedPath(saves, nowLocal, PinnedPrefix);
+
+    private static string NewStampedPath(string saves, DateTime nowLocal, string prefix)
     {
         var parent = Path.GetDirectoryName(SafeStorage.Normalize(saves))!;
-        var baseName = BackupPrefix + nowLocal.ToString(StampFormat, CultureInfo.InvariantCulture);
+        var baseName = prefix + nowLocal.ToString(StampFormat, CultureInfo.InvariantCulture);
         var target = Path.Combine(parent, baseName);
         for (var n = 2; Directory.Exists(target) || File.Exists(target); n++)
             target = Path.Combine(parent, baseName + "-" + n.ToString(CultureInfo.InvariantCulture));

@@ -85,8 +85,39 @@ public static class NativePackages
         foreach (var entry in manifest.Files) { if (entry == null || entry.Bytes < 0 || !DownloadService.IsSha256(entry.Sha256)) throw new InvalidDataException("Invalid runtime file metadata."); FolderSnapshots.Resolve(directory, entry.Path); }
         return manifest;
     }
+    // The full check (every listed file, PE headers, shaders) is costly and the UI asks often: its answer is kept until
+    // the metadata file, the exe or SDL3.dll changes, and only while the shader file it found is still there.
+    private sealed record ActiveCacheEntry(string Repository, (long, DateTime) MetadataStamp, (long, DateTime) ExeStamp, (long, DateTime) SdlStamp, string Exe, string Shader);
+    private static readonly Dictionary<string, ActiveCacheEntry> ActiveCache = new(StringComparer.OrdinalIgnoreCase);
+    private static (long, DateTime) Stamp(string path) { var info = new FileInfo(path); return info.Exists ? (info.Length, info.LastWriteTimeUtc) : (-1, default); }
+
     public static string? ActiveExe(RunnerProfile profile)
     {
+        try
+        {
+            var directory = DirectoryFor(profile);
+            var metadataStamp = Stamp(Path.Combine(directory, Metadata));
+            if (metadataStamp.Item1 < 0) return null;
+            ActiveCacheEntry? hit;
+            lock (ActiveCache) ActiveCache.TryGetValue(directory, out hit);
+            if (hit != null && hit.Repository == RunnerService.NormalizeGitUrl(profile.GitUrl) && hit.MetadataStamp == metadataStamp && hit.ExeStamp == Stamp(hit.Exe)
+                && hit.SdlStamp == Stamp(Path.Combine(Path.GetDirectoryName(hit.Exe)!, "SDL3.dll")) && File.Exists(hit.Shader))
+                return hit.Exe;
+            var found = ActiveExeChecked(profile, out var shaderPath);
+            lock (ActiveCache)
+            {
+                if (found != null && shaderPath != null)
+                    ActiveCache[directory] = new(RunnerService.NormalizeGitUrl(profile.GitUrl), metadataStamp, Stamp(found), Stamp(Path.Combine(Path.GetDirectoryName(found)!, "SDL3.dll")), found, shaderPath);
+                else ActiveCache.Remove(directory);
+            }
+            return found;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or ArgumentException or UnauthorizedAccessException or NotSupportedException) { return null; }
+    }
+
+    private static string? ActiveExeChecked(RunnerProfile profile, out string? shaderPath)
+    {
+        shaderPath = null;
         try
         {
             var manifest = Read(profile); if (manifest == null) return null;
@@ -94,8 +125,9 @@ public static class NativePackages
             ValidateExecutable(exe);
             var directory = DirectoryFor(profile); var bin = Path.GetDirectoryName(exe)!;
             var shaderPrefix = Path.GetRelativePath(directory, Path.Combine(bin, "shader-replace")) + Path.DirectorySeparatorChar;
-            var shader = manifest.Files.Any(entry => entry.Path.StartsWith(shaderPrefix, StringComparison.OrdinalIgnoreCase) && Path.GetExtension(entry.Path).Equals(".dxil", StringComparison.OrdinalIgnoreCase) && File.Exists(FolderSnapshots.Resolve(directory, entry.Path)) && new FileInfo(FolderSnapshots.Resolve(directory, entry.Path)).Length > 0);
-            if (!shader) return null;
+            var shader = manifest.Files.FirstOrDefault(entry => entry.Path.StartsWith(shaderPrefix, StringComparison.OrdinalIgnoreCase) && Path.GetExtension(entry.Path).Equals(".dxil", StringComparison.OrdinalIgnoreCase) && File.Exists(FolderSnapshots.Resolve(directory, entry.Path)) && new FileInfo(FolderSnapshots.Resolve(directory, entry.Path)).Length > 0);
+            if (shader == null) return null;
+            shaderPath = FolderSnapshots.Resolve(directory, shader.Path);
             var sdl = Path.Combine(bin, "SDL3.dll");
             if (LocalLoaderService.RequiresSdl3(exe) && (SafeStorage.HasReparsePoint(sdl) || !File.Exists(sdl) || new FileInfo(sdl).Length == 0)) return null;
             return exe;

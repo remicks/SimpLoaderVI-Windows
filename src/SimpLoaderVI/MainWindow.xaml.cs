@@ -1718,6 +1718,7 @@ public partial class MainWindow : Window
             if (name == "" && value.Trim() == "") { row.Error = null; continue; }
             if (name == "") row.Error = "Add a name.";
             else if (!LaunchOptionsService.IsValidName(name)) row.Error = "A name cannot contain =.";
+            else if (LaunchOptionsService.BlockedName(name) is { } blocked) row.Error = blocked;
             else if (env.ContainsKey(name)) row.Error = "This name is already in a row above.";
             else if (LaunchOptionsService.CheckValue(value) is { } valueProblem) row.Error = valueProblem;
             else { env[name] = value; row.Error = null; continue; }

@@ -99,7 +99,11 @@ public static class SettingsTransfer
     }
 
     /// <summary>What an import would change: the merged settings, the launch options file's text, and what was left out.</summary>
-    public sealed record ImportResult(AppConfig Config, string? LaunchOptionsJson, int Loaders, List<string> SkippedPaths, int LoadersWithMissingFiles, string Version, string? GameLibraryJson = null);
+    public sealed record ImportResult(AppConfig Config, string? LaunchOptionsJson, int Loaders, List<string> SkippedPaths, int LoadersWithMissingFiles, string Version, string? GameLibraryJson = null, List<string>? LoaderChanges = null);
+
+    // Programs that run whatever their arguments say: an imported local loader never points at one of them.
+    private static readonly HashSet<string> Interpreters = new(StringComparer.OrdinalIgnoreCase)
+        { "cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "mshta.exe", "rundll32.exe", "regsvr32.exe", "msiexec.exe", "conhost.exe", "bash.exe", "wsl.exe", "python.exe", "pythonw.exe", "node.exe" };
 
     /// <summary>
     /// Reads an export and merges it into a copy of <paramref name="current"/> (which is not changed): every exported
@@ -162,13 +166,29 @@ public static class SettingsTransfer
             p.SetValue(merged, value);
         }
         var loaders = manifest.IncludedProperties == null || manifest.IncludedProperties.Contains(nameof(AppConfig.LocalLoaders)) ? imported.LocalLoaders : [];
+        var loaderChanges = new List<string>();
         foreach (var loader in loaders)
         {
+            if (loader == null) continue;
             if (loader.LarpRuntime && new[] { loader.DataDirectory, loader.CacheDirectory }.Any(x => SafeStorage.ProblemWithRegisteredDataFolder(x) != null))
             { skipped.Add("Invalid native runtime data folders: " + loader.Name); continue; }
+            if (Interpreters.Contains(Path.GetFileName(loader.FilePath ?? "")))
+            { skipped.Add("Not imported: local loader " + loader.Name + " starts " + Path.GetFileName(loader.FilePath) + ", which runs whatever it is given."); continue; }
             var at = merged.LocalLoaders.FindIndex(l => string.Equals(l.Id, loader.Id, StringComparison.OrdinalIgnoreCase));
-            if (at >= 0) merged.LocalLoaders[at] = loader;
-            else merged.LocalLoaders.Add(loader);
+            var described = loader.Name + ": " + loader.FilePath + (loader.Arguments is { Count: > 0 } ? " " + string.Join(" ", loader.Arguments) : "");
+            if (at >= 0)
+            {
+                var mine = merged.LocalLoaders[at];
+                // A working loader keeps running what it runs now: an import may rename or restyle it, not point it
+                // elsewhere. One whose program is missing here may be repaired by the import.
+                var works = !string.IsNullOrWhiteSpace(mine.FilePath) && File.Exists(mine.FilePath);
+                if (works && !string.Equals(mine.FilePath, loader.FilePath, StringComparison.OrdinalIgnoreCase) || !string.Equals(mine.WorkingDirectory, loader.WorkingDirectory, StringComparison.OrdinalIgnoreCase)
+                    || !(mine.Arguments ?? []).SequenceEqual(loader.Arguments ?? []))
+                { skipped.Add("Kept your local loader " + mine.Name + ": the file would run " + described); continue; }
+                merged.LocalLoaders[at] = loader;
+                loaderChanges.Add("Updated " + described);
+            }
+            else { merged.LocalLoaders.Add(loader); loaderChanges.Add("Added " + described); }
         }
         if (manifest.IncludedProperties?.Contains(nameof(AppConfig.CustomRunnerProfiles)) == true)
         {
@@ -178,9 +198,12 @@ public static class SettingsTransfer
                 { skipped.Add("Invalid custom repository: " + profile.Id); continue; }
                 var at = merged.CustomRunnerProfiles.FindIndex(x => x?.Id == profile.Id);
                 var old = at >= 0 ? merged.CustomRunnerProfiles[at] : null;
+                foreach (var replaced in RunnerRegistry.SanitizeImported(profile, old))
+                    skipped.Add("Not taken for " + profile.Id + " (not a known safe form): " + replaced);
                 profile.NativeLaunch = old != null && old.IsNativeRepository && profile.IsNativeRepository && RunnerService.NormalizeGitUrl(old.GitUrl) == RunnerService.NormalizeGitUrl(profile.GitUrl) ? old.NativeLaunch : null;
-                if (old == null || RunnerService.NormalizeGitUrl(old.GitUrl) != RunnerService.NormalizeGitUrl(profile.GitUrl) || old.Exe != profile.Exe || !(old.BuildCommands ?? []).SequenceEqual(profile.BuildCommands ?? []))
-                    merged.TrustedSources.Remove(profile.Id);
+                if (old == null || RunnerService.NormalizeGitUrl(old.GitUrl) != RunnerService.NormalizeGitUrl(profile.GitUrl) || old.Exe != profile.Exe || old.RepositoryKind != profile.RepositoryKind || old.LaunchArgs != profile.LaunchArgs
+                    || !(old.BuildCommands ?? []).SequenceEqual(profile.BuildCommands ?? []))
+                    merged.TrustedSources.RemoveAll(t => t.StartsWith(profile.Id + "|", StringComparison.OrdinalIgnoreCase));
                 if (at < 0) merged.CustomRunnerProfiles.Add(profile); else merged.CustomRunnerProfiles[at] = profile;
                 merged.RemovedRunnerIds.Remove(profile.Id);
             }
@@ -199,7 +222,7 @@ public static class SettingsTransfer
             }
         }
         var missing = loaders.Count(l => !File.Exists(l.FilePath));
-        return new ImportResult(merged, launchText, loaders.Count, skipped, missing, manifest.Version ?? "", libraryText);
+        return new ImportResult(merged, launchText, loaderChanges.Count, skipped, missing, manifest.Version ?? "", libraryText, loaderChanges);
     }
 
     private static string? ReadEntry(ZipArchive zip, string name)

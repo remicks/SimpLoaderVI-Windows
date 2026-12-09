@@ -196,7 +196,7 @@ public partial class MainWindow
                 if (kind.SelectedIndex != 3)
                 {
                     item.RepositoryKind = selectedKind;
-                    item.BuildCommands = [selectedKind == "larp" ? "cargo build --release --locked -p larp" : "cargo build --release --locked -p victory"];
+                    item.BuildCommands = RunnerRegistry.BuildCommandsFor(selectedKind == "larp" ? "larp" : "victory");
                     item.LaunchArgs = selectedKind == "larp" ? "" : "run \"{gameExe}\" --execute";
                     if (selectedKind == "victory" && ConfigService.LoadProfiles().FirstOrDefault(p => !p.IsCustom && RunnerService.NormalizeGitUrl(p.GitUrl) == RunnerService.NormalizeGitUrl(url.Text)) is { } known) item.LaunchArgs = known.LaunchArgs;
                     item.Notes = selectedKind == "larp" ? "CNF / Larp. Install a complete Windows release package and choose its CMD/EXE launcher. Source builds are optional." : "VIctory source. Review launch options for this fork before first launch.";
@@ -205,7 +205,7 @@ public partial class MainWindow
                 item.Name = name.Text.Trim(); item.GitUrl = url.Text.Trim(); item.Exe = exe.Text.Trim();
                 var oldTrust = new List<string>(_config.TrustedSources);
                 var oldVersion = _config.InstalledVersions.GetValueOrDefault(item.Id);
-                if (originChanged) { item.NativeLaunch = null; _config.TrustedSources.Remove(item.Id); _config.InstalledVersions.Remove(item.Id); }
+                if (originChanged) { item.NativeLaunch = null; _config.TrustedSources.RemoveAll(t => t.StartsWith(item.Id + "|", StringComparison.OrdinalIgnoreCase)); _config.InstalledVersions.Remove(item.Id); }
                 if (existing == null) _config.CustomRunnerProfiles.Add(item);
                 if (!_configService.Save(_config))
                 {

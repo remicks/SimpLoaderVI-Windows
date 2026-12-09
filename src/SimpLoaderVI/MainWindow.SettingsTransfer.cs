@@ -39,6 +39,23 @@ public partial class MainWindow
         { LocBox.Show(this, ex.Message, "Export settings", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
 
+    /// <summary>Every runner's incoming arguments and variable names, so nothing in the file is applied unseen.</summary>
+    private static List<string> DescribeImportedLaunchOptions(string incoming)
+    {
+        var lines = new List<string>();
+        using var doc = JsonDocument.Parse(incoming);
+        if (!doc.RootElement.TryGetProperty("runners", out var runners) || runners.ValueKind != JsonValueKind.Object) return lines;
+        foreach (var runner in runners.EnumerateObject())
+        {
+            var names = runner.Value.TryGetProperty("env", out var env) && env.ValueKind == JsonValueKind.Object ? env.EnumerateObject().Select(x => x.Name).ToList() : [];
+            var args = runner.Value.TryGetProperty("extraArgs", out var a) && a.ValueKind == JsonValueKind.String ? a.GetString() ?? "" : "";
+            var blocked = names.Where(n => LaunchOptionsService.BlockedName(n) != null).ToList();
+            lines.Add(runner.Name + ": " + (names.Count == 0 ? "no variables" : "variables " + string.Join(", ", names)) + (args.Length > 0 ? "; arguments: " + args : "")
+                      + (blocked.Count > 0 ? "  (not used at launch: " + string.Join(", ", blocked) + ")" : ""));
+        }
+        return lines;
+    }
+
     private string MergeImportedLaunchOptions(string incoming)
     {
         using (var doc = JsonDocument.Parse(incoming))
@@ -82,7 +99,9 @@ public partial class MainWindow
             preview.AppendLine(library == null ? "Game profiles and favorites: unchanged." : "Game profiles and favorites: merge by ID. No profile is activated and nothing is launched.");
             preview.AppendLine("Review before importing. The launcher restarts after applying these settings.");
             preview.AppendLine($"\nLocal loaders added or replaced: {result.Loaders}. Missing loader files: {result.LoadersWithMissingFiles}.");
+            foreach (var change in result.LoaderChanges ?? []) preview.AppendLine("  " + change);
             preview.AppendLine(launch == null ? "Launch options: unchanged." : "Launch options: incoming runners merge with the existing file.");
+            if (result.LaunchOptionsJson != null) foreach (var line in DescribeImportedLaunchOptions(result.LaunchOptionsJson)) preview.AppendLine("  " + line);
             preview.AppendLine("Trust approvals and machine installation state: kept locally.");
             preview.AppendLine($"\nGame folder: {_config.GameFolder}\n  → {result.Config.GameFolder}\nGame executable: {_config.GameExe}\n  → {result.Config.GameExe}");
             preview.AppendLine($"\nTheme: {_config.ThemeMode} / {_config.AccentName}\n  → {result.Config.ThemeMode} / {result.Config.AccentName}");

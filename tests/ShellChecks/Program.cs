@@ -388,6 +388,19 @@ internal static class Program
             Check(translatedBoth && linkRun.Text == "Based on Americas Launcher" && laterLabel.Text == "Save and launch",
                 "Switching back to English must restore the link and every control after it.");
 
+            // Hidden panels are left for later while translating, and translated once shown.
+            var hiddenLabel = new TextBlock { Text = "Save and launch", Visibility = Visibility.Collapsed };
+            var hiddenWindow = new Window { Content = new StackPanel { Children = { hiddenLabel } } };
+            Localizer.SetLanguage(Localizer.Spanish);
+            Localizer.Apply(hiddenWindow);
+            var skippedWhileHidden = hiddenLabel.Text == "Save and launch";
+            hiddenLabel.Visibility = Visibility.Visible;
+            Localizer.Apply(hiddenWindow);
+            Check(skippedWhileHidden && hiddenLabel.Text == "Guardar y lanzar", "A hidden panel must be skipped and translated once it is shown.");
+            Localizer.SetLanguage(Localizer.English);
+            Localizer.Apply(hiddenWindow);
+            Check(hiddenLabel.Text == "Save and launch", "Switching back to English must restore a panel translated while shown.");
+
             // Runners: the removed XCL and CGBJ (their repositories are gone) stay out, Darner is the default and ReVIctory has its own page.
             var runnersFile = Path.Combine(AppContext.BaseDirectory, "Data", "runners.json");
             for (var dir = new DirectoryInfo(AppContext.BaseDirectory); !File.Exists(runnersFile) && dir != null; dir = dir.Parent)

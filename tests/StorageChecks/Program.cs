@@ -457,6 +457,7 @@ internal static class Program
             // ---- Problem reports, checked backups, previous build, build leftovers, launch presets ----
             GraphicsCapabilityChecks.Run(Path.Combine(root, "graphics"), Check).GetAwaiter().GetResult();
             ReleaseReliabilityChecks.Run(Path.Combine(root, "reliability"), Check).GetAwaiter().GetResult();
+            HardeningChecks.Run(Path.Combine(root, "hardening"), Check);
 
             SafetyFeatureChecks.Run(Path.Combine(root, "safety"), Check, (action, type, message) =>
             {
