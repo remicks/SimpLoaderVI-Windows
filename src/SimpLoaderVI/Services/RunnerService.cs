@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 using System.Diagnostics;
 using System.IO;
+using System.Text.Json;
 using SimpLoaderVI.Models;
 
 namespace SimpLoaderVI.Services;
@@ -95,7 +96,8 @@ public sealed class RunnerService
     public async Task<string> GetInstalledVersionAsync(RunnerProfile p, CancellationToken ct = default)
     {
         if (p.IsNativeRepository) return NativePackages.Read(p)?.Version ?? "";
-        if (RuntimePackages.Read(RuntimePackages.DirectoryFor(p)) is { } runtime) return runtime.Version;
+        try { if (RuntimePackages.Read(RuntimePackages.DirectoryFor(p)) is { } runtime) return runtime.Version; }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException or ArgumentException or UnauthorizedAccessException) { return ""; }
         var dir = SourceDir(p);
         if (!Directory.Exists(Path.Combine(dir, ".git"))) return "";
         try { return await GetHeadAsync(dir, ct); }
@@ -252,19 +254,24 @@ public sealed class RunnerService
     public static string? PreviousExe(RunnerProfile p)
     {
         if (p.IsNativeRepository) return null; // EXE-only history is not a complete native runtime.
-        if (RuntimePackages.PreviousSnapshot(p) is { } snapshot) {
-            var entry = FolderSnapshots.List(RuntimePackages.History(p)).FirstOrDefault(x => x.Path == snapshot)?.Metadata.EntryPoint ?? Path.GetFileName(ExePath(p));
-            var payload = FolderSnapshots.Resolve(Path.Combine(snapshot, "payload"), entry); return File.Exists(payload) ? payload : null;
+        try
+        {
+            if (RuntimePackages.PreviousSnapshot(p) is { } snapshot) {
+                var entry = FolderSnapshots.List(RuntimePackages.History(p)).FirstOrDefault(x => x.Path == snapshot)?.Metadata.EntryPoint ?? Path.GetFileName(ExePath(p));
+                var payload = FolderSnapshots.Resolve(Path.Combine(snapshot, "payload"), entry); return File.Exists(payload) ? payload : null;
+            }
+            var path = Path.Combine(PreviousDir(p), Path.GetFileName(ExePath(p)));
+            return File.Exists(path) ? path : null;
         }
-        var path = Path.Combine(PreviousDir(p), Path.GetFileName(ExePath(p)));
-        return File.Exists(path) ? path : null;
+        // A damaged backup pointer means there is no usable previous build, not a crash.
+        catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException or ArgumentException or UnauthorizedAccessException) { return null; }
     }
 
     /// <summary>The source version the previous build was made from ("" when unknown).</summary>
     public static string PreviousVersion(RunnerProfile p)
     {
         try { if (RuntimePackages.PreviousSnapshot(p) is { } snapshot) return FolderSnapshots.List(RuntimePackages.History(p)).FirstOrDefault(x => x.Path == snapshot)?.Metadata.Description ?? ""; return File.ReadAllText(Path.Combine(PreviousDir(p), PreviousVersionFile)).Trim(); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return ""; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or JsonException or ArgumentException) { return ""; }
     }
 
     /// <summary>
@@ -360,7 +367,7 @@ public sealed class RunnerService
     {
         if (StorageRootProblem is { } storageProblem) throw new InvalidOperationException("Choose a safe runner storage folder in Settings: " + storageProblem);
         // Preserve the complete legacy output before git changes files beside its executable.
-        if (!p.IsNativeRepository && RuntimePackages.ActiveExe(p) == null && File.Exists(BuildExePath(p)))
+        if (!p.IsNativeRepository && !Directory.Exists(RuntimePackages.DirectoryFor(p)) && File.Exists(BuildExePath(p)))
         {
             var version = await GetInstalledVersionAsync(p, ct);
             await Task.Run(() => RuntimePackages.Publish(p, BuildExePath(p), version, BuildExePath(p), ct), ct);
@@ -506,7 +513,10 @@ public sealed class RunnerService
             return false;
         }
 
-        if (!p.IsNativeRepository && RuntimePackages.ActiveExe(p) == null && File.Exists(BuildExePath(p)))
+        var runtimeBroken = !p.IsNativeRepository && RuntimePackages.Problem(p) != null;
+        if (!p.IsNativeRepository && RuntimePackages.Problem(p) is { } runtimeProblem)
+            log($"[!!] The installed {p.Name} cannot be used ({runtimeProblem}). It is built again; its saves and settings are kept.");
+        if (!p.IsNativeRepository && !Directory.Exists(RuntimePackages.DirectoryFor(p)) && File.Exists(BuildExePath(p)))
             await Task.Run(() => RuntimePackages.Publish(p, BuildExePath(p), config.InstalledVersions.GetValueOrDefault(p.Id, "unknown"), BuildExePath(p), ct), ct);
         // 1) Requirements (git, build tools, rust ...)
         log($"=== {p.Name}: checking requirements ===");
@@ -523,7 +533,7 @@ public sealed class RunnerService
         // Windows 10: a runner built before the launcher added the Agility SDK exports is built
         // again, though its source did not change (AgilityService).
         var missingWindows10Support = AgilityService.Needed && IsInstalled(p) && !AgilityService.HasExports(ExePath(p));
-        if (IsInstalled(p) && !missingWindows10Support &&
+        if (IsInstalled(p) && !missingWindows10Support && !runtimeBroken &&
             config.InstalledVersions.TryGetValue(p.Id, out var built) &&
             string.Equals(built, after, StringComparison.OrdinalIgnoreCase))
         {
@@ -536,7 +546,7 @@ public sealed class RunnerService
             log("Windows 10: this runner was built without the D3D12 Agility SDK; building it again.");
         string? previousSnapshot = null;
         // Keep the active payload safe; publish the previous-version pointer only when the new runtime succeeds.
-        if (!p.IsNativeRepository && IsInstalled(p) && !missingWindows10Support)
+        if (!p.IsNativeRepository && IsInstalled(p) && !missingWindows10Support && !runtimeBroken)
         {
             try
             {
@@ -644,7 +654,14 @@ public sealed class RunnerService
         }
 
         if (p.IsNativeRepository) await Task.Run(() => NativePackages.PublishBuild(p, BuildExePath(p), after, ct), ct);
-        else await Task.Run(() => RuntimePackages.Publish(p, BuildExePath(p), after, File.Exists(ExePath(p)) ? ExePath(p) : null, ct), ct);
+        else
+        {
+            // The current runtime's folder is where its saves and settings live. With a damaged runtime there is no
+            // usable exe, so Publish keeps the state of the runtime folder itself.
+            var current = RuntimePackages.ActiveExe(p)
+                          ?? (Directory.Exists(RuntimePackages.DirectoryFor(p)) ? null : File.Exists(ExePath(p)) ? ExePath(p) : null);
+            await Task.Run(() => RuntimePackages.Publish(p, BuildExePath(p), after, current, ct), ct);
+        }
         if (previousSnapshot != null) RuntimePackages.SetPrevious(p, previousSnapshot);
         config.InstalledVersions[p.Id] = after;
         log($"[ok] {p.Name} is ready ({after}).");

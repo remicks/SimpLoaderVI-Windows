@@ -289,10 +289,12 @@ public sealed class DependencyService
 
         log($"[..] Installing {d.Name} with winget. A Windows permission prompt may appear and this can take a while.");
 
-        var args = $"install --id {d.WingetId} --exact --accept-package-agreements --accept-source-agreements";
-        args += string.IsNullOrWhiteSpace(d.WingetOverride)
-            ? " --silent"
-            : $" --override \"{d.WingetOverride}\"";
+        // Each argument is passed as data, so an id or override can never add arguments of its own.
+        if (!System.Text.RegularExpressions.Regex.IsMatch(d.WingetId ?? "", @"^[A-Za-z0-9][A-Za-z0-9.\-]{0,127}$"))
+            throw new InvalidOperationException("Refusing to install a dependency with an invalid winget id: " + d.Name);
+        var args = new List<string> { "install", "--id", d.WingetId!, "--exact", "--accept-package-agreements", "--accept-source-agreements" };
+        if (string.IsNullOrWhiteSpace(d.WingetOverride)) args.Add("--silent");
+        else { args.Add("--override"); args.Add(d.WingetOverride); }
 
         try
         {

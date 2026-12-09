@@ -173,6 +173,8 @@ public static partial class Localizer
     private static bool _windowHookRegistered;
     private static readonly TimeSpan ActiveRefresh = TimeSpan.FromMilliseconds(300);
     private static readonly TimeSpan BackgroundRefresh = TimeSpan.FromSeconds(2);
+    // English from the start has nothing to restore: no tree walks and no reverse table built from all eight languages.
+    private static bool _everTranslated;
 
     /// <summary>Updates all labels once; subsequent refreshes follow window visibility and activation.</summary>
     public static void SetLanguage(string language)
@@ -190,6 +192,7 @@ public static partial class Localizer
             _ => English
         };
         Cache.Clear();
+        if (Translating) _everTranslated = true;
         if (Application.Current == null) return;
         if (!_windowHookRegistered)
         {
@@ -250,6 +253,7 @@ public static partial class Localizer
     /// <summary>Translates (or, in English, restores) the text under <paramref name="root"/>.</summary>
     public static void Apply(DependencyObject root)
     {
+        if (!Translating && !_everTranslated) return;
         try { Walk(root, new HashSet<DependencyObject>()); }
         catch { /* the interface must never break over a translation */ }
     }
@@ -259,6 +263,10 @@ public static partial class Localizer
         if (!seen.Add(d)) return;
         // Log output and user-chosen loader names are data, not interface labels.
         if (d is SimpLoaderVI.Controls.AnsiLogBox || d is FrameworkElement { Tag: "UserContent" }) return;
+        // While translating, hidden pages and panels wait until they are shown (the refresh pass then reaches them);
+        // this keeps the regular pass to what is on screen. Going back to English still walks everything once.
+        // The root itself is always walked: it was asked for (a window not shown yet is not Visible).
+        if (Translating && seen.Count > 1 && d is UIElement { Visibility: not Visibility.Visible }) return;
         // One control that cannot be translated must not stop the walk, or every control after it keeps the old language.
         try { Handle(d); }
         catch { /* the interface must never break over a translation */ }

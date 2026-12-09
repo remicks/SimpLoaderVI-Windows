@@ -63,7 +63,7 @@ public static class SaveLibrary
 
     /// <summary>
     /// Copies the saves folder to saves.own (replacing an older saves.own only once the new copy is complete). An older
-    /// saves.own with files is never thrown away: it becomes a saves.bak-&lt;time&gt; backup.
+    /// saves.own with files is never thrown away: it becomes a saves.keep-&lt;time&gt; backup, which is never pruned.
     /// False when the saves folder has no files, so there was nothing to keep.
     /// </summary>
     public static bool KeepOwnSaves(string saves, DateTime? nowLocal = null)
@@ -76,7 +76,7 @@ public static class SaveLibrary
         {
             SafeStorage.CopyTreeTo(saves, fresh);
             SafeStorage.SwapDirectory(fresh, own,
-                SaveBackups.HasFiles(own) ? SaveBackups.NewBackupPath(saves, nowLocal ?? DateTime.Now) : null);
+                SaveBackups.HasFiles(own) ? SaveBackups.NewKeptPath(saves, nowLocal ?? DateTime.Now) : null);
         }
         finally
         {

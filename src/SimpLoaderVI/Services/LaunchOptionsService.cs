@@ -30,6 +30,22 @@ public static partial class LaunchOptionsService
         !string.IsNullOrEmpty(name) && name.Length <= 1024 && name.Trim() == name &&
         name.IndexOfAny(['=', '\0']) < 0;
 
+    private static readonly HashSet<string> BlockedNames = new(StringComparer.OrdinalIgnoreCase)
+        { "PATH", "PATHEXT", "ComSpec", "SystemRoot", "windir", "PSModulePath", "TEMP", "TMP" };
+    private static readonly string[] BlockedPrefixes = ["DOTNET_", "CORECLR_", "COR_", "COMPlus_", "CORE_"];
+
+    /// <summary>
+    /// Why a launch variable is not used, or null when it may be set. These names decide which programs and DLLs load
+    /// (the .NET log relay and Windows itself), so a setting or an imported file must not change them.
+    /// </summary>
+    public static string? BlockedName(string? name)
+    {
+        if (string.IsNullOrEmpty(name)) return null;
+        if (BlockedNames.Contains(name) || BlockedPrefixes.Any(p => name.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
+            return name + " changes which programs or libraries load, so it is not used.";
+        return null;
+    }
+
     /// <summary>
     /// Why a value cannot be passed to a process, or null when it is fine. Line breaks are allowed (a
     /// {file:...} list can span lines, e.g. the nvidia runner's ray-tracing skip list); a null character or a

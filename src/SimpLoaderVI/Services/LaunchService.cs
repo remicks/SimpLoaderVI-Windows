@@ -43,12 +43,20 @@ public sealed class LaunchService
         var merged = new RunnerLaunchOptions();
         if (preset != null)
         {
-            foreach (var e in preset.Env) merged.Env[e.Name] = e.Value;
+            foreach (var e in preset.Env)
+            {
+                if (LaunchOptionsService.BlockedName(e.Name) is { } blocked) { log("Not used: " + blocked); continue; }
+                merged.Env[e.Name] = e.Value;
+            }
             merged.ExtraArgs = preset.Args ?? "";
         }
         if (options != null)
         {
-            foreach (var (name, value) in options.Env) merged.Env[name] = value;
+            foreach (var (name, value) in options.Env)
+            {
+                if (LaunchOptionsService.BlockedName(name) is { } blocked) { log("Not used: " + blocked); continue; }
+                merged.Env[name] = value;
+            }
             if (LaunchOptionsService.CheckArgs(options.ExtraArgs) is { } argsProblem)
                 log($"Your extra arguments were not used: {argsProblem}");
             else if (!string.IsNullOrWhiteSpace(options.ExtraArgs))
@@ -95,9 +103,6 @@ public sealed class LaunchService
         };
         foreach (var arg in new[] { LogRelay.Switch, exe, args, GameLogPath, workDir }) psi.ArgumentList.Add(arg);
         LaunchOptionsService.Apply(psi.Environment, env);
-        psi.Environment["AL_EXE"] = exe;
-        psi.Environment["AL_ARGS"] = args;
-        psi.Environment["AL_LOG"] = GameLogPath;
 
         var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
         var diagnosis = new LaunchDiagnosis();
