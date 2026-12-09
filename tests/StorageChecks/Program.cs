@@ -458,6 +458,7 @@ internal static class Program
             GraphicsCapabilityChecks.Run(Path.Combine(root, "graphics"), Check).GetAwaiter().GetResult();
             ReleaseReliabilityChecks.Run(Path.Combine(root, "reliability"), Check).GetAwaiter().GetResult();
             HardeningChecks.Run(Path.Combine(root, "hardening"), Check);
+            MediumFixChecks.Run(Path.Combine(root, "medium"), Check);
 
             SafetyFeatureChecks.Run(Path.Combine(root, "safety"), Check, (action, type, message) =>
             {

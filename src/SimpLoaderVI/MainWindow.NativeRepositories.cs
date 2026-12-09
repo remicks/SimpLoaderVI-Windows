@@ -61,7 +61,7 @@ public partial class MainWindow
                     RefreshNativePage(profile);
                     Log("Installed " + asset.Name + ". Choose its packaged launcher; use configure.cmd once if required. No package scripts were run during installation.");
                 }
-                finally { if (File.Exists(archive)) File.Delete(archive); SetBusy(false); }
+                finally { SetBusy(false); TryDeleteTempFile(archive); }
             });
         }
         catch (Exception ex) { Log("Native runtime installation: " + ex.Message); LocBox.Show(this, ex.Message, "Native runtime installation", MessageBoxButton.OK, MessageBoxImage.Warning); }

@@ -391,7 +391,11 @@ public partial class MainWindow
         if (SafeStorage.ProblemWithModFolder(folder) is { } overlap)
         { LocBox.Show(this, overlap, "Mods", MessageBoxButton.OK, MessageBoxImage.Warning); return false; }
         var folders = new[] { folder, DisabledModsFolder(folder) }.Where(Directory.Exists).ToList();
-        if (!folders.Any(f => Directory.EnumerateFileSystemEntries(f).Any()))
+        bool anything;
+        try { anything = folders.Any(f => Directory.EnumerateFileSystemEntries(f).Any()); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        { LocBox.Show(this, Localizer.T("The mods folder cannot be read:") + " " + ex.Message, "Mods", MessageBoxButton.OK, MessageBoxImage.Warning); return false; }
+        if (!anything)
         {
             LocBox.Show("The mods folder is already empty.", "Mods", MessageBoxButton.OK, MessageBoxImage.Information);
             return true;
@@ -416,7 +420,10 @@ public partial class MainWindow
         await Task.Run(() =>
         {
             if (SafeStorage.ProblemWithModFolder(folder) is { } changed) { errors.Add(changed); return; }
-            foreach (var entry in folders.SelectMany(f => Directory.EnumerateFileSystemEntries(f).ToList()))
+            List<string> entries;
+            try { entries = folders.SelectMany(f => Directory.EnumerateFileSystemEntries(f).ToList()).ToList(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { errors.Add(ex.Message); return; }
+            foreach (var entry in entries)
             {
                 try { SafeStorage.DeleteGameData(entry, homes); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)

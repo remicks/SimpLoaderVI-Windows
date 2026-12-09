@@ -173,6 +173,7 @@ public static class ThemeService
     {
         if (ThemeCatalog.BackgroundFile(ThemeCatalog.NormalizeBackground(name)) is not { } file) return null;
         if (BackgroundCache.TryGetValue(file, out var cached)) return cached;
+        BackgroundCache.Clear();   // only the picture in use stays decoded (each is several MB); switching back decodes it again
         try
         {
             var image = new BitmapImage();

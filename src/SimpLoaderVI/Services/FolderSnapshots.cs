@@ -78,7 +78,11 @@ public static class FolderSnapshots
     {
         if (!Directory.Exists(root) || SafeStorage.HasReparsePoint(root)) return [];
         var result = new List<Snapshot>();
-        foreach (var dir in Directory.EnumerateDirectories(root).OrderDescending(StringComparer.OrdinalIgnoreCase).Take(500))
+        List<string> dirs;
+        // An unreadable container (access denied, removed meanwhile) lists as empty instead of reaching the crash handler.
+        try { dirs = Directory.EnumerateDirectories(root).OrderDescending(StringComparer.OrdinalIgnoreCase).Take(500).ToList(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return []; }
+        foreach (var dir in dirs)
         {
             try
             {

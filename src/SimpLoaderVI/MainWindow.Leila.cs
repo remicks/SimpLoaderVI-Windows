@@ -52,9 +52,9 @@ public partial class MainWindow
     private void LeilaInstall_Click(object sender, RoutedEventArgs e) => OpenMenu(LeilaInstallMenu, LeilaInstallButton);
 
     /// <summary>Releases of Leila that have a leila.exe, newest first. Install last takes the first one.</summary>
-    private static async Task<List<(string Tag, string Label, string Url)>> LeilaReleasesAsync()
+    private static async Task<List<(string Tag, string Label, string Url, string? Sha256)>> LeilaReleasesAsync()
     {
-        var list = new List<(string Tag, string Label, string Url)>();
+        var list = new List<(string Tag, string Label, string Url, string? Sha256)>();
         using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.GetApiTextAsync($"https://api.github.com/repos/{LeilaRepo}/releases?per_page=30"));
         foreach (var rel in doc.RootElement.EnumerateArray())
         {
@@ -62,17 +62,23 @@ public partial class MainWindow
             var tag = JsonText(rel, "tag_name");
             var name = JsonText(rel, "name");
             var url = "";
+            string? sha = null;
             if (rel.TryGetProperty("assets", out var assets) && assets.ValueKind == System.Text.Json.JsonValueKind.Array)
                 foreach (var asset in assets.EnumerateArray())
                     if (string.Equals(JsonText(asset, "name"), LeilaExeName, StringComparison.OrdinalIgnoreCase))
-                        url = JsonText(asset, "browser_download_url");
-            if (tag.Length == 0 || url.Length == 0) continue;
-            list.Add((tag, name.Length > 0 ? name : tag, url));
+                    { url = JsonText(asset, "browser_download_url"); sha = GitHubSha256(asset); }
+            // Only Leila's own release files; anything else the list might point at is left out.
+            if (tag.Length == 0 || !IsLeilaReleaseUrl(url)) continue;
+            list.Add((tag, name.Length > 0 ? name : tag, url, sha));
         }
         return list;
     }
 
-    private async void LeilaInstallLast_Click(object sender, RoutedEventArgs e) => await LeilaInstallAsync(null, null);
+    private static bool IsLeilaReleaseUrl(string url) =>
+        url.StartsWith("https://github.com/" + LeilaRepo + "/releases/download/", StringComparison.OrdinalIgnoreCase)
+        && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.Host == "github.com" && !url.Contains("..", StringComparison.Ordinal);
+
+    private async void LeilaInstallLast_Click(object sender, RoutedEventArgs e) => await LeilaInstallAsync(null, null, null);
 
     private async void LeilaInstallOld_Click(object sender, RoutedEventArgs e)
     {
@@ -80,7 +86,7 @@ public partial class MainWindow
         if (RefuseWhileStorageWorkActive("Installing Leila")) return;
         _leilaBusy = true;
         UpdateLeilaButtons();
-        List<(string Tag, string Label, string Url)> releases;
+        List<(string Tag, string Label, string Url, string? Sha256)> releases;
         try { releases = await LeilaReleasesAsync(); }
         catch (Exception ex)
         {
@@ -101,7 +107,7 @@ public partial class MainWindow
 
         var win = NewDialog("Install an older version", 520, 560);
         var list = new StackPanel();
-        foreach (var (tag, label, url) in releases)
+        foreach (var (tag, label, url, sha) in releases)
         {
             var installed = string.Equals(tag, _config.LeilaTag, StringComparison.OrdinalIgnoreCase);
             var button = new Button
@@ -116,7 +122,7 @@ public partial class MainWindow
             button.Click += async (_, _) =>
             {
                 win.Close();
-                await LeilaInstallAsync(tag, url);
+                await LeilaInstallAsync(tag, url, sha);
             };
             list.Children.Add(button);
         }
@@ -127,13 +133,13 @@ public partial class MainWindow
     }
 
     /// <summary>Downloads leila.exe (the newest release, or the given tag) into a folder the user picks.</summary>
-    private Task LeilaInstallAsync(string? releaseTag, string? downloadUrl) => QueueOperationAsync("runner:leila", "Install Leila", () => _config.LeilaFolder, async ct => {
+    private Task LeilaInstallAsync(string? releaseTag, string? downloadUrl, string? githubSha256 = null) => QueueOperationAsync("runner:leila", "Install Leila", () => _config.LeilaFolder, async ct => {
         if (RefusePinned("leila")) return;
         ct.ThrowIfCancellationRequested();
-        await LeilaInstallAsyncCore(releaseTag, downloadUrl);
+        await LeilaInstallAsyncCore(releaseTag, downloadUrl, githubSha256);
     });
 
-    private async Task LeilaInstallAsyncCore(string? releaseTag, string? downloadUrl)
+    private async Task LeilaInstallAsyncCore(string? releaseTag, string? downloadUrl, string? githubSha256)
     {
         if (_leilaBusy || _launchCts != null) return;
         if (!ConfirmTrust(LeilaId, "Leila", "https://github.com/" + LeilaRepo, LeilaInstalled)) return;
@@ -160,18 +166,21 @@ public partial class MainWindow
                 if (newest.Url == null) throw new InvalidOperationException("no release with a leila.exe was found");
                 tag = newest.Tag;
                 url = newest.Url;
+                githubSha256 = newest.Sha256;
             }
+            if (!IsLeilaReleaseUrl(url)) throw new InvalidOperationException("the download is not one of Leila's own GitHub release files");
 
-            // Leila's release notes give the file's SHA-256 for each release: a listed release that does not match is not kept.
-            var listed = LeilaSha256.TryGetValue(tag, out var expected) ? expected : null;
+            // The SHA-256 from Leila's release notes when the launcher lists it, else GitHub's own digest of the release
+            // file: a download that does not match either is not kept.
+            var listed = LeilaSha256.TryGetValue(tag, out var expected) ? expected : githubSha256;
             await DownloadPrebuiltAsync("leila", _config.LeilaTag, url, target, 1L << 30, null, listed);
-            if (listed != null) Log($"SHA-256 matches the release notes of {tag}.");
+            if (listed != null) Log($"SHA-256 verified for {tag}.");
             else
             {
                 string hash;
                 await using (var check = File.OpenRead(target))
                     hash = Convert.ToHexString(await SHA256.HashDataAsync(check)).ToLowerInvariant();
-                Log($"SHA-256 of this release is not listed in the launcher ({hash}); it is not verified.");
+                Log($"GitHub gives no digest for this older release and the launcher does not list it ({hash}); it is not verified.");
             }
             _config.LeilaFolder = folder;
             _config.LeilaTag = tag;

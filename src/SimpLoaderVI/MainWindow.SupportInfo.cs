@@ -16,7 +16,7 @@ public partial class MainWindow
     private void CopySupportInfo_Click(object sender, RoutedEventArgs e)
     {
         string text;
-        try { text = SupportInfo(); }
+        try { text = Redact.Text(SupportInfo()); }   // anything shown for sharing is redacted first
         catch (Exception ex) { text = ProductInfo.Name + " " + LauncherUpdateService.CurrentVersionString + "\nCould not collect everything: " + ex.Message; }
         try
         {

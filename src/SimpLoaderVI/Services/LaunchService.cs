@@ -133,6 +133,60 @@ public sealed class LaunchService
     }
 
     public static string GameLogPath => Path.Combine(Paths.Root, "logs", "game.log");
+    public static string DarnerLogPath => Path.Combine(Paths.Root, "logs", "darner.log");
+    public static string ReVIctoryLogPath => Path.Combine(Paths.Root, "logs", "revictory.log");
+
+    /// <summary>The only files the log relay may write: this product's own run logs.</summary>
+    public static bool IsRelayLog(string fullPath) =>
+        new[] { GameLogPath, DarnerLogPath, ReVIctoryLogPath }.Any(p => string.Equals(Path.GetFullPath(p), fullPath, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Runs <paramref name="exe"/> through the independent log relay (like a runner launch): its output goes to
+    /// <paramref name="logPath"/> and is followed from there, and <paramref name="send"/> receives a way to type into it.
+    /// Closing the launcher then never breaks the program's output pipe. Cancelling stops the relay and the program it
+    /// started (only that process tree). Returns the program's exit code.
+    /// </summary>
+    public static async Task<int> RunRelayedAsync(string exe, string arguments, string workDir, string logPath, Action<string> log,
+        Action<Action<string>> send, CancellationToken ct, IReadOnlyDictionary<string, string?>? environment = null)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
+        if (!RotateLogs(logPath, OlderGameLogs))
+            log("The previous log is still in use, so this run is added to it.");
+        var psi = new ProcessStartInfo
+        {
+            FileName = Environment.ProcessPath ?? throw new InvalidOperationException("Launcher executable unavailable."),
+            WorkingDirectory = workDir,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardInput = true
+        };
+        foreach (var arg in new[] { LogRelay.Switch, exe, arguments, logPath, workDir }) psi.ArgumentList.Add(arg);
+        if (environment != null) LaunchOptionsService.Apply(psi.Environment, environment);
+        using var process = new Process { StartInfo = psi };
+        if (!process.Start()) throw new InvalidOperationException("Failed to start the process.");
+        var input = process.StandardInput;
+        input.AutoFlush = true;
+        send(text =>
+        {
+            try { input.WriteLine(text); }
+            catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException) { }
+        });
+        using var tailDone = new CancellationTokenSource();
+        var tail = Task.Run(() => TailAsync(logPath, log, tailDone.Token));
+        try { await process.WaitForExitAsync(ct); }
+        catch (OperationCanceledException)
+        {
+            try { process.Kill(entireProcessTree: true); }
+            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException) { }
+            throw;
+        }
+        finally
+        {
+            tailDone.Cancel();
+            await Task.WhenAny(tail, Task.Delay(2000));
+        }
+        return process.ExitCode;
+    }
 
     /// <summary>How many earlier game logs are kept beside game.log.</summary>
     public const int OlderGameLogs = 2;

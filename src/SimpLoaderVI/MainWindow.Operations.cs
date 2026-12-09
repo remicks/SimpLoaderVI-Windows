@@ -104,7 +104,17 @@ public partial class MainWindow
             await Task.Run(() => PrebuiltRollback.Keep(id, target, currentVersion, _operations.Token));
             _operations.Token.ThrowIfCancellationRequested();
             File.Move(staged, target, overwrite: true);
-        } finally { if (File.Exists(staged)) File.Delete(staged); }
+        } finally { TryDeleteTempFile(staged); }
+    }
+
+    /// <summary>
+    /// Removes a temporary download in a finally block. A locked or vanished file must not replace the real error
+    /// (or skip what follows it), so failures are only logged.
+    /// </summary>
+    private void TryDeleteTempFile(string path)
+    {
+        try { if (File.Exists(path)) File.Delete(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log("[!] Could not remove the temporary file " + Path.GetFileName(path) + ": " + ex.Message); }
     }
 
     private bool RefusePinned(string id)

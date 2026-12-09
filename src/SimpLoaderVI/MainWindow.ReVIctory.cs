@@ -291,10 +291,11 @@ public partial class MainWindow
         ReVIctoryLog("> " + exe + string.Concat(arguments.Select(x => x.Contains(' ') ? $" \"{x}\"" : " " + x)));
         try
         {
-            var code = await ProcessRunner.RunInteractiveAsync(
-                exe, "", Path.GetDirectoryName(exe), line => { diagnosis.Observe(line); ReVIctoryLog(line); },
+            // Through the log relay, so exiting the launcher never breaks victory.exe's output pipe.
+            var code = await LaunchService.RunRelayedAsync(
+                exe, LogRelay.JoinArguments(arguments), Path.GetDirectoryName(exe)!, LaunchService.ReVIctoryLogPath, line => { diagnosis.Observe(line); ReVIctoryLog(line); },
                 send => { _reviSend = send; },
-                cts.Token, argumentList: arguments);
+                cts.Token);
             // Like Darner: the exit goes to the log; the status line keeps showing what is installed.
             ReVIctoryLog("victory.exe: " + diagnosis.Explain(code));
         }

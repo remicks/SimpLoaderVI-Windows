@@ -15,7 +15,10 @@ public sealed class OperationHistory
     private sealed record Document(int Format, List<OperationResult> Entries);
     public const int Limit = 100;
     public List<OperationResult> Entries { get; private set; } = [];
+    /// <summary>Why the file could not be read; history then stays in memory and the file is never overwritten.</summary>
     public string? Problem { get; private set; }
+    /// <summary>Why the last write failed. Unlike <see cref="Problem"/> it does not stop later writes (a busy or locked file is retried).</summary>
+    public string? LastSaveError { get; private set; }
     private readonly string _path;
     public OperationHistory(string path)
     {
@@ -56,8 +59,9 @@ public sealed class OperationHistory
             if (SafeStorage.HasReparsePoint(root) || SafeStorage.HasReparsePoint(_path)) throw new IOException("Linked history refused.");
             var json = JsonSerializer.Serialize(new Document(1, Entries)); _ = Parse(json);
             Directory.CreateDirectory(root); SettingsTransaction.AtomicWrite(_path, Encoding.UTF8.GetBytes(json));
+            LastSaveError = null;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException) { Problem = ex.Message; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException) { LastSaveError = ex.Message; }
     }
 }
 

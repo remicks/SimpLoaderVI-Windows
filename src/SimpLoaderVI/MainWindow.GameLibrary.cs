@@ -37,7 +37,7 @@ public partial class MainWindow
     private void LibraryProblem(Exception ex) => LocBox.Show(this, ex.Message, "Game profiles", MessageBoxButton.OK, MessageBoxImage.Warning);
     private void PersistGameLibrary(GameLibrary next)
     {
-        if (!_gameLibrary!.Save(next)) throw new IOException(_gameLibrary.Problem ?? "Game library could not be saved.");
+        if (!_gameLibrary!.Save(next)) throw new IOException(_gameLibrary.Problem ?? _gameLibrary.LastSaveError ?? "Game library could not be saved.");
         RefreshGameLibrary();
     }
     private void AddFavorite_Click(object sender, RoutedEventArgs e)

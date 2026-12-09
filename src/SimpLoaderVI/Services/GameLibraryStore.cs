@@ -9,7 +9,10 @@ public sealed class GameLibraryStore
 {
     public static string FilePath => Path.Combine(Paths.Root, "game-library.json");
     public GameLibrary Data { get; private set; } = new();
+    /// <summary>Why the file could not be read; saving is then refused so the original is never overwritten.</summary>
     public string? Problem { get; private set; }
+    /// <summary>Why the last save failed. It does not stop the next save, which tries again.</summary>
+    public string? LastSaveError { get; private set; }
     private readonly string _path;
     public GameLibraryStore(string? path = null)
     {
@@ -69,9 +72,9 @@ public sealed class GameLibraryStore
             Directory.CreateDirectory(root);
             if (SafeStorage.HasReparsePoint(root) || SafeStorage.HasReparsePoint(_path) || SafeStorage.HasReparsePoint(_path + ".previous")) throw new IOException("Linked game library refused.");
             if (File.Exists(_path)) { _ = Parse(ReadBounded(_path)); SettingsTransaction.AtomicWrite(_path + ".previous", File.ReadAllBytes(_path)); }
-            SettingsTransaction.AtomicWrite(_path, System.Text.Encoding.UTF8.GetBytes(json)); Data = Parse(json); return true;
+            SettingsTransaction.AtomicWrite(_path, System.Text.Encoding.UTF8.GetBytes(json)); Data = Parse(json); LastSaveError = null; return true;
         }
-        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or JsonException) { Problem = ex.Message; return false; }
+        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or JsonException) { LastSaveError = ex.Message; return false; }
     }
     public static GameLibrary Merge(GameLibrary current, GameLibrary incoming)
     {
