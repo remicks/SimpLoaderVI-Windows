@@ -24,6 +24,49 @@ public static class ProcessRunner
         env["GIT_CONFIG_VALUE_0"] = "";
     }
 
+    /// <summary>
+    /// The full path of a tool given by bare name (git, winget, rustc, notepad.exe...). Windows would look in the
+    /// app's own folder and the working folder first, so a same-named file there could run instead. Only the system
+    /// folders and the absolute folders on PATH are searched here; paths with a folder are returned unchanged.
+    /// Null when the tool is not found.
+    /// </summary>
+    public static string? ResolveTool(string fileName)
+    {
+        if (Path.IsPathFullyQualified(fileName)) return fileName;
+        if (fileName.IndexOfAny([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar, ':']) >= 0) return fileName;
+        var name = Path.HasExtension(fileName) ? fileName : fileName + ".exe";
+        var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        var appFolder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(AppContext.BaseDirectory));
+        var folders = new List<string> { Environment.SystemDirectory, windows };
+        foreach (var entry in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var folder = Environment.ExpandEnvironmentVariables(entry.Trim('"'));
+            if (!Path.IsPathFullyQualified(folder)) continue;   // "." and relative entries mean the working folder
+            folder = Path.TrimEndingDirectorySeparator(folder);
+            if (string.Equals(folder, appFolder, StringComparison.OrdinalIgnoreCase)) continue;
+            folders.Add(folder);
+        }
+        foreach (var folder in folders)
+        {
+            try
+            {
+                var candidate = Path.Combine(folder, name);
+                if (File.Exists(candidate)) return candidate;
+            }
+            catch (ArgumentException) { }
+        }
+        return null;
+    }
+
+    /// <summary><see cref="ResolveTool"/>, or the error Windows gives for a missing program.</summary>
+    public static string RequireTool(string fileName) =>
+        ResolveTool(fileName) ?? throw new System.ComponentModel.Win32Exception(2, fileName + " was not found in the system folders or on PATH.");
+
+    // For a process start: a missing tool becomes a path that does not exist, so starting it fails with the usual
+    // "file not found" error where it always did, and Windows never searches the app or working folder for it.
+    private static string StartPath(string fileName) =>
+        ResolveTool(fileName) ?? Path.Combine(Environment.SystemDirectory, Path.GetFileName(fileName));
+
     /// <summary>A hidden console process with redirected output. Either a ready argument string or an argument list
     /// (each item passed as one argument, never parsed by a shell) is used.</summary>
     private static ProcessStartInfo Hidden(string fileName, string? arguments, IEnumerable<string>? argumentList,
@@ -31,7 +74,7 @@ public static class ProcessRunner
     {
         var psi = new ProcessStartInfo
         {
-            FileName = fileName,
+            FileName = StartPath(fileName),
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
@@ -41,6 +84,8 @@ public static class ProcessRunner
         else psi.Arguments = arguments ?? "";
         if (!string.IsNullOrEmpty(workingDirectory)) psi.WorkingDirectory = workingDirectory;
         NoGitPrompts(psi.Environment);
+        // Programs this one starts by bare name (git's helpers, cmd scripts) skip the working folder too.
+        psi.Environment["NoDefaultCurrentDirectoryInExePath"] = "1";
         if (environment != null) LaunchOptionsService.Apply(psi.Environment, environment);
         return psi;
     }
@@ -140,7 +185,7 @@ public static class ProcessRunner
     {
         var psi = new ProcessStartInfo
         {
-            FileName = fileName,
+            FileName = StartPath(fileName),
             Arguments = argumentList == null ? arguments : "",
             RedirectStandardInput = true,
             RedirectStandardOutput = true,

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 namespace SimpLoaderVI.Services;
 
-// English text ||| French text. {0}, {1}: any text; {n0}: a number. Lines starting with # are comments.
 public static partial class Localizer
 {
     private const string FrData = """
@@ -10,7 +9,6 @@ public static partial class Localizer
 Minimize ||| Réduire
 Maximize / Restore ||| Agrandir / Restaurer
 Close ||| Fermer
-Github Page ||| Page GitHub
 Home ||| Accueil
 Launch ||| Lancer
 Save ||| Enregistrer
@@ -19,19 +17,13 @@ Port Status ||| État du port
 Runners ||| Runners
 Settings ||| Paramètres
 Language ||| Langue
-A new launcher update is available ||| Une nouvelle mise à jour du launcher est disponible
-Questions & Requests? ||| Questions et suggestions ?
-Click here ||| Cliquez ici
 # ---- launch page
-Rename this runner ||| Renommer ce runner
-Launch options for this runner ||| Options de lancement de ce runner
 Runner Status ||| État du runner
 Please select a runner ||| Sélectionnez un runner
 Runner Settings ||| Paramètres du runner
 GPU: Off ||| GPU : désact.
 Console: N/A ||| Console : n/d
 Choose your graphics card (AMD, Nvidia, or Off). When Off, recommended settings are disabled. ||| Choisissez votre carte graphique (AMD, Nvidia ou désactivée). Si elle est désactivée, les réglages recommandés sont désactivés.
-Click to cycle between Xbox Series X, Xbox Series S, and OFF for this runner. ||| Cliquez pour passer entre Xbox Series X, Xbox Series S et NON pour ce runner.
 ↻  Update Source ||| ↻  Mettre à jour le code
 Download or update the runner's source with git. Nothing is built or run. ||| Télécharge ou met à jour le code source du runner avec git. Rien n'est compilé ni lancé.
 Install / Update ||| Installer / Mettre à jour
@@ -53,19 +45,14 @@ Source newer than build ||| Code plus récent que la compilation
 Up to date ||| À jour
 New update available ||| Mise à jour disponible
 Could not check for updates ||| Impossible de rechercher les mises à jour
-Best with Both ||| Idéal avec les deux
-Best with AMD ||| Idéal avec AMD
 Best with Nvidia ||| Idéal avec Nvidia
-Best with Unknown ||| Idéal avec inconnu
 Custom GitHub Repository ||| Dépôt GitHub personnalisé
 Green: Runner is installed and up to date. ||| Vert : le runner est installé et à jour.
-Red: Runner repository was deleted or is no longer working. ||| Rouge : le dépôt du runner a été supprimé ou ne fonctionne plus.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| Jaune : nouveau code disponible sur le dépôt (Mettre à jour le code) ou téléchargé mais pas encore compilé (Compiler).
 Yellow: Runner is installed, but an update is available. ||| Jaune : le runner est installé, mais une mise à jour est disponible.
 Black: Runner is not built yet. ||| Noir : le runner n'est pas encore compilé.
 Black: Runner is not installed yet. ||| Noir : le runner n'est pas encore installé.
 # ---- home
-Welcome to Americas Launcher ||| Bienvenue dans Americas Launcher
 Install a runner, choose your settings and launch your own copy of the game. The Launcher is free and will always remain free. ||| Installez un runner, choisissez vos réglages et lancez votre propre copie du jeu. Le launcher est gratuit et le restera toujours.
 Quick Play ||| Jeu rapide
 Start setup ||| Démarrer la configuration
@@ -77,16 +64,10 @@ Quick Play settings ||| Réglages du jeu rapide
 Change Settings ||| Modifier les réglages
 New Setup ||| Nouvelle configuration
 Delete Setup ||| Supprimer la configuration
-Planned / Future Updates ||| Mises à jour prévues / à venir
-•  More launcher languages will be added over time (English, Russian, Spanish, French, Turkish, Polish, Portuguese and Simplified Chinese are already available). ||| •  D'autres langues seront ajoutées au lanceur (anglais, russe, espagnol, français, turc, polonais, portugais et chinois simplifié sont déjà disponibles).
-•  The Kelvaroq runner will be added. It is still being built by its own developer and will be added here once it is published. ||| •  Le runner Kelvaroq sera ajouté. Son développeur travaille encore dessus, il sera ajouté ici une fois publié.
-•  Runner updates will be supported, and the launcher will be kept up to date with them. ||| •  Les mises à jour des runners seront prises en charge, et le lanceur sera maintenu à jour en conséquence.
 Release Notes ||| Notes de version
 Buy me a coffee ||| Offrez-moi un café
 Runner: {0}. Check Update, Build, then Play. ||| Runner : {0}. Vérifier les mises à jour, Compiler, puis Jouer.
-Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| Configurez une fois : choisissez un runner et ses réglages. Ensuite, il ne reste que Vérifier les mises à jour, Compiler et Jouer.
 Darner has nothing to build: Update downloads darner.exe. ||| Darner n'a rien à compiler : Mettre à jour télécharge darner.exe.
-Setup saved. Press Check Update. ||| Configuration enregistrée. Appuyez sur Vérifier les mises à jour.
 Checking... ||| Vérification...
 darner.exe is not downloaded yet. Press Update. ||| darner.exe n'est pas encore téléchargé. Appuyez sur Mettre à jour.
 A new release is available ({0}). Press Update. ||| Une nouvelle version est disponible ({0}). Appuyez sur Mettre à jour.
@@ -97,23 +78,18 @@ This Custom Runner has no GitHub URL yet. Use the gear > Change Settings. ||| Ce
 Could not read the latest release. ||| Impossible de lire la dernière version.
 Could not check (offline or git missing). ||| Impossible de vérifier (hors ligne ou git absent).
 Could not check: {0} ||| Impossible de vérifier : {0}
-Rename runner ||| Renommer le runner
-Name for this Custom Runner: ||| Nom de ce Custom Runner :
 OK ||| OK
 Cancel ||| Annuler
 Next ||| Suivant
 1. Choose the runner for Quick Play: ||| 1. Choisissez le runner pour le jeu rapide :
 Darner: DLSS settings ||| Darner : réglages DLSS
-{0}: Custom Runner settings ||| {0} : réglages du Custom Runner
 {0}: Recommended settings & Launch options ||| {0} : réglages recommandés et options de lancement
 Save and finish setup ||| Enregistrer et terminer la configuration
 Save and close ||| Enregistrer et fermer
-Enter the GitHub URL of this Custom Runner first. ||| Saisissez d'abord l'URL GitHub de ce Custom Runner.
 Delete the Quick Play setup? Installed runners and their settings are kept. ||| Supprimer la configuration du jeu rapide ? Les runners installés et leurs réglages sont conservés.
 Start a new setup? It replaces the current one. ||| Démarrer une nouvelle configuration ? Elle remplacera la configuration actuelle.
 # ---- nvidia page
   by TrustNo1-Coder |||   par TrustNo1-Coder
-Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Play with Framegen starts it and shows its log below. ||| Anciennement Nvidia - VIctory : renommé Darner, mais il fonctionne de la même façon. Idéal avec Nvidia. Installer télécharge le darner.exe le plus récent depuis les versions de Darner sur git.gtahub.st ; Jouer avec Framegen le lance et affiche son journal ci-dessous.
 1. Get the runner ||| 1. Obtenir le runner
 Install ▾ ||| Installer ▾
 Install last ||| Installer la dernière
@@ -123,23 +99,17 @@ Pick an earlier release of darner.exe, for when the newest one is broken. ||| Ch
 Install an older version ||| Installer une version antérieure
 Choose a release of darner.exe to download: ||| Choisissez une version de darner.exe à télécharger :
 Loading releases... ||| Chargement des versions...
-Could not load the releases: {0} ||| Impossible de charger les versions : {0}
-No releases with a darner.exe were found. ||| Aucune version avec un darner.exe n'a été trouvée.
 {0}  (installed) ||| {0}  (installée)
 Install old ||| Installer une ancienne
 Checks whether the runner has a newer release. ||| Vérifie si le runner a une version plus récente.
-2. Play ||| 2. Jouer
 Play with Framegen ||| Jouer avec Framegen
 Starts the downloaded darner.exe. ||| Lance le darner.exe téléchargé.
 Stop ||| Arrêter
-3. DLSS settings ||| 3. Réglages DLSS
 The same settings as the game's F1 menu, saved to darner-settings.txt (only these are changed; the rest of the file stays as it is). Applies at the next start. ||| Les mêmes réglages que le menu F1 du jeu, enregistrés dans darner-settings.txt (seuls ceux-ci sont modifiés ; le reste du fichier reste tel quel). Ils s'appliquent au prochain démarrage.
 To change these settings, install the Darner runner and run the game once. The settings file is created automatically when it runs. ||| Pour modifier ces réglages, installez le runner Darner et lancez le jeu une fois. Le fichier de réglages est créé automatiquement au lancement.
 FRAME GEN TYPE ||| TYPE DE GÉNÉRATION D'IMAGES
 FRAME RATE CAP ||| LIMITE DE FPS
 CONSOLE ||| CONSOLE
-SERIES X PICTURE ||| IMAGE SERIES X
-SERIES S PICTURE (sets the DLSS mode) ||| IMAGE SERIES S (définit le mode DLSS)
 DLSS MODEL ||| MODÈLE DLSS
 MFG Unlocker (mod, RTX 20/30) ||| MFG Unlocker (mod, RTX 20/30)
 A mod, not from this project: DLSS frame generation on RTX 20 and 30 cards. ||| Un mod qui ne vient pas de ce projet : génération d'images DLSS sur les cartes RTX 20 et 30.
@@ -163,8 +133,6 @@ Installed: {0} (release {1}) ||| Installée : {0} (version {1})
 Installed: {0} ||| Installée : {0}
 Not installed yet. Click Install. ||| Pas encore installé. Cliquez sur Installer.
 Downloading darner.exe... ||| Téléchargement de darner.exe...
-Downloading darner.exe... {n0}% ||| Téléchargement de darner.exe... {n0} %
-Downloading darner.exe... {n0} MB ||| Téléchargement de darner.exe... {n0} Mo
 Install failed: {0} ||| Échec de l'installation : {0}
 Latest release: {0}. The installed version is unknown: click Install to update. ||| Dernière version : {0}. La version installée est inconnue : cliquez sur Installer pour mettre à jour.
 Up to date (release {0}). ||| À jour (version {0}).
@@ -197,42 +165,30 @@ D-pad down ||| Croix directionnelle bas
 D-pad left ||| Croix directionnelle gauche
 D-pad right ||| Croix directionnelle droite
 # ---- port status
-Data is fetched live from  ||| Les données sont récupérées en direct depuis
 Loading... ||| Chargement...
 Refresh ||| Actualiser
-Overall progress · closest effort to playable ||| Progression globale · le projet le plus proche d'être jouable
 Top 3 avg: --% ||| Moyenne du top 3 : --%
 Top 3 avg: {0}% · Reached: {1} ||| Moyenne du top 3 : {0} % · Atteint : {1}
-Story progress ||| Progression de l'histoire
 Rendering ||| Rendu
 Performance ||| Performance
-Stability ||| Stabilité
 What changed ||| Ce qui a changé
-Click any runner to open its GitHub repository in your browser. ||| Cliquez sur un runner pour ouvrir son dépôt GitHub dans le navigateur.
 Open GitHub ↗ ||| Ouvrir GitHub ↗
-Standalone program. Opens its GitHub repository. ||| Programme autonome. Ouvre son dépôt GitHub.
 Report a test ||| Signaler un test
 Failed to load: {0} ||| Échec du chargement : {0}
 # ---- save and mods
-All Victory-based runners support this page. ||| Tous les runners basés sur Victory prennent en charge cette page.
 Save folder ||| Dossier des sauvegardes
 Found automatically: %LOCALAPPDATA%\darner\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| Trouvé automatiquement : %LOCALAPPDATA%\\darner\\data\\<TITLE_ID>\\saves. L'ID du titre est différent sur chaque ordinateur, le launcher le recherche donc pour vous. S'il y en a plusieurs, vous pouvez choisir le titre à utiliser.
 Open save folder ||| Ouvrir le dossier des sauvegardes
 No save folder yet. Install the Darner runner and run the game once; the folder is created automatically. ||| Pas encore de dossier de sauvegardes. Installez le runner Darner et lancez le jeu une fois ; le dossier est créé automatiquement.
-Only works with the Darner based runner. ||| Ne fonctionne qu'avec le runner basé sur Darner.
 Mods folder ||| Dossier des mods
 %LOCALAPPDATA%\darner\mods. The launcher creates it if it is missing. The runner loads every .dll in it at the next start. The folder cannot be changed here. ||| %LOCALAPPDATA%\\darner\\mods. Le launcher le crée s'il est absent. Le runner charge tous les .dll qu'il contient au prochain démarrage. Le dossier ne peut pas être modifié ici.
 Open mods folder ||| Ouvrir le dossier des mods
 No mods are installed. ||| Aucun mod n'est installé.
 Installed in the mods folder: {0} ||| Installés dans le dossier des mods : {0}
-The mods folder could not be created: {0} ||| Impossible de créer le dossier des mods : {0}
 Open folder ||| Ouvrir le dossier
 Could not open the folder: {0} ||| Impossible d'ouvrir le dossier : {0}
 # ---- settings
-Configure your game directory, executable path, storage, and launcher updates. ||| Configurez le dossier du jeu, le chemin de l'exécutable, le stockage et les mises à jour du launcher.
 Check for Updates ||| Vérifier les mises à jour
-Auto Update: OFF ||| Mise à jour automatique : NON
-Auto Update: ON ||| Mise à jour automatique : OUI
 Current version ||| Version actuelle
 Current version: v{0} ||| Version actuelle : v{0}
 Update Now ||| Mettre à jour maintenant
@@ -267,7 +223,6 @@ Remove every variable for this runner ||| Retire toutes les variables de ce runn
 Storage & Cache ||| Stockage et cache
 Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything. ||| Runners installés, cache des pipelines / shaders et dossiers personnalisés. Cool Start réinitialise tout.
 Cool Start (Reset) ||| Cool Start (réinitialiser)
-Delete all runners, cache, and Americas Launcher local files to start fresh ||| Supprime tous les runners, le cache et les fichiers locaux d'Americas Launcher pour repartir de zéro
 Refresh Sizes ||| Actualiser les tailles
 Custom Directories ||| Dossiers personnalisés
 Runners Folder ||| Dossier des runners
@@ -278,8 +233,6 @@ Pipeline / Shader Cache ||| Cache des pipelines / shaders
 Delete Cache ||| Supprimer le cache
 Installed Runners ||| Runners installés
 Delete ||| Supprimer
-Review Before Build: OFF ||| Vérifier avant compilation : NON
-Review Before Build: ON ||| Vérifier avant compilation : OUI
 Splits Install / Update into Update Source (downloads the runner with git, builds and runs nothing) and Build (builds the downloaded source without updating it), so a runner's new code can be checked before it is built. ||| Sépare Installer / Mettre à jour en Mettre à jour le code (télécharge le runner avec git, ne compile ni ne lance rien) et Compiler (compile le code téléchargé sans le mettre à jour), afin de pouvoir vérifier le nouveau code d'un runner avant de le compiler.
 Select Custom Runners Directory ||| Sélectionnez le dossier des runners personnalisés
 Select Custom Pipeline / Shader Cache Directory ||| Sélectionnez le dossier du cache des pipelines / shaders
@@ -314,12 +267,10 @@ You are up to date (v{0}). ||| Vous êtes à jour (v{0}).
 Latest release: {0} (current: v{1}). ||| Dernière version : {0} (actuelle : v{1}).
 Could not check for updates: {0} ||| Impossible de rechercher les mises à jour : {0}
 Update failed: {0} ||| Échec de la mise à jour : {0}
-Update {0} found, but its download is not ready yet. ||| La mise à jour {0} a été trouvée, mais son téléchargement n'est pas encore prêt.
 Updating to {0}... the launcher restarts by itself. ||| Mise à jour vers {0}... le launcher redémarre tout seul.
 Updating to {0}: {1} ||| Mise à jour vers {0} : {1}
 Auto Update failed: {0} ||| Échec de la mise à jour automatique : {0}
 Downloading update... ||| Téléchargement de la mise à jour...
-Extracting update... ||| Extraction de la mise à jour...
 Restarting launcher... ||| Redémarrage du launcher...
 Downloading update... {0}% ||| Téléchargement de la mise à jour... {0} %
 Checking the download... ||| Vérification du téléchargement...
@@ -345,14 +296,11 @@ Update available: {0} (current: v{1}). Its download is not ready yet. ||| Mise �
 Checking the release checksums... ||| Vérification des sommes de contrôle de la version...
 Unpacking the update... ||| Décompression de la mise à jour...
 Starting the installer... ||| Démarrage de l'installateur...
-GitHub is limiting update checks right now. Try again later. ||| GitHub limite les vérifications de mise à jour pour le moment. Réessayez plus tard.
 This copy of SimpLoaderVI cannot update itself. Download the new version from the release page. ||| Cette copie de SimpLoaderVI ne peut pas se mettre à jour seule. Téléchargez la nouvelle version depuis la page de la version.
 # ---- dialogs
 Error ||| Erreur
 Cool Start (Clean Reset) ||| Cool Start (réinitialisation complète)
 Cool Start will delete all installed runners (Victory / XCL), pipeline/shader cache, and reset Americas Launcher local files. ||| Cool Start supprimera tous les runners installés (Victory / XCL), le cache des pipelines/shaders et réinitialisera les fichiers locaux d'Americas Launcher.
-Are you sure you want to start fresh? ||| Voulez-vous vraiment repartir de zéro ?
-Cool Start complete. All runners and local files have been reset. ||| Cool Start terminé. Tous les runners et fichiers locaux ont été réinitialisés.
 Cool Start failed: {0} ||| Échec de Cool Start : {0}
 Remove all {n0} environment variable(s) for {1}? ||| Retirer les {n0} variable(s) d'environnement de {1} ?
 Remove all variables ||| Retirer toutes les variables
@@ -390,7 +338,6 @@ On: Reflections get a stand-in for what they would show, in place of the sky. It
 Fog cap ||| Plafond de lumière du brouillard
 The most light the fog and haze may have. Lower keeps fog from glowing too bright. None: As the game makes it. ||| La lumière maximale que peuvent avoir le brouillard et la brume. Plus bas, le brouillard ne brille pas trop. None : tel que le fait le jeu.
 Ray tracing ||| Ray tracing
-The ray tracing of the game: Light, shadows, reflections. Looks best, but slower, and it needs more card memory. Off: Light estimate stands in. ||| Le ray tracing du jeu : lumière, ombres, reflets. C'est le plus beau, mais plus lent, et il demande plus de mémoire graphique. Off : l'estimation de la lumière le remplace.
 Water light ||| Lumière de l'eau
 On: The water gets the light of its own depth. Off: The water is darker and bluer, a little faster. ||| Oui : l'eau reçoit la lumière de sa propre profondeur. Non : l'eau est plus sombre et plus bleue, et un peu plus rapide.
 Face relocation and heat haze ||| Relocalisation des visages et brume de chaleur
@@ -435,27 +382,17 @@ Controls and display ||| Commandes et affichage
 Frame generation ||| Génération d'images
 Performance (advanced) ||| Performance (avancé)
 Picture ||| Image
-Hardware ray tracing ||| Ray tracing matériel
-The rays of the game on the ray tracing cores of the card. A trial: in place of Ray tracing above, not with it. The ray tracing shaders are translated again. ||| Les rayons du jeu sur les cœurs de ray tracing de la carte. Un essai : à la place du ray tracing ci-dessus, et non avec lui. Les shaders de ray tracing sont de nouveau traduits.
 More options ||| Plus d'options
 Delete darner.exe in folder ||| Supprimer darner.exe du dossier
 Deletes the darner.exe in the folder you chose. ||| Supprime le darner.exe du dossier que vous avez choisi.
 Stop the game before deleting darner.exe. ||| Arrêtez le jeu avant de supprimer darner.exe.
 There is no darner.exe to delete yet. Install the runner first. ||| Il n'y a pas encore de darner.exe à supprimer. Installez d'abord le runner.
 Could not delete darner.exe: {0} ||| Impossible de supprimer darner.exe : {0}
-1. Custom Runner 1 ||| 1. Runner personnalisé 1
-2. Custom Runner 2 ||| 2. Runner personnalisé 2
-3. Custom Runner 3 ||| 3. Runner personnalisé 3
 1. Get FoxHound ||| 1. Obtenir FoxHound
 1080p to 1440p ||| 1080p vers 1440p
-1113x626 (Balanced) ||| 1113x626 (Équilibré)
-1280x720 (Quality) ||| 1280x720 (Qualité)
 2. Game Settings ||| 2. Réglages du jeu
-3. Settings ||| 3. Paramètres
 30 (the game) ||| 30 (le jeu)
-640x360 (Ultra Performance, fastest) ||| 640x360 (Ultra performance, le plus rapide)
 6x (most) ||| 6x (maximum)
-960x540 (Performance) ||| 960x540 (Performance)
 Auto ||| Automatique
 Auto (by mode) ||| Automatique (selon le mode)
 Balanced ||| Équilibré
@@ -476,23 +413,19 @@ Medium ||| Moyenne
 Needs a restart. Loading screens and menu art stay at full resolution on every setting. ||| Nécessite un redémarrage. Les écrans de chargement et les illustrations des menus restent en pleine résolution à chaque réglage.
 None ||| Aucune
 Off ||| Désactivé
-Open FoxHound ||| Ouvrir FoxHound
 PROCESS PRIORITY ||| PRIORITÉ DU PROCESSUS
 PROFILE ||| PROFIL
 Quality ||| Qualité
 RESOLUTION ||| RÉSOLUTION
 Releases page ||| Page des versions
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Fonctionne en autonome. Installer télécharge le zip de FoxHound et le décompresse ; Ouvrir FoxHound lance Foxhound.exe, qui a sa propre fenêtre de réglages (appuyez sur F1 dans le jeu pour ses réglages).
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| DOSSIER STREAMLINE (pour DLSS ; bin\\x64 du SDK Streamline de NVIDIA)
 Series S (faster) ||| Series S (plus rapide)
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| Lance Foxhound.exe. Ses réglages (résolution, DLSS, dossiers...) sont dans sa propre fenêtre.
 TEXTURE LOADING ||| CHARGEMENT DES TEXTURES
-TEXTURE QUALITY (lower uses less video memory) ||| QUALITÉ DES TEXTURES (les plus basses utilisent moins de mémoire vidéo)
 Ultra Performance ||| Ultra performance
 VRAM LIMIT (GB, or auto) ||| LIMITE DE VRAM (Go, ou automatique)
 WATER (value from launcher.ini) ||| EAU (valeur de launcher.ini)
 Written as it is. Use the value your launcher.ini already has. ||| Écrit tel quel. Utilisez la valeur que votre launcher.ini contient déjà.
-Americas Launcher crashed ||| Americas Launcher s'est fermé de façon inattendue
 Turn on "Mouse and keyboard" and save. In the game, press F1 > Key bindings (mouse and keyboard) to change the keys. ||| Activez « Souris et clavier » et enregistrez. Dans le jeu, appuyez sur F1 > Commandes (souris et clavier) pour modifier les touches.
 Could not save: ||| Impossible d'enregistrer :
 Downloading FoxHound... ||| Téléchargement de FoxHound...
@@ -504,7 +437,6 @@ Unpacking... ||| Décompression...
 The mods folder could not be created: ||| Impossible de créer le dossier des mods :
 Could not check: ||| Impossible de vérifier :
 Custom Runner ||| Runner personnalisé
-Auto Update failed: ||| Échec de la mise à jour automatique :
 Could not check for updates: ||| Impossible de rechercher les mises à jour :
 Failed to load: ||| Échec du chargement :
 Install failed: ||| Échec de l'installation :
@@ -523,10 +455,6 @@ Install last downloads the newest stable FoxHound. Install old lets you pick any
 Downloads the newest stable foxhound-windows-x64.zip. Experimental releases are not used. ||| Télécharge le foxhound-windows-x64.zip stable le plus récent. Les versions expérimentales ne sont pas utilisées.
 Pick any FoxHound release, including experimental ones. ||| Choisissez n'importe quelle version de FoxHound, expérimentales comprises.
 Darner Save ||| Sauvegardes Darner
-VIctory Based Runners Save ||| Sauvegardes des runners basés sur VIctory
-Darner Mods ||| Mods Darner
-VIctory Based Runners Mods ||| Mods des runners basés sur VIctory
-Works with the Victory based runners. ||| Fonctionne avec les runners basés sur Victory.
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| Pas encore de dossier de sauvegarde. Lancez un runner basé sur Victory une fois ; le dossier est créé automatiquement.
 Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| Trouvé automatiquement : %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. Le title ID est différent sur chaque ordinateur, le launcher le recherche donc pour vous. S'il y en a plusieurs, vous pouvez choisir le titre à utiliser.
 %LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\victory\mods. Le launcher le crée s'il manque. Le dossier ne peut pas être modifié ici.
@@ -544,7 +472,6 @@ Saves ||| Sauvegardes
 Sources ||| Sources
 A launcher update is available ||| Une mise à jour du launcher est disponible
 Based on Americas Launcher ||| Basé sur Americas Launcher
-Add .bat, .cmd, or .exe files already on your PC. Only add files you trust; they run with your current permissions. ||| Ajoutez des fichiers .bat, .cmd ou .exe déjà présents sur votre PC. N'ajoutez que des fichiers de confiance : ils s'exécutent avec vos droits actuels.
 Add Loader ||| Ajouter un loader
 _Name ||| _Nom
 _Loader file ||| _Fichier du loader
@@ -593,8 +520,6 @@ No releases with a leila.exe were found. ||| Aucune version avec un leila.exe n'
 Choose a release of leila.exe to download: ||| Choisissez la version de leila.exe à télécharger :
 Choose the folder for leila.exe (Leila sets up its game folder on first start) ||| Choisissez le dossier de leila.exe (Leila configure son dossier de jeu au premier lancement)
 Install latest downloads the newest darner.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| Installer la dernière télécharge le darner.exe le plus récent. Autres versions permet de choisir une version antérieure. Les deux demandent où l'enregistrer.
-Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Play with Framegen starts it; its output is in the Activity panel. ||| Anciennement Nvidia - VIctory : renommé Darner, il fonctionne toujours pareil. Idéal avec Nvidia. Installer télécharge le darner.exe le plus récent depuis les versions de Darner sur git.gtahub.st ; Jouer avec Framegen le lance ; sa sortie est dans le panneau Activité.
-Show Darner's log ||| Afficher le journal de Darner
 Opens the Activity panel on Darner's output (Ctrl+J). ||| Ouvre le panneau Activité sur la sortie de Darner (Ctrl+J).
 Could not load the releases from the release page: {0} ||| Impossible de charger les versions depuis la page des versions : {0}
 No releases with a darner.exe were found on the release page. ||| Aucune version avec un darner.exe n'a été trouvée sur la page des versions.
@@ -621,14 +546,8 @@ Profile {n0} ||| Profil {n0}
 Choose game folder ||| Choisir le dossier du jeu
 Pick the folder with the game; its exe is found for you. ||| Choisissez le dossier du jeu ; son exe est trouvé automatiquement.
 The game folder and game exe are not chosen yet. ||| Le dossier et l'exe du jeu ne sont pas encore choisis.
-A clear path from setup to play ||| Un chemin clair de l'installation au jeu
-Download a runner, review its source, then build and launch. Build and game output appear in the Activity panel. ||| Téléchargez un runner, examinez sa source, puis compilez et lancez. La sortie de compilation et du jeu apparaît dans le panneau Activité.
-Add a local .bat, .cmd, or .exe loader ||| Ajoutez un loader local .bat, .cmd ou .exe
 Welcome to SimpLoaderVI ||| Bienvenue dans SimpLoaderVI
 Set up Quick Play once, then check for updates and play your own copy of the game. Runners, loaders, saves and mods each have their own page. SimpLoaderVI is free and always will be. ||| Configurez le Jeu rapide une fois, puis recherchez les mises à jour et jouez à votre propre copie du jeu. Runners, loaders, sauvegardes et mods ont chacun leur page. SimpLoaderVI est gratuit et le restera.
-Your own loaders ||| Vos propres loaders
-Add an existing .bat, .cmd, or .exe file. Save its arguments and working folder, then launch it whenever you need it. ||| Ajoutez un fichier .bat, .cmd ou .exe existant. Enregistrez ses arguments et son dossier de travail, puis lancez-le quand vous voulez.
-Open Local Loaders ||| Ouvrir les loaders locaux
 Set up once: pick a runner and its settings. After that it is just Check for updates, Build and Play. ||| Configurez une fois : choisissez un runner et ses réglages. Ensuite, il suffit de Rechercher des mises à jour, Compiler et Jouer.
 Setup saved. Press Check for updates. ||| Configuration enregistrée. Appuyez sur Rechercher des mises à jour.
 Top 10 of The race, from ||| Top 10 de The race, depuis
@@ -642,12 +561,7 @@ Open this build's test report on portwatch-vi.xyz ||| Ouvre le rapport de test d
 GitHub ↗ ||| GitHub ↗
 Open this project's repository ||| Ouvre le dépôt de ce projet
 Where each runner and tool comes from. Click one to open its repository in your browser. ||| D'où vient chaque runner et outil. Cliquez sur l'un d'eux pour ouvrir son dépôt dans votre navigateur.
-Darner saves folder ||| Dossier des sauvegardes de Darner
-Victory-based runners saves folder ||| Dossier des sauvegardes des runners basés sur Victory
-Darner mods folder ||| Dossier des mods de Darner
-Victory-based runners mods folder ||| Dossier des mods des runners basés sur Victory
 Auto Save ||| Auto Save
-Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners, or both. Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. ||| Sauvegardes prêtes à l'emploi depuis le dossier saves de github.com/isaac-btw/AmericasLauncher. Installer la sauvegarde choisie la place dans Darner, dans les runners basés sur Victory ou dans les deux. Vos sauvegardes actuelles sont copiées avant chaque installation (les 5 plus récentes sont conservées), pour que vous puissiez en choisir une à restaurer.
 Install selected save ||| Installer la sauvegarde choisie
 Restore previous saves ||| Restaurer les sauvegardes précédentes
 Loading saves... ||| Chargement des sauvegardes...
@@ -682,16 +596,12 @@ Choose the backup to bring back. Your current saves are backed up first, so you 
 Restore ||| Restaurer
 Replace the current {0} saves with the backup from {1}? ||| Remplacer les sauvegardes actuelles de {0} par la copie du {1} ?
 Appearance, game folder, runner settings and launch options, storage and cleanup. ||| Apparence, dossier du jeu, réglages et options de lancement des runners, stockage et nettoyage.
-Appearance and tray ||| Apparence et zone de notification
 Theme mode ||| Mode du thème
 Accent palette ||| Palette d'accent
 Custom accent ||| Accent personnalisé
 Interface font ||| Police de l'interface
 Heading font ||| Police des titres
 Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback. ||| Choisissez Personnalisé dans Palette d'accent pour utiliser votre couleur hex. Les polices utilisent celles installées dans Windows, avec Segoe UI en secours.
-Minimize to the system tray ||| Réduire dans la zone de notification
-Close to the system tray (use Exit to quit) ||| Fermer dans la zone de notification (utilisez Quitter pour quitter)
-Save appearance and tray settings ||| Enregistrer l'apparence et la zone de notification
 Update automatically ||| Mettre à jour automatiquement
 What each runner's project recommends (pick your GPU on the Runners page) and your own extra arguments and variables for it. Yours win over the recommended ones. ||| Ce que recommande le projet de chaque runner (choisissez votre GPU sur la page Runners) et vos propres arguments et variables. Les vôtres l'emportent sur les recommandés.
 Use the recommended settings ||| Utiliser les réglages recommandés
@@ -700,10 +610,7 @@ Deletes the downloaded runners, the shader caches and SimpLoaderVI's own files. 
 Pipeline / shared cache for Darner ||| Cache de pipelines / partagé pour Darner
 Review before build ||| Vérifier avant de compiler
 Enter a color in #RRGGBB format. ||| Saisissez une couleur au format #RRGGBB.
-Appearance and tray settings saved. ||| Réglages d'apparence et de zone de notification enregistrés.
 Could not save settings: {0} ||| Impossible d'enregistrer les réglages : {0}
-Not saved. {0} ||| Non enregistré. {0}
-Cleared. This Custom Runner's buttons are disabled until a GitHub URL is set. ||| Effacé. Les boutons de ce Custom Runner sont désactivés jusqu'à ce qu'une URL GitHub soit définie.
 That folder cannot be used: {0} ||| Ce dossier ne peut pas être utilisé : {0}
 Choose a folder ||| Choisissez un dossier
 Changing the runners folder ||| Changer le dossier des runners
@@ -731,7 +638,6 @@ Installing a save ||| L'installation d'une sauvegarde
 Restoring previous saves ||| La restauration des sauvegardes précédentes
 Installing FoxHound ||| L'installation de FoxHound
 Starting Darner ||| Le lancement de Darner
-Updating the source ||| La mise à jour de la source
 Installing or building ||| L'installation ou la compilation
 Starting the game ||| Le lancement du jeu
 A download, install or save operation is still running. Wait for it to finish, then exit. ||| Un téléchargement, une installation ou une opération sur les sauvegardes est encore en cours. Attendez la fin, puis quittez.
@@ -787,14 +693,10 @@ Get NVIDIA DLSS files ||| Obtenir les fichiers NVIDIA DLSS
 Get AMD FSR files ||| Obtenir les fichiers AMD FSR
 Open darner-settings.txt ||| Ouvrir darner-settings.txt
 Auto Mod Installer ||| Installateur automatique de mods
-ViceX-Darner, for Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched. ||| ViceX-Darner, pour Darner uniquement. Installer et Mettre à jour placent vicex.dll et le dossier vicex dans le dossier des mods de Darner ; les autres mods ne sont pas touchés.
 Open project page ||| Ouvrir la page du projet
 Not installed for any runner. ||| Installé pour aucun runner.
 Installed for Darner: ||| Installé pour Darner :
-Warning: mods are the responsibility of their authors. Check the project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check them for safety, and their releases publish no checksum to verify. ||| Attention : les mods sont sous la responsabilité de leurs auteurs. Consultez vous-même la page du projet et assurez-vous de faire confiance à un mod avant de l'installer ou de le mettre à jour. SimpLoaderVI ne vérifie pas leur sécurité et leurs versions ne publient aucune somme de contrôle.
 Clear all mods ||| Effacer tous les mods
-Deletes everything inside Darner's mods folder. The folder itself stays. ||| Supprime tout le contenu du dossier des mods de Darner. Le dossier lui-même reste.
-Deletes everything inside the Victory-based runners' mods folder. The folder itself stays. ||| Supprime tout le contenu du dossier des mods des runners basés sur Victory. Le dossier lui-même reste.
 The mods folder is already empty. ||| Le dossier des mods est déjà vide.
 Some files could not be deleted: ||| Certains fichiers n'ont pas pu être supprimés :
 Install darner.exe first (Install last or Install old). ||| Installez d'abord darner.exe (Installer la dernière ou Installer une ancienne).
@@ -812,11 +714,7 @@ Could not delete everything about darner: ||| Impossible de supprimer tout ce qu
 Working... ||| En cours...
 Update available: ||| Mise à jour disponible :
 Latest version: ||| Dernière version :
-Could not read the ViceX-Darner release page: ||| Impossible de lire la page des versions de ViceX-Darner :
 Delete ViceX-Darner (vicex.dll and the vicex folder) from Darner's mods folder? Other mods are not touched. ||| Supprimer ViceX-Darner (vicex.dll et le dossier vicex) du dossier des mods de Darner ? Les autres mods ne sont pas touchés.
-Could not delete ViceX-Darner: ||| Impossible de supprimer ViceX-Darner :
-Downloading ViceX-Darner... ||| Téléchargement de ViceX-Darner...
-Could not install ViceX-Darner: ||| Impossible d'installer ViceX-Darner :
 FPS and stats position ||| Position des FPS et des statistiques
 Which corner the frame-rate line and the stats panel sit in. Pick one where they do not cover the game's own display, such as health (top left) or cash and ammo (top right). ||| Le coin où se placent la ligne des FPS et le panneau de statistiques. Choisissez-en un où ils ne cachent pas l'affichage du jeu, comme la santé (en haut à gauche) ou l'argent et les munitions (en haut à droite).
 Top left ||| En haut à gauche
@@ -850,29 +748,16 @@ Console and resolution ||| Console et résolution
 Display and controls ||| Affichage et commandes
 TEXTURE QUALITY ||| QUALITÉ DES TEXTURES
 Lower uses less video memory. Needs a restart. Loading screens and menu art stay at full resolution on every setting. ||| Plus bas utilise moins de mémoire vidéo. Nécessite un redémarrage. Les écrans de chargement et les images des menus restent en pleine résolution quel que soit le réglage.
-2. Settings ||| 2. Paramètres
 Advanced ||| Avancé
-Recommended runners for now ||| Runners recommandés pour le moment
 Files ||| Fichiers
-Runs next to the game. Install downloads victory.exe into the folder with the game's exe; Launch ReVIctory starts it with that game. Its output is in the Activity panel's ReVIctory tab. ||| S'exécute à côté du jeu. Installer télécharge victory.exe dans le dossier de l'exe du jeu ; Lancer ReVIctory le démarre avec ce jeu. Sa sortie est dans l'onglet ReVIctory du panneau Activité.
 1. Get ReVIctory ||| 1. Obtenir ReVIctory
 Install latest downloads the newest victory.exe. Other versions lets you pick any release. ||| Installer la dernière télécharge le victory.exe le plus récent. Autres versions permet de choisir n'importe quelle version.
 Downloads the newest victory.exe into the game exe's folder. ||| Télécharge le victory.exe le plus récent dans le dossier de l'exe du jeu.
 Pick any ReVIctory release. ||| Choisissez n'importe quelle version de ReVIctory.
 Show log ||| Afficher le journal
-Launch ReVIctory ||| Lancer ReVIctory
-Starts victory.exe with the game exe chosen at install. ||| Démarre victory.exe avec l'exe du jeu choisi à l'installation.
-For Darner only. Install and Update put vicex.dll and the vicex folder into Darner's mods folder; other mods are not touched. ||| Pour Darner uniquement. Installer et Mettre à jour placent vicex.dll et le dossier vicex dans le dossier des mods de Darner ; les autres mods ne sont pas touchés.
-For Darner and the Victory-based runners. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched. ||| Pour Darner et les runners basés sur Victory. Installer et Mettre à jour placent worldsmith.dll dans les dossiers de mods choisis ; les autres mods ne sont pas touchés.
 Asks which runners to install it for. Run it again to add another runner or update. ||| Demande pour quels runners l'installer. Relancez-le pour ajouter un autre runner ou mettre à jour.
-Warning: this applies to every mod here, and to mods you add yourself. Mods are the responsibility of their authors. Check each project page yourself and make sure you trust a mod before you install or update it. SimpLoaderVI does not check mods for safety. ||| Attention : ceci s'applique à tous les mods ici et à ceux que vous ajoutez vous-même. Les mods sont sous la responsabilité de leurs auteurs. Vérifiez vous-même la page de chaque projet et assurez-vous de faire confiance à un mod avant de l'installer ou de le mettre à jour. SimpLoaderVI ne vérifie pas la sécurité des mods.
 Add mods... ||| Ajouter des mods...
-Copies the mod files you choose (.dll and the like) into Darner's mods folder. ||| Copie les fichiers de mod choisis (.dll et autres) dans le dossier des mods de Darner.
 Add folder... ||| Ajouter un dossier...
-Copies a mod's folder into Darner's mods folder. ||| Copie le dossier d'un mod dans le dossier des mods de Darner.
-Or drop mod files and folders onto this card. They are copied; the originals stay where they are. ||| Ou déposez des fichiers et dossiers de mods sur cette carte. Ils sont copiés ; les originaux restent où ils sont.
-Copies the mod files you choose (.dll and the like) into the Victory-based runners' mods folder. ||| Copie les fichiers de mod choisis (.dll et autres) dans le dossier des mods des runners basés sur Victory.
-Copies a mod's folder into the Victory-based runners' mods folder. ||| Copie le dossier d'un mod dans le dossier des mods des runners basés sur Victory.
 this mods folder cannot be used: ||| ce dossier de mods ne peut pas être utilisé :
 invalid path. ||| chemin non valide.
 not found. ||| introuvable.
@@ -896,16 +781,12 @@ release ||| version
 Could not load the ReVIctory releases: ||| Impossible de charger les versions de ReVIctory :
 No releases with a victory.exe were found. ||| Aucune version contenant un victory.exe n'a été trouvée.
 Choose a ReVIctory release to download: ||| Choisissez une version de ReVIctory à télécharger :
-victory.exe must be downloaded into the folder where your game files and the game's exe are (the folder that contains game_scarlett_master.exe). ||| victory.exe doit être téléchargé dans le dossier où se trouvent les fichiers du jeu et son exe (le dossier qui contient game_scarlett_master.exe).
-Next, choose the game's exe. ||| Ensuite, choisissez l'exe du jeu.
 Choose the game exe (game_scarlett_master.exe) ||| Choisissez l'exe du jeu (game_scarlett_master.exe)
 Downloading victory.exe... ||| Téléchargement de victory.exe...
 The newest release has no victory.exe. ||| La version la plus récente n'a pas de victory.exe.
 Latest release: ||| Dernière version :
 Click Install to download it. ||| Cliquez sur Installer pour la télécharger.
 Click Install to update. ||| Cliquez sur Installer pour mettre à jour.
-The game exe chosen at install was not found. Click Install and choose it again. ||| L'exe du jeu choisi à l'installation est introuvable. Cliquez sur Installer et choisissez-le à nouveau.
-victory.exe exited with code {0}. ||| victory.exe s'est terminé avec le code {0}.
 Stopped. ||| Arrêté.
 Installed for: ||| Installé pour :
 the newest release has no worldsmith.dll. ||| la version la plus récente n'a pas de worldsmith.dll.
@@ -924,7 +805,6 @@ Startup ||| Démarrage
 Start SimpLoaderVI with Windows ||| Démarrer SimpLoaderVI avec Windows
 Starts when you sign in to Windows (this Windows account only). ||| Démarre quand vous ouvrez une session Windows (ce compte Windows uniquement).
 Start minimized to the tray ||| Démarrer réduit dans la zone de notification
-When Windows starts SimpLoaderVI, it opens only as the tray icon. Click the icon to open it. ||| Quand Windows démarre SimpLoaderVI, il s'ouvre uniquement en icône dans la zone de notification. Cliquez sur l'icône pour l'ouvrir.
 Windows starts a SimpLoaderVI from another folder. Turn the switch off and on to use this copy. ||| Windows démarre un SimpLoaderVI d'un autre dossier. Désactivez puis réactivez l'interrupteur pour utiliser cette copie.
 Window and tray ||| Fenêtre et zone de notification
 Minimize to the tray ||| Réduire dans la zone de notification
@@ -977,16 +857,11 @@ To change these settings, install ReVIctory and start it once with ReVIctory Lau
 Open launcher.txt ||| Ouvrir launcher.txt
 The save this runner loads: your own saves or a save installed with Auto Save. Load save puts it in the saves folder; your own saves are kept and the current ones are backed up first. ||| La sauvegarde que ce runner charge : vos propres sauvegardes ou une sauvegarde installée avec Auto Save. Charger la place dans le dossier des sauvegardes ; vos propres sauvegardes sont conservées et les actuelles sont copiées avant.
 Load save ||| Charger la sauvegarde
-ReVIctory saves folder ||| Dossier des sauvegardes de ReVIctory
 Found automatically: %LOCALAPPDATA%\revictory\data\<TITLE_ID>\saves, or save-profiles\<NAME> for the save profile ReVIctory starts with. If there is more than one title, you can choose which one to use. ||| Trouvé automatiquement : %LOCALAPPDATA%\revictory\data\<TITLE_ID>\saves, ou save-profiles\<NAME> pour le profil de sauvegarde avec lequel ReVIctory démarre. S'il y a plusieurs titres, vous pouvez choisir lequel utiliser.
 The save profile ReVIctory starts with: Default (your own saves), a profile made in ReVIctory, or a save installed with Auto Save (it becomes a profile). Nothing is overwritten. ||| Le profil de sauvegarde avec lequel ReVIctory démarre : Default (vos propres sauvegardes), un profil créé dans ReVIctory ou une sauvegarde installée avec Auto Save (elle devient un profil). Rien n'est écrasé.
 Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save puts the chosen one into Darner, the Victory-based runners or ReVIctory (as a save profile of its own). Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so each saves card can load one again as its default save. ||| Des sauvegardes prêtes à l'emploi du dossier saves de github.com/isaac-btw/AmericasLauncher. Installer la sauvegarde sélectionnée place celle choisie dans Darner, les runners basés sur Victory ou ReVIctory (comme profil de sauvegarde à part). Vos sauvegardes actuelles sont copiées avant chaque installation (les 5 plus récentes sont gardées), vous pouvez donc en choisir une à restaurer. Les sauvegardes installées sont conservées : chaque carte de sauvegardes peut en recharger une comme sauvegarde par défaut.
 For Darner, the Victory-based runners and ReVIctory. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched. ||| Pour Darner, les runners basés sur Victory et ReVIctory. Installer et Mettre à jour placent worldsmith.dll dans les dossiers de mods choisis ; les autres mods ne sont pas touchés.
-ReVIctory mods folder ||| Dossier des mods de ReVIctory
 %LOCALAPPDATA%\revictory\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\revictory\mods. Le launcher le crée s'il manque. Le dossier ne peut pas être changé ici.
-Copies the mod files you choose (.dll and the like) into ReVIctory's mods folder. ||| Copie les fichiers de mods choisis (.dll et autres) dans le dossier des mods de ReVIctory.
-Copies a mod's folder into ReVIctory's mods folder. ||| Copie le dossier d'un mod dans le dossier des mods de ReVIctory.
-Deletes everything inside ReVIctory's mods folder. The folder itself stays. ||| Supprime tout le contenu du dossier des mods de ReVIctory. Le dossier lui-même reste.
 Becomes a save profile of its own in ReVIctory, used at its next start. ReVIctory's own saves stay as they are. ||| Devient un profil de sauvegarde à part dans ReVIctory, utilisé à son prochain démarrage. Les sauvegardes de ReVIctory restent telles quelles.
 ReVIctory already has a save profile named {0}. Replace it with this save? It is backed up first. No uses it as it is. ||| ReVIctory a déjà un profil de sauvegarde nommé {0}. Le remplacer par cette sauvegarde ? Il est copié avant. Non l'utilise tel quel.
 Settings saved to ||| Réglages enregistrés dans
@@ -1168,7 +1043,6 @@ That backup is kept: it is never removed automatically. ||| Cette sauvegarde est
 That backup is no longer kept: it is removed when it gets old, like the others. ||| Cette sauvegarde n'est plus conservée : elle sera supprimée quand elle sera ancienne, comme les autres.
 The update from SimpLoaderVI v{0} to v{1} did not finish, so some files are from each version. Put v{0} back now and restart? ||| La mise à jour de SimpLoaderVI v{0} vers v{1} ne s'est pas terminée : certains fichiers sont de chaque version. Remettre v{0} maintenant et redémarrer ?
 The zip has a suspicious compression ratio: ||| Le zip a un taux de compression suspect :
-The zip has no vicex.dll. ||| Le zip ne contient pas vicex.dll.
 The zip has too many entries. ||| Le zip contient trop d'entrées.
 The zip holds a link: ||| Le zip contient un lien :
 The zip is too large once unpacked. ||| Le zip est trop volumineux une fois décompressé.
@@ -1218,12 +1092,6 @@ Saves your settings, launch options and loaders to a .zip file. It holds the fol
 Takes over the settings, launch options and loaders from an exported file, then restarts SimpLoaderVI. ||| Reprend les paramètres, options de lancement et loaders d'un fichier exporté, puis redémarre SimpLoaderVI.
 SimpLoaderVI settings ||| Paramètres SimpLoaderVI
 Settings exported to {0}. ||| Paramètres exportés vers {0}.
-The settings could not be exported: ||| Les paramètres n'ont pas pu être exportés :
-The settings could not be imported: ||| Les paramètres n'ont pas pu être importés :
-Take over the settings, launch options and loaders from this file? SimpLoaderVI restarts to use them. ||| Reprendre les paramètres, options de lancement et loaders de ce fichier ? SimpLoaderVI redémarre pour les utiliser.
-Loaders in the file: {0}. ||| Loaders dans le fichier : {0}.
-{0} of them point to a program that is not on this PC; fix them on the Loaders page. ||| {0} pointent vers un programme absent de ce PC ; corrigez-les dans la page Loaders.
-These folders are not on this PC, so the ones set here stay: ||| Ces dossiers n'existent pas sur ce PC, donc ceux définis ici restent :
 Settings imported. Close and start SimpLoaderVI again to use them all. ||| Paramètres importés. Fermez et relancez SimpLoaderVI pour tous les utiliser.
 Launch from the tray menu ||| Lancer depuis le menu de la zone de notification
 Adds Launch and the runner's name to the tray icon's right-click menu, so you can start it without opening the window. ||| Ajoute Lancer et le nom du runner au menu du clic droit de l'icône, pour le lancer sans ouvrir la fenêtre.
@@ -1232,7 +1100,6 @@ Right-click the tray icon and choose Launch {0}. ||| Faites un clic droit sur l'
 Launch {0} ||| Lancer {0}
 {0} is not installed yet: install it here, then the tray menu can launch it. ||| {0} n'est pas encore installé : installez-le ici, puis le menu de la zone de notification pourra le lancer.
 Other runners ||| Autres runners
-Other runners: Custom Runners and the runners built from source ||| Autres runners : runners personnalisés et runners compilés depuis les sources
 YOUR GAME ||| VOTRE JEU
 Restore previous build ||| Restaurer la version précédente
 Show more ||| Afficher plus
@@ -1281,7 +1148,6 @@ Open GitHub issue ||| Ouvrir un ticket GitHub
 Copy ||| Copier
 The browser could not be opened. Use Copy and paste the text into a new issue. ||| Le navigateur n'a pas pu être ouvert. Utilisez Copier et collez le texte dans un nouveau ticket.
 Copied ||| Copié
-This opens a new issue on GitHub with the text below. Folders, user and computer names, MAC addresses and Steam IDs are hidden. Nothing is sent until you press Submit on GitHub, and you can change the text there first. ||| Cela ouvre un nouveau ticket sur GitHub avec le texte ci-dessous. Les dossiers, noms d'utilisateur et d'ordinateur, adresses MAC et identifiants Steam sont masqués. Rien n'est envoyé avant que vous appuyiez sur Submit sur GitHub, et vous pouvez d'abord y modifier le texte.
 Build files ||| Fichiers de compilation
 No previous build ||| Aucune version précédente
 Previous build ||| Version précédente

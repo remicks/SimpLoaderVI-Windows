@@ -33,8 +33,7 @@ public partial class MainWindow
         var copy = new Button { Content = "Copy", Style = (Style)FindResource("SecondaryButton"), Margin = new Thickness(0, 0, 8, 0) };
         copy.Click += (_, _) =>
         {
-            try { Clipboard.SetText(Redact.Text(panel.Report.Text)); copy.Content = Localizer.T("Copied"); }
-            catch (System.Runtime.InteropServices.ExternalException) { copy.Content = Localizer.T("The clipboard is busy. Try again."); }
+            CopyWithFeedback(copy, panel.Report.Text);
         };
         var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), IsCancel = true };
         win.Content = DialogLayout([panel], copy, close);
@@ -55,8 +54,7 @@ public partial class MainWindow
         var copy = new Button { Content = "Copy", Style = (Style)FindResource("SecondaryButton"), Margin = new Thickness(0, 0, 8, 0) };
         copy.Click += (_, _) =>
         {
-            try { Clipboard.SetText(Redact.Text(preview.Text)); copy.Content = Localizer.T("Copied"); }
-            catch (System.Runtime.InteropServices.ExternalException) { copy.Content = Localizer.T("The clipboard is busy. Try again."); }
+            CopyWithFeedback(copy, preview.Text);
         };
         var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), IsCancel = true };
         var buttons = new List<Button> { copy };

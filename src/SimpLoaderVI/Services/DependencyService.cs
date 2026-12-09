@@ -33,17 +33,16 @@ public sealed class DependencyService
         return false;
     }
 
-    // Commands that were found: a tool does not go away while the launcher runs, so where.exe is asked once.
-    // Missing ones are asked again, since they may have just been installed.
+    // Commands that were found: a tool does not go away while the launcher runs, so it is looked up once.
+    // Missing ones are looked up again, since they may have just been installed.
     private static readonly HashSet<string> FoundCommands = new(StringComparer.OrdinalIgnoreCase);
 
     public static async Task<bool> IsCommandAvailableAsync(string command, CancellationToken ct = default)
     {
         lock (FoundCommands) if (FoundCommands.Contains(command)) return true;
-        // The system's where.exe, not whatever "where.exe" the current folder or PATH would give.
-        var code = await ProcessRunner.RunAsync(
-            Path.Combine(Environment.SystemDirectory, "where.exe"), ["/q", command], null, _ => { }, ct);
-        if (code != 0) return false;
+        ct.ThrowIfCancellationRequested();
+        // The same search a launch uses, so "Ready" never counts a copy in the app or working folder.
+        if (await Task.Run(() => ProcessRunner.ResolveTool(command), ct) == null) return false;
         lock (FoundCommands) FoundCommands.Add(command);
         return true;
     }

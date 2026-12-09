@@ -301,16 +301,6 @@ public sealed class RunnerService
     }
 
     /// <summary>
-    /// Keeps a copy of the current build's exe before a new build replaces it. Written under a temporary name and
-    /// moved into place, so an interrupted copy never takes the place of a good one.
-    /// </summary>
-    public static void KeepPreviousBuild(RunnerProfile p, string version)
-    {
-        var exe = ExePath(p);
-        if (File.Exists(exe)) RuntimePackages.Keep(p, exe, version);
-    }
-
-    /// <summary>
     /// Swaps the current build and the previous one, so a restore can be undone the same way. Both copies are made
     /// beside their targets first; nothing is replaced unless both copies worked. Returns the version now in use.
     /// </summary>
@@ -606,7 +596,7 @@ public sealed class RunnerService
                 log($"> {command}");
                 // Run through a script file instead of one long "cmd /c" line: no quoting surprises with "(x86)" paths,
                 // vcvars' own noise ("The system cannot find the file specified.") is hidden, and a missing LIB is reported.
-                var lines = new List<string> { "@echo off", "chcp 65001 >NUL" };
+                var lines = new List<string> { "@echo off", "chcp 65001 >NUL", "set \"NoDefaultCurrentDirectoryInExePath=1\"" };
                 if (vcvars != null)
                 {
                     lines.Add("set \"VSCMD_SKIP_SENDTELEMETRY=1\"");

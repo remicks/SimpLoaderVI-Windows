@@ -137,7 +137,7 @@ public partial class MainWindow
             {
                 var root = SetupRoot(runner); if (!Directory.Exists(root)) { status.Text = "No runner setup backup yet."; return; }
                 if (SafeStorage.HasReparsePoint(root)) throw new IOException("Linked backup folder refused.");
-                var start = new System.Diagnostics.ProcessStartInfo("explorer.exe") { UseShellExecute = true }; start.ArgumentList.Add(root);
+                var start = new System.Diagnostics.ProcessStartInfo(ProcessRunner.RequireTool("explorer.exe")) { UseShellExecute = true }; start.ArgumentList.Add(root);
                 using var process = System.Diagnostics.Process.Start(start);
             }
             catch (Exception ex) { status.Text = ex.Message; }

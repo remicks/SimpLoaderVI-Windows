@@ -118,10 +118,6 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     public RecommendedPreset? PresetFor(string gpu) =>
         Recommended.TryGetValue(gpu, out var p) ? p : Recommended.TryGetValue("both", out var b) ? b : null;
 
-    /// <summary>The card the runner is best with, from its "Best with ..." note; AMD when unknown.</summary>
-    [JsonIgnore] public string DefaultGpu =>
-        (Notes ?? "").Contains("Nvidia", StringComparison.OrdinalIgnoreCase) ? "nvidia" : "amd";
-
     /// <summary>Arguments for the built executable. Supports {gameFolder} and {gameExe}.</summary>
     [JsonPropertyName("launchArgs")] public string LaunchArgs { get; set; } = "";
 

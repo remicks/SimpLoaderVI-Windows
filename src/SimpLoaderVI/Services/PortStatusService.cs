@@ -64,7 +64,15 @@ public sealed class PortStatusService
             catch (Exception ex) { lastError = ex; }
         }
         if (json == null) throw lastError ?? new HttpRequestException("Failed to fetch PortWatch VI data.");
+        return Parse(json);
+    }
 
+    /// <summary>
+    /// The race from PortWatch VI's community.json: builds still being tested, with a lab score and at least
+    /// <see cref="MinEvidence"/> reports with evidence, minus repositories the site retired; best score first, then most testers.
+    /// </summary>
+    public static PortStatusReport Parse(string json)
+    {
         using var doc = JsonDocument.Parse(json);
         var root = doc.RootElement;
         var updated = Str(root, "updated", "");

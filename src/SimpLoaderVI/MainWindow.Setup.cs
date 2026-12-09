@@ -30,6 +30,20 @@ public partial class MainWindow
         return result;
     }
 
+    /// <summary>
+    /// Copies redacted text and says so on the button, then puts the button's own label back after a few seconds, so a
+    /// "busy" message never stays on it.
+    /// </summary>
+    private static void CopyWithFeedback(Button copy, string text)
+    {
+        if (copy.Tag is not string label) copy.Tag = label = copy.Content as string ?? "Copy";
+        try { Clipboard.SetText(Redact.Text(text)); copy.Content = Localizer.T("Copied"); }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.ExternalException) { copy.Content = Localizer.T("The clipboard is busy. Try again."); }
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        timer.Tick += (_, _) => { timer.Stop(); copy.Content = Localizer.T(label); };
+        timer.Start();
+    }
+
     private static Brush Hex(string hex) => ThemeService.FromLegacyHex(hex);
 
     private static TextBlock Txt(string text, double size = 13, string color = "#CBD5E1") => new()
@@ -51,6 +65,13 @@ public partial class MainWindow
 
     private static UIElement DialogLayout(IEnumerable<UIElement> body, params Button[] buttons)
     {
+        // Enter runs the dialog's main action when it names none itself. Never a red (delete) button.
+        if (!buttons.Any(b => b.IsDefault) && Application.Current?.MainWindow is { } shell)
+        {
+            var primary = shell.TryFindResource("PrimaryActionButton");
+            var footerPrimary = shell.TryFindResource("FooterPrimaryButton");
+            if (buttons.FirstOrDefault(b => b.Style != null && (ReferenceEquals(b.Style, primary) || ReferenceEquals(b.Style, footerPrimary))) is { } main) main.IsDefault = true;
+        }
         var grid = new Grid { Margin = new Thickness(20) };
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });

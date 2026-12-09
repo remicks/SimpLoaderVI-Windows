@@ -75,10 +75,7 @@ public static class DownloadService
 
             if (sha256 != null)
             {
-                string hash;
-                await using (var check = File.OpenRead(part))
-                    hash = Convert.ToHexString(await SHA256.HashDataAsync(check, ct));
-                if (!string.Equals(hash, sha256, StringComparison.OrdinalIgnoreCase))
+                if (!string.Equals(await Sha256FileAsync(part, ct), sha256, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("The download does not match its expected SHA-256.");
             }
 

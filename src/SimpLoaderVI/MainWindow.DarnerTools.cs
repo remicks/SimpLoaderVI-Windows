@@ -41,7 +41,7 @@ public partial class MainWindow
             LocBox.Show("darner-settings.txt does not exist yet. Start Darner once: the game creates it.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        try { Process.Start(new ProcessStartInfo("notepad.exe") { ArgumentList = { path }, UseShellExecute = false }); }
+        try { Process.Start(new ProcessStartInfo(ProcessRunner.RequireTool("notepad.exe")) { ArgumentList = { path }, UseShellExecute = false }); }
         catch (Exception ex)
         {
             LocBox.Show("Could not open the file: " + ex.Message, "Darner", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -81,9 +81,7 @@ public partial class MainWindow
         string? problem = null;
         try
         {
-            string hash;
-            await using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, useAsync: true))
-                hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(fs)).ToLowerInvariant();
+            var hash = (await DownloadService.Sha256FileAsync(path)).ToLowerInvariant();
             NvidiaLog("darner.exe SHA-256: " + hash);
             tag = await FindNvidiaReleaseByHashAsync(hash) ?? "unknown";
         }

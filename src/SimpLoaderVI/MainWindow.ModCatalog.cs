@@ -23,7 +23,7 @@ public partial class MainWindow
         ModCatalogRequirements.Text = mod.Requirements;
         CatalogWorldSmithPanel.Visibility = mod.InstallKind == "worldsmith" ? Visibility.Visible : Visibility.Collapsed;
         CatalogInstallButton.Visibility = mod.InstallKind == "kerosene" ? Visibility.Visible : Visibility.Collapsed;
-        CatalogInstallButton.IsEnabled = (!_modsImportBusy || _operations.HasWork) && _modsRunner is AutoSaveDarner or AutoSaveVictory;
+        CatalogInstallButton.IsEnabled = !_modsImportBusy && _modsRunner is AutoSaveDarner or AutoSaveVictory;
         CatalogInstallButton.Content = "Install for " + SaveRunnerName(_modsRunner);
         CatalogInstallButton.ToolTip = "Choose Darner or VIctory in the Mods folder runner selector below. Other variants use the official instructions.";
         CatalogRestoreButton.IsEnabled = !_modsImportBusy && ModsFolderFor(_modsRunner).Length > 0;
@@ -43,7 +43,7 @@ public partial class MainWindow
         if (key is not (AutoSaveDarner or AutoSaveVictory)) return;
         var mods = ModsFolderFor(key);
         if (RefuseWhileStorageWorkActive("Installing Kerosene")) return;
-        if (!ConfirmTrust("mod-kerosene", "Kerosene", "https://github.com/ACDevkit/Kerosene", Directory.Exists(Path.Combine(mods, "Kerosene")))) return;
+        if (!ConfirmTrust("mod-kerosene", "Kerosene", "https://github.com/ACDevkit/Kerosene")) return;
         if (LocBox.Show(this, "Install Kerosene for " + SaveRunnerName(key) + "? Existing ViceHook.dll and Kerosene files will be replaced after a verified backup. Stop the game first.\n\n" + mods,
             "Install Kerosene", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         if (RefuseWhileStorageWorkActive("Installing Kerosene")) return;

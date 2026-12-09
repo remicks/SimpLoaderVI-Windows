@@ -123,8 +123,6 @@ public sealed class AppConfig
     /// <summary>Runner id -> installed source revision (short git hash).</summary>
     public Dictionary<string, string> InstalledVersions { get; set; } = new();
 
-    /// <summary>ViceX-Darner (Mods > Auto Mod Installer): runner key ("Darner") -> the release tag installed there.</summary>
-    public Dictionary<string, string> ViceXInstalled { get; set; } = new();
 
     /// <summary>Auto Save: runner label ("Darner" or "VIctory") -> the name of the save installed there.</summary>
     public Dictionary<string, string> AutoSaveInstalled { get; set; } = new();

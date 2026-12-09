@@ -283,11 +283,8 @@ public sealed class LauncherUpdateService
         onStatus("Checking the download...");
         if (release.AssetSize > 0 && new FileInfo(partial).Length != release.AssetSize)
             throw new InvalidDataException("The download is incomplete.");
-        await using (var file = File.OpenRead(partial))
-        {
-            var hash = Convert.ToHexString(await SHA256.HashDataAsync(file, ct)).ToLowerInvariant();
-            if (hash != expected) throw new InvalidDataException("The download does not match the release checksum.");
-        }
+        if (!string.Equals(await DownloadService.Sha256FileAsync(partial, ct), expected, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("The download does not match the release checksum.");
         File.Move(partial, target);
         return target;
     }
@@ -598,7 +595,12 @@ public static class PortableUpdate
         try
         {
             if (SafeStorage.HasReparsePoint(folder)) throw new IOException("Recovery folder is a link.");
-            var journal = JsonSerializer.Deserialize<Journal>(File.ReadAllText(Path.Combine(folder, JournalName)));
+            var journalPath = Path.Combine(folder, JournalName);
+            // Stopped before the journal was written: nothing was replaced yet (any file it moved would be here), so
+            // there is nothing to recover and later updates may go ahead. Leftover *.tmp journals do not count.
+            if (!File.Exists(journalPath) && !Directory.EnumerateFileSystemEntries(folder).Any(e => !e.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)))
+                return null;
+            var journal = JsonSerializer.Deserialize<Journal>(File.ReadAllText(journalPath));
             if (journal == null || string.IsNullOrWhiteSpace(journal.FromVersion) || journal.Replaced == null || journal.Added == null)
                 throw new IOException("Recovery journal is incomplete.");
             foreach (var relative in journal.Replaced.Concat(journal.Added))

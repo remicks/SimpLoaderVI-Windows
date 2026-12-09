@@ -52,7 +52,6 @@ foreach ($export in $exports) {
     if ($export.Avatar) { [IO.File]::WriteAllBytes((Join-Path $OutputDirectory 'simp-loader-vi-discord.png'),$bytes) }
     elseif ($size -eq 1024) {
         [IO.File]::WriteAllBytes((Join-Path $OutputDirectory 'simp-loader-vi-tray.png'),$bytes)
-        [IO.File]::WriteAllBytes((Join-Path $OutputDirectory 'simp-loader-vi.png'),$bytes)
     }
     elseif ($size -eq 4096) { [IO.File]::WriteAllBytes((Join-Path $ProjectRoot 'art\vi-logo-hd.png'),$bytes) }
     elseif ($size -le 256) { $frames += [pscustomobject]@{Size=$size;Bytes=$bytes} }

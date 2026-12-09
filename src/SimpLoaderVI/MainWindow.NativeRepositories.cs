@@ -38,7 +38,7 @@ public partial class MainWindow
             if (win.ShowDialog() != true) return;
             if (build) { await BuildNativeRepositoryAsync(profile); return; }
             if (selected == null || RefuseWhileStorageWorkActive("Installing a native runtime")) return;
-            if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl, NativePackages.ActiveExe(profile) != null)) return;
+            if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl)) return;
             if (NativePackages.Read(profile) != null && LocBox.Show(this, "Close this runner and all of its launcher windows before updating. Existing settings, saves, mods and cache are kept. Continue?", "Update runtime", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
             var asset = selected;
             await QueueOperationAsync("runner:" + profile.Id, "Install runtime: " + profile.Name, () => RunnerDefinition(profile), async ct =>
@@ -69,7 +69,7 @@ public partial class MainWindow
     private async Task BuildNativeRepositoryAsync(RunnerProfile profile)
     {
         if (RefuseWhileStorageWorkActive("Building a native runtime") || RefusePinned(profile.Id)) return;
-        if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl, RunnerService.HasSource(profile))) return;
+        if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl)) return;
         await QueueOperationAsync("runner:" + profile.Id, "Build native source: " + profile.Name, () => RunnerDefinition(profile), async ct =>
         {
             SetBusy(true);

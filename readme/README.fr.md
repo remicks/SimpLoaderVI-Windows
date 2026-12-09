@@ -139,7 +139,7 @@ Les **Release Notes** sont à droite de l'accueil, et la liste **Planned / Futur
 
 ## Runners pris en charge
 
-Les runners sont configurés dans [`src/AmericasLauncher/Data/runners.json`](../src/AmericasLauncher/Data/runners.json). Cliquez sur une carte de runner dans l'écran **Launch** pour passer de l'un à l'autre (cinq runners intégrés et trois emplacements Custom Runner). La colonne « Best with » est l'indication affichée sur chaque carte.
+Les runners sont configurés dans [`src/AmericasLauncher/Data/runners.json`](../src/SimpLoaderVI/Data/runners.json). Cliquez sur une carte de runner dans l'écran **Launch** pour passer de l'un à l'autre (cinq runners intégrés et trois emplacements Custom Runner). La colonne « Best with » est l'indication affichée sur chaque carte.
 
 | Runner | Basé sur | Best with | Dépôt |
 |---|---|---|---|

@@ -27,6 +27,7 @@ internal static class Program
         {
             TranslationScheduleChecks.Run(Check);
             TranslationCoverageChecks.Run(Check);
+            TerminalTextChecks.Run(Check);
             foreach (var id in new[] { "mfg-unlocker", "vice-mods" })
             {
                 var mod = ModCatalog.Entries.Single(x => x.Id == id);
@@ -367,7 +368,7 @@ internal static class Program
             Localizer.SetLanguage(Localizer.Spanish);
             Check(Localizer.T("Save and launch") == "Guardar y lanzar", "A new interface label is not translated.");
             Check(Localizer.T("Could not save loader: disk full") == "No se pudo guardar el loader: disk full", "A message with a detail is not translated.");
-            Check(Localizer.T("Not saved. No URL is set.") == "No guardado. No hay ninguna URL.", "A nested message is not translated.");
+            Check(Localizer.T("Could not apply setup: No URL is set.") == "No se pudo aplicar la configuración: No hay ninguna URL.", "A nested message is not translated.");
             Localizer.SetLanguage(Localizer.English);
             Check(Localizer.T("Save and launch") == "Save and launch", "English must show the original text.");
             var navLabel = new TextBlock { Text = "Saves" };

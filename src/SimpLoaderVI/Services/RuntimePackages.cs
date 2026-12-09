@@ -102,7 +102,6 @@ public static class RuntimePackages
         try { File.WriteAllText(temp, Path.GetFileName(snapshot)); File.Move(temp, Pointer(p), overwrite: true); FolderSnapshots.Prune(History(p), 2, protectedSnapshot: snapshot); }
         finally { if (File.Exists(temp)) File.Delete(temp); }
     }
-    public static void Keep(RunnerProfile p, string exe, string version, CancellationToken ct = default) => SetPrevious(p, Capture(p, exe, version, ct));
 
     /// <summary>Publish a complete build output; retain current settings and files outside the previous ownership manifest.</summary>
     public static void Publish(RunnerProfile p, string newExe, string version, string? currentExe, CancellationToken ct = default, FolderSnapshots.Manifest? expectedPayload = null)

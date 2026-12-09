@@ -162,16 +162,6 @@ public static class SaveBackups
         return target;
     }
 
-    /// <summary>
-    /// <see cref="Create"/>, then reads both trees back and compares every file's SHA-256. Throws
-    /// <see cref="InvalidDataException"/> when the copy differs (for example a file the game changed meanwhile), so
-    /// the caller can stop the update instead of going on without a good backup.
-    /// </summary>
-    public static string? CreateVerified(string saves, DateTime nowLocal)
-    {
-        return Create(saves, nowLocal);
-    }
-
     /// <summary>The first difference between two folders (a missing, extra or changed file), or null when they match.</summary>
     public static string? DifferenceBetween(string a, string b)
     {

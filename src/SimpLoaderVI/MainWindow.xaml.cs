@@ -800,7 +800,7 @@ public partial class MainWindow : Window
         UpdateNvidiaState();
         try
         {
-            if (!ConfirmTrust(TrustDarner, "Darner", $"{NvidiaSite}/{NvidiaRepo}", NvidiaInstalled)) return;
+            if (!ConfirmTrust(TrustDarner, "Darner", $"{NvidiaSite}/{NvidiaRepo}")) return;
             if (NvidiaInstalled && !await BackupSavesBeforeUpdateAsync(AutoSaveDarner, "Darner", NvidiaLog)) return;
 
             // Asked only the first time: later installs and updates reuse the folder darner.exe was saved in
@@ -2175,7 +2175,8 @@ public partial class MainWindow : Window
         if (Paths.IsReview) return;
         RefreshLauncherVersionState();
         // At most one quiet check every 20 hours (GitHub allows few anonymous calls). A failed check is tried once more.
-        if (ProductInfo.UpdateRepository == null || DateTime.UtcNow - _config.LastLauncherUpdateCheck < TimeSpan.FromHours(20)) return;
+        var sinceLastCheck = DateTime.UtcNow - _config.LastLauncherUpdateCheck;
+        if (ProductInfo.UpdateRepository == null || (sinceLastCheck >= TimeSpan.Zero && sinceLastCheck < TimeSpan.FromHours(20))) return;
         await Task.Delay(TimeSpan.FromSeconds(5));
         for (var attempt = 1; attempt <= 2; attempt++)
         {
@@ -2704,7 +2705,7 @@ public partial class MainWindow : Window
     private async void UpdateSource_Click(object sender, RoutedEventArgs e)
     {
         if (Selected is not { } profile || RefusePinned(profile.Id)) return;
-        if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl, RunnerService.HasSource(profile) || RunnerInstalled(profile))) return;
+        if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl)) return;
         await QueueOperationAsync("runner:" + profile.Id, "Update source: " + profile.Name, () => RunnerDefinition(profile), async ct => {
             if (RefusePinned(profile.Id)) return;
             SetBusy(true);
@@ -2721,7 +2722,7 @@ public partial class MainWindow : Window
         if (Selected is not { } profile || RefusePinned(profile.Id)) return;
         if (IsLeila(profile)) { await LeilaInstallAsync(null, null); return; }
         if (profile.IsNativeRepository) { await InstallNativeRepositoryAsync(profile); return; }
-        if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl, RunnerInstalled(profile) || RunnerService.HasSource(profile))) return;
+        if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl)) return;
         await QueueOperationAsync("runner:" + profile.Id, "Install / build: " + profile.Name, () => RunnerDefinition(profile), async ct => {
             if (RefusePinned(profile.Id)) return;
             SetBusy(true);
