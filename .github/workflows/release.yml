@@ -67,8 +67,9 @@ jobs:
       - name: Prepare release notes
         shell: pwsh
         run: |
-          $file = "release-notes/${{ github.ref_name }}.md"
-          $tag = "${{ github.ref_name }}"
+          $tag = $env:GITHUB_REF_NAME
+          if ($tag -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Invalid release tag.' }
+          $file = "release-notes/$tag.md"
           $notes = if (Test-Path $file) { Get-Content $file -Raw } else { "# SimpLoaderVI $tag`n" }
           # Standard download text, so each note file only has to describe what changed.
           $footer = @"

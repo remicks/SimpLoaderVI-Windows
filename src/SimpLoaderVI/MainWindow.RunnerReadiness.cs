@@ -51,8 +51,7 @@ public partial class MainWindow
         var copy = new Button { Content = "Copy", Style = (Style)FindResource("SecondaryButton") };
         copy.Click += (_, _) =>
         {
-            try { Clipboard.SetText(Redact.Text(body.Text)); copy.Content = Localizer.T("Copied"); }
-            catch (System.Runtime.InteropServices.ExternalException) { copy.Content = Localizer.T("The clipboard is busy. Try again."); }
+            CopyWithFeedback(copy, body.Text);
         };
         win.Content = DialogLayout([body], settings, copy, new Button { Content = "Close", IsCancel = true, Style = (Style)FindResource("SecondaryButton") });
         win.ShowDialog();

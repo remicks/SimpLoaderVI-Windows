@@ -9,12 +9,17 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>SimpLoaderVI</AssemblyName>
     <RootNamespace>SimpLoaderVI</RootNamespace>
-    <Version>3.1.7</Version>
+    <Version>3.2.0</Version>
     <ApplicationIcon>assets\simp-loader-vi.ico</ApplicationIcon>
     <!-- The app ships its own translations; framework resource folders for other languages are not needed. -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- The check programs test internal helpers (terminal colours, PE export parsing) directly. -->
+    <InternalsVisibleTo Include="StorageChecks" />
+    <InternalsVisibleTo Include="ShellChecks" />
+  </ItemGroup>
   <ItemGroup>
     <Using Remove="System.Windows.Forms"/>
     <Using Remove="System.Drawing"/>

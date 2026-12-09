@@ -239,7 +239,7 @@ public partial class MainWindow
             LocBox.Show("launcher.txt does not exist yet. Start ReVIctory once with ReVIctory Launcher: it creates the file.", "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        try { Process.Start(new ProcessStartInfo("notepad.exe") { ArgumentList = { path }, UseShellExecute = false }); }
+        try { Process.Start(new ProcessStartInfo(ProcessRunner.RequireTool("notepad.exe")) { ArgumentList = { path }, UseShellExecute = false }); }
         catch (Exception ex)
         {
             LocBox.Show("Could not open the file: " + ex.Message, "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Error);

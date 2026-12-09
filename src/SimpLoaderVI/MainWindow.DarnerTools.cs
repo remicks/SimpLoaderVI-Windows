@@ -41,7 +41,7 @@ public partial class MainWindow
             LocBox.Show("darner-settings.txt does not exist yet. Start Darner once: the game creates it.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        try { Process.Start(new ProcessStartInfo("notepad.exe") { ArgumentList = { path }, UseShellExecute = false }); }
+        try { Process.Start(new ProcessStartInfo(ProcessRunner.RequireTool("notepad.exe")) { ArgumentList = { path }, UseShellExecute = false }); }
         catch (Exception ex)
         {
             LocBox.Show("Could not open the file: " + ex.Message, "Darner", MessageBoxButton.OK, MessageBoxImage.Error);

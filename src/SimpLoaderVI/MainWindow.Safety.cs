@@ -157,8 +157,7 @@ public partial class MainWindow
         };
         copy.Click += (_, _) =>
         {
-            try { Clipboard.SetText(Redact.Text(preview.Text)); copy.Content = Localizer.T("Copied"); }
-            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or System.Runtime.InteropServices.ExternalException) { copy.Content = Localizer.T("The clipboard is busy. Try again."); }
+            CopyWithFeedback(copy, preview.Text);
         };
         var include = new Button { Content = "Add recent Activity output", Style = (Style)FindResource("SecondaryButton"), Margin = new Thickness(0, 0, 0, 8) };
         include.Click += (_, _) =>

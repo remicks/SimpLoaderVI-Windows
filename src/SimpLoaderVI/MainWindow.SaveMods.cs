@@ -59,7 +59,7 @@ public partial class MainWindow
 
     private static void OpenFolder(string path)
     {
-        try { Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true }); }
+        try { Process.Start(new ProcessStartInfo(ProcessRunner.RequireTool("explorer.exe")) { ArgumentList = { path }, UseShellExecute = true }); }
         catch (Exception ex) { LocBox.Show("Could not open the folder: " + ex.Message, "Open folder", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
 

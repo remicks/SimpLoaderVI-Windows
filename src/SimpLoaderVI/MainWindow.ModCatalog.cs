@@ -23,7 +23,7 @@ public partial class MainWindow
         ModCatalogRequirements.Text = mod.Requirements;
         CatalogWorldSmithPanel.Visibility = mod.InstallKind == "worldsmith" ? Visibility.Visible : Visibility.Collapsed;
         CatalogInstallButton.Visibility = mod.InstallKind == "kerosene" ? Visibility.Visible : Visibility.Collapsed;
-        CatalogInstallButton.IsEnabled = (!_modsImportBusy || _operations.HasWork) && _modsRunner is AutoSaveDarner or AutoSaveVictory;
+        CatalogInstallButton.IsEnabled = !_modsImportBusy && _modsRunner is AutoSaveDarner or AutoSaveVictory;
         CatalogInstallButton.Content = "Install for " + SaveRunnerName(_modsRunner);
         CatalogInstallButton.ToolTip = "Choose Darner or VIctory in the Mods folder runner selector below. Other variants use the official instructions.";
         CatalogRestoreButton.IsEnabled = !_modsImportBusy && ModsFolderFor(_modsRunner).Length > 0;

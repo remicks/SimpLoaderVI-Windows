@@ -2175,7 +2175,8 @@ public partial class MainWindow : Window
         if (Paths.IsReview) return;
         RefreshLauncherVersionState();
         // At most one quiet check every 20 hours (GitHub allows few anonymous calls). A failed check is tried once more.
-        if (ProductInfo.UpdateRepository == null || DateTime.UtcNow - _config.LastLauncherUpdateCheck < TimeSpan.FromHours(20)) return;
+        var sinceLastCheck = DateTime.UtcNow - _config.LastLauncherUpdateCheck;
+        if (ProductInfo.UpdateRepository == null || (sinceLastCheck >= TimeSpan.Zero && sinceLastCheck < TimeSpan.FromHours(20))) return;
         await Task.Delay(TimeSpan.FromSeconds(5));
         for (var attempt = 1; attempt <= 2; attempt++)
         {

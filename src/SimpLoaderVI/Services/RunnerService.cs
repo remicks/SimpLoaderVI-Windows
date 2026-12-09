@@ -596,7 +596,7 @@ public sealed class RunnerService
                 log($"> {command}");
                 // Run through a script file instead of one long "cmd /c" line: no quoting surprises with "(x86)" paths,
                 // vcvars' own noise ("The system cannot find the file specified.") is hidden, and a missing LIB is reported.
-                var lines = new List<string> { "@echo off", "chcp 65001 >NUL" };
+                var lines = new List<string> { "@echo off", "chcp 65001 >NUL", "set \"NoDefaultCurrentDirectoryInExePath=1\"" };
                 if (vcvars != null)
                 {
                     lines.Add("set \"VSCMD_SKIP_SENDTELEMETRY=1\"");

@@ -305,6 +305,13 @@ public static class AgilityService
     /// <summary>The 32-bit value stored at an exported data symbol of a PE32+ image, or null.</summary>
     internal static int? ReadExportedUInt32(byte[] image, string symbol)
     {
+        // A damaged or cut-off file points outside itself: that is "not found", never an exception.
+        try { return ReadExportedUInt32Core(image, symbol); }
+        catch (Exception ex) when (ex is ArgumentException or IndexOutOfRangeException) { return null; }
+    }
+
+    private static int? ReadExportedUInt32Core(byte[] image, string symbol)
+    {
         int I32(int at) => BitConverter.ToInt32(image, at);
         int U16(int at) => BitConverter.ToUInt16(image, at);
         if (image.Length < 0x40 || U16(0) != 0x5A4D) return null;
@@ -354,6 +361,12 @@ public static class AgilityService
 
     /// <summary>The names a PE32+ image exports.</summary>
     internal static HashSet<string> ExportNames(byte[] image)
+    {
+        try { return ExportNamesCore(image); }
+        catch (Exception ex) when (ex is ArgumentException or IndexOutOfRangeException) { return new HashSet<string>(StringComparer.Ordinal); }
+    }
+
+    private static HashSet<string> ExportNamesCore(byte[] image)
     {
         var names = new HashSet<string>(StringComparer.Ordinal);
         int I32(int at) => BitConverter.ToInt32(image, at);

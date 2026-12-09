@@ -459,6 +459,7 @@ internal static class Program
             ReleaseReliabilityChecks.Run(Path.Combine(root, "reliability"), Check).GetAwaiter().GetResult();
             HardeningChecks.Run(Path.Combine(root, "hardening"), Check);
             MediumFixChecks.Run(Path.Combine(root, "medium"), Check);
+            ServiceCoverageChecks.Run(Path.Combine(root, "services"), Check);
 
             SafetyFeatureChecks.Run(Path.Combine(root, "safety"), Check, (action, type, message) =>
             {

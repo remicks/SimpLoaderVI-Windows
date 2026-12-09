@@ -50,6 +50,8 @@ public partial class App : Application
         }
         // Started by the self-updater: wait for the old version to exit, then delete the files it left behind.
         if (!Services.Paths.IsReview) Services.LauncherUpdateService.FinishUpdate(e.Args);
+        // Temporary downloads and work folders that an interrupted operation left behind (older than half a day).
+        if (!Services.Paths.IsReview) Services.Leftovers.CleanInBackground();
         base.OnStartup(e);
 
         // One copy per Windows sign-in. After a self-update the old copy may still be closing, so wait for it a while;
