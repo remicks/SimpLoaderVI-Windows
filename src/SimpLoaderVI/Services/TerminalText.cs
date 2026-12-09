@@ -6,7 +6,18 @@ namespace SimpLoaderVI.Services;
 
 internal static partial class TerminalText
 {
-    private static readonly Color[] Palette =
+    // Chosen per theme when a line is shown: the dark palette's white, grey and yellow wash out on a light background.
+    private static Color[] Palette => ThemeService.IsDark ? DarkPalette : LightPalette;
+
+    private static readonly Color[] LightPalette =
+    [
+        Color.FromRgb(30, 33, 40), Color.FromRgb(180, 35, 58), Color.FromRgb(20, 108, 67), Color.FromRgb(134, 80, 0),
+        Color.FromRgb(23, 101, 165), Color.FromRgb(140, 40, 140), Color.FromRgb(11, 113, 135), Color.FromRgb(74, 79, 90),
+        Color.FromRgb(94, 101, 115), Color.FromRgb(196, 43, 43), Color.FromRgb(30, 138, 90), Color.FromRgb(154, 106, 0),
+        Color.FromRgb(31, 95, 192), Color.FromRgb(163, 58, 163), Color.FromRgb(14, 124, 148), Color.FromRgb(30, 33, 40)
+    ];
+
+    private static readonly Color[] DarkPalette =
     [
         Color.FromRgb(25, 27, 33), Color.FromRgb(241, 76, 76), Color.FromRgb(35, 209, 139), Color.FromRgb(229, 206, 81),
         Color.FromRgb(86, 156, 255), Color.FromRgb(188, 63, 188), Color.FromRgb(41, 184, 219), Color.FromRgb(204, 204, 204),

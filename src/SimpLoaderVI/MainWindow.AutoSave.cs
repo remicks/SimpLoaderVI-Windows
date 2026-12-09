@@ -153,7 +153,11 @@ public partial class MainWindow
     }
 
     /// <summary>True when any runner has a backup, so Restore previous saves has something to bring back.</summary>
-    private bool AutoSaveHasBackup() => AllSaveBackups().Count > 0;
+    private bool AutoSaveHasBackup() =>
+        new[] { AutoSaveDarner, AutoSaveVictory, AutoSaveReVIctory }
+            .SelectMany(label => SaveBackups.FindTitles(AutoSaveDataFolder(label)))
+            .Any(t => SaveBackups.List(t.SavesPath).Count > 0)   // stops at the first title with a backup
+        || SaveLibrary.ProfileBackups(AutoSaveDataFolder(AutoSaveReVIctory)).Any();
 
     /// <summary>Like RefuseWhileStorageWorkActive, for a check made while this Auto Save job already holds its own busy flag.</summary>
     private bool RefuseWhileStorageWorkActiveExceptAutoSave(string action)

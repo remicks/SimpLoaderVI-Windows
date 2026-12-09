@@ -163,6 +163,10 @@ public partial class MainWindow : Window
     // A runner that prints without pause must not fill memory faster than the log shows it: past this many waiting
     // lines the oldest are dropped, and the log says how many.
     private const int MaxQueuedLogLines = 20_000;
+    // Lines alone allowed 20,000 lines of up to 8,192 characters (about 330 MB) per queue; the text is bounded too.
+    private const long MaxQueuedLogChars = 4_000_000;
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<ConcurrentQueue<string>, System.Runtime.CompilerServices.StrongBox<long>> _queuedLogChars = new();
+    private System.Runtime.CompilerServices.StrongBox<long> QueuedChars(ConcurrentQueue<string> queue) => _queuedLogChars.GetValue(queue, _ => new(0));
     private int _droppedLogLines;
 
     private OperationProgress? _pendingProgress;
@@ -174,8 +178,13 @@ public partial class MainWindow : Window
         if (OperationProgress.Parse(msg) is { } phase) Interlocked.Exchange(ref _pendingProgress, phase);
         if (msg.Length > LogRelay.MaxChunkChars) msg = "[..] " + msg[^LogRelay.MaxChunkChars..];
         queue.Enqueue(msg);
-        if (queue.Count > MaxQueuedLogLines && queue.TryDequeue(out _))
+        var chars = QueuedChars(queue);
+        Interlocked.Add(ref chars.Value, msg.Length);
+        while ((queue.Count > MaxQueuedLogLines || Interlocked.Read(ref chars.Value) > MaxQueuedLogChars) && queue.TryDequeue(out var dropped))
+        {
+            Interlocked.Add(ref chars.Value, -dropped.Length);
             Interlocked.Increment(ref _droppedLogLines);
+        }
     }
 
     private void EnsureLogTimer()
@@ -211,12 +220,16 @@ public partial class MainWindow : Window
         Closed += (_, _) => _logTimer!.Stop();
     }
 
-    private static void FlushLog(ConcurrentQueue<string> queue, AnsiLogBox log)
+    private void FlushLog(ConcurrentQueue<string> queue, AnsiLogBox log)
     {
         if (queue.IsEmpty) return;
         var lines = new List<string>();
+        var queuedChars = QueuedChars(queue);
         while (lines.Count < 80 && queue.TryDequeue(out var line))
+        {
+            Interlocked.Add(ref queuedChars.Value, -line.Length);
             lines.Add(line);
+        }
         log.AppendLines(lines);
     }
 
@@ -913,8 +926,9 @@ public partial class MainWindow : Window
         NvidiaLog(command == null ? $"> {exe}" : $"> {exe} {command}");
         try
         {
-            var code = await ProcessRunner.RunInteractiveAsync(
-                exe, command ?? "", Path.GetDirectoryName(exe), line => { diagnosis.Observe(line); NvidiaLog(line); },
+            // Through the log relay, so exiting the launcher never breaks darner.exe's output pipe.
+            var code = await LaunchService.RunRelayedAsync(
+                exe, command ?? "", Path.GetDirectoryName(exe)!, LaunchService.DarnerLogPath, line => { diagnosis.Observe(line); NvidiaLog(line); },
                 send => { _nvidiaSend = send; },
                 cts.Token,
                 environment);
@@ -2311,29 +2325,39 @@ public partial class MainWindow : Window
     private async void RestorePreviousBuild_Click(object sender, RoutedEventArgs e)
     {
         if (Selected is not { } profile || RunnerService.PreviousExe(profile) == null) return;
-        if (RefuseWhileStorageWorkActive("Restoring the previous build")) return;
+        if (RefuseWhileStorageWorkActive("Restoring the previous build") || RefusePinned(profile.Id)) return;
         var previousVersion = RunnerService.PreviousVersion(profile);
         if (LocBox.Show(string.Format(Localizer.T("Go back to {0}'s previous build?"), profile.Name)
                 + (previousVersion.Length > 0 ? "\n\n" + Localizer.T("Previous build") + ": " + previousVersion : "")
                 + "\n\n" + Localizer.T("The current build is kept in its place, so this can be undone the same way."),
                 "Restore previous build", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-        SetBusy(true);
         try
         {
-            if (!await BackupSavesForProfileAsync(profile, Log)) return;
-            var current = BuiltVersion(profile) ?? "";
-            var restored = await Task.Run(() => RunnerService.RestorePreviousBuild(profile, current));
-            _config.InstalledVersions[profile.Id] = restored.Length > 0 ? restored : "unknown";
-            if (_config.PinnedRunnerVersions.ContainsKey(profile.Id)) _config.PinnedRunnerVersions[profile.Id] = _config.InstalledVersions[profile.Id];
-            _configService.Save(_config);
-            Log(string.Format(Localizer.T("{0}: the previous build is back in use."), profile.Name) + (restored.Length > 0 ? " (" + restored + ")" : ""));
+            // Through the operation queue like install and build: it waits its turn, can be cancelled before the swap
+            // and is recorded in operation history.
+            await QueueOperationAsync("runner:" + profile.Id, "Restore previous build: " + profile.Name, () => RunnerDefinition(profile), async ct =>
+            {
+                SetBusy(true);
+                try
+                {
+                    if (RefusePinned(profile.Id)) return;
+                    if (!await BackupSavesForProfileAsync(profile, Log, ct)) return;
+                    ct.ThrowIfCancellationRequested();
+                    var current = BuiltVersion(profile) ?? "";
+                    var restored = await Task.Run(() => RunnerService.RestorePreviousBuild(profile, current));
+                    _config.InstalledVersions[profile.Id] = restored.Length > 0 ? restored : "unknown";
+                    _configService.Save(_config);
+                    _operations.ReportResult(true);
+                    Log(string.Format(Localizer.T("{0}: the previous build is back in use."), profile.Name) + (restored.Length > 0 ? " (" + restored + ")" : ""));
+                }
+                finally { SetBusy(false); }
+            });
         }
         catch (Exception ex)
         {
             Log("ERROR: " + ex.Message);
             LocBox.Show(string.Format(Localizer.T("Could not restore {0}'s previous build: {1}"), profile.Name, ex.Message), "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
-        finally { SetBusy(false); }
         await RefreshVersionAsync();
         await CheckAllRunnersHealthAsync();
     }

@@ -147,14 +147,40 @@ public sealed class RunnerService
     {
         if (ProblemWithGitUrl(gitUrl) != null) return null;
         var key = NormalizeGitUrl(gitUrl);
+        Task<string?> pending;
         lock (RemoteHeads)
         {
             if (RemoteHeads.TryGetValue(key, out var hit) && DateTime.UtcNow - hit.At < RemoteHeadLifetime) return hit.Head;
+            // Checks that start together (startup health check, update badge) share one ls-remote instead of each
+            // starting git. The shared call has its own time limit; each caller still stops waiting on its own token.
+            if (!RemoteHeadsInFlight.TryGetValue(key, out pending!))
+            {
+                pending = AskRemoteHeadAsync(gitUrl.Trim(), key);
+                RemoteHeadsInFlight[key] = pending;
+            }
         }
+        return await pending.WaitAsync(ct);
+    }
 
+    private static readonly Dictionary<string, Task<string?>> RemoteHeadsInFlight = new();
+
+    private static async Task<string?> AskRemoteHeadAsync(string gitUrl, string key)
+    {
+        try
+        {
+            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+            return await AskRemoteHeadCoreAsync(gitUrl, key, limit.Token);
+        }
+        catch (OperationCanceledException) { return null; }
+        finally { lock (RemoteHeads) RemoteHeadsInFlight.Remove(key); }
+    }
+
+    private static async Task<string?> AskRemoteHeadCoreAsync(string gitUrl, string key, CancellationToken ct)
+    {
+        await Task.Yield();   // the caller registers this task before any of it runs
         var lines = new List<string>();
         var code = await GitRecovery.RunAsync(
-            ["ls-remote", "--", gitUrl.Trim(), "HEAD"], null,
+            ["ls-remote", "--", gitUrl, "HEAD"], null,
             s => { lock (lines) lines.Add(s); }, ct);
         if (code != 0) return null;
 

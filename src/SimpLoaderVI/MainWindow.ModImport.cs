@@ -45,6 +45,13 @@ public partial class MainWindow
             result.Errors.Add(Localizer.T("this mods folder cannot be used:") + " " + problem);
             return result;
         }
+        // A linked mods folder would leave the staging folder behind (it cannot be removed through the link) and it
+        // would then show up as a mod; mod sets refuse it the same way.
+        if (SafeStorage.HasReparsePoint(mods))
+        {
+            result.Errors.Add(Localizer.T("this mods folder cannot be used:") + " " + Localizer.T("Linked or invalid mod folder refused."));
+            return result;
+        }
         Directory.CreateDirectory(mods);
         var modsFull = SafeStorage.Normalize(mods);
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -90,9 +97,23 @@ public partial class MainWindow
                         if (new FileInfo(source).Length > ModImportMaxBytes) throw new IOException(Localizer.T("it is larger than 4 GB."));
                         File.Copy(source, staged, overwrite: false);
                     }
-                    if (exists) SafeStorage.DeleteGameData(target, homes);
-                    if (isDir) Directory.Move(staged, target);
-                    else File.Move(staged, target);
+                    // The old item is moved aside (not deleted) first, so a locked file leaves the old mod in place;
+                    // it is deleted with the staging folder only once the new copy is in.
+                    var aside = Path.Combine(staging, ".replaced-" + name);
+                    if (exists)
+                    {
+                        if (Directory.Exists(target)) Directory.Move(target, aside); else File.Move(target, aside);
+                    }
+                    try
+                    {
+                        if (isDir) Directory.Move(staged, target);
+                        else File.Move(staged, target);
+                    }
+                    catch (Exception) when (exists)
+                    {
+                        if (Directory.Exists(aside)) Directory.Move(aside, target); else if (File.Exists(aside)) File.Move(aside, target);
+                        throw;
+                    }
                     result.Added.Add(name);
                 }
                 finally

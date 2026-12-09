@@ -47,7 +47,14 @@ public partial class MainWindow
         body.SetResourceReference(Control.BackgroundProperty, "SurfaceBrush"); body.SetResourceReference(Control.ForegroundProperty, "TextBrush");
         var settings = new Button { Content = "Open settings", Style = (Style)FindResource("SecondaryButton") };
         settings.Click += (_, _) => { win.Close(); if (key == "darner") NvSettingsExpander.IsExpanded = true; else if (key == "foxhound") FoxSettingsExpander.IsExpanded = true; else if (key == "revictory") ReviSettingsExpander.IsExpanded = true; else SettingsNavButton.IsChecked = true; };
-        win.Content = DialogLayout([body], settings, new Button { Content = "Close", IsCancel = true, Style = (Style)FindResource("SecondaryButton") });
+        // Same actions as the full readiness report: Copy (redacted) beside Close.
+        var copy = new Button { Content = "Copy", Style = (Style)FindResource("SecondaryButton") };
+        copy.Click += (_, _) =>
+        {
+            try { Clipboard.SetText(Redact.Text(body.Text)); copy.Content = Localizer.T("Copied"); }
+            catch (System.Runtime.InteropServices.ExternalException) { copy.Content = Localizer.T("The clipboard is busy. Try again."); }
+        };
+        win.Content = DialogLayout([body], settings, copy, new Button { Content = "Close", IsCancel = true, Style = (Style)FindResource("SecondaryButton") });
         win.ShowDialog();
         }
         catch (Exception ex) { Log("Readiness check: " + ex.Message); }

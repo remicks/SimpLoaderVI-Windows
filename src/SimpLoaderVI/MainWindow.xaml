@@ -584,7 +584,7 @@
                                                 <Button x:Name="UseProfileButton" IsEnabled="False" Content="Use profile" Style="{StaticResource SecondaryButton}" Click="UseGameProfile_Click" Margin="0,0,8,8" />
                                                 <Button x:Name="PlayProfileButton" IsEnabled="False" Content="Play profile" Style="{StaticResource AccentActionButton}" Click="PlayGameProfile_Click" Margin="0,0,8,8" />
 
-                                                <Button x:Name="DeleteProfileButton" IsEnabled="False" Content="Delete profile" Style="{StaticResource SecondaryButton}" Click="DeleteGameProfile_Click" Margin="0,0,8,8" />
+                                                <Button x:Name="DeleteProfileButton" IsEnabled="False" Content="Delete profile" Style="{StaticResource DangerButton}" Click="DeleteGameProfile_Click" Margin="0,0,8,8" />
                                             </WrapPanel>
 
                                         </StackPanel>
@@ -870,7 +870,7 @@
                         <TextBlock x:Name="NvSaveSettingsButtonDraftStatus" Text="No unsaved changes" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource MutedBrush}" AutomationProperties.LiveSetting="Polite" />
                         <WrapPanel HorizontalAlignment="Right">
                         <Button x:Name="NvSaveSettingsButtonRevertButton" Content="Revert" Style="{StaticResource FooterButton}" IsEnabled="False" ToolTip="Revert unsaved changes" />
-                        <Button x:Name="NvSaveSettingsButton" Style="{StaticResource FooterPrimaryButton}" Content="Save settings" Click="NvSaveSettings_Click" IsEnabled="{Binding IsEnabled, ElementName=NvSettingsBody}" />
+                        <Button x:Name="NvSaveSettingsButton" Style="{StaticResource FooterButton}" Content="Save settings" Click="NvSaveSettings_Click" IsEnabled="{Binding IsEnabled, ElementName=NvSettingsBody}" />
                         <Button x:Name="NvidiaStopButton" Style="{StaticResource FooterButton}" Content="Stop" IsEnabled="False" Click="NvidiaStop_Click" />
                         <Button x:Name="NvidiaFramegenButton" Style="{StaticResource FooterPrimaryButton}" Content="Launch Game" ToolTip="Starts the downloaded darner.exe." Click="NvidiaFramegen_Click" />
                         </WrapPanel>
@@ -1191,7 +1191,7 @@
                         <TextBlock x:Name="FoxSaveButtonDraftStatus" Text="No unsaved changes" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource MutedBrush}" AutomationProperties.LiveSetting="Polite" />
                         <WrapPanel HorizontalAlignment="Right">
                         <Button x:Name="FoxSaveButtonRevertButton" Content="Revert" Style="{StaticResource FooterButton}" IsEnabled="False" ToolTip="Revert unsaved changes" />
-                        <Button x:Name="FoxSaveButton" Style="{StaticResource FooterPrimaryButton}" Content="Save settings" Click="FoxSave_Click" />
+                        <Button x:Name="FoxSaveButton" Style="{StaticResource FooterButton}" Content="Save settings" Click="FoxSave_Click" />
                         <Button x:Name="FoxHoundOpenButton" Style="{StaticResource FooterPrimaryButton}" Content="Open FoxHound" ToolTip="Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window." Click="FoxHoundOpen_Click" />
                         </WrapPanel>
                         <TextBlock Style="{StaticResource FooterStatusText}" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Text="{Binding Text, ElementName=FoxSettingsStatus}" Foreground="{Binding Foreground, ElementName=FoxSettingsStatus}" TextWrapping="Wrap" MaxHeight="48" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, ElementName=FoxSettingsStatus}" />
@@ -1260,7 +1260,7 @@
                         <TextBlock x:Name="ReviSaveSettingsButtonDraftStatus" Text="No unsaved changes" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource MutedBrush}" AutomationProperties.LiveSetting="Polite" />
                         <WrapPanel HorizontalAlignment="Right">
                         <Button x:Name="ReviSaveSettingsButtonRevertButton" Content="Revert" Style="{StaticResource FooterButton}" IsEnabled="False" ToolTip="Revert unsaved changes" />
-                        <Button Style="{StaticResource FooterPrimaryButton}" Content="Save settings" Click="ReviSaveSettings_Click" x:Name="ReviSaveSettingsButton" IsEnabled="{Binding IsEnabled, ElementName=ReviSettingsBody}" />
+                        <Button Style="{StaticResource FooterButton}" Content="Save settings" Click="ReviSaveSettings_Click" x:Name="ReviSaveSettingsButton" IsEnabled="{Binding IsEnabled, ElementName=ReviSettingsBody}" />
                         <Button x:Name="ReVIctoryStopButton" Style="{StaticResource FooterButton}" Content="Stop" IsEnabled="False" Click="ReVIctoryStop_Click" />
                         <Button x:Name="ReVIctoryPlayArgsButton" Style="{StaticResource FooterButton}" Content="Launch With Arguments" ToolTip="Starts victory.exe run &lt;Game Exe&gt; --execute, with the Game Exe from Settings." Click="ReVIctoryPlayArgs_Click" />
                         <Button x:Name="ReVIctoryPlayButton" Style="{StaticResource FooterPrimaryButton}" Content="ReVIctory Launcher" ToolTip="Starts victory.exe on its own, with no arguments." Click="ReVIctoryPlay_Click" />
@@ -1343,7 +1343,7 @@
                                     <Button x:Name="SaveGarageInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install" Margin="0,0,10,0" Click="SaveGarageInstall_Click" ToolTip="Downloads the newest Save Garage for Windows and checks its signature and checksum before it is unpacked." />
                                     <Button x:Name="SaveGarageOpenButton" Style="{StaticResource SecondaryButton}" Content="Open Save Garage" Margin="0,0,10,0" IsEnabled="False" Click="SaveGarageOpen_Click" ToolTip="Starts Save Garage on this computer only and opens it in your browser." />
                                     <Button x:Name="SaveGarageStopButton" Style="{StaticResource SecondaryButton}" Content="Stop" Margin="0,0,10,0" IsEnabled="False" Click="SaveGarageStop_Click" ToolTip="Stops the Save Garage this app started. It also stops when SimpLoaderVI closes." />
-                                    <Button x:Name="SaveGarageUninstallButton" Style="{StaticResource SecondaryButton}" Content="Uninstall" Margin="0,0,10,0" IsEnabled="False" Click="SaveGarageUninstall_Click" ToolTip="Removes Save Garage's program folder. Its own saves and backups in %LOCALAPPDATA%\SaveGarage are kept." />
+                                    <Button x:Name="SaveGarageUninstallButton" Style="{StaticResource DangerButton}" Content="Uninstall" Margin="0,0,10,0" IsEnabled="False" Click="SaveGarageUninstall_Click" ToolTip="Removes Save Garage's program folder. Its own saves and backups in %LOCALAPPDATA%\SaveGarage are kept." />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Project page" Click="SaveGarageProject_Click" ToolTip="github.com/NotHGM/save-garage" />
                                 </WrapPanel>
                                 <TextBlock x:Name="SaveGarageStatusText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
@@ -1684,8 +1684,8 @@
                                                     <!-- Build leftovers and the kept previous build, when there are any -->
                                                     <DockPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,8,0,0" Visibility="{Binding ExtrasVisibility}">
                                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                                            <Button Style="{StaticResource SecondaryButton}" Content="Clean build files" Padding="10,4" Margin="0,0,6,0" IsEnabled="{Binding HasLeftovers}" Tag="{Binding Profile}" ToolTip="Deletes the files left over from building. The runner keeps working; its next build takes longer." Click="CleanBuildFiles_Click" />
-                                                            <Button Style="{StaticResource SecondaryButton}" Content="Delete previous build" Padding="10,4" IsEnabled="{Binding HasPrevious}" Tag="{Binding Profile}" ToolTip="Deletes the build kept for Restore previous build." Click="DeletePreviousBuild_Click" />
+                                                            <Button Style="{StaticResource DangerButton}" Content="Clean build files" Padding="10,4" Margin="0,0,6,0" IsEnabled="{Binding HasLeftovers}" Tag="{Binding Profile}" ToolTip="Deletes the files left over from building. The runner keeps working; its next build takes longer." Click="CleanBuildFiles_Click" />
+                                                            <Button Style="{StaticResource DangerButton}" Content="Delete previous build" Padding="10,4" IsEnabled="{Binding HasPrevious}" Tag="{Binding Profile}" ToolTip="Deletes the build kept for Restore previous build." Click="DeletePreviousBuild_Click" />
                                                         </StackPanel>
                                                         <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap"><Run Text="{Binding LeftoversText, Mode=OneWay}" /><Run Text="   ·   " /><Run Text="{Binding PreviousText, Mode=OneWay}" /></TextBlock>
                                                     </DockPanel>

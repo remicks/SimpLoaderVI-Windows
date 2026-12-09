@@ -96,14 +96,30 @@ public static class SafeStorage
 
     private static string LocalAppData => SimpLoaderVI.Services.Paths.LocalData;
 
-    /// <summary>The game/runner homes whose saves and mods must survive any cleanup.</summary>
-    public static IReadOnlyList<string> GameHomes =>
-    [
-        Path.Combine(LocalAppData, "darner"),
-        Path.Combine(LocalAppData, "victory"),
-        Path.Combine(LocalAppData, "revictory"),
-        Path.Combine(LocalAppData, "xcl")
-    ];
+    /// <summary>
+    /// The game/runner homes whose saves and mods must survive any cleanup. A home moved with DARNER_HOME or VICTORY_HOME
+    /// (as the runners themselves read them) is included, so backups and mod actions work there too; such a folder must
+    /// pass the same checks as a registered data folder (not a drive root, Windows or a protected user folder).
+    /// </summary>
+    public static IReadOnlyList<string> GameHomes
+    {
+        get
+        {
+            var homes = new List<string>
+            {
+                Path.Combine(LocalAppData, "darner"),
+                Path.Combine(LocalAppData, "victory"),
+                Path.Combine(LocalAppData, "revictory"),
+                Path.Combine(LocalAppData, "xcl")
+            };
+            if (!SimpLoaderVI.Services.Paths.IsReview)
+                foreach (var name in new[] { "DARNER_HOME", "VICTORY_HOME" })
+                    if (Environment.GetEnvironmentVariable(name) is { Length: > 0 } home && ProblemWithRegisteredDataFolder(home) == null
+                        && !homes.Any(h => string.Equals(Normalize(h), Normalize(home), PathCompare)))
+                        homes.Add(Normalize(home));
+            return homes;
+        }
+    }
 
     public static string Normalize(string path) =>
         Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));

@@ -32,13 +32,35 @@ public static class LogRelay
         if (line.Length > 0) receive(line.ToString());
     }
 
+    /// <summary>
+    /// One command line from separate arguments, quoted the way Windows programs split it again (CommandLineToArgvW
+    /// rules), so an argument with spaces or quotes arrives as the same single argument.
+    /// </summary>
+    public static string JoinArguments(IEnumerable<string> arguments) => string.Join(" ", arguments.Select(Quote));
+
+    private static string Quote(string arg)
+    {
+        if (arg.Length > 0 && arg.IndexOfAny([' ', '\t', '\n', '\v', '"']) < 0) return arg;
+        var sb = new StringBuilder("\"");
+        var slashes = 0;
+        foreach (var c in arg)
+        {
+            if (c == '\\') { slashes++; continue; }
+            if (c == '"') { sb.Append('\\', slashes * 2 + 1); sb.Append('"'); }
+            else { sb.Append('\\', slashes); sb.Append(c); }
+            slashes = 0;
+        }
+        sb.Append('\\', slashes * 2);
+        return sb.Append('"').ToString();
+    }
+
     public static async Task<int> RunAsync(string[] args, string? fixtureLog = null)
     {
         if (args.Length != 5 || args[0] != Switch) return 2;
         var exe = Path.GetFullPath(args[1]);
         var log = Path.GetFullPath(args[3]);
         // Internal helper mode is restricted to this product's log, not arbitrary output files.
-        if (!string.Equals(log, Path.GetFullPath(fixtureLog ?? LaunchService.GameLogPath), StringComparison.OrdinalIgnoreCase)
+        if (!(fixtureLog != null ? string.Equals(log, Path.GetFullPath(fixtureLog), StringComparison.OrdinalIgnoreCase) : LaunchService.IsRelayLog(log))
             || SafeStorage.HasReparsePoint(log)) return 2;
         Directory.CreateDirectory(Path.GetDirectoryName(log)!);
         var queue = Channel.CreateBounded<string>(new BoundedChannelOptions(512)

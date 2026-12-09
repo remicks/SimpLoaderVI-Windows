@@ -18,7 +18,7 @@ public partial class MainWindow
 
     private void InitializeShell()
     {
-        ThemeService.Apply(_config);
+        // The theme is already applied by the constructor just before this; applying it again rebuilt every brush.
         AppearanceModeBox.ItemsSource = ThemeCatalog.Modes;
         AppearanceModeBox.SelectedItem = ThemeCatalog.Modes.Contains(_config.ThemeMode) ? _config.ThemeMode : "Dark";
         AppearanceAccentBox.ItemsSource = ThemeCatalog.Presets.Select(p => p.Name).ToArray();

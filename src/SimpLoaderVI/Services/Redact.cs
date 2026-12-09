@@ -28,6 +28,8 @@ public static partial class Redact
         text = SecretValue().Replace(text, "$1<redacted>");
         text = ProviderToken().Replace(text, "<redacted>");
         text = UrlCredentials().Replace(text, "$1<redacted>@");
+        text = Webhook().Replace(text, "$1<redacted>");
+        text = SignedUrlParameter().Replace(text, "$1<redacted>");
         // Longest folder first: %LOCALAPPDATA% and %APPDATA% are inside the profile folder.
         foreach (var (folder, name) in new[] { (localAppData, "%LOCALAPPDATA%"), (appData, "%APPDATA%"), (profile, "%USERPROFILE%") })
         {
@@ -66,10 +68,17 @@ public static partial class Redact
 
     [GeneratedRegex(@"(?im)(\bauthorization\s*:\s*(?:bearer|basic)\s+)\S+")]
     private static partial Regex Authorization();
-    [GeneratedRegex(@"(?i)(\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|sg_token|token|password|passwd|secret|client[_-]?secret)\s*[:=]\s*)(?:""[^""\r\n]*""|'[^'\r\n]*'|[^\s&;,]+)")]
+    // Any NAME=value whose name contains key, token, password or secret (HF_TOKEN, AWS_SECRET_ACCESS_KEY, client_secret...).
+    [GeneratedRegex(@"(?i)((?<![A-Za-z0-9])[A-Za-z0-9_.-]*(?:api[_-]?key|access[_-]?key|private[_-]?key|token|password|passwd|pwd|secret)[A-Za-z0-9_.-]*\s*[:=]\s*)(?:""[^""\r\n]*""|'[^'\r\n]*'|[^\s&;,]+)")]
     private static partial Regex SecretValue();
-    [GeneratedRegex(@"\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,})\b")]
+    [GeneratedRegex(@"\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}|xox[abprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\b")]
     private static partial Regex ProviderToken();
     [GeneratedRegex(@"(?i)(https?://)[^\s/@:]+:[^\s/@]+@")]
     private static partial Regex UrlCredentials();
+    // A Discord webhook's token part (anyone with it can post to the channel).
+    [GeneratedRegex(@"(?i)(https?://(?:[a-z]+\.)?discord(?:app)?\.com/api/webhooks/\d+/)[A-Za-z0-9_-]+")]
+    private static partial Regex Webhook();
+    // Signed-link parameters (cloud storage, CDN and OAuth links) that work as a password until they expire.
+    [GeneratedRegex(@"(?i)([?&](?:sig|signature|x-amz-signature|x-amz-credential|x-amz-security-token|x-goog-signature|x-goog-credential|access_token|code|key)=)[^&\s#""']+")]
+    private static partial Regex SignedUrlParameter();
 }
