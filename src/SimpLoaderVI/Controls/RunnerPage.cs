@@ -62,7 +62,7 @@ public sealed class RunnerPage : UserControl
         body.Children.Add(Text(IsLocal ? "Launch your saved local runner with its own settings." : profile.KindLabel));
         var runner = new StackPanel(); runner.Children.Add(Title("1. Runner")); runner.Children.Add(_location);
         var tools = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
-        InstallButton = Action(tools, "Install / Update", "install"); SourceButton = Action(tools, "Update source", "source");
+        InstallButton = Action(tools, "Install / update", "install"); SourceButton = Action(tools, "Update source", "source");
         if (IsLocal) { InstallButton.Visibility = SourceButton.Visibility = Visibility.Collapsed; }
         else { Action(tools, "Check for updates", "updates"); Action(tools, "Releases page", "release"); }
         if (HasLocalSettings) Action(tools, "Inspect native logs", "native-diagnostics");
@@ -103,7 +103,7 @@ public sealed class RunnerPage : UserControl
         if (IsLocal) { var remove = new WrapPanel(); Action(remove, "Remove entry", "remove"); body.Children.Add(remove); }
         var footer = new StackPanel(); footer.Children.Add(Badge); var buttons = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right };
         RevertButton = Action(buttons, "Revert", "revert", true); SaveButton = Action(buttons, "Save settings", "save", true, true);
-        StopButton = Action(buttons, "Stop", "stop", true); LaunchButton = Action(buttons, HasLocalSettings ? "Launch runner" : "Launch Game", "launch", true, true);
+        StopButton = Action(buttons, "Stop", "stop", true); LaunchButton = Action(buttons, "Launch game", "launch", true, true);
         if (!HasLocalSettings) SaveButton.Visibility = RevertButton.Visibility = Badge.Visibility = Visibility.Collapsed;
         footer.Children.Add(buttons); footer.Children.Add(Status); var bar = Card(footer); bar.Margin = new Thickness(0, 8, 0, 0); Grid.SetRow(bar, 1); layout.Children.Add(bar); Content = layout;
         RevertButton.Click += (_, _) => _draft?.Revert();
@@ -165,7 +165,7 @@ public sealed class RunnerPage : UserControl
         var script = Path.GetExtension(file.Text).Equals(".cmd", StringComparison.OrdinalIgnoreCase) || Path.GetExtension(file.Text).Equals(".bat", StringComparison.OrdinalIgnoreCase);
         if (script) _native.IsChecked = false; _native.IsEnabled = !script; _nativeFields.Visibility = _native.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
-    private void UpdateDirty() { Badge.Text = Localizer.T(Dirty ? "Unsaved changes" : "No unsaved changes"); Badge.SetResourceReference(TextBlock.ForegroundProperty, Dirty ? "WarningBrush" : "MutedBrush"); RevertButton.IsEnabled = !_running && Dirty; if (HasLocalSettings) LaunchButton.Content = Localizer.T(Dirty ? "Save and launch" : "Launch runner"); }
+    private void UpdateDirty() { Badge.Text = Localizer.T(Dirty ? "Unsaved changes" : "No unsaved changes"); Badge.SetResourceReference(TextBlock.ForegroundProperty, Dirty ? "WarningBrush" : "MutedBrush"); RevertButton.IsEnabled = !_running && Dirty; if (HasLocalSettings) LaunchButton.Content = Localizer.T(Dirty ? "Save and launch" : "Launch game"); }
     private void AddField(Panel panel, string label, string key, string? browse = null)
     {
         panel.Children.Add(Text(label)); var row = new DockPanel { Margin = new Thickness(0, 4, 0, 10) };

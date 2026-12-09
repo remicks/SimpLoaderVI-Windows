@@ -47,7 +47,7 @@ public partial class MainWindow
         var win = NewDialog(title, 740, 620);
         var preview = new TextBox { Text = text, IsReadOnly = !editable, AcceptsReturn = true,
             TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Height = 430,
-            Padding = new Thickness(10), FontSize = 12, Tag = "UserContent" };
+            Padding = new Thickness(10), FontSize = 12, Tag = "UserContent", VerticalContentAlignment = VerticalAlignment.Top };
         preview.SetResourceReference(TextBox.BackgroundProperty, "SurfaceBrush");
         preview.SetResourceReference(TextBox.ForegroundProperty, "TextBrush");
         System.Windows.Automation.AutomationProperties.SetName(preview, Localizer.T(title));
@@ -60,7 +60,8 @@ public partial class MainWindow
         };
         var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), IsCancel = true };
         var buttons = new List<Button> { copy };
-        if (action != null)
+        // A read-only report asks for no action: "Close" as the action used to add a second Close button.
+        if (action != null && action != "Close")
         {
             var accept = new Button { Content = action, Style = (Style)FindResource("PrimaryActionButton"), Margin = new Thickness(0, 0, 8, 0) };
             accept.Click += (_, _) => { result = preview.Text; win.Close(); };

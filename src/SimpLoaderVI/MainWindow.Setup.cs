@@ -104,7 +104,7 @@ public partial class MainWindow
     {
         OneClickMenu.IsOpen = false;
         if (OneClickProfile == null) return;
-        if (LocBox.Show("Delete the Quick Play setup? Installed runners and their settings are kept.", "Delete Setup",
+        if (LocBox.Show("Delete the Quick Play setup? Installed runners and their settings are kept.", "Delete setup",
                 MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
         _config.OneClickRunnerId = "";
         _configService.Save(_config);
@@ -123,7 +123,7 @@ public partial class MainWindow
     {
         OneClickMenu.IsOpen = false;
         if (OneClickProfile != null &&
-            LocBox.Show("Start a new setup? It replaces the current one.", "New Setup", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            LocBox.Show("Start a new setup? It replaces the current one.", "New setup", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
             return;
 
         var list = new ListBox
@@ -134,7 +134,7 @@ public partial class MainWindow
         // The default runner (Darner) is picked first.
         list.SelectedItem = _profiles.FirstOrDefault(p => p.Id == new AppConfig().SelectedRunnerId) ?? _profiles.FirstOrDefault();
         RunnerProfile? picked = null;
-        var win = NewDialog("New Setup", 460, 440);
+        var win = NewDialog("New setup", 460, 440);
         var next = new Button { Content = "Next", Style = (Style)FindResource("PrimaryActionButton"), Padding = new Thickness(22, 8, 22, 8), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
         next.Click += (_, _) => { picked = list.SelectedItem as RunnerProfile; if (picked != null) win.Close(); };
@@ -199,7 +199,7 @@ public partial class MainWindow
         var bar = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
         if (!IsNvidiaProfile(profile))
         {
-            var preset = new Button { Content = "Save as preset.", Style = (Style)FindResource("SecondaryButton"),
+            var preset = new Button { Content = "Save as preset", Style = (Style)FindResource("SecondaryButton"),
                 IsEnabled = _launchOptionsRunner != null, Margin = new Thickness(0, 0, 8, 0) };
             preset.Click += SavePreset_Click;
             bar.Children.Add(preset);

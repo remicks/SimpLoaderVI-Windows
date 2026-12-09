@@ -2037,7 +2037,7 @@ public partial class MainWindow : Window
             : res.HasRelease ? "SuccessBrush" : "MutedBrush");
         _latestReleaseUrl = res.ReleaseUrl;
         _latestUpdate = res.IsUpdateAvailable ? res : null;
-        OpenReleaseButton.Content = CanInstall(res) ? "Update Now" : "Open Release";
+        OpenReleaseButton.Content = CanInstall(res) ? "Update now" : "Open Release";
         OpenReleaseButton.Visibility = res.IsUpdateAvailable &&
             (!string.IsNullOrWhiteSpace(res.DownloadUrl) || !string.IsNullOrWhiteSpace(res.ReleaseUrl))
             ? Visibility.Visible
@@ -2099,7 +2099,7 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>"Update Now" installs; a release without its files yet, or a development build, opens the page.</summary>
+    /// <summary>"Update now" installs; a release without its files yet, or a development build, opens the page.</summary>
     private static bool CanInstall(LauncherUpdateResult res) =>
         res.IsUpdateAvailable && !string.IsNullOrWhiteSpace(res.DownloadUrl) && LauncherUpdateService.CanSelfUpdate;
 
@@ -2238,14 +2238,14 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Off: one "Install / Update" button (download and build). On: "Update Source" (download only)
+    /// Off: one "Install / update" button (download and build). On: "Update Source" (download only)
     /// and "Build" (build the downloaded source only), so new runner code can be checked in between.
     /// </summary>
     private void ApplyReviewBeforeBuild()
     {
         var review = _config.ReviewBeforeBuild;
         UpdateSourceButton.Visibility = review ? Visibility.Visible : Visibility.Collapsed;
-        InstallButton.Content = review ? "⚙  Build" : "Install / Update";
+        InstallButton.Content = review ? "⚙  Build" : "Install / update";
         InstallButton.ToolTip = review ? "Build the source that is already downloaded. The source is not updated." : null;
         UpdateRunnerLegendAndButtons(Selected);
     }
@@ -2384,7 +2384,7 @@ public partial class MainWindow : Window
             VersionText.Text = !installed ? "No complete native runtime installed" : runtime!.Version + " — " + runtime.Asset;
             profile.HealthState = !installed ? RunnerHealthState.NotInstalled : RunnerHealthState.Unknown;
             UpdateRunnerLegendAndButtons(profile); UpdateSourceButton.Visibility = Visibility.Visible;
-            InstallButton.Content = "Install runtime / Update";
+            InstallButton.Content = "Install runtime / update";
             SetStatus(!installed ? "Install a complete Windows ZIP; a bare source-built exe or missing runtime files cannot launch." : "Use this runner's page to choose and configure its packaged launcher.", "MutedBrush");
             return;
         }
@@ -2500,13 +2500,13 @@ public partial class MainWindow : Window
         UpdateLeilaButtons();
     }
 
-    /// <summary>Switches the Launch button between "Launch Game" and "Stop Game" and locks the rest of the UI.</summary>
+    /// <summary>Switches the Launch button between "Launch game" and "Stop game" and locks the rest of the UI.</summary>
     private void SetLaunchUi(bool active)
     {
         RefreshDedicatedRunnerState();
         var isBroken = Selected?.HealthState == RunnerHealthState.Broken;
         var missingCustom = IsMissingCustomUrl(Selected);
-        LaunchButton.Content = active ? "■  Stop Game" : "▶  Launch Game";
+        LaunchButton.Content = active ? "■  Stop game" : "▶  Launch game";
         LaunchButton.IsEnabled = active || !missingCustom;   // while active this is the Stop button, so it must stay clickable
         UpdateSourceButton.IsEnabled = !active && !isBroken && !missingCustom;
         InstallButton.IsEnabled = !active && !isBroken && !missingCustom;
@@ -2626,7 +2626,7 @@ public partial class MainWindow : Window
             _ => review ? "Black: Runner is not built yet." : "Black: Runner is not installed yet."
         };
 
-        LaunchButton.Content = profile.IsNativeRepository ? "Launch runner" : _launchCts != null ? "Stop Game" : "▶  Launch Game";
+        LaunchButton.Content = profile.IsNativeRepository ? "▶  Launch game" : _launchCts != null ? "■  Stop game" : "▶  Launch game";
         var missingCustom = IsMissingCustomUrl(profile);
         var enabled = profile.HealthState != RunnerHealthState.Broken && (!_mainBusy || _operations.HasWork) && _launchCts == null && !missingCustom;
         UpdateSourceButton.IsEnabled = enabled;
@@ -2755,7 +2755,7 @@ public partial class MainWindow : Window
 
     private async void Launch_Click(object sender, RoutedEventArgs e)
     {
-        // The button is "Stop Game" from the first moment of the launch.
+        // The button is "Stop game" from the first moment of the launch.
         if (_launchCts != null)
         {
             StopGame();
@@ -2871,7 +2871,7 @@ public partial class MainWindow : Window
         }
         catch (OperationCanceledException)
         {
-            // Stop Game: StopGame() has already cleaned up and logged.
+            // Stop game: StopGame() has already cleaned up and logged.
             EndLaunch(cts);
         }
         catch (Exception ex)

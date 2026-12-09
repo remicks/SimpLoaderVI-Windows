@@ -12,7 +12,7 @@ public sealed class ReadinessReportPanel : StackPanel
 {
     public ComboBox AdapterChooser { get; } = new() { Margin = new Thickness(0, 0, 0, 10), Tag = "UserContent" };
     public TextBox Report { get; } = new() { IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap,
-        VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Height = 430, Padding = new Thickness(10), FontSize = 12, Tag = "UserContent" };
+        VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Height = 430, Padding = new Thickness(10), FontSize = 12, Tag = "UserContent", VerticalContentAlignment = VerticalAlignment.Top };
 
     public ReadinessReportPanel(IReadOnlyList<ReadinessItem> localRows, GraphicsProbeResult graphics)
     {

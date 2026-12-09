@@ -341,7 +341,7 @@
                     <Image Source="/assets/simp-loader-vi-tray.png" Width="18" Height="18" Stretch="Uniform" Margin="0,0,10,0" />
                     <TextBlock x:Name="TitleBarText" Text="SimpLoaderVI" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
                     </StackPanel></Button>
-                    <TextBlock x:Name="TitleUpdateText" Text="- New Update available" Visibility="Collapsed" Margin="8,0,0,0" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TitleUpdateText" Text="- New update available" Visibility="Collapsed" Margin="8,0,0,0" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal"><Button x:Name="CancelDownloadButton" Content="Cancel download" Style="{StaticResource CaptionButtonStyle}" Padding="12,0" Visibility="Collapsed" Click="CancelDownload_Click" ToolTip="Stop the download that is running" AutomationProperties.Name="Cancel download" WindowChrome.IsHitTestVisibleInChrome="True" /><Button x:Name="ActivityToggleButton" Content="Activity" Style="{StaticResource CaptionButtonStyle}" Width="100" Click="ToggleActivity_Click" ToolTip="Toggle activity panel (Ctrl+J)" AutomationProperties.Name="Toggle activity" WindowChrome.IsHitTestVisibleInChrome="True" />
                     <Button Style="{StaticResource CaptionButtonStyle}" Click="Minimize_Click" ToolTip="Minimize" AutomationProperties.Name="Minimize">
@@ -411,7 +411,7 @@
                         <RadioButton x:Name="SaveNavButton" AutomationProperties.Name="Saves" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked" ToolTip="Saves"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE74E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" /><TextBlock Grid.Column="1" Text="Saves" Tag="NavLabel" Margin="8,0,0,0" VerticalAlignment="Center" /></Grid></RadioButton>
                         <RadioButton x:Name="ModsNavButton" AutomationProperties.Name="Mods" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked" ToolTip="Mods"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE74C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" /><TextBlock Grid.Column="1" Text="Mods" Tag="NavLabel" Margin="8,0,0,0" VerticalAlignment="Center" /></Grid></RadioButton>
                         <TextBlock Text="INFO" Tag="NavGroup" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" Margin="14,14,0,4" /><Border Tag="NavRule" Height="1" Margin="14,10,14,6" Background="{DynamicResource SubtleBorderBrush}" Visibility="Collapsed" />
-                        <RadioButton x:Name="PortStatusNavButton" AutomationProperties.Name="Port Status" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked" ToolTip="Port Status"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE9D9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" /><TextBlock Grid.Column="1" Text="Port Status" Tag="NavLabel" Margin="8,0,0,0" VerticalAlignment="Center" /></Grid></RadioButton>
+                        <RadioButton x:Name="PortStatusNavButton" AutomationProperties.Name="Port status" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked" ToolTip="Port status"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE9D9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" /><TextBlock Grid.Column="1" Text="Port status" Tag="NavLabel" Margin="8,0,0,0" VerticalAlignment="Center" /></Grid></RadioButton>
                         <RadioButton x:Name="RunnersNavButton" AutomationProperties.Name="Sources" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked" ToolTip="Sources"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE8FD;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" /><TextBlock Grid.Column="1" Text="Sources" Tag="NavLabel" Margin="8,0,0,0" VerticalAlignment="Center" /></Grid></RadioButton>
                     </StackPanel>
                     </ScrollViewer>
@@ -484,7 +484,7 @@
                                             <ComboBoxItem Tag="off" Content="Console: Off" />
                                             <ComboBoxItem Tag="na" Content="Console: N/A" Visibility="Collapsed" />
                                         </ComboBox></WrapPanel>
-<WrapPanel Margin="0,14,0,0"><Button x:Name="UpdateSourceButton" Style="{StaticResource PrimaryActionButton}" Content="↻  Update Source" Margin="0,0,10,0" Visibility="Collapsed" ToolTip="Download or update the runner's source with git. Nothing is built or run." Click="UpdateSource_Click" /><Button x:Name="InstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install / Update" Click="Install_Click" /><Button x:Name="LeilaInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install ▾" Visibility="Collapsed" ToolTip="Install latest downloads the newest leila.exe. Other versions lets you pick an earlier release. Both ask where to save it." Click="LeilaInstall_Click"><Button.ContextMenu><ContextMenu x:Name="LeilaInstallMenu" Placement="Bottom"><MenuItem Header="Install latest" ToolTip="Downloads the newest leila.exe into the folder you choose." Click="LeilaInstallLast_Click" /><MenuItem Header="Other versions…" ToolTip="Pick an earlier release of leila.exe." Click="LeilaInstallOld_Click" /></ContextMenu></Button.ContextMenu></Button><Button x:Name="LaunchButton" Style="{StaticResource AccentActionButton}" Content="▶  Launch Game" Margin="10,0,0,0" Click="Launch_Click" /><Button x:Name="RestorePreviousButton" Style="{StaticResource SecondaryButton}" Content="Restore previous build" Margin="10,0,0,0" Visibility="Collapsed" Click="RestorePreviousBuild_Click" /></WrapPanel>
+<WrapPanel Margin="0,14,0,0"><Button x:Name="UpdateSourceButton" Style="{StaticResource PrimaryActionButton}" Content="↻  Update source" Margin="0,0,10,0" Visibility="Collapsed" ToolTip="Download or update the runner's source with git. Nothing is built or run." Click="UpdateSource_Click" /><Button x:Name="InstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install / update" Click="Install_Click" /><Button x:Name="LeilaInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install ▾" Visibility="Collapsed" ToolTip="Install latest downloads the newest leila.exe. Other versions lets you pick an earlier release. Both ask where to save it." Click="LeilaInstall_Click"><Button.ContextMenu><ContextMenu x:Name="LeilaInstallMenu" Placement="Bottom"><MenuItem Header="Install latest" ToolTip="Downloads the newest leila.exe into the folder you choose." Click="LeilaInstallLast_Click" /><MenuItem Header="Other versions…" ToolTip="Pick an earlier release of leila.exe." Click="LeilaInstallOld_Click" /></ContextMenu></Button.ContextMenu></Button><Button x:Name="LaunchButton" Style="{StaticResource AccentActionButton}" Content="▶  Launch game" Margin="10,0,0,0" Click="Launch_Click" /><Button x:Name="RestorePreviousButton" Style="{StaticResource SecondaryButton}" Content="Restore previous build" Margin="10,0,0,0" Visibility="Collapsed" Click="RestorePreviousBuild_Click" /></WrapPanel>
 <TextBlock x:Name="VersionText" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,6" /><TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" />
 <WrapPanel Margin="0,14,0,0"><Button x:Name="LibraryEditRepositoryButton" Content="Edit repository" Style="{StaticResource SecondaryButton}" Click="EditRepository_Click" Margin="0,0,8,8" /><Button Content="Launch options" Style="{StaticResource SecondaryButton}" Click="LibraryLaunchOptions_Click" Margin="0,0,8,8" /><Button x:Name="LibraryRemoveRepositoryButton" Content="Remove entry" Style="{StaticResource DangerButton}" Click="RemoveRepository_Click" Margin="0,0,0,8" /></WrapPanel>
 </StackPanel></Border>
@@ -526,9 +526,9 @@
                         <TextBlock x:Name="SaveLocalLoaderButtonDraftStatus" Text="No unsaved changes" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource MutedBrush}" AutomationProperties.LiveSetting="Polite" />
                         <WrapPanel HorizontalAlignment="Right">
                         <Button x:Name="SaveLocalLoaderButtonRevertButton" Content="Revert" Style="{StaticResource FooterButton}" IsEnabled="False" ToolTip="Revert unsaved changes" />
-                        <Button x:Name="SaveLocalLoaderButton" Content="Save Loader" Style="{StaticResource FooterButton}" Click="SaveLocalLoader_Click" />
+                        <Button x:Name="SaveLocalLoaderButton" Content="Save loader" Style="{StaticResource FooterButton}" Click="SaveLocalLoader_Click" />
                         <Button x:Name="LaunchLocalLoaderButton" Content="Save and launch" Style="{StaticResource FooterPrimaryButton}" ToolTip="Saves any changes to this loader, then starts it." Click="LaunchLocalLoader_Click" />
-                        <Button x:Name="StopLocalLoaderButton" Content="Stop Loader" Style="{StaticResource FooterButton}" Click="StopLocalLoader_Click" IsEnabled="False" />
+                        <Button x:Name="StopLocalLoaderButton" Content="Stop loader" Style="{StaticResource FooterButton}" Click="StopLocalLoader_Click" IsEnabled="False" />
 
                         </WrapPanel>
                         <TextBlock Style="{StaticResource FooterStatusText}" x:Name="LocalLoaderStatus" MaxHeight="48" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="No loaders yet. Choose Add Loader to get started." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
@@ -557,14 +557,14 @@
                                                     <Button x:Name="OneClickSetupButton" Style="{StaticResource PrimaryActionButton}" Content="Start setup" Margin="0,0,10,8" Click="OneClickNewSetup_Click" />
                                                     <Button x:Name="OneClickCheckButton" Style="{StaticResource PrimaryActionButton}" Content="Check for updates" Margin="0,0,10,8" Click="OneClickCheck_Click" />
                                                     <Button x:Name="OneClickBuildButton" Style="{StaticResource SecondaryButton}" Content="Build" Margin="0,0,10,8" Click="OneClickBuild_Click" />
-                                                    <Button x:Name="OneClickPlayButton" Style="{StaticResource AccentActionButton}" Content="Play" Margin="0,0,10,8" Click="OneClickPlay_Click" />
+                                                    <Button x:Name="OneClickPlayButton" Style="{StaticResource AccentActionButton}" Content="Launch game" Margin="0,0,10,8" Click="OneClickPlay_Click" />
                                                     <Button x:Name="ReadinessButton" Style="{StaticResource SecondaryButton}" Content="Check readiness" Margin="0,0,10,8" Click="CheckReadiness_Click" />
                                                 </WrapPanel>
                                                 <TextBlock x:Name="OneClickStatusText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
                                             </StackPanel>
                                             <Button x:Name="OneClickGearButton" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource SecondaryButton}" Padding="10,4" ToolTip="Quick Play settings" AutomationProperties.Name="Quick Play settings" Click="OneClickGear_Click">
                                                 <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
-                                            <Button.ContextMenu><ContextMenu x:Name="OneClickMenu" Placement="Bottom"><MenuItem x:Name="OneClickChangeButton" Header="Change Settings" Click="OneClickChange_Click" /><MenuItem x:Name="OneClickNewButton" Header="New Setup" Click="OneClickNewSetup_Click" /><MenuItem x:Name="OneClickDeleteButton" Header="Delete Setup" Click="OneClickDelete_Click" Foreground="{DynamicResource DangerBrush}" /></ContextMenu></Button.ContextMenu></Button>
+                                            <Button.ContextMenu><ContextMenu x:Name="OneClickMenu" Placement="Bottom"><MenuItem x:Name="OneClickChangeButton" Header="Change settings" Click="OneClickChange_Click" /><MenuItem x:Name="OneClickNewButton" Header="New setup" Click="OneClickNewSetup_Click" /><MenuItem x:Name="OneClickDeleteButton" Header="Delete setup" Click="OneClickDelete_Click" Foreground="{DynamicResource DangerBrush}" /></ContextMenu></Button.ContextMenu></Button>
                                         </Grid>
                                     </Border>
                                     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">
@@ -573,7 +573,7 @@
                                             <TextBlock x:Name="FavoritesEmptyText" Text="Add your favorite runners for quick access." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0" />
                                             <ComboBox SelectionChanged="LibrarySelectionChanged" x:Name="FavoritesBox" Tag="UserContent" AutomationProperties.Name="Favorites" Margin="0,8,0,8"><ComboBox.ItemTemplate><DataTemplate><StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,8,0" /><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></StackPanel></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                                             <WrapPanel>
-                                                <Button x:Name="PlayFavoriteButton" IsEnabled="False" Content="Play" Style="{StaticResource AccentActionButton}" Click="PlayFavorite_Click" Margin="0,0,8,8" />
+                                                <Button x:Name="PlayFavoriteButton" IsEnabled="False" Content="Launch" Style="{StaticResource AccentActionButton}" Click="PlayFavorite_Click" Margin="0,0,8,8" />
                                                 <Button Content="Add favorite" Style="{StaticResource SecondaryButton}" Click="AddFavorite_Click" Margin="0,0,8,8" />
                                                 <Button x:Name="RemoveFavoriteButton" IsEnabled="False" Content="Remove" Style="{StaticResource SecondaryButton}" Click="RemoveFavorite_Click" Margin="0,0,8,8" />
                                             </WrapPanel>
@@ -582,7 +582,7 @@
                                             <ComboBox SelectionChanged="LibrarySelectionChanged" x:Name="GameProfilesBox" Tag="UserContent" AutomationProperties.Name="Game profiles" Margin="0,8,0,8" />
                                             <WrapPanel>
                                                 <Button x:Name="UseProfileButton" IsEnabled="False" Content="Use profile" Style="{StaticResource SecondaryButton}" Click="UseGameProfile_Click" Margin="0,0,8,8" />
-                                                <Button x:Name="PlayProfileButton" IsEnabled="False" Content="Play profile" Style="{StaticResource AccentActionButton}" Click="PlayGameProfile_Click" Margin="0,0,8,8" />
+                                                <Button x:Name="PlayProfileButton" IsEnabled="False" Content="Launch profile" Style="{StaticResource AccentActionButton}" Click="PlayGameProfile_Click" Margin="0,0,8,8" />
 
                                                 <Button x:Name="DeleteProfileButton" IsEnabled="False" Content="Delete profile" Style="{StaticResource DangerButton}" Click="DeleteGameProfile_Click" Margin="0,0,8,8" />
                                             </WrapPanel>
@@ -597,7 +597,7 @@
                                         <StackPanel>
                                             <DockPanel Margin="0,4,0,0">
                                                 <Button x:Name="ReleaseNotesToggle" DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Padding="10,4" Content="Show more" ToolTip="Shows the notes of the last five versions" Click="ReleaseNotesToggle_Click" />
-                                                <TextBlock Text="Release Notes" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}" />
+                                                <TextBlock Text="Release notes" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}" />
                                             </DockPanel>
                                             <StackPanel x:Name="ReleaseNotesPanel" Margin="0,4,0,4" />
                                             <TextBlock x:Name="ReleaseHistoryLink" Margin="0,10,0,4" FontSize="12.5" Visibility="Collapsed"><Hyperlink NavigateUri="https://github.com/remicks/SimpLoaderVI-Windows/releases" RequestNavigate="Hyperlink_RequestNavigate"><Run Text="Full release history on GitHub" /></Hyperlink></TextBlock>
@@ -630,7 +630,7 @@
                             <Run Text="Darner" FontSize="22" FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
                             <Run Text="  by TrustNo1-Coder" FontSize="11.5" FontWeight="Normal" Foreground="{DynamicResource MutedBrush}" />
                         </TextBlock>
-                        <TextBlock Text="Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Launch Game starts it; its output is in the Activity panel's Darner tab." FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
+                        <TextBlock Text="Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Launch game starts it; its output is in the Activity panel's Darner tab." FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
 
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
                             <Grid>
@@ -655,7 +655,7 @@
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
                             <Expander x:Name="NvSettingsExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False" Expanded="NvSettingsExpander_Expanded">
                                 <Expander.Header>
-                                    <TextBlock Text="2. Game Settings" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                                    <TextBlock Text="2. Game settings" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 </Expander.Header>
                                 <StackPanel Margin="0,8,0,0">
                                     <TextBlock Text="The same settings as the game's F1 menu, saved to darner-settings.txt (only these are changed; the rest of the file stays as it is). Applies at the next start." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
@@ -872,7 +872,7 @@
                         <Button x:Name="NvSaveSettingsButtonRevertButton" Content="Revert" Style="{StaticResource FooterButton}" IsEnabled="False" ToolTip="Revert unsaved changes" />
                         <Button x:Name="NvSaveSettingsButton" Style="{StaticResource FooterButton}" Content="Save settings" Click="NvSaveSettings_Click" IsEnabled="{Binding IsEnabled, ElementName=NvSettingsBody}" />
                         <Button x:Name="NvidiaStopButton" Style="{StaticResource FooterButton}" Content="Stop" IsEnabled="False" Click="NvidiaStop_Click" />
-                        <Button x:Name="NvidiaFramegenButton" Style="{StaticResource FooterPrimaryButton}" Content="Launch Game" ToolTip="Starts the downloaded darner.exe." Click="NvidiaFramegen_Click" />
+                        <Button x:Name="NvidiaFramegenButton" Style="{StaticResource FooterPrimaryButton}" Content="Launch game" ToolTip="Starts the downloaded darner.exe." Click="NvidiaFramegen_Click" />
                         </WrapPanel>
                         <TextBlock Style="{StaticResource FooterStatusText}" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Text="{Binding Text, ElementName=NvSettingsStatus}" Foreground="{Binding Foreground, ElementName=NvSettingsStatus}" TextWrapping="Wrap" MaxHeight="48" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, ElementName=NvSettingsStatus}" />
                         </StackPanel></Border>
@@ -893,7 +893,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Port Status" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
+                            <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Port status" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
                             <TextBlock FontSize="12.5" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0">
                                 <Run Text="Top 10 of The race, from " />
                                 <Hyperlink NavigateUri="https://portwatch-vi.xyz/" Foreground="{DynamicResource AccentTextBrush}" RequestNavigate="Hyperlink_RequestNavigate">
@@ -1069,7 +1069,7 @@
                             <Run Text="FoxHound" FontSize="22" FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
                             <Run Text="  by readmet3xt-lab" FontSize="11.5" FontWeight="Normal" Foreground="{DynamicResource MutedBrush}" />
                         </TextBlock>
-                        <TextBlock Text="Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings)." FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
+                        <TextBlock Text="Runs standalone. Install downloads the FoxHound zip and unpacks it; Launch game starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings)." FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
 
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
                             <StackPanel>
@@ -1090,7 +1090,7 @@
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
                             <Expander x:Name="FoxSettingsExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
                                 <Expander.Header>
-                                    <TextBlock Text="2. Game Settings" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                                    <TextBlock Text="2. Game settings" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 </Expander.Header>
                             <StackPanel Margin="0,8,0,0">
                                 <TextBlock x:Name="FoxSettingsInfo" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
@@ -1192,7 +1192,7 @@
                         <WrapPanel HorizontalAlignment="Right">
                         <Button x:Name="FoxSaveButtonRevertButton" Content="Revert" Style="{StaticResource FooterButton}" IsEnabled="False" ToolTip="Revert unsaved changes" />
                         <Button x:Name="FoxSaveButton" Style="{StaticResource FooterButton}" Content="Save settings" Click="FoxSave_Click" />
-                        <Button x:Name="FoxHoundOpenButton" Style="{StaticResource FooterPrimaryButton}" Content="Open FoxHound" ToolTip="Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window." Click="FoxHoundOpen_Click" />
+                        <Button x:Name="FoxHoundOpenButton" Style="{StaticResource FooterPrimaryButton}" Content="Launch game" ToolTip="Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window." Click="FoxHoundOpen_Click" />
                         </WrapPanel>
                         <TextBlock Style="{StaticResource FooterStatusText}" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Text="{Binding Text, ElementName=FoxSettingsStatus}" Foreground="{Binding Foreground, ElementName=FoxSettingsStatus}" TextWrapping="Wrap" MaxHeight="48" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, ElementName=FoxSettingsStatus}" />
                         </StackPanel></Border>
@@ -1236,7 +1236,7 @@
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
                             <Expander x:Name="ReviSettingsExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False" Expanded="ReviSettingsExpander_Expanded">
                                 <Expander.Header>
-                                    <TextBlock Text="2. Game Settings" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                                    <TextBlock Text="2. Game settings" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 </Expander.Header>
                                 <StackPanel Margin="0,8,0,0">
                                     <TextBlock Text="The settings of ReVIctory's own launcher window, saved to launcher.txt and overlay.txt in %LOCALAPPDATA%\revictory (only these are changed; the rest of each file stays as it is). ReVIctory Launcher uses them at its next start; Launch With Arguments does not." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
@@ -1456,7 +1456,7 @@
                                 <StackPanel Grid.Column="3" Orientation="Horizontal">
                                     <Button x:Name="CopySupportInfoButton" Style="{StaticResource SecondaryButton}" Content="Copy support info" Margin="0,0,8,0" ToolTip="Copies versions and what is installed for a bug report. No names, folders or saves are included." Click="CopySupportInfo_Click" />
                                     <Button x:Name="RestorePreviousVersionButton" Style="{StaticResource SecondaryButton}" Content="Restore previous version" Visibility="Collapsed" Margin="0,0,8,0" ToolTip="Puts back the version you had before the last update and restarts." Click="RestorePreviousVersion_Click" />
-                                    <Button x:Name="OpenReleaseButton" Style="{StaticResource AccentActionButton}" Content="Update Now" Visibility="Collapsed" Click="OpenRelease_Click" />
+                                    <Button x:Name="OpenReleaseButton" Style="{StaticResource AccentActionButton}" Content="Update now" Visibility="Collapsed" Click="OpenRelease_Click" />
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -1476,24 +1476,24 @@
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16">
                             <StackPanel>
                                 <!-- Game Folder: Button on LEFT, Path on RIGHT -->
-                                <TextBlock Text="Game Folder" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,8" />
+                                <TextBlock Text="Game folder" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,8" />
                                 <Grid Margin="0,0,0,18">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="210" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Button Grid.Column="0" Style="{StaticResource PrimaryActionButton}" Content="Select Game Folder" Click="BrowseFolder_Click" />
+                                    <Button Grid.Column="0" Style="{StaticResource PrimaryActionButton}" Content="Select game folder" Click="BrowseFolder_Click" />
                                     <TextBox x:Name="GameFolderBox" Grid.Column="1" Style="{StaticResource ModernTextBox}" IsReadOnly="True" Margin="12,0,0,0" AutomationProperties.Name="Game folder" />
                                 </Grid>
 
                                 <!-- Game Exe: Button on LEFT, Path on RIGHT -->
-                                <TextBlock Text="Game Executable" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,8" />
+                                <TextBlock Text="Game executable" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,8" />
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="210" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Button Grid.Column="0" Style="{StaticResource SecondaryButton}" Content="Select Game Exe" Click="BrowseExe_Click" />
+                                    <Button Grid.Column="0" Style="{StaticResource SecondaryButton}" Content="Select game exe" Click="BrowseExe_Click" />
                                     <TextBox x:Name="GameExeBox" Grid.Column="1" Style="{StaticResource ModernTextBox}" IsReadOnly="True" Margin="12,0,0,0" AutomationProperties.Name="Game executable" />
                                 </Grid>
                             </StackPanel>
@@ -1508,7 +1508,7 @@
                             <Expander x:Name="RunnerSettingsExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
                                 <Expander.Header>
                                     <StackPanel>
-                                        <TextBlock Text="Recommended Settings &amp; Launch Options" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                                        <TextBlock Text="Recommended settings &amp; launch options" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                         <TextBlock Text="What each runner's project recommends (pick your GPU on the Runners page) and your own extra arguments and variables for it. Yours win over the recommended ones." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
                                     </StackPanel>
                                 </Expander.Header>
@@ -1590,20 +1590,20 @@
                             <Expander x:Name="StorageExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
                                 <Expander.Header>
                                     <StackPanel>
-                                        <TextBlock Text="Storage &amp; Cache" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                                        <TextBlock Text="Storage &amp; cache" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                         <TextBlock Text="Installed runners, the pipeline / shader cache and custom folders. Cool Start removes runners and caches; saves, mods and settings stay." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
                                     </StackPanel>
                                 </Expander.Header>
                                 <StackPanel>
                                 <WrapPanel Margin="0,0,0,12">
                                     <Button Style="{StaticResource DangerButton}" Content="Cool Start (Reset)" Padding="12,6" Margin="0,0,8,0" ToolTip="Deletes the downloaded runners, the shader caches and SimpLoaderVI's own files. Your saves, mods and settings are kept. You see the exact folders before anything is deleted." Click="CoolStart_Click" />
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh Sizes" Padding="12,6" Click="RefreshStorage_Click" />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Refresh sizes" Padding="12,6" Click="RefreshStorage_Click" />
                                 </WrapPanel>
 
                                 <!-- Custom Directories -->
                                 <Border Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="Custom Directories" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,8" />
+                                        <TextBlock Text="Custom directories" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,8" />
                                         <Grid Margin="0,0,0,8">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="130" />
@@ -1611,7 +1611,7 @@
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="Runners Folder" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="0" Text="Runners folder" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
                                             <TextBox x:Name="CustomRunnersDirBox" Grid.Column="1" Style="{StaticResource ModernTextBox}" IsReadOnly="True" Height="44" FontSize="12.5" Padding="10,8" VerticalContentAlignment="Center" Margin="0,0,8,0" />
                                             <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Browse..." Padding="10,4" Margin="0,0,6,0" Click="BrowseCustomRunnersDir_Click" />
                                             <Button Grid.Column="3" Style="{StaticResource SecondaryButton}" Content="Reset" Padding="10,4" Click="ResetCustomRunnersDir_Click" />
@@ -1623,7 +1623,7 @@
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="Pipeline Cache" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="0" Text="Pipeline cache" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
                                             <TextBox x:Name="CustomCacheDirBox" Grid.Column="1" Style="{StaticResource ModernTextBox}" IsReadOnly="True" Height="44" FontSize="12.5" Padding="10,8" VerticalContentAlignment="Center" Margin="0,0,8,0" />
                                             <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Browse..." Padding="10,4" Margin="0,0,6,0" Click="BrowseCustomCacheDir_Click" />
                                             <Button Grid.Column="3" Style="{StaticResource SecondaryButton}" Content="Reset" Padding="10,4" Click="ResetCustomCacheDir_Click" />
@@ -1640,11 +1640,11 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                            <TextBlock Text="Pipeline / Shader Cache" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
+                                            <TextBlock Text="Pipeline / shader cache" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
                                             <TextBlock x:Name="PipelineCachePathText" Text="%LocalAppData%\darner\cache" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                                         </StackPanel>
                                         <TextBlock x:Name="PipelineCacheSizeText" Grid.Column="1" Text="0 B" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="16,0" />
-                                        <Button x:Name="DeletePipelineCacheButton" Grid.Column="2" Style="{StaticResource DangerButton}" Content="Delete Cache" Padding="12,6" Click="DeletePipelineCache_Click" />
+                                        <Button x:Name="DeletePipelineCacheButton" Grid.Column="2" Style="{StaticResource DangerButton}" Content="Delete cache" Padding="12,6" Click="DeletePipelineCache_Click" />
                                     </Grid>
                                 </Border>
 
@@ -1661,12 +1661,12 @@
                                             <TextBlock x:Name="DarnerCachePathText" Text="%LocalAppData%\darner\cache" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                                         </StackPanel>
                                         <TextBlock x:Name="DarnerCacheSizeText" Grid.Column="1" Text="0 B" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="16,0" />
-                                        <Button x:Name="DeleteDarnerCacheButton" Grid.Column="2" Style="{StaticResource DangerButton}" Content="Delete Cache" Padding="12,6" Click="DeleteDarnerCache_Click" />
+                                        <Button x:Name="DeleteDarnerCacheButton" Grid.Column="2" Style="{StaticResource DangerButton}" Content="Delete cache" Padding="12,6" Click="DeleteDarnerCache_Click" />
                                     </Grid>
                                 </Border>
 
                                 <!-- Installed Runners List -->
-                                <TextBlock Text="Installed Runners" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,8" />
+                                <TextBlock Text="Installed runners" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,8" />
                                 <ItemsControl x:Name="RunnerStorageList">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>

@@ -243,7 +243,7 @@ public partial class MainWindow
         {
             // 1) Which runner(s) to install the save into.
             var darnerBox = new CheckBox { Content = "Darner", IsChecked = _saveRunner == AutoSaveDarner, Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
-            var victoryBox = new CheckBox { Content = "VIctory Based Runners", IsChecked = _saveRunner == AutoSaveVictory, Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
+            var victoryBox = new CheckBox { Content = "VIctory based runners", IsChecked = _saveRunner == AutoSaveVictory, Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
             var reviBox = new CheckBox { Content = "ReVIctory", IsChecked = _saveRunner == AutoSaveReVIctory, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, ToolTip = Localizer.T("Becomes a save profile of its own in ReVIctory, used at its next start. ReVIctory's own saves stay as they are.") };
             var registered = RunnerHomes.Where(IsRegisteredRunner).Distinct().Select(key => (Key: key, Folder: RegisteredFolder(key, true)))
                 .Where(x => Directory.Exists(x.Folder)).ToList();
