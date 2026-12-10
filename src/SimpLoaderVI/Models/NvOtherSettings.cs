@@ -59,6 +59,7 @@ public static class NvOtherSettings
         new("Performance (advanced)", "DARNER_ASYNC_SUBMIT", "Async submit (frame gen without thin)", "On: Work for the card is sent from a thread of ours, in order. Lets frame generation run with thin lists off.", new[] { ("", "Off"), ("1", "On") }),
         new("Performance (advanced)", "DARNER_INPLACE_VIEW", "Card reads game memory", "On: The card reads parts of the game memory where they are, not a copy. Less PC memory. May be slower or not work with every card. Off: copies, as before.", new[] { ("", "Off (copies)"), ("1", "Part"), ("2", "Part and buffers") }),
         new("Memory", "DARNER_VRAM_BUDGET_MB", "Video memory limit", "Caps the video memory the game uses, leaving room for other programs. A number in MB, at least 2048. Empty: Windows' budget.", new[] { ("", "") }, IsText: true),
+        new("Tools", "DARNER_MODS", "Load mods", "On: Darner loads every DLL in its mods folder the next time the game starts (World Smith and other DLL mods need this). Keep only mods you trust in that folder.", new[] { ("", "Off"), ("1", "On") }),
         new("Tools", "DARNER_CLEAR_SHADERS", "Clear shader cache", "On: Deletes the translated shaders at start, so they are built again. Use after an update breaks the picture.", new[] { ("", "Off"), ("1", "On") }),
         new("Tools", "DARNER_PRELOAD", "Preload shaders", "On: Builds all shaders before the game starts. Fewer stutters later, but a long first wait.", new[] { ("", "Off"), ("1", "On") }),
     };

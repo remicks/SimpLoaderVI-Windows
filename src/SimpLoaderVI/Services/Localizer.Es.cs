@@ -370,6 +370,10 @@ Thin lists ||| Listas finas
 Video memory limit ||| Límite de memoria de vídeo
 Caps the video memory the game uses, leaving room for other programs. A number in MB, at least 2048. Empty: Windows' budget. ||| Limita la memoria de vídeo que usa el juego, dejando espacio a otros programas. Un número en MB, mínimo 2048. Vacío: el presupuesto de Windows.
 Clear shader cache ||| Borrar caché de shaders
+Load mods ||| Cargar mods
+On: Darner loads every DLL in its mods folder the next time the game starts (World Smith and other DLL mods need this). Keep only mods you trust in that folder. ||| Activado: Darner carga todas las DLL de su carpeta de mods la próxima vez que se inicie el juego (World Smith y otros mods DLL lo necesitan). Deja en esa carpeta solo mods de confianza.
+Darner loads DLL mods only when Load mods is on. Save or Revert your Darner settings, then turn on Load mods under Game Settings > Tools. ||| Darner solo carga mods DLL cuando Cargar mods está activado. Guarda o revierte tus ajustes de Darner y luego activa Cargar mods en Ajustes del juego > Herramientas.
+Darner loads DLL mods only when Load mods is on. Turn it on now? It loads every DLL in Darner's mods folder the next time the game starts. ||| Darner solo carga mods DLL cuando Cargar mods está activado. ¿Activarlo ahora? Cargará todas las DLL de la carpeta de mods de Darner la próxima vez que se inicie el juego.
 On: Deletes the translated shaders at start, so they are built again. Use after an update breaks the picture. ||| Sí: borra los shaders traducidos al iniciar, para que se vuelvan a construir. Úsalo si una actualización rompe la imagen.
 Preload shaders ||| Precargar shaders
 On: Builds all shaders before the game starts. Fewer stutters later, but a long first wait. ||| Sí: construye todos los shaders antes de que empiece el juego. Menos tirones después, pero una espera inicial larga.

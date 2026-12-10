@@ -75,6 +75,16 @@ internal static class RunnerWorkflowChecks
     {
         check(NativePackages.Channel("larp-v1.3.0-windows-FULL.zip") == "default" && NativePackages.Channel("larp-v1.1.0-windows-nvidia-FULL.zip") == "default"
             && NativePackages.Channel("larp-amd-v0.4.zip") == "amd", "Packages are grouped by GPU, whatever else their names say.");
+        // 3.3.4: LarpCity names its Intel Arc packages "arc"; they must not be counted with the NVIDIA ones.
+        check(NativePackages.Channel("larp-v1.3.1-arc-rc.4-windows-arc-FULL.zip") == "intel" && NativePackages.Channel("larp-v1.3.1-amd-rc.4-windows-amd-FULL.zip") == "amd"
+            && NativePackages.Channel("larp-v1.3.1-windows-FULL.zip") == "default" && NativePackages.Channel("search-v1-FULL.zip") == "default",
+            "Arc packages form their own channel, matched as a whole word only.");
+        var builtIn = ConfigService.BuiltInProfiles();
+        check(builtIn.Count > 0 && builtIn.All(r => !string.IsNullOrWhiteSpace(r.Id)) && builtIn.Select(r => r.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count() == builtIn.Count,
+            "The runner list built into the app is readable, so the app starts without Data\\runners.json.");
+        var mods = NvOtherSettings.All.SingleOrDefault(s => s.Key == "DARNER_MODS");
+        check(mods is not null && mods.Group == "Tools" && mods.Values.Any(v => v.Value == "1") && mods.Values.Any(v => v.Value == "") && mods.Hint.Contains("trust"),
+            "Darner offers Load mods (DARNER_MODS), off by default, with a trust warning.");
         NativePackages.Asset A(string tag, string name, bool preview = false) => new(tag, preview, name, "https://github.com/o/r/releases/download/" + tag + "/" + name, 1, new string('a', 64));
         NativePackages.Manifest M(string version, string asset) => new(1, "https://github.com/o/r", version, asset, new NativePackages.Layout("larp.exe", [], []), []);
         var list = new List<NativePackages.Asset>

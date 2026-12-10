@@ -255,9 +255,25 @@ public sealed class ConfigService
         }
     }
 
+    /// <summary>
+    /// The built-in runner list: Data\runners.json beside the app, or the copy built into the app when that file is
+    /// missing or damaged (removed by antivirus, an incomplete unzip), so the launcher always starts.
+    /// </summary>
     public static List<RunnerProfile> LoadProfiles()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "Data", "runners.json");
-        return JsonSerializer.Deserialize<List<RunnerProfile>>(File.ReadAllText(path)) ?? new();
+        try
+        {
+            if (File.Exists(path) && JsonSerializer.Deserialize<List<RunnerProfile>>(File.ReadAllText(path)) is { Count: > 0 } fromFile) return fromFile;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
+        return BuiltInProfiles();
+    }
+
+    public static List<RunnerProfile> BuiltInProfiles()
+    {
+        using var stream = typeof(ConfigService).Assembly.GetManifestResourceStream("SimpLoaderVI.Data.runners.json")
+            ?? throw new InvalidOperationException("The built-in runner list is missing from this build.");
+        return JsonSerializer.Deserialize<List<RunnerProfile>>(stream) ?? new();
     }
 }
