@@ -560,6 +560,27 @@ View test report ||| Открыть отчёт о тесте
 Open this build's test report on portwatch-vi.xyz ||| Открыть отчёт о тесте этой сборки на portwatch-vi.xyz
 GitHub ↗ ||| GitHub ↗
 Open this project's repository ||| Открыть репозиторий этого проекта
+Folders ||| Папки
+Every runner's program, data, mods and saves folders in one place ||| Папки программы, данных, модов и сохранений каждого раннера в одном месте
+Runner folders ||| Папки раннеров
+Where each runner keeps its program and data. Nothing here is changed: Open shows the folder in Explorer. ||| Где каждый раннер хранит программу и данные. Здесь ничего не меняется: «Открыть» показывает папку в Проводнике.
+Program ||| Программа
+Home (saves, settings, cache) ||| Домашняя папка (сохранения, настройки, кэш)
+Home (saves, settings) ||| Домашняя папка (сохранения, настройки)
+Source ||| Исходный код
+Runtime ||| Среда выполнения
+Working folder ||| Рабочая папка
+Launcher data (backups, kept saves, tools) ||| Данные лаунчера (резервные копии, сохранённые сейвы, инструменты)
+Not set ||| Не задано
+Folder not found ||| Папка не найдена
+Open ||| Открыть
+Copy path ||| Копировать путь
+Branch (leave empty for the repository's default branch) ||| Ветка (оставьте пустым для ветки репозитория по умолчанию)
+Game not chosen yet ||| Игра ещё не выбрана
+{0} can be installed now, but it cannot start the game until the game folder and game exe are chosen. ||| {0} можно установить сейчас, но он не сможет запустить игру, пока не выбраны папка игры и exe игры.
+Choose the game folder now and the game exe in it is found for you. You can also do this later in Settings. ||| Выберите папку игры сейчас, и exe игры в ней будет найден автоматически. Это также можно сделать позже в настройках.
+Install anyway ||| Всё равно установить
+Up to date: you have {0}, which is newer than the latest release {1}. ||| Актуально: у вас {0}, это новее последнего выпуска {1}.
 Add runner ||| Добавить раннер
 Add this project to your runners. You check the details before anything is saved. ||| Добавить этот проект в ваши раннеры. Перед сохранением вы проверите данные.
 {0} is already in your runners as {1}. ||| {0} уже есть в ваших раннерах как {1}.

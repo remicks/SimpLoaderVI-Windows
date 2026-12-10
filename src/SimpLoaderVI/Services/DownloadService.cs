@@ -46,9 +46,12 @@ public static class DownloadService
         stall.CancelAfter(StallTimeout);
         try
         {
-            using (var resp = await Files.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, stall.Token))
+            HttpResponseMessage answer;
+            try { answer = await Files.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, stall.Token); }
+            catch (HttpRequestException ex) when (ex.StatusCode == null) { throw Unreachable(uri, ex); }
+            using (var resp = answer)
             {
-                resp.EnsureSuccessStatusCode();
+                if (!resp.IsSuccessStatusCode) throw Failure(uri, resp.StatusCode);
                 var total = resp.Content.Headers.ContentLength;
                 if (total > maxBytes) throw new InvalidDataException($"The download is larger than expected ({total / 1048576} MB).");
                 await using var input = await resp.Content.ReadAsStreamAsync(stall.Token);
@@ -91,6 +94,37 @@ public static class DownloadService
             TryDelete(part);
             throw;
         }
+    }
+
+    /// <summary>
+    /// The error for an unsuccessful answer from <paramref name="address"/>. A missing page says the project may have moved
+    /// (the usual cause when a release page suddenly disappears); other answers keep their status code.
+    /// </summary>
+    public static HttpRequestException Failure(Uri address, System.Net.HttpStatusCode status)
+    {
+        var code = (int)status;
+        var message = code switch
+        {
+            404 or 410 => $"{Place(address)} was not found on {address.Host}. The project may have been renamed, moved or removed: open its project page to see where it is now.",
+            401 => $"{address.Host} asked for a login ({code}). The project may be private now; SimpLoaderVI never signs in.",
+            >= 500 and < 600 => $"{address.Host} has a problem on its side ({code}). Try again later.",
+            _ => $"{address.Host} refused the request ({code}).",
+        };
+        return new HttpRequestException(message, null, status);
+    }
+
+    /// <summary>The error for a request that never got an answer (no connection, blocked or down).</summary>
+    public static HttpRequestException Unreachable(Uri address, Exception inner) =>
+        new($"Could not connect to {address.Host}. The site may be blocked on your network or temporarily down. Check your internet connection (or try another network), then try again.", inner);
+
+    /// <summary>What was asked for, in words: "The repository owner/name" for a GitHub or Gitea API address, else "That page".</summary>
+    public static string Place(Uri address)
+    {
+        var parts = address.AbsolutePath.Trim('/').Split('/');
+        var at = Array.IndexOf(parts, "repos");
+        return at >= 0 && parts.Length > at + 2
+            ? $"The repository {Uri.UnescapeDataString(parts[at + 1])}/{Uri.UnescapeDataString(parts[at + 2])}"
+            : "That page";
     }
 
     /// <summary>The most an API answer (a release list, a status reply) may be: far above any real one.</summary>

@@ -151,10 +151,12 @@ public partial class MainWindow
         { LocBox.Show(this, "Save or Revert this runner's launch settings before editing its repository.", "Runner settings", MessageBoxButton.OK, MessageBoxImage.Information); return false; }
         if (profile != null && !profile.IsCustom)
         { LocBox.Show(this, "This is a built-in runner. Use Launch options to customize it, or add your own repository entry.", "Add runners", MessageBoxButton.OK, MessageBoxImage.Information); return false; }
-        var win = NewDialog(profile == null ? "Add repository" : "Edit repository", 660, 640);
+        var win = NewDialog(profile == null ? "Add repository" : "Edit repository", 660, 720);
         var name = new TextBox { Text = profile?.Name ?? suggestedName ?? "", Margin = new Thickness(0, 4, 0, 12) };
         var url = new TextBox { Text = profile?.GitUrl ?? suggestedUrl ?? "", Margin = new Thickness(0, 4, 0, 12) };
         var exe = new TextBox { Text = profile?.Exe ?? @"target\release\victory.exe", Margin = new Thickness(0, 4, 0, 12) };
+        var branch = new TextBox { Text = profile?.Branch ?? "", MaxLength = 100, Margin = new Thickness(0, 4, 0, 12), Style = (Style)FindResource("ModernTextBox") };
+        System.Windows.Automation.AutomationProperties.SetName(branch, "Branch");
         var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
         foreach (var box in new[] { name, url, exe }) box.Style = (Style)FindResource("ModernTextBox");
         error.SetResourceReference(TextBlock.ForegroundProperty, "DangerBrush");
@@ -210,9 +212,12 @@ public partial class MainWindow
                 if (RunnerService.ProblemWithGitUrl(url.Text) is { } problem) throw new InvalidDataException(problem);
                 if (RunnerRegistry.ExecutableProblem(exe.Text.Trim()) is { } pathProblem) throw new InvalidDataException(pathProblem);
                 if (string.IsNullOrWhiteSpace(name.Text)) throw new InvalidDataException("Enter a runner name.");
+                if (RunnerService.ProblemWithBranch(branch.Text.Trim()) is { } branchProblem) throw new InvalidDataException(branchProblem);
+                var wantedBranch = branch.Text.Trim().Length == 0 ? null : branch.Text.Trim();
                 var existing = profile;
                 var item = existing ?? RunnerRegistry.CreateCustom(ConfigService.LoadProfiles().First(p => p.IsCustom), name.Text, url.Text);
                 var old = (item.Name, item.GitUrl, item.Exe, item.RepositoryKind, item.BuildCommands, item.LaunchArgs, item.Notes, item.NativeLaunch);
+                var oldBranch = item.Branch;
                 var selectedKind = kind.SelectedIndex switch { 0 => result!.Kind, 1 => "victory", 2 => "larp", _ => item.RepositoryKind };
                 if (kind.SelectedIndex != 3)
                 {
@@ -222,8 +227,9 @@ public partial class MainWindow
                     if (selectedKind == "victory" && ConfigService.LoadProfiles().FirstOrDefault(p => !p.IsCustom && RunnerService.NormalizeGitUrl(p.GitUrl) == RunnerService.NormalizeGitUrl(url.Text)) is { } known) item.LaunchArgs = known.LaunchArgs;
                     item.Notes = selectedKind == "larp" ? "CNF / Larp. Install a complete Windows release package and choose its CMD/EXE launcher. Source builds are optional." : "VIctory source. Review launch options for this fork before first launch.";
                 }
-                var originChanged = RunnerService.NormalizeGitUrl(item.GitUrl) != RunnerService.NormalizeGitUrl(url.Text) || item.Exe != exe.Text.Trim() || old.RepositoryKind != item.RepositoryKind || !old.BuildCommands.SequenceEqual(item.BuildCommands);
-                item.Name = name.Text.Trim(); item.GitUrl = url.Text.Trim(); item.Exe = exe.Text.Trim();
+                var originChanged = RunnerService.NormalizeGitUrl(item.GitUrl) != RunnerService.NormalizeGitUrl(url.Text) || item.Exe != exe.Text.Trim() || old.RepositoryKind != item.RepositoryKind || !old.BuildCommands.SequenceEqual(item.BuildCommands)
+                    || !string.Equals(oldBranch ?? "", wantedBranch ?? "", StringComparison.Ordinal);
+                item.Name = name.Text.Trim(); item.GitUrl = url.Text.Trim(); item.Exe = exe.Text.Trim(); item.Branch = wantedBranch;
                 var oldTrust = new List<string>(_config.TrustedSources);
                 var oldVersion = _config.InstalledVersions.GetValueOrDefault(item.Id);
                 if (originChanged) { item.NativeLaunch = null; _config.TrustedSources.RemoveAll(t => t.StartsWith(item.Id + "|", StringComparison.OrdinalIgnoreCase)); _config.InstalledVersions.Remove(item.Id); }
@@ -234,6 +240,7 @@ public partial class MainWindow
                     _config.TrustedSources = oldTrust;
                     if (oldVersion == null) _config.InstalledVersions.Remove(item.Id); else _config.InstalledVersions[item.Id] = oldVersion;
                     (item.Name, item.GitUrl, item.Exe, item.RepositoryKind, item.BuildCommands, item.LaunchArgs, item.Notes, item.NativeLaunch) = old;
+                    item.Branch = oldBranch;
                     throw new IOException(_configService.LastSaveError);
                 }
                 if (existing == null) { _profiles.Add(item); _launchProfiles.Add(item); }
@@ -249,6 +256,7 @@ public partial class MainWindow
         };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), IsCancel = true };
         win.Content = DialogLayout([new TextBlock { Text = "Name" }, name, new TextBlock { Text = "HTTPS repository URL" }, url,
+            new TextBlock { Text = "Branch (leave empty for the repository's default branch)" }, branch,
             new TextBlock { Text = "Repository type" }, kind, detect, detection,
             new TextBlock { Text = "Built executable (relative to source)" }, exe, error], save, cancel);
         win.ShowDialog();

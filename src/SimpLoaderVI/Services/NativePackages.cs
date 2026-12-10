@@ -28,6 +28,29 @@ public static class NativePackages
         var parts = uri.AbsolutePath.Trim('/').Split('/');
         return parts.Length == 2 ? parts[0] + "/" + (parts[1].EndsWith(".git", StringComparison.OrdinalIgnoreCase) ? parts[1][..^4] : parts[1]) : null;
     }
+    /// <summary>The release channel of a package by its file name: AMD, Intel or the default (NVIDIA / any GPU) builds.
+    /// File names change over time (-windows-nvidia-FULL.zip became -windows-FULL.zip), so only the GPU is compared.</summary>
+    public static string Channel(string assetName)
+    {
+        var name = assetName.ToLowerInvariant();
+        return name.Contains("amd") || name.Contains("radeon") ? "amd" : name.Contains("intel") ? "intel" : "default";
+    }
+
+    /// <summary>
+    /// Whether a newer package exists in the installed package's own channel. Previews count only when the installed
+    /// package is one. An installed build newer than the channel's latest is up to date; tags that cannot be ordered
+    /// give Unknown, never a false update. Read-only: nothing is installed.
+    /// </summary>
+    public static UpdateStatus StatusFor(Manifest installed, IReadOnlyList<Asset> assets)
+    {
+        var channel = Channel(installed.Asset);
+        var installedPreview = assets.FirstOrDefault(a => string.Equals(a.Tag, installed.Version, StringComparison.OrdinalIgnoreCase))?.Preview ?? false;
+        var newest = ReleaseVersions.Newest(assets.Where(a => Channel(a.Name) == channel && (installedPreview || !a.Preview)).Select(a => a.Tag));
+        if (newest == null) return UpdateStatus.Unknown;
+        if (string.Equals(newest, installed.Version, StringComparison.OrdinalIgnoreCase)) return UpdateStatus.UpToDate;
+        return ReleaseVersions.Compare(newest, installed.Version) switch { > 0 => UpdateStatus.UpdateAvailable, null => UpdateStatus.Unknown, _ => UpdateStatus.UpToDate };
+    }
+
     public static List<Asset> ParseAssets(string json, string repository)
     {
         if (GitHubRepository("https://github.com/" + repository) != repository) throw new InvalidDataException("Invalid release repository.");

@@ -14,7 +14,7 @@ public static class RunnerReadiness
         catch (Exception ex) when (ex is ArgumentException or IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException or BadImageFormatException) { rows.Add(new("Complete runtime / setup", "Needs attention", ex.Message)); }
         return rows;
     }
-    public static List<ReadinessItem> Inspect(string name, string executable, string? game, LocalLoader? local, bool busy, bool source, bool pendingEdits, CancellationToken ct = default)
+    public static List<ReadinessItem> Inspect(string name, string executable, string? game, LocalLoader? local, bool busy, bool source, bool pendingEdits, CancellationToken ct = default, string? remoteProblem = null)
     {
         ct.ThrowIfCancellationRequested();
         var rows = new List<ReadinessItem> { new(name, "Information", "Checks apply only to this selected runner. Hardware compatibility remains advisory."),
@@ -32,7 +32,9 @@ public static class RunnerReadiness
         if (!string.IsNullOrWhiteSpace(executable) && SafeStorage.HasReparsePoint(executable)) rows.Add(new("Runner path", "Needs attention", "This path contains a link. Review its destination before using it."));
         if (game != null) rows.Add(new("Game executable", File.Exists(game) ? "Ready" : "Missing", game));
         if (source) rows.Add(new("Build tools", "Information", "Only needed for source updates/builds. Use Home > Check readiness for the installed tool report; missing build tools do not prevent launching an existing executable."));
-        rows.Add(new("Remote updates", "Unknown", "No release server was contacted. Use this runner's Check for updates action."));
+        rows.Add(remoteProblem != null
+            ? new("Remote updates", "Needs attention", "The last update check failed: " + remoteProblem)
+            : new("Remote updates", "Unknown", "No release server was contacted. Use this runner's Check for updates action."));
         return rows;
     }
 }

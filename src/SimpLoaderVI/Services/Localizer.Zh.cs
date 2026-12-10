@@ -595,6 +595,27 @@ View test report ||| 查看测试报告
 Open this build's test report on portwatch-vi.xyz ||| 在 portwatch-vi.xyz 上打开此构建的测试报告
 GitHub ↗ ||| GitHub ↗
 Open this project's repository ||| 打开此项目的代码仓库
+Folders ||| 文件夹
+Every runner's program, data, mods and saves folders in one place ||| 在一个地方查看每个运行器的程序、数据、模组和存档文件夹
+Runner folders ||| 运行器文件夹
+Where each runner keeps its program and data. Nothing here is changed: Open shows the folder in Explorer. ||| 每个运行器存放程序和数据的位置。这里不会更改任何内容：“打开”会在资源管理器中显示该文件夹。
+Program ||| 程序
+Home (saves, settings, cache) ||| 主目录（存档、设置、缓存）
+Home (saves, settings) ||| 主目录（存档、设置）
+Source ||| 源代码
+Runtime ||| 运行时
+Working folder ||| 工作文件夹
+Launcher data (backups, kept saves, tools) ||| 启动器数据（备份、保留的存档、工具）
+Not set ||| 未设置
+Folder not found ||| 未找到文件夹
+Open ||| 打开
+Copy path ||| 复制路径
+Branch (leave empty for the repository's default branch) ||| 分支（留空则使用仓库的默认分支）
+Game not chosen yet ||| 尚未选择游戏
+{0} can be installed now, but it cannot start the game until the game folder and game exe are chosen. ||| 现在可以安装 {0}，但在选择游戏文件夹和游戏 exe 之前，它无法启动游戏。
+Choose the game folder now and the game exe in it is found for you. You can also do this later in Settings. ||| 现在选择游戏文件夹，其中的游戏 exe 会自动找到。你也可以稍后在设置中进行。
+Install anyway ||| 仍然安装
+Up to date: you have {0}, which is newer than the latest release {1}. ||| 已是最新：你安装的 {0} 比最新发布 {1} 更新。
 Add runner ||| 添加运行器
 Add this project to your runners. You check the details before anything is saved. ||| 将此项目添加到你的运行器。保存前你会先检查详细信息。
 {0} is already in your runners as {1}. ||| {0} 已在你的运行器中，名称为 {1}。

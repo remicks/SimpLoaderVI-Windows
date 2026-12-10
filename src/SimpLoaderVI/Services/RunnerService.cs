@@ -109,6 +109,22 @@ public sealed class RunnerService
     /// repository addresses are accepted: no other scheme, no user name or password, no query, and nothing git
     /// could read as an option.
     /// </summary>
+    public static string? ProblemWithBranch(string? branch)
+    {
+        if (string.IsNullOrEmpty(branch)) return null;
+        if (branch.Length > 100 || branch != branch.Trim()) return "A branch name is at most 100 characters, without spaces around it.";
+        if (branch.Any(c => !(char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '-' or '/')))
+            return "A branch name may use only letters, digits, '.', '_', '-' and '/'.";
+        if (branch[0] is '-' or '/' or '.' || branch.EndsWith('/') || branch.EndsWith('.') || branch.EndsWith(".lock", StringComparison.OrdinalIgnoreCase)
+            || branch.Contains("..", StringComparison.Ordinal) || branch.Contains("//", StringComparison.Ordinal) || branch.Contains("/.", StringComparison.Ordinal)
+            || branch.Equals("HEAD", StringComparison.Ordinal))
+            return "That is not a valid branch name.";
+        return null;
+    }
+
+    /// <summary>The branch a profile downloads, or null for the repository's default branch.</summary>
+    public static string? BranchOf(RunnerProfile p) => string.IsNullOrWhiteSpace(p.Branch) || ProblemWithBranch(p.Branch) != null ? null : p.Branch;
+
     public static string? ProblemWithGitUrl(string? url)
     {
         url = (url ?? "").Trim();
@@ -143,10 +159,10 @@ public sealed class RunnerService
     /// The commit the remote default branch points at. Returns null when the repository could not be reached
     /// (offline, missing, bad URL) and "" when it answered without a usable commit.
     /// </summary>
-    private static async Task<string?> GetRemoteHeadAsync(string gitUrl, CancellationToken ct)
+    private static async Task<string?> GetRemoteHeadAsync(string gitUrl, string? branch, CancellationToken ct)
     {
-        if (ProblemWithGitUrl(gitUrl) != null) return null;
-        var key = NormalizeGitUrl(gitUrl);
+        if (ProblemWithGitUrl(gitUrl) != null || ProblemWithBranch(branch) != null) return null;
+        var key = NormalizeGitUrl(gitUrl) + (string.IsNullOrEmpty(branch) ? "" : "#" + branch);
         Task<string?> pending;
         lock (RemoteHeads)
         {
@@ -155,7 +171,7 @@ public sealed class RunnerService
             // starting git. The shared call has its own time limit; each caller still stops waiting on its own token.
             if (!RemoteHeadsInFlight.TryGetValue(key, out pending!))
             {
-                pending = AskRemoteHeadAsync(gitUrl.Trim(), key);
+                pending = AskRemoteHeadAsync(gitUrl.Trim(), branch, key);
                 RemoteHeadsInFlight[key] = pending;
             }
         }
@@ -164,25 +180,36 @@ public sealed class RunnerService
 
     private static readonly Dictionary<string, Task<string?>> RemoteHeadsInFlight = new();
 
-    private static async Task<string?> AskRemoteHeadAsync(string gitUrl, string key)
+    private static async Task<string?> AskRemoteHeadAsync(string gitUrl, string? branch, string key)
     {
         try
         {
             using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
-            return await AskRemoteHeadCoreAsync(gitUrl, key, limit.Token);
+            return await AskRemoteHeadCoreAsync(gitUrl, branch, key, limit.Token);
         }
         catch (OperationCanceledException) { return null; }
         finally { lock (RemoteHeads) RemoteHeadsInFlight.Remove(key); }
     }
 
-    private static async Task<string?> AskRemoteHeadCoreAsync(string gitUrl, string key, CancellationToken ct)
+    private static async Task<string?> AskRemoteHeadCoreAsync(string gitUrl, string? branch, string key, CancellationToken ct)
     {
         await Task.Yield();   // the caller registers this task before any of it runs
         var lines = new List<string>();
         var code = await GitRecovery.RunAsync(
-            ["ls-remote", "--", gitUrl, "HEAD"], null,
+            ["ls-remote", "--", gitUrl, string.IsNullOrEmpty(branch) ? "HEAD" : "refs/heads/" + branch], null,
             s => { lock (lines) lines.Add(s); }, ct);
-        if (code != 0) return null;
+        if (code != 0)
+        {
+            string said;
+            lock (lines) said = string.Join("\n", lines);
+            var problem = RemoteProblemText(gitUrl, said);
+            lock (RemoteHeads)
+            {
+                if (RemoteProblems.Count >= 256 && !RemoteProblems.ContainsKey(key)) RemoteProblems.Remove(RemoteProblems.Keys.First());
+                RemoteProblems[key] = problem;
+            }
+            return null;
+        }
 
         string remote;
         lock (lines)
@@ -194,20 +221,46 @@ public sealed class RunnerService
         {
             if (RemoteHeads.Count >= 256 && !RemoteHeads.ContainsKey(key)) RemoteHeads.Remove(RemoteHeads.MinBy(x => x.Value.At).Key);
             RemoteHeads[key] = (remote, DateTime.UtcNow);
+            RemoteProblems.Remove(key);
         }
         return remote;
+    }
+
+    // Why the last ls-remote of a repository failed. Kept so Readiness can say so without asking the server again.
+    private static readonly Dictionary<string, string> RemoteProblems = new();
+
+    /// <summary>A plain explanation of a failed ls-remote from what git printed.</summary>
+    public static string RemoteProblemText(string gitUrl, string gitOutput)
+    {
+        var host = Uri.TryCreate(gitUrl.Trim(), UriKind.Absolute, out var uri) ? uri.Host : "the server";
+        if (gitOutput.Contains("not found", StringComparison.OrdinalIgnoreCase) || gitOutput.Contains("terminal prompts disabled", StringComparison.OrdinalIgnoreCase)
+            || gitOutput.Contains("could not read Username", StringComparison.OrdinalIgnoreCase) || gitOutput.Contains("Authentication failed", StringComparison.OrdinalIgnoreCase))
+            return $"{gitUrl.Trim()} was not found. The repository may have been renamed, moved, made private or removed: check the project page and use Edit repository to update the address.";
+        if (gitOutput.Contains("Could not resolve host", StringComparison.OrdinalIgnoreCase) || gitOutput.Contains("Failed to connect", StringComparison.OrdinalIgnoreCase)
+            || gitOutput.Contains("timed out", StringComparison.OrdinalIgnoreCase) || gitOutput.Contains("unable to access", StringComparison.OrdinalIgnoreCase))
+            return $"Could not connect to {host}. The site may be blocked on your network or temporarily down.";
+        if (gitOutput.Contains("Remote branch", StringComparison.OrdinalIgnoreCase) || gitOutput.Contains("couldn't find remote ref", StringComparison.OrdinalIgnoreCase))
+            return "The chosen branch does not exist in this repository any more. Use Edit repository to choose another branch.";
+        return $"git could not read {gitUrl.Trim()}.";
+    }
+
+    /// <summary>Why the last remote check of this runner failed, or null when it worked or was never made. Never contacts the server.</summary>
+    public static string? RemoteProblem(RunnerProfile p)
+    {
+        var key = NormalizeGitUrl(p.GitUrl) + (BranchOf(p) is { } b ? "#" + b : "");
+        lock (RemoteHeads) return RemoteProblems.GetValueOrDefault(key);
     }
 
     /// <summary>Forgets the cached remote commits, so the next check asks the server again (after an update).</summary>
     public static void ForgetRemoteHeads()
     {
-        lock (RemoteHeads) RemoteHeads.Clear();
+        lock (RemoteHeads) { RemoteHeads.Clear(); RemoteProblems.Clear(); }
     }
 
     /// <summary>Compares the installed revision with the remote default branch (needs internet).</summary>
     public async Task<UpdateStatus> CheckForUpdateAsync(RunnerProfile p, CancellationToken ct = default, bool sourceOnly = false)
     {
-        if (p.IsNativeRepository && !sourceOnly) return IsInstalled(p) ? UpdateStatus.Unknown : UpdateStatus.NotInstalled;
+        if (p.IsNativeRepository && !sourceOnly) return await NativeStatusAsync(p, ct);
         // sourceOnly: runners without a built exe (Nvidia page) count as installed when the git clone exists.
         if (sourceOnly ? !HasSource(p) : !IsInstalled(p)) return UpdateStatus.NotInstalled;
         try
@@ -218,7 +271,7 @@ public sealed class RunnerService
             var local = await GetHeadAsync(SourceDir(p), cts.Token, full: true);
             if (local == "") return UpdateStatus.Unknown;
 
-            var remote = await GetRemoteHeadAsync(p.GitUrl, cts.Token);
+            var remote = await GetRemoteHeadAsync(p.GitUrl, BranchOf(p), cts.Token);
             if (string.IsNullOrEmpty(remote)) return UpdateStatus.Unknown;
 
             return string.Equals(local, remote, StringComparison.OrdinalIgnoreCase)
@@ -231,16 +284,37 @@ public sealed class RunnerService
         }
     }
 
+    /// <summary>A native runtime's update state from its release list (cached, read-only), in the channel it was installed from.</summary>
+    private async Task<UpdateStatus> NativeStatusAsync(RunnerProfile p, CancellationToken ct)
+    {
+        if (!IsInstalled(p)) return UpdateStatus.NotInstalled;
+        try
+        {
+            if (NativePackages.Read(p) is not { } manifest) return UpdateStatus.Unknown;
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            cts.CancelAfter(TimeSpan.FromSeconds(20));
+            return NativePackages.StatusFor(manifest, await NativePackages.ReleasesAsync(p, cts.Token));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested) { return UpdateStatus.Unknown; }
+    }
+
     public async Task<RunnerHealthState> CheckHealthAsync(RunnerProfile p, CancellationToken ct = default)
     {
         try
         {
-            if (p.IsNativeRepository) return IsInstalled(p) ? RunnerHealthState.Unknown : RunnerHealthState.NotInstalled;
+            if (p.IsNativeRepository)
+                return await NativeStatusAsync(p, ct) switch
+                {
+                    UpdateStatus.NotInstalled => RunnerHealthState.NotInstalled,
+                    UpdateStatus.UpdateAvailable => RunnerHealthState.UpdateAvailable,
+                    UpdateStatus.UpToDate => RunnerHealthState.UpToDate,
+                    _ => RunnerHealthState.Unknown,
+                };
             if (!IsInstalled(p)) return RunnerHealthState.NotInstalled;
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(15));
 
-            var remote = await GetRemoteHeadAsync(p.GitUrl, cts.Token);
+            var remote = await GetRemoteHeadAsync(p.GitUrl, BranchOf(p), cts.Token);
             if (remote == null)
                 return RunnerHealthState.Unknown;
 
@@ -425,6 +499,16 @@ public sealed class RunnerService
                 log($"[!!] Source update stopped: {dir} came from {origin}, not {p.GitUrl}. Move that source folder aside before downloading another repository. Your files were kept.");
                 return false;
             }
+            // The branch was changed: the download is of another branch, so it is not merged into this one.
+            if (BranchOf(p) is { } wanted)
+            {
+                var current = (await ProcessRunner.RunAndCaptureAsync("git", ["rev-parse", "--abbrev-ref", "HEAD"], dir, ct)).Trim();
+                if (current.Length > 0 && !string.Equals(current, wanted, StringComparison.Ordinal))
+                {
+                    log($"[!!] Source update stopped: {dir} is on branch {current}, not {wanted}. Move that source folder aside to download {wanted}. Your files were kept.");
+                    return false;
+                }
+            }
         }
         if (HasSource(p))
         {
@@ -468,7 +552,8 @@ public sealed class RunnerService
                 return false;
             }
             Directory.CreateDirectory(Path.GetDirectoryName(dir)!);
-            if (await GitRecovery.RunAsync(["clone", "--progress", "--depth", "1", "--", p.GitUrl.Trim(), dir], null, log, ct) != 0)
+            var branchArgs = BranchOf(p) is { } branch ? new[] { "--branch", branch } : [];
+            if (await GitRecovery.RunAsync(["clone", "--progress", "--depth", "1", .. branchArgs, "--", p.GitUrl.Trim(), dir], null, log, ct) != 0)
             {
                 log("[!!] git clone failed.");
                 log("If it says the repository was not found, the runner may have been deleted or the URL is wrong " +

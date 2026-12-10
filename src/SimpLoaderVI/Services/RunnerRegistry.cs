@@ -96,6 +96,8 @@ public static class RunnerRegistry
             { report?.Invoke("A custom runner has an invalid or duplicate ID. Its saved record was preserved but is unavailable until corrected."); continue; }
             if (ExecutableProblem(profile.Exe) is { } error)
             { report?.Invoke($"{profile.Name}: {error} Its saved record was preserved."); continue; }
+            if (RunnerService.ProblemWithBranch(profile.Branch) is { } branchError)
+            { report?.Invoke($"{profile.Name}: {branchError} Its saved record was preserved."); continue; }
             profile.Name ??= profile.Id;
             profile.GitUrl ??= "";
             profile.Dependencies ??= [];

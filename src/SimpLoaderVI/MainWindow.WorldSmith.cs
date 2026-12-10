@@ -78,8 +78,7 @@ public partial class MainWindow
     {
         if (WorldSmithInstallButton == null) return;
         var installed = WorldSmithInstalledRunners();
-        var hasUpdate = _wsLatestTag != null && installed.Any(k =>
-            !string.Equals(WorldSmithTag(k), _wsLatestTag, StringComparison.OrdinalIgnoreCase));
+        var hasUpdate = _wsLatestTag != null && installed.Any(k => WorldSmithTag(k) is not { } tag || ReleaseVersions.IsUpdate(tag, _wsLatestTag));
 
         WorldSmithInstallButton.Content = Localizer.T(installed.Count == 0 ? "Install" : "Update");
         // Install stays available while installed, so another runner can be added.

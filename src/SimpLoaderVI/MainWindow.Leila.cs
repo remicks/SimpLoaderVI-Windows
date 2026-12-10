@@ -78,12 +78,15 @@ public partial class MainWindow
         url.StartsWith("https://github.com/" + LeilaRepo + "/releases/download/", StringComparison.OrdinalIgnoreCase)
         && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.Host == "github.com" && !url.Contains("..", StringComparison.Ordinal);
 
-    private async void LeilaInstallLast_Click(object sender, RoutedEventArgs e) => await LeilaInstallAsync(null, null, null);
+    private async void LeilaInstallLast_Click(object sender, RoutedEventArgs e)
+    {
+        if (ConfirmGamePathsBeforeInstall("Leila")) await LeilaInstallAsync(null, null, null);
+    }
 
     private async void LeilaInstallOld_Click(object sender, RoutedEventArgs e)
     {
         if (_leilaBusy || _launchCts != null) return;
-        if (RefuseWhileStorageWorkActive("Installing Leila")) return;
+        if (RefuseWhileStorageWorkActive("Installing Leila") || !ConfirmGamePathsBeforeInstall("Leila")) return;
         _leilaBusy = true;
         UpdateLeilaButtons();
         List<(string Tag, string Label, string Url, string? Sha256)> releases;

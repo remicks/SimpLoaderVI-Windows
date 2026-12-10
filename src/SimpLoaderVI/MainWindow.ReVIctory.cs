@@ -234,6 +234,7 @@ public partial class MainWindow
             _reviNote = tag.Length == 0 ? Localizer.T("Could not read the latest release.")
                 : string.IsNullOrEmpty(_config.ReVIctoryTag) ? Localizer.T("Latest release:") + $" {tag}. " + Localizer.T("Click Install to download it.")
                 : string.Equals(tag, _config.ReVIctoryTag, StringComparison.OrdinalIgnoreCase) ? Localizer.T("Up to date") + $" ({tag})."
+                : !ReleaseVersions.IsUpdate(_config.ReVIctoryTag, tag) ? string.Format(Localizer.T("Up to date: you have {0}, which is newer than the latest release {1}."), _config.ReVIctoryTag, tag)
                 : Localizer.T("Update available:") + $" {_config.ReVIctoryTag} -> {tag}. " + Localizer.T("Click Install to update.");
         }
         catch (Exception ex)
@@ -287,7 +288,7 @@ public partial class MainWindow
         _reviNote = null;
         ShowActivity(2);
         UpdateReVIctoryState();
-        var diagnosis = new LaunchDiagnosis();
+        var diagnosis = new LaunchDiagnosis("revictory");
         ReVIctoryLog("> " + exe + string.Concat(arguments.Select(x => x.Contains(' ') ? $" \"{x}\"" : " " + x)));
         try
         {

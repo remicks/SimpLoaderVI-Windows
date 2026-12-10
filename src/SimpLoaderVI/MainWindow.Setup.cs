@@ -328,7 +328,7 @@ public partial class MainWindow
                 else
                 {
                     var latest = (await GetLatestNvidiaAsync()).Tag;
-                    if (!string.Equals(latest, _config.NvidiaTag, StringComparison.OrdinalIgnoreCase))
+                    if (ReleaseVersions.IsUpdate(_config.NvidiaTag, latest))
                     { _oneClickUpdateReady = true; OneClickStatusText.Text = $"A new release is available ({latest}). Press Update."; }
                     else OneClickStatusText.Text = $"Up to date (release {latest}).";
                 }
