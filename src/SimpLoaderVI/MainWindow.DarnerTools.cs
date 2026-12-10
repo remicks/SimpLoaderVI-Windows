@@ -92,7 +92,7 @@ public partial class MainWindow
 
         _config.NvidiaFolder = Path.GetDirectoryName(path)!;
         _config.NvidiaTag = tag;
-        _configService.Save(_config);
+        _configService.SaveInBackground(_config);
         NvidiaLog(tag == "unknown" ? "No release has this darner.exe: its version is unknown." : $"This darner.exe is release {tag}.");
         UpdateNvidiaState();
         if (!File.Exists(Path.Combine(_config.NvidiaFolder, "game_scarlett_master.exe")))

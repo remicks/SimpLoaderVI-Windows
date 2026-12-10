@@ -460,6 +460,7 @@ internal static class Program
             HardeningChecks.Run(Path.Combine(root, "hardening"), Check);
             MediumFixChecks.Run(Path.Combine(root, "medium"), Check);
             ServiceCoverageChecks.Run(Path.Combine(root, "services"), Check);
+            LighterWorkChecks.Run(Path.Combine(root, "lighter"), Check);
 
             SafetyFeatureChecks.Run(Path.Combine(root, "safety"), Check, (action, type, message) =>
             {

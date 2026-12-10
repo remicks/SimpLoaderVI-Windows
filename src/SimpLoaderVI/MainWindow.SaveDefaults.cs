@@ -136,7 +136,7 @@ public partial class MainWindow
                 return SaveBackups.Prune(saves);
             });
             _config.AutoSaveInstalled.Remove(label);
-            _configService.Save(_config);
+            _configService.SaveInBackground(_config);
             AutoSaveInfoText.Text = string.Format(Localizer.T("{0} loads your own saves again."), runner);
             ShowPruneErrors(errors);
             return;
@@ -153,7 +153,7 @@ public partial class MainWindow
                 "Default save", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         ShowPruneErrors(await Task.Run(() => LoadZipIntoSaves(label, saves, zip)));
         _config.AutoSaveInstalled[label] = picked;
-        _configService.Save(_config);
+        _configService.SaveInBackground(_config);
         AutoSaveInfoText.Text = string.Format(Localizer.T("{0} now loads {1}."), runner, picked);
     }
 
@@ -189,7 +189,7 @@ public partial class MainWindow
         else if (SaveLibrary.List().FirstOrDefault(n => string.Equals(SaveLibrary.ProfileNameFor(n), profile, StringComparison.OrdinalIgnoreCase)) is { } name)
             _config.AutoSaveInstalled[AutoSaveReVIctory] = name;
         else _config.AutoSaveInstalled.Remove(AutoSaveReVIctory);
-        _configService.Save(_config);
+        _configService.SaveInBackground(_config);
         AutoSaveInfoText.Text = string.Format(Localizer.T("ReVIctory starts with the {0} save profile next time. If its window is open, close it first."),
             profile.Length == 0 ? "Default" : profile);
     }

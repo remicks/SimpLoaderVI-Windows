@@ -33,7 +33,16 @@ public sealed class ConfigService
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
     private readonly string _file;
-    private bool _saveBlocked;
+    private volatile bool _saveBlocked;
+
+    // Writes are numbered when the settings are serialized. Only a newer number may reach the disk, so a queued
+    // background write never puts back settings older than a save that already finished.
+    private readonly object _writeLock = new();
+    private readonly object _queueLock = new();
+    private long _sequence;
+    private long _written;
+    private (long Sequence, byte[] Json)? _pending;
+    private Task _writer = Task.CompletedTask;
 
     public ConfigService() : this(Paths.ConfigFile) { }
 
@@ -120,15 +129,69 @@ public sealed class ConfigService
     }
 
     /// <summary>Why the last save failed, or null when it worked.</summary>
-    public string? LastSaveError { get; private set; }
+    public string? LastSaveError { get => _lastSaveError; private set => _lastSaveError = value; }
+    private volatile string? _lastSaveError;
     public event Action<string?>? SaveCompleted;
 
     /// <summary>
-    /// Writes settings atomically. If a file is held open, the previous file stays and LastSaveError explains why.
-    /// The caller can retry without blocking the dispatcher with sleeps. IO/access failures return false,
-    /// so a settings change can not close the app.
+    /// Writes settings atomically and waits for the disk, for saves whose result the caller needs (an editor's Save,
+    /// a change it must undo on failure). If a file is held open, the previous file stays and LastSaveError explains why.
+    /// IO/access failures return false, so a settings change can not close the app.
     /// </summary>
-    public bool Save(AppConfig config)
+    public bool Save(AppConfig config) => Write(Interlocked.Increment(ref _sequence), Serialize(config));
+
+    /// <summary>
+    /// Saves without making the caller wait for the disk: the settings are copied now, and the file is written on a
+    /// background thread. Changes made quickly one after another are written once, newest last. Failures are reported
+    /// through <see cref="SaveCompleted"/> like any other save.
+    /// </summary>
+    public void SaveInBackground(AppConfig config)
+    {
+        var json = Serialize(config);
+        lock (_queueLock)
+        {
+            _pending = (Interlocked.Increment(ref _sequence), json);
+            if (_writer.IsCompleted) _writer = Task.Run(DrainQueue);
+        }
+    }
+
+    /// <summary>Waits for queued background saves to reach the disk (at exit, or before another writer takes over the file).</summary>
+    public bool Flush(TimeSpan timeout)
+    {
+        Task writer;
+        lock (_queueLock) writer = _writer;
+        try { return writer.Wait(timeout); }
+        catch (AggregateException) { return true; }   // the writer reports its own failures
+    }
+
+    private void DrainQueue()
+    {
+        while (true)
+        {
+            (long Sequence, byte[] Json) next;
+            lock (_queueLock)
+            {
+                if (_pending is not { } item) return;
+                next = item; _pending = null;
+            }
+            Write(next.Sequence, next.Json);
+        }
+    }
+
+    private static byte[] Serialize(AppConfig config) => JsonSerializer.SerializeToUtf8Bytes(config, Options);
+
+    private bool Write(long sequence, byte[] json)
+    {
+        lock (_writeLock)
+        {
+            if (sequence <= _written) return true;   // a newer save already reached the disk
+            var ok = WriteFile(json);
+            if (ok) _written = sequence;
+            return ok;
+        }
+    }
+
+    private bool WriteFile(byte[] json)
     {
         using var lease = SettingsTransaction.TryEnter(Path.GetDirectoryName(_file)!);
         if (lease == null)
@@ -155,7 +218,7 @@ public sealed class ConfigService
             Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                JsonSerializer.Serialize(stream, config, Options);
+                stream.Write(json);
                 stream.Flush(flushToDisk: true);   // a power cut must not leave an empty settings file
             }
             File.Move(temporary, _file, overwrite: true);

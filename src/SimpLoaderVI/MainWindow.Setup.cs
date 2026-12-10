@@ -128,7 +128,7 @@ public partial class MainWindow
         if (LocBox.Show("Delete the Quick Play setup? Installed runners and their settings are kept.", "Delete setup",
                 MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
         _config.OneClickRunnerId = "";
-        _configService.Save(_config);
+        _configService.SaveInBackground(_config);
         _oneClickUpdateReady = false;
         UpdateOneClickState();
     }
@@ -175,7 +175,7 @@ public partial class MainWindow
         if (profile.IsCustom && repositorySettings)
         {
             if (EditRepository(profile) && finishSetup)
-            { _config.OneClickRunnerId = profile.Id; _configService.Save(_config); UpdateOneClickState(); }
+            { _config.OneClickRunnerId = profile.Id; _configService.SaveInBackground(_config); UpdateOneClickState(); }
             return;
         }
         Expander host;
@@ -255,7 +255,7 @@ public partial class MainWindow
         if (saved && finishSetup)
         {
             _config.OneClickRunnerId = profile.Id;
-            _configService.Save(_config);
+            _configService.SaveInBackground(_config);
             _oneClickUpdateReady = false;
             if (!IsNvidiaProfile(profile)) RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == profile.Id);
             UpdateOneClickState();

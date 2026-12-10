@@ -56,12 +56,12 @@ public partial class MainWindow : Window
 
         _config = _configService.Load();
         _configService.PreservePreV3Config();
-        _configService.SaveCompleted += error =>
+        _configService.SaveCompleted += error => Dispatcher.BeginInvoke(() =>
         {
             PersistenceWarning.Visibility = error == null ? Visibility.Collapsed : Visibility.Visible;
             PersistenceWarningText.Text = error == null ? "" : Localizer.T("Settings could not be saved. Your edits are still open; try saving again.") + " " + error;
             if (error != null) Log("[!!] Settings not saved: " + error);
-        };
+        });
         ThemeService.Apply(_config);
         ApplyBackupRetention();
         InitializeLocalLoaders();
@@ -125,7 +125,7 @@ public partial class MainWindow : Window
             if (Selected is { } profile)
             {
                 _config.SelectedRunnerId = profile.Id;
-                _configService.Save(_config);
+                _configService.SaveInBackground(_config);
             }
             UpdateConsoleState();
             UpdateGpuState();
@@ -279,7 +279,7 @@ public partial class MainWindow : Window
     {
         if (_syncingRunnerBoxes || Selected == null || (GpuBox.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Tag is not string tag || tag == "na") return;
         _config.RunnerGpu[Selected.Id] = tag;
-        _configService.Save(_config);
+        _configService.SaveInBackground(_config);
         UpdateGpuState();
     }
 
@@ -287,7 +287,7 @@ public partial class MainWindow : Window
     {
         if (UseRecommendedToggle == null) return;
         _config.UseRecommended = UseRecommendedToggle.IsChecked == true;
-        _configService.Save(_config);
+        _configService.SaveInBackground(_config);
     }
 
     /// <summary>Settings > Recommended Settings: what the selected runner's project recommends, and what each setting does.</summary>
@@ -404,7 +404,7 @@ public partial class MainWindow : Window
         {
             _config.CustomRunnersDir = folder;
             RunnerService.CustomRunnersRoot = folder;
-            _configService.Save(_config);
+            _configService.SaveInBackground(_config);
             UpdateCustomDirBoxes();
             RefreshStorage_Click(this, new RoutedEventArgs());
             _ = CheckAllRunnersHealthAsync();
@@ -417,7 +417,7 @@ public partial class MainWindow : Window
         if (RefuseWhileStorageWorkActive("Changing the runners folder")) return;
         _config.CustomRunnersDir = "";
         RunnerService.CustomRunnersRoot = "";
-        _configService.Save(_config);
+        _configService.SaveInBackground(_config);
         UpdateCustomDirBoxes();
         RefreshStorage_Click(this, new RoutedEventArgs());
         _ = CheckAllRunnersHealthAsync();
@@ -431,7 +431,7 @@ public partial class MainWindow : Window
         {
             _config.CustomCacheDir = folder;
             RunnerService.CustomCacheRoot = folder;
-            _configService.Save(_config);
+            _configService.SaveInBackground(_config);
             UpdateCustomDirBoxes();
             RefreshStorage_Click(this, new RoutedEventArgs());
             LocBox.Show("The cache will be kept in its own folder inside the one you chose:\n\n" + RunnerService.PipelineCacheDir +
@@ -444,7 +444,7 @@ public partial class MainWindow : Window
         if (RefuseWhileStorageWorkActive("Changing the cache folder")) return;
         _config.CustomCacheDir = "";
         RunnerService.CustomCacheRoot = "";
-        _configService.Save(_config);
+        _configService.SaveInBackground(_config);
         UpdateCustomDirBoxes();
         RefreshStorage_Click(this, new RoutedEventArgs());
     }
@@ -512,7 +512,7 @@ public partial class MainWindow : Window
             _config.CustomCacheDir = "";
             RunnerService.CustomRunnersRoot = "";
             RunnerService.CustomCacheRoot = "";
-            _configService.Save(_config);
+            _configService.SaveInBackground(_config);
 
             UpdateCustomDirBoxes();
             RefreshStorage_Click(this, new RoutedEventArgs());
@@ -565,7 +565,7 @@ public partial class MainWindow : Window
         if (_syncingRunnerBoxes || Selected is not { SupportsConsole: true } profile ||
             (ConsoleBox.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Tag is not string tag || tag == "na") return;
         _config.ConsoleMode[profile.Id] = tag;
-        _configService.Save(_config);
+        _configService.SaveInBackground(_config);
         UpdateConsoleState();
     }
 
@@ -736,7 +736,7 @@ public partial class MainWindow : Window
             File.Delete(exe);
             if (File.Exists(exe + ".part")) File.Delete(exe + ".part");
             _config.NvidiaTag = "";
-            _configService.Save(_config);
+            _configService.SaveInBackground(_config);
         }
         catch (Exception ex)
         {
@@ -780,7 +780,7 @@ public partial class MainWindow : Window
         }
         if (PickDarnerFolder() is not { } folder) return;
         _config.NvidiaFolder = folder;
-        _configService.Save(_config);
+        _configService.SaveInBackground(_config);
         if (!File.Exists(NvidiaExe))
             LocBox.Show("No darner.exe is in that folder yet. Click Install to download it there.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
         UpdateNvidiaState();
@@ -850,7 +850,7 @@ public partial class MainWindow : Window
 
                 _config.NvidiaFolder = folder;
                 _config.NvidiaTag = tag;
-                _configService.Save(_config);
+                _configService.SaveInBackground(_config);
                 NvidiaLog($"Downloaded: {target}" + (tag.Length > 0 ? $" (release {tag})" : ""));
                 NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "Darner"), true);
             }
@@ -1937,7 +1937,7 @@ public partial class MainWindow : Window
             }
             _config.PinnedRunnerVersions.Remove(profile.Id);
             _config.InstalledVersions.Remove(profile.Id);
-            _configService.Save(_config);
+            _configService.SaveInBackground(_config);
 
             // Show it as not installed right away: card colour, its launch-options gear, and the Launch Options list.
             SyncCardInstallState(profile, installed: false);
@@ -2013,7 +2013,7 @@ public partial class MainWindow : Window
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
             var res = await _launcherUpdates.CheckForUpdateAsync(timeout.Token, refresh: true);
             _config.LastLauncherUpdateCheck = DateTime.UtcNow;
-            _configService.Save(_config);
+            _configService.SaveInBackground(_config);
             ShowUpdateResult(res);
         }
         catch (Exception ex)
@@ -2185,7 +2185,7 @@ public partial class MainWindow : Window
                 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
                 var res = await _launcherUpdates.CheckForUpdateAsync(timeout.Token);
                 _config.LastLauncherUpdateCheck = DateTime.UtcNow;
-                _configService.Save(_config);
+                _configService.SaveInBackground(_config);
                 if (!res.IsUpdateAvailable) return;
                 ShowUpdateResult(res);
                 if (!IsVisible) Notify(ProductInfo.Name, string.Format(Localizer.T("SimpLoaderVI {0} is available. Open Settings to update."), res.LatestVersion));
@@ -2216,7 +2216,7 @@ public partial class MainWindow : Window
     {
         if (_languageInit || !IsLoaded || LanguageBox.SelectedItem is not System.Windows.Controls.ComboBoxItem { Tag: string language }) return;
         _config.Language = language;
-        _configService.Save(_config);
+        _configService.SaveInBackground(_config);
         Localizer.SetLanguage(language);
         TranslateTrayMenu();
     }
@@ -2225,7 +2225,7 @@ public partial class MainWindow : Window
     {
         var enabled = AutoUpdateToggle.IsChecked == true;
         _config.AutoUpdate = enabled;
-        _configService.Save(_config);
+        _configService.SaveInBackground(_config);
     }
 
     private void ReviewBeforeBuild_Changed(object sender, RoutedEventArgs e)
@@ -2233,7 +2233,7 @@ public partial class MainWindow : Window
         var enabled = ReviewBeforeBuildToggle.IsChecked == true;
         if (_config.ReviewBeforeBuild == enabled) return;   // set at startup
         _config.ReviewBeforeBuild = enabled;
-        _configService.Save(_config);
+        _configService.SaveInBackground(_config);
         ApplyReviewBeforeBuild();
         _ = RefreshVersionAsync();
     }
@@ -2347,7 +2347,7 @@ public partial class MainWindow : Window
                     var current = BuiltVersion(profile) ?? "";
                     var restored = await Task.Run(() => RunnerService.RestorePreviousBuild(profile, current));
                     _config.InstalledVersions[profile.Id] = restored.Length > 0 ? restored : "unknown";
-                    _configService.Save(_config);
+                    _configService.SaveInBackground(_config);
                     _operations.ReportResult(true);
                     Log(string.Format(Localizer.T("{0}: the previous build is back in use."), profile.Name) + (restored.Length > 0 ? " (" + restored + ")" : ""));
                 }
@@ -2641,7 +2641,7 @@ public partial class MainWindow : Window
         if (dlg.ShowDialog() == true)
         {
             GameFolderBox.Text = _config.GameFolder = dlg.FolderName;
-            _configService.Save(_config);
+            _configService.SaveInBackground(_config);
             UpdateMissingPathsBanner();
         }
     }
@@ -2658,7 +2658,7 @@ public partial class MainWindow : Window
         GameFolderBox.Text = _config.GameFolder = folder;
         var exe = FindGameExe(folder);
         if (exe != null) GameExeBox.Text = _config.GameExe = exe;
-        _configService.Save(_config);
+        _configService.SaveInBackground(_config);
         UpdateMissingPathsBanner();
         if (exe == null) BrowseExe_Click(sender, e);
         else Log("Game exe: " + exe);
@@ -2697,7 +2697,7 @@ public partial class MainWindow : Window
             if (string.IsNullOrWhiteSpace(_config.GameFolder))
                 GameFolderBox.Text = _config.GameFolder = Path.GetDirectoryName(dlg.FileName) ?? "";
 
-            _configService.Save(_config);
+            _configService.SaveInBackground(_config);
             UpdateMissingPathsBanner();
         }
     }
@@ -2729,7 +2729,7 @@ public partial class MainWindow : Window
             try {
                 if (RunnerInstalled(profile) && !await BackupSavesForProfileAsync(profile, Log, ct)) return;
                 var ok = _config.ReviewBeforeBuild ? await _runners.BuildAsync(profile, _config, Log, ct) : await _runners.InstallOrUpdateAsync(profile, _config, Log, ct);
-                _configService.Save(_config);
+                _configService.SaveInBackground(_config);
                 if (!ok) throw new InvalidOperationException("Setup did not finish. Check Activity.");
                 _operations.ReportResult(true);
                 NotifyJobDone("Installing " + profile.Name, true);

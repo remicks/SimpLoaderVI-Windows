@@ -77,7 +77,7 @@ public partial class MainWindow
             rows, rows.FindIndex(r => Equals(r.Value, current)), "Use this title", 300);
         if (picked?.Value is not SaveBackups.SaveTitle title) return null;
         _config.SaveTitle[label] = title.TitleId;
-        _configService.Save(_config);
+        _configService.SaveInBackground(_config);
         return title;
     }
 
@@ -359,7 +359,7 @@ public partial class MainWindow
         finally
         {
             try { File.Delete(zipPath); } catch { /* the temp file is removed by Windows later */ }
-            if (done.Count > 0) _configService.Save(_config);
+            if (done.Count > 0) _configService.SaveInBackground(_config);
             _autoSaveBusy = false;
             UpdateAutoSaveButtons();
             RebuildAutoSaveList();
@@ -435,7 +435,7 @@ public partial class MainWindow
                 return SaveBackups.Prune(saveTitle.SavesPath, keepAlso: backup.Path);
             });
             _config.AutoSaveInstalled.Remove(label);
-            _configService.Save(_config);
+            _configService.SaveInBackground(_config);
             AutoSaveInfoText.Text = "Previous saves restored: " + label + ".";
             if (pruneErrors.Count > 0)
                 LocBox.Show("Some old backups could not be removed:\n" + string.Join("\n", pruneErrors), "Restore previous saves", MessageBoxButton.OK, MessageBoxImage.Warning);

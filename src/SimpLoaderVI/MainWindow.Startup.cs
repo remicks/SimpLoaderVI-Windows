@@ -187,6 +187,6 @@ public partial class MainWindow
         _config.TrayNotifications = TrayNotificationsCheck.IsChecked == true;
         ShowInTaskbar = _config.ShowInTaskbar || _trayIcon == null;
         if (_config.RememberWindow) RememberBounds();
-        WindowSettingsStatus.Text = SaveShellState() ? Localizer.T("Saved.") : Localizer.T("Not saved: ") + _configService.LastSaveError;
+        WindowSettingsStatus.Text = _configService.Save(_config) ? Localizer.T("Saved.") : Localizer.T("Not saved: ") + _configService.LastSaveError;
     }
 }

@@ -26,7 +26,7 @@ public partial class MainWindow
         if (tag.Length > 0 && KnownDownloadSha(kind, tag) == null)
         {
             _config.KnownDownloads[KnownDownloadKey(kind, tag)] = sha;
-            _configService.Save(_config);
+            _configService.SaveInBackground(_config);
         }
         return sha;
     }

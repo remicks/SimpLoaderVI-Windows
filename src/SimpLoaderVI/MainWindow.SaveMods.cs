@@ -210,7 +210,7 @@ public partial class MainWindow
                 return SaveBackups.Prune(target.Saves);
             });
             // The copied saves are the user's own progress now, not an installed save.
-            if (to != AutoSaveReVIctory && _config.AutoSaveInstalled.Remove(to)) _configService.Save(_config);
+            if (to != AutoSaveReVIctory && _config.AutoSaveInstalled.Remove(to)) _configService.SaveInBackground(_config);
             done = string.Format(Localizer.T("Copied the saves of {0} into {1}. The saves that were there are backed up."), fromName, where);
             Log("[Saves] " + done);
             ShowPruneErrors(errors);
@@ -377,7 +377,7 @@ public partial class MainWindow
         if (await ClearModsFolderAsync(ModsFolderFor(key), SaveRunnerName(key), RegisteredModsHomes(key)))
         {
             _config.WorldSmithInstalled.Remove(key);
-            _configService.Save(_config);
+            _configService.SaveInBackground(_config);
         }
         RefreshModsPage();
     }

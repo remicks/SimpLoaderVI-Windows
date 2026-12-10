@@ -146,7 +146,7 @@ public partial class MainWindow
                 var restored = item.Id == "foxhound" ? await Task.Run(() => RuntimePackages.Restore(FoxRuntime, FoxHoundExe, _config.FoxHoundTag)) : await Task.Run(() => PrebuiltRollback.Restore(item.Id, ProviderExe(item.Id)!, item.Version));
                 switch (item.Id) { case "darner": _config.NvidiaTag = restored; break; case "leila": _config.LeilaTag = restored; break; case "foxhound": _config.FoxHoundTag = restored; break; case "revictory": _config.ReVIctoryTag = restored; break; }
                 if (_config.PinnedRunnerVersions.ContainsKey(item.Id)) _config.PinnedRunnerVersions[item.Id] = restored;
-                _configService.Save(_config); UpdateNvidiaState(); UpdateFoxHoundState(); UpdateReVIctoryState(); await RefreshVersionAsync();
+                _configService.SaveInBackground(_config); UpdateNvidiaState(); UpdateFoxHoundState(); UpdateReVIctoryState(); await RefreshVersionAsync();
                 var selectedIndex = restoredIndex;
                 choices[selectedIndex] = (item.Id, item.Name, restored);
                 list.ItemsSource = choices.Select(x => x.Name + " — " + x.Version).ToArray(); list.SelectedIndex = selectedIndex;
