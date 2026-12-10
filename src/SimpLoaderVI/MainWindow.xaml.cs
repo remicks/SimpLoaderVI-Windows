@@ -39,6 +39,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        _runners.ConfirmBuiltExe = ConfirmBuiltExeAsync;
         InitializeOperations();
 
         // 1600x900 by default, but never larger than the usable area of a smaller screen.
@@ -2019,6 +2020,57 @@ public partial class MainWindow : Window
 
     private async void PortRefresh_Click(object sender, RoutedEventArgs e) => await LoadPortStatusAsync();
 
+    private IReadOnlyList<RaceEntry> _portRace = [];
+
+    /// <summary>RunnerService.ConfirmBuiltExe: asks on the window's thread, saves the Custom Runner's new executable and
+    /// rolls it back when the settings file cannot be written.</summary>
+    private Task<bool> ConfirmBuiltExeAsync(RunnerProfile profile, string relative) => Dispatcher.InvokeAsync(() =>
+    {
+        if (!profile.IsCustom || !_config.CustomRunnerProfiles.Contains(profile) || RunnerRegistry.ExecutableProblem(relative) != null) return false;
+        if (LocBox.Show(this, string.Format(Localizer.T("The build finished, but {0} was not found. It wrote {1} instead. Use {1} as this runner's executable?"), profile.Exe, relative),
+                Localizer.T("Runner executable"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes) != MessageBoxResult.Yes) return false;
+        var previous = profile.Exe;
+        profile.Exe = relative;
+        if (_configService.Save(_config)) return true;
+        profile.Exe = previous;
+        LocBox.Show(this, Localizer.T("The runner executable could not be saved: ") + _configService.LastSaveError, Localizer.T("Runner executable"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        return false;
+    }).Task;
+
+    /// <summary>The runner in the library built from this repository, or null.</summary>
+    private RunnerProfile? LibraryRunnerFor(string repoUrl)
+    {
+        if (RunnerService.ProblemWithGitUrl(repoUrl) != null) return null;
+        var wanted = RunnerService.NormalizeGitUrl(repoUrl);
+        return _profiles.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p.GitUrl) && RunnerService.NormalizeGitUrl(p.GitUrl) == wanted);
+    }
+
+    /// <summary>Marks Port Status cards whose project is already a runner, from the library's last health check. Read-only:
+    /// nothing is fetched here.</summary>
+    private void ShowPortLibraryState()
+    {
+        if (_portRace.Count == 0) return;
+        PortRaceList.ItemsSource = _portRace.Select(entry =>
+        {
+            if (!entry.HasRepo || LibraryRunnerFor(entry.RepoUrl) is not { } runner)
+                return entry with { AddButtonText = Localizer.T("Add runner"), AddButtonTip = Localizer.T("Add this project to your runners. You check the details before anything is saved.") };
+            var state = runner.HealthState switch
+            {
+                RunnerHealthState.UpdateAvailable => "Update available",
+                RunnerHealthState.UpToDate => "Installed",
+                RunnerHealthState.NotInstalled => "Not installed",
+                RunnerHealthState.Broken => "Needs attention",
+                _ => ""
+            };
+            return entry with
+            {
+                LibraryText = Localizer.T("In your runners") + (state.Length == 0 ? "" : " · " + Localizer.T(state)),
+                AddButtonText = Localizer.T("Open runner"),
+                AddButtonTip = string.Format(Localizer.T("Show {0} in Add runners."), runner.Name)
+            };
+        }).ToList();
+    }
+
     private async Task LoadPortStatusAsync()
     {
         PortRefreshButton.IsEnabled = false;
@@ -2032,7 +2084,8 @@ public partial class MainWindow : Window
             PortOverallScoreText.Text = leader == null ? "--%" : leader.ScoreText;
             PortOverallProgressBar.Value = leader?.Score ?? 0;
             PortTop3Text.Text = $"Top 3 avg: {report.Top3Average:0.0}% · Reached: {leader?.Reached ?? "-"}";
-            PortRaceList.ItemsSource = report.Race;
+            _portRace = report.Race;
+            ShowPortLibraryState();
         }
         catch (Exception ex)
         {
@@ -2275,6 +2328,7 @@ public partial class MainWindow : Window
         _configService.SaveInBackground(_config);
         Localizer.SetLanguage(language);
         TranslateTrayMenu();
+        ShowPortLibraryState();   // card labels are set in code, not by the window's translation
     }
 
     private void AutoUpdate_Changed(object sender, RoutedEventArgs e)
@@ -2662,6 +2716,7 @@ public partial class MainWindow : Window
             if (ReferenceEquals(_healthCts, cts)) _healthCts = null;
             cts.Dispose();
         }
+        if (generation == _healthGeneration) ShowPortLibraryState();
     }
 
     private void UpdateRunnerLegendAndButtons(RunnerProfile? profile)

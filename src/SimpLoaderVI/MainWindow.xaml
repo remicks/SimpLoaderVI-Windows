@@ -930,7 +930,8 @@
                                             </Grid>
 
                                             <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right">
-                                                <Button Style="{StaticResource SecondaryButton}" Content="Add runner" Padding="12,6" Margin="0,0,8,0" Tag="{Binding}" IsEnabled="{Binding HasRepo}" ToolTip="Add this project to your runners. You check the details before anything is saved." Click="PortAddRunner_Click" />
+                                                <TextBlock Text="{Binding LibraryText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                                <Button Style="{StaticResource SecondaryButton}" Content="{Binding AddButtonText}" Padding="12,6" Margin="0,0,8,0" Tag="{Binding}" IsEnabled="{Binding HasRepo}" ToolTip="{Binding AddButtonTip}" Click="PortAddRunner_Click" />
                                                 <Button Style="{StaticResource SecondaryButton}" Content="View test report" Padding="12,6" Margin="0,0,8,0" Tag="{Binding ReportUrl}" ToolTip="Open this build's test report on portwatch-vi.xyz" Click="PortRepo_Click" />
                                                 <Button Style="{StaticResource SecondaryButton}" Content="GitHub ↗" Padding="12,6" Tag="{Binding RepoUrl}" IsEnabled="{Binding HasRepo}" ToolTip="Open this project's repository" Click="PortRepo_Click" />
                                             </StackPanel>

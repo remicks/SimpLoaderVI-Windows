@@ -599,6 +599,15 @@ View test report ||| 查看测试报告
 Open this build's test report on portwatch-vi.xyz ||| 在 portwatch-vi.xyz 上打开此构建的测试报告
 GitHub ↗ ||| GitHub ↗
 Open this project's repository ||| 打开此项目的代码仓库
+In your runners ||| 已在你的运行器中
+Installed ||| 已安装
+Update available ||| 有可用更新
+Needs attention ||| 需要处理
+Open runner ||| 打开运行器
+Show {0} in Add runners. ||| 在“添加运行器”中显示 {0}。
+The build finished, but {0} was not found. It wrote {1} instead. Use {1} as this runner's executable? ||| 构建已完成，但未找到 {0}。它生成的是 {1}。要将 {1} 用作此运行器的可执行文件吗？
+Runner executable ||| 运行器可执行文件
+The runner executable could not be saved:  ||| 无法保存运行器可执行文件：
 Folders ||| 文件夹
 Every runner's program, data, mods and saves folders in one place ||| 在一个地方查看每个运行器的程序、数据、模组和存档文件夹
 Runner folders ||| 运行器文件夹

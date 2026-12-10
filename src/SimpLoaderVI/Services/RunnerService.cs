@@ -603,6 +603,33 @@ public sealed class RunnerService
     /// (use <see cref="UpdateSourceAsync"/>), so only code that could be reviewed beforehand is built.
     /// Returns true when the runner is built and ready to launch.
     /// </summary>
+    /// <summary>
+    /// Asked when a Custom Runner's build finished without its exe but wrote exactly one other program in that folder:
+    /// returns true when the user chose it and the runner's executable was saved. Null: only the log suggests it.
+    /// </summary>
+    public Func<RunnerProfile, string, Task<bool>>? ConfirmBuiltExe { get; set; }
+
+    /// <summary>
+    /// Programs (relative to the source folder) in the folder of a runner's exe: those written since
+    /// <paramref name="sinceUtc"/>, or the only one there when none is new. Not through links. Read-only.
+    /// </summary>
+    public static List<string> BuiltExeCandidates(RunnerProfile p, DateTime sinceUtc)
+    {
+        var relative = Path.GetDirectoryName(p.Exe) ?? "";
+        var dir = Path.Combine(SourceDir(p), relative);
+        try
+        {
+            if (!Directory.Exists(dir) || SafeStorage.HasReparsePoint(dir)) return [];
+            var all = Directory.EnumerateFiles(dir, "*.exe", SearchOption.TopDirectoryOnly).Take(200)
+                .Where(f => (File.GetAttributes(f) & FileAttributes.ReparsePoint) == 0)
+                .Select(f => (Path: Path.Combine(relative, Path.GetFileName(f)), Written: File.GetLastWriteTimeUtc(f)))
+                .Where(x => RunnerRegistry.ExecutableProblem(x.Path) == null).ToList();
+            var fresh = all.Where(x => x.Written >= sinceUtc.AddSeconds(-2)).ToList();
+            return (fresh.Count > 0 ? fresh : all.Count == 1 ? all : []).Select(x => x.Path).OrderBy(x => x, StringComparer.OrdinalIgnoreCase).Take(10).ToList();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return []; }
+    }
+
     public async Task<bool> BuildAsync(
         RunnerProfile p, AppConfig config, Action<string> log, CancellationToken ct = default)
     {
@@ -662,6 +689,7 @@ public sealed class RunnerService
         }
 
         // 2) Build
+        var buildStarted = DateTime.UtcNow;
         log($"=== Building {after} from the local source (this can take several minutes) ===");
         var buildEnv = await AgilityService.BuildEnvironmentAsync(log, dir, ct);
         var vcvars = await DependencyService.FindVcvars64Async(ct) ?? FindVcvars64();
@@ -742,7 +770,17 @@ public sealed class RunnerService
             log(AlternateExePath(p) == null
                 ? $"[!!] Build finished, but '{p.Exe}' was not found."
                 : $"[!!] Build finished, but neither '{p.Exe}' nor darner.exe beside it was found.");
-            return false;
+            var found = p.IsCustom ? BuiltExeCandidates(p, buildStarted) : [];
+            if (found.Count > 1)
+                log("[..] The build wrote these programs instead: " + string.Join(", ", found) + ". Use Edit repository to set the runner executable, then build again.");
+            if (found.Count != 1) return false;
+            log($"[..] The build wrote {found[0]} instead.");
+            if (ConfirmBuiltExe == null || !await ConfirmBuiltExe(p, found[0]) || !File.Exists(BuildExePath(p)))
+            {
+                log($"Use Edit repository to set the runner executable to {found[0]}, then build again.");
+                return false;
+            }
+            log($"[ok] Runner executable set to {found[0]}.");
         }
 
         if (AgilityService.Needed)
