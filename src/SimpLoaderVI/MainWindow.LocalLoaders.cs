@@ -266,7 +266,7 @@ public partial class MainWindow
             UpdateLocalLoaderControls();
             status($"Running {loader.Name}. Stop stops this process and its attached children. Programs it starts separately may continue independently.");
             await process.WaitForExitAsync();
-            var result = LaunchDiagnosis.Describe(process.ExitCode) + " Programs it started separately may still be running.";
+            var result = new LaunchDiagnosis(loader.LarpRuntime ? "larp" : "other").Explain(process.ExitCode) + " Programs it started separately may still be running.";
             if (diagnostics != null)
             {
                 // Keep the operation/owned-process guard until bounded log inspection finishes.
@@ -296,9 +296,9 @@ public partial class MainWindow
         {
             if (_localLoaderProcess is { HasExited: false } process)
             {
-                process.Kill(entireProcessTree: true);
                 StopLocalLoaderButton.IsEnabled = false;
                 status("Stopping loader...");
+                _ = OwnedProcessStop.StopAsync(process, OwnedProcessStop.DefaultGrace, status);
             }
         }
         catch (Exception ex) { status("Could not stop loader: " + ex.Message); }

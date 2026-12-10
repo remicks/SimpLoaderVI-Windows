@@ -550,6 +550,27 @@ View test report ||| Test raporunu görüntüle
 Open this build's test report on portwatch-vi.xyz ||| Bu derlemenin test raporunu portwatch-vi.xyz'de aç
 GitHub ↗ ||| GitHub ↗
 Open this project's repository ||| Bu projenin deposunu aç
+Folders ||| Klasörler
+Every runner's program, data, mods and saves folders in one place ||| Her çalıştırıcının program, veri, mod ve kayıt klasörleri tek yerde
+Runner folders ||| Çalıştırıcı klasörleri
+Where each runner keeps its program and data. Nothing here is changed: Open shows the folder in Explorer. ||| Her çalıştırıcının programını ve verilerini nerede tuttuğu. Burada hiçbir şey değişmez: Aç, klasörü Dosya Gezgini'nde gösterir.
+Program ||| Program
+Home (saves, settings, cache) ||| Ana klasör (kayıtlar, ayarlar, önbellek)
+Home (saves, settings) ||| Ana klasör (kayıtlar, ayarlar)
+Source ||| Kaynak
+Runtime ||| Çalışma zamanı
+Working folder ||| Çalışma klasörü
+Launcher data (backups, kept saves, tools) ||| Başlatıcı verileri (yedekler, saklanan kayıtlar, araçlar)
+Not set ||| Ayarlanmadı
+Folder not found ||| Klasör bulunamadı
+Open ||| Aç
+Copy path ||| Yolu kopyala
+Branch (leave empty for the repository's default branch) ||| Dal (deponun varsayılan dalı için boş bırakın)
+Game not chosen yet ||| Oyun henüz seçilmedi
+{0} can be installed now, but it cannot start the game until the game folder and game exe are chosen. ||| {0} şimdi kurulabilir, ancak oyun klasörü ve oyun exe'si seçilene kadar oyunu başlatamaz.
+Choose the game folder now and the game exe in it is found for you. You can also do this later in Settings. ||| Oyun klasörünü şimdi seçin, içindeki oyun exe'si sizin için bulunur. Bunu daha sonra Ayarlar'da da yapabilirsiniz.
+Install anyway ||| Yine de kur
+Up to date: you have {0}, which is newer than the latest release {1}. ||| Güncel: sizdeki {0}, en son sürüm olan {1} sürümünden daha yeni.
 Add runner ||| Çalıştırıcı ekle
 Add this project to your runners. You check the details before anything is saved. ||| Bu projeyi çalıştırıcılarınıza ekler. Kaydedilmeden önce ayrıntıları kontrol edersiniz.
 {0} is already in your runners as {1}. ||| {0} zaten çalıştırıcılarınızda {1} adıyla var.

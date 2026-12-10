@@ -103,6 +103,8 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     [JsonIgnore]
     public bool IsCustom => Id.StartsWith("custom", StringComparison.OrdinalIgnoreCase);
     [JsonPropertyName("gitUrl")] public string GitUrl { get; set; } = "";
+    /// <summary>The branch to download; null or empty means the repository's default branch.</summary>
+    [JsonPropertyName("branch")] public string? Branch { get; set; }
     [JsonPropertyName("dependencies")] public List<Dependency> Dependencies { get; set; } = new();
 
     /// <summary>Commands run (via cmd.exe) inside the cloned source folder.</summary>

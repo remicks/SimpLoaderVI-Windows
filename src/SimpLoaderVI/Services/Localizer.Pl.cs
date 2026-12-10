@@ -560,6 +560,27 @@ View test report ||| Zobacz raport z testu
 Open this build's test report on portwatch-vi.xyz ||| Otwórz raport z testu tej kompilacji na portwatch-vi.xyz
 GitHub ↗ ||| GitHub ↗
 Open this project's repository ||| Otwórz repozytorium tego projektu
+Folders ||| Foldery
+Every runner's program, data, mods and saves folders in one place ||| Foldery programu, danych, modów i zapisów każdego runnera w jednym miejscu
+Runner folders ||| Foldery runnerów
+Where each runner keeps its program and data. Nothing here is changed: Open shows the folder in Explorer. ||| Gdzie każdy runner trzyma program i dane. Nic tu nie jest zmieniane: Otwórz pokazuje folder w Eksploratorze.
+Program ||| Program
+Home (saves, settings, cache) ||| Folder domowy (zapisy, ustawienia, pamięć podręczna)
+Home (saves, settings) ||| Folder domowy (zapisy, ustawienia)
+Source ||| Źródło
+Runtime ||| Środowisko uruchomieniowe
+Working folder ||| Folder roboczy
+Launcher data (backups, kept saves, tools) ||| Dane launchera (kopie zapasowe, zachowane zapisy, narzędzia)
+Not set ||| Nie ustawiono
+Folder not found ||| Nie znaleziono folderu
+Open ||| Otwórz
+Copy path ||| Kopiuj ścieżkę
+Branch (leave empty for the repository's default branch) ||| Gałąź (zostaw puste dla domyślnej gałęzi repozytorium)
+Game not chosen yet ||| Gra nie jest jeszcze wybrana
+{0} can be installed now, but it cannot start the game until the game folder and game exe are chosen. ||| {0} można zainstalować teraz, ale nie uruchomi gry, dopóki nie zostaną wybrane folder i plik exe gry.
+Choose the game folder now and the game exe in it is found for you. You can also do this later in Settings. ||| Wybierz teraz folder gry, a plik exe gry zostanie w nim znaleziony. Możesz to też zrobić później w Ustawieniach.
+Install anyway ||| Zainstaluj mimo to
+Up to date: you have {0}, which is newer than the latest release {1}. ||| Aktualne: masz {0}, nowszą niż najnowsze wydanie {1}.
 Add runner ||| Dodaj runner
 Add this project to your runners. You check the details before anything is saved. ||| Dodaje ten projekt do Twoich runnerów. Przed zapisaniem sprawdzisz szczegóły.
 {0} is already in your runners as {1}. ||| {0} jest już w Twoich runnerach jako {1}.

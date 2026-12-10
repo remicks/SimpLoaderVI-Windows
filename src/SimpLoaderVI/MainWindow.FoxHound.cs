@@ -92,6 +92,7 @@ public partial class MainWindow
     private async void FoxHoundInstallLast_Click(object sender, RoutedEventArgs e)
     {
         FoxHoundInstallMenu.IsOpen = false;
+        if (!ConfirmGamePathsBeforeInstall("FoxHound")) return;
         await FoxHoundInstallAsync(null, null);
     }
 
@@ -99,7 +100,7 @@ public partial class MainWindow
     private async void FoxHoundInstallOld_Click(object sender, RoutedEventArgs e)
     {
         FoxHoundInstallMenu.IsOpen = false;
-        if (_foxBusy) return;
+        if (_foxBusy || !ConfirmGamePathsBeforeInstall("FoxHound")) return;
         _foxBusy = true;
         _foxNote = null;
         FoxHoundStatusText.Text = Localizer.T("Loading releases...");
@@ -247,6 +248,7 @@ public partial class MainWindow
             _foxNote = tag.Length == 0 ? "Could not read the latest release."
                 : string.Equals(tag, _config.FoxHoundTag, StringComparison.OrdinalIgnoreCase) ? $"Up to date (release {tag})."
                 : string.IsNullOrEmpty(_config.FoxHoundTag) ? $"Latest release: {tag}. Click Install to download it."
+                : !ReleaseVersions.IsUpdate(_config.FoxHoundTag, tag) ? string.Format(Localizer.T("Up to date: you have {0}, which is newer than the latest release {1}."), _config.FoxHoundTag, tag)
                 : $"A new release is available ({_config.FoxHoundTag} -> {tag}). Click Install to update.";
         }
         catch

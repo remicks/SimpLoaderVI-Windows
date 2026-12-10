@@ -105,7 +105,7 @@ public sealed class LaunchService
         LaunchOptionsService.Apply(psi.Environment, env);
 
         var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
-        var diagnosis = new LaunchDiagnosis();
+        var diagnosis = new LaunchDiagnosis("victory");
         var tailDone = new CancellationTokenSource();
         Task? tail = null;
         process.Exited += (_, _) =>
@@ -176,8 +176,9 @@ public sealed class LaunchService
         try { await process.WaitForExitAsync(ct); }
         catch (OperationCanceledException)
         {
-            try { process.Kill(entireProcessTree: true); }
-            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException) { }
+            // Stop: the game is asked to close first, then force-stopped after a bounded wait.
+            try { await OwnedProcessStop.StopAsync(process, OwnedProcessStop.DefaultGrace, log); }
+            catch (Exception ex) when (ex is InvalidOperationException or ObjectDisposedException or System.ComponentModel.Win32Exception or NotSupportedException) { }
             throw;
         }
         finally

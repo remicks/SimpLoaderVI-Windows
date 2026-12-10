@@ -560,6 +560,27 @@ View test report ||| Ver relatório de teste
 Open this build's test report on portwatch-vi.xyz ||| Abrir o relatório de teste desta compilação no portwatch-vi.xyz
 GitHub ↗ ||| GitHub ↗
 Open this project's repository ||| Abrir o repositório deste projeto
+Folders ||| Pastas
+Every runner's program, data, mods and saves folders in one place ||| As pastas de programa, dados, mods e saves de cada runner em um só lugar
+Runner folders ||| Pastas dos runners
+Where each runner keeps its program and data. Nothing here is changed: Open shows the folder in Explorer. ||| Onde cada runner guarda seu programa e seus dados. Nada é alterado aqui: Abrir mostra a pasta no Explorador.
+Program ||| Programa
+Home (saves, settings, cache) ||| Pasta principal (saves, configurações, cache)
+Home (saves, settings) ||| Pasta principal (saves, configurações)
+Source ||| Código-fonte
+Runtime ||| Runtime
+Working folder ||| Pasta de trabalho
+Launcher data (backups, kept saves, tools) ||| Dados do launcher (backups, saves guardados, ferramentas)
+Not set ||| Não definido
+Folder not found ||| Pasta não encontrada
+Open ||| Abrir
+Copy path ||| Copiar caminho
+Branch (leave empty for the repository's default branch) ||| Branch (deixe vazio para usar o branch padrão do repositório)
+Game not chosen yet ||| Jogo ainda não escolhido
+{0} can be installed now, but it cannot start the game until the game folder and game exe are chosen. ||| {0} pode ser instalado agora, mas não poderá iniciar o jogo até que a pasta e o exe do jogo sejam escolhidos.
+Choose the game folder now and the game exe in it is found for you. You can also do this later in Settings. ||| Escolha a pasta do jogo agora e o exe dentro dela será encontrado para você. Você também pode fazer isso depois nas Configurações.
+Install anyway ||| Instalar mesmo assim
+Up to date: you have {0}, which is newer than the latest release {1}. ||| Atualizado: você tem {0}, mais recente que a última versão {1}.
 Add runner ||| Adicionar runner
 Add this project to your runners. You check the details before anything is saved. ||| Adiciona este projeto aos seus runners. Você confere os detalhes antes de salvar.
 {0} is already in your runners as {1}. ||| {0} já está nos seus runners como {1}.

@@ -242,6 +242,39 @@ public partial class MainWindow : Window
         StatusText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, brushKey);
     }
 
+    /// <summary>The game paths a runner needs to start the game that are not set (or no longer exist).</summary>
+    public static List<string> MissingGamePaths(string? folder, string? exe)
+    {
+        var missing = new List<string>();
+        if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)) missing.Add("game folder");
+        if (string.IsNullOrWhiteSpace(exe) || !File.Exists(exe)) missing.Add("game exe");
+        return missing;
+    }
+
+    /// <summary>
+    /// Before a runner install: when the game folder or game exe is not set, says the runner cannot start the game
+    /// without them and offers to choose the folder now. True to go on with the install (paths set, chosen now, or
+    /// Install anyway); false when cancelled. Installs never need the game itself, so this never blocks for good.
+    /// </summary>
+    private bool ConfirmGamePathsBeforeInstall(string runner)
+    {
+        if (MissingGamePaths(_config.GameFolder, _config.GameExe).Count == 0) return true;
+        var go = false;
+        var win = NewDialog("Game not chosen yet", 520, 300);
+        var text = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 13, Margin = new Thickness(0, 0, 0, 8),
+            Text = string.Format(Localizer.T("{0} can be installed now, but it cannot start the game until the game folder and game exe are chosen."), runner) };
+        var hint = new TextBlock { TextWrapping = TextWrapping.Wrap, Text = Localizer.T("Choose the game folder now and the game exe in it is found for you. You can also do this later in Settings.") };
+        hint.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
+        var choose = new Button { Content = "Choose game folder", Style = (Style)FindResource("PrimaryActionButton"), Margin = new Thickness(0, 0, 8, 0) };
+        var anyway = new Button { Content = "Install anyway", Style = (Style)FindResource("SecondaryButton"), Margin = new Thickness(0, 0, 8, 0) };
+        var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), IsCancel = true };
+        choose.Click += (s, e) => { win.Hide(); ChooseGameFolder_Click(s, e); go = MissingGamePaths(_config.GameFolder, _config.GameExe).Count == 0; win.Close(); };
+        anyway.Click += (_, _) => { go = true; win.Close(); };
+        win.Content = DialogLayout([text, hint], choose, anyway, cancel);
+        win.ShowDialog();
+        return go;
+    }
+
     private void UpdateMissingPathsBanner()
     {
         if (MissingPathsBanner == null) return;
@@ -768,12 +801,14 @@ public partial class MainWindow : Window
     private async void NvidiaInstallLast_Click(object sender, RoutedEventArgs e)
     {
         NvidiaInstallMenu.IsOpen = false;
+        if (!ConfirmGamePathsBeforeInstall("Darner")) return;
         await NvidiaInstallAsync(null, null);
     }
 
     private async void NvidiaInstallOld_Click(object sender, RoutedEventArgs e)
     {
         NvidiaInstallMenu.IsOpen = false;
+        if (!ConfirmGamePathsBeforeInstall("Darner")) return;
         await ShowNvidiaOldReleasesAsync();
     }
 
@@ -903,6 +938,7 @@ public partial class MainWindow : Window
             var latest = (await GetLatestNvidiaAsync()).Tag;
             if (string.IsNullOrEmpty(_config.NvidiaTag)) message = $"Latest release: {latest}. The installed version is unknown: click Install to update.";
             else if (string.Equals(latest, _config.NvidiaTag, StringComparison.OrdinalIgnoreCase)) message = $"Up to date (release {latest}).";
+            else if (!ReleaseVersions.IsUpdate(_config.NvidiaTag, latest)) message = string.Format(Localizer.T("Up to date: you have {0}, which is newer than the latest release {1}."), _config.NvidiaTag, latest);
             else message = $"An update is available ({_config.NvidiaTag} -> {latest}). Click Install to update.";
         }
         catch
@@ -942,7 +978,7 @@ public partial class MainWindow : Window
         _nvidiaRunning = true;
         ShowActivity(1);
         UpdateNvidiaState();
-        var diagnosis = new LaunchDiagnosis();
+        var diagnosis = new LaunchDiagnosis("darner");
         NvidiaLog(command == null ? $"> {exe}" : $"> {exe} {command}");
         try
         {
@@ -2556,7 +2592,7 @@ public partial class MainWindow : Window
     /// Works at any time after Launch was clicked: while the game runs.
     /// Stops the game and any leftover process of the runner's exe (e.g. darner.exe).
     /// </summary>
-    private void StopGame()
+    private async void StopGame()
     {
         var cts = _launchCts;
         var profile = _launchProfile;
@@ -2567,10 +2603,13 @@ public partial class MainWindow : Window
 
         try { cts.Cancel(); } catch (ObjectDisposedException) { }
 
-        try { _runningProcess?.Kill(entireProcessTree: true); }
-        catch { /* already exited */ }
-
+        // Asked to close first (the runtime saves its shader cache and state), force-stopped after a bounded wait.
         // Only the process tree this launcher started is owned. Matching another exe's path is not ownership.
+        if (_runningProcess is { } process)
+        {
+            try { await OwnedProcessStop.StopAsync(process, OwnedProcessStop.DefaultGrace, Log); }
+            catch (Exception ex) when (ex is InvalidOperationException or ObjectDisposedException or System.ComponentModel.Win32Exception) { /* already exited */ }
+        }
 
         Log("Stopped.");
         EndLaunch(cts);
@@ -2740,6 +2779,7 @@ public partial class MainWindow : Window
     private async void Install_Click(object sender, RoutedEventArgs e)
     {
         if (Selected is not { } profile || RefusePinned(profile.Id)) return;
+        if (!ConfirmGamePathsBeforeInstall(profile.Name)) return;
         if (IsLeila(profile)) { await LeilaInstallAsync(null, null); return; }
         if (profile.IsNativeRepository) { await InstallNativeRepositoryAsync(profile); return; }
         if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl)) return;

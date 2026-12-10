@@ -36,7 +36,11 @@ public sealed class ReleaseCache(HttpClient client, Func<DateTimeOffset>? clock 
                 throw new IOException($"{address.Host} is limiting requests. Try again after {until.ToLocalTime():t}. No stale release information was used.");
             using var request = new HttpRequestMessage(HttpMethod.Get, address);
             if (hit?.ETag is { } etag) request.Headers.TryAddWithoutValidation("If-None-Match", etag);
-            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            HttpResponseMessage answer;
+            try { answer = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token); }
+            catch (HttpRequestException ex) when (ex.StatusCode == null) { throw DownloadService.Unreachable(address, ex); }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new HttpRequestException($"{address.Host} did not answer in time. The site may be slow, blocked or down; try again later."); }
+            using var response = answer;
             if (response.StatusCode == HttpStatusCode.NotModified && hit != null)
             {
                 _entries[url] = hit with { Checked = now, Revision = revision };
@@ -56,7 +60,7 @@ public sealed class ReleaseCache(HttpClient client, Func<DateTimeOffset>? clock 
                 _cooldowns[address.Host] = retry;
                 throw new IOException($"{address.Host} refused this metadata request ({(int)response.StatusCode}). Retry after {retry.ToLocalTime():t}; no stale release information was used.");
             }
-            response.EnsureSuccessStatusCode();
+            if (!response.IsSuccessStatusCode) throw DownloadService.Failure(address, response.StatusCode);
             var text = await DownloadService.ReadApiTextAsync(response.Content, timeout.Token);
             var size = checked(text.Length * sizeof(char)); // budget the retained UTF-16 text, including invalid UTF-8 replacements
             _entries.Remove(url);

@@ -100,7 +100,8 @@ public partial class MainWindow
                 var path = local?.FilePath ?? (IsLeila(profile) ? LeilaExe : RunnerService.ExePath(profile));
                 var busy = StorageWorkActive; var game = _config.GameExe; var dirty = page.Dirty;
                 var name = profile.Name; var source = !profile.IsLocalLoader && !IsLeila(profile);
-                var report = await InspectReadinessAsync(ct => profile.IsNativeRepository ? RunnerReadiness.InspectNative(profile, local!, busy, dirty, ct) : RunnerReadiness.Inspect(name, path, local == null ? game : null, local, busy, source, dirty, ct));
+                var remote = source ? RunnerService.RemoteProblem(profile) : null;
+                var report = await InspectReadinessAsync(ct => profile.IsNativeRepository ? RunnerReadiness.InspectNative(profile, local!, busy, dirty, ct) : RunnerReadiness.Inspect(name, path, local == null ? game : null, local, busy, source, dirty, ct, remote));
                 ShowTextPreview("Readiness report", string.Join("\n\n", report.Select(x => x.Item + " - " + x.Status + "\n" + x.Detail)), false, "Close"); return;
             }
             if (action == "revert" && page.Profile.IsNativeRepository) { page.LoadLocal(NativePackages.DefaultLoader(page.Profile)); return; }

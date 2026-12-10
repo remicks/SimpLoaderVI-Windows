@@ -196,7 +196,7 @@ public static class SettingsTransfer
         {
             foreach (var profile in imported.CustomRunnerProfiles.Where(x => x != null))
             {
-                if (!RunnerRegistry.ValidId(profile.Id) || !profile.IsCustom || RunnerRegistry.ExecutableProblem(profile.Exe) != null || RunnerService.ProblemWithGitUrl(profile.GitUrl) != null)
+                if (!RunnerRegistry.ValidId(profile.Id) || !profile.IsCustom || RunnerRegistry.ExecutableProblem(profile.Exe) != null || RunnerService.ProblemWithGitUrl(profile.GitUrl) != null || RunnerService.ProblemWithBranch(profile.Branch) != null)
                 { skipped.Add("Invalid custom repository: " + profile.Id); continue; }
                 var at = merged.CustomRunnerProfiles.FindIndex(x => x?.Id == profile.Id);
                 var old = at >= 0 ? merged.CustomRunnerProfiles[at] : null;

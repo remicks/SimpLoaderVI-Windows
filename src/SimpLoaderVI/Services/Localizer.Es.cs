@@ -560,6 +560,27 @@ View test report ||| Ver informe de prueba
 Open this build's test report on portwatch-vi.xyz ||| Abre el informe de prueba de esta compilación en portwatch-vi.xyz
 GitHub ↗ ||| GitHub ↗
 Open this project's repository ||| Abre el repositorio de este proyecto
+Folders ||| Carpetas
+Every runner's program, data, mods and saves folders in one place ||| Las carpetas de programa, datos, mods y partidas de cada runner en un solo lugar
+Runner folders ||| Carpetas de los runners
+Where each runner keeps its program and data. Nothing here is changed: Open shows the folder in Explorer. ||| Dónde guarda cada runner su programa y sus datos. Aquí no se cambia nada: Abrir muestra la carpeta en el Explorador.
+Program ||| Programa
+Home (saves, settings, cache) ||| Inicio (partidas, ajustes, caché)
+Home (saves, settings) ||| Inicio (partidas, ajustes)
+Source ||| Código fuente
+Runtime ||| Runtime
+Working folder ||| Carpeta de trabajo
+Launcher data (backups, kept saves, tools) ||| Datos del launcher (copias de seguridad, partidas guardadas, herramientas)
+Not set ||| Sin definir
+Folder not found ||| Carpeta no encontrada
+Open ||| Abrir
+Copy path ||| Copiar ruta
+Branch (leave empty for the repository's default branch) ||| Rama (déjala vacía para usar la rama predeterminada del repositorio)
+Game not chosen yet ||| Aún no se ha elegido el juego
+{0} can be installed now, but it cannot start the game until the game folder and game exe are chosen. ||| {0} se puede instalar ahora, pero no podrá iniciar el juego hasta que se elijan la carpeta y el exe del juego.
+Choose the game folder now and the game exe in it is found for you. You can also do this later in Settings. ||| Elige ahora la carpeta del juego y el exe que contiene se encontrará solo. También puedes hacerlo más tarde en Ajustes.
+Install anyway ||| Instalar de todos modos
+Up to date: you have {0}, which is newer than the latest release {1}. ||| Actualizado: tienes {0}, que es más reciente que la última versión {1}.
 Add runner ||| Añadir runner
 Add this project to your runners. You check the details before anything is saved. ||| Añade este proyecto a tus runners. Revisas los datos antes de guardar nada.
 {0} is already in your runners as {1}. ||| {0} ya está en tus runners como {1}.
