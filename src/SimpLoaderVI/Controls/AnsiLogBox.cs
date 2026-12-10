@@ -24,9 +24,13 @@ public sealed class AnsiLogBox : RichTextBox
         Document.Blocks.Clear();
     }
 
+    /// <summary>True when the view shows the last line (or there is nothing to scroll), so new lines should follow.</summary>
+    private bool AtBottom => ExtentHeight <= ViewportHeight + 1 || VerticalOffset + ViewportHeight >= ExtentHeight - 4;
+
     internal void AppendLines(IReadOnlyList<string> lines)
     {
         if (lines.Count == 0) return;
+        var follow = AtBottom;   // read before adding: someone who scrolled up to read keeps their place
 
         BeginChange();
         try
@@ -67,7 +71,7 @@ public sealed class AnsiLogBox : RichTextBox
         {
             EndChange();
         }
-        if (Selection.IsEmpty) ScrollToEnd();
+        if (follow && Selection.IsEmpty) ScrollToEnd();
     }
 
     private Run CreateRun(string text, TerminalText.Style style)

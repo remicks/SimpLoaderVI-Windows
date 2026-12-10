@@ -370,6 +370,10 @@ Thin lists ||| Тонкие списки
 Video memory limit ||| Лимит видеопамяти
 Caps the video memory the game uses, leaving room for other programs. A number in MB, at least 2048. Empty: Windows' budget. ||| Ограничивает видеопамять, которую использует игра, оставляя место другим программам. Число в МБ, не меньше 2048. Пусто: бюджет Windows.
 Clear shader cache ||| Очистить кэш шейдеров
+Load mods ||| Загружать моды
+On: Darner loads every DLL in its mods folder the next time the game starts (World Smith and other DLL mods need this). Keep only mods you trust in that folder. ||| Вкл.: Darner загружает все DLL из своей папки модов при следующем запуске игры (это нужно World Smith и другим DLL-модам). Держите в этой папке только моды, которым доверяете.
+Darner loads DLL mods only when Load mods is on. Save or Revert your Darner settings, then turn on Load mods under Game Settings > Tools. ||| Darner загружает DLL-моды, только когда включено «Загружать моды». Сохраните или отмените настройки Darner, затем включите «Загружать моды» в разделе «Настройки игры > Инструменты».
+Darner loads DLL mods only when Load mods is on. Turn it on now? It loads every DLL in Darner's mods folder the next time the game starts. ||| Darner загружает DLL-моды, только когда включено «Загружать моды». Включить сейчас? При следующем запуске игры будут загружены все DLL из папки модов Darner.
 On: Deletes the translated shaders at start, so they are built again. Use after an update breaks the picture. ||| Вкл.: удаляет переведённые шейдеры при запуске, чтобы они собрались заново. Используйте, если после обновления картинка сломалась.
 Preload shaders ||| Предзагрузка шейдеров
 On: Builds all shaders before the game starts. Fewer stutters later, but a long first wait. ||| Вкл.: собирает все шейдеры до запуска игры. Меньше подвисаний потом, но долгое первое ожидание.

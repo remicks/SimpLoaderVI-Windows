@@ -334,6 +334,10 @@ Thin lists ||| 精简绘制列表
 Video memory limit ||| 显存上限
 Caps the video memory the game uses, leaving room for other programs. A number in MB, at least 2048. Empty: Windows' budget. ||| 限制游戏可用的显存，为其他程序留出空间。输入 MB 数值，至少 2048；留空则使用 Windows 的默认预算。
 Clear shader cache ||| 清除着色器缓存
+Load mods ||| 加载模组
+On: Darner loads every DLL in its mods folder the next time the game starts (World Smith and other DLL mods need this). Keep only mods you trust in that folder. ||| 开启：Darner 会在下次启动游戏时加载其模组文件夹中的所有 DLL（World Smith 和其他 DLL 模组需要此项）。该文件夹中只保留你信任的模组。
+Darner loads DLL mods only when Load mods is on. Save or Revert your Darner settings, then turn on Load mods under Game Settings > Tools. ||| 只有开启“加载模组”时，Darner 才会加载 DLL 模组。请先保存或还原 Darner 设置，然后在“游戏设置 > 工具”中开启“加载模组”。
+Darner loads DLL mods only when Load mods is on. Turn it on now? It loads every DLL in Darner's mods folder the next time the game starts. ||| 只有开启“加载模组”时，Darner 才会加载 DLL 模组。现在开启吗？下次启动游戏时会加载 Darner 模组文件夹中的所有 DLL。
 On: Deletes the translated shaders at start, so they are built again. Use after an update breaks the picture. ||| 开启：启动时删除已转换的着色器并重新构建。更新导致画面异常后使用。
 Preload shaders ||| 预加载着色器
 On: Builds all shaders before the game starts. Fewer stutters later, but a long first wait. ||| 开启：在游戏启动前编译全部着色器。之后卡顿更少，但首次启动等待较久。

@@ -32,8 +32,8 @@ public static class NativePackages
     /// File names change over time (-windows-nvidia-FULL.zip became -windows-FULL.zip), so only the GPU is compared.</summary>
     public static string Channel(string assetName)
     {
-        var name = assetName.ToLowerInvariant();
-        return name.Contains("amd") || name.Contains("radeon") ? "amd" : name.Contains("intel") ? "intel" : "default";
+        var words = System.Text.RegularExpressions.Regex.Split(assetName.ToLowerInvariant(), "[^a-z0-9]+");
+        return words.Any(w => w is "amd" or "radeon") ? "amd" : words.Any(w => w is "intel" or "arc") ? "intel" : "default";
     }
 
     /// <summary>

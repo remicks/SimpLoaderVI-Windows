@@ -278,5 +278,22 @@ public partial class MainWindow
         _operations.ReportResult(errors.Count == 0, string.Join("; ", errors));
         if (errors.Count > 0)
             LocBox.Show("Could not install World Smith Trainer VI: " + string.Join("; ", errors), "World Smith Trainer VI", MessageBoxButton.OK, MessageBoxImage.Error);
+        else if (chosen.Contains(WorldSmithKeyDarner)) OfferDarnerLoadMods();
+    }
+
+    /// <summary>Darner loads DLL mods only with DARNER_MODS=1 ("Load mods"). After installing a DLL mod for Darner,
+    /// offers to turn it on; asked, never automatic, and refused while the Darner editor has other unsaved changes.</summary>
+    private void OfferDarnerLoadMods()
+    {
+        if (!NvSettingsBody.IsEnabled || !_nvOtherControls.TryGetValue("DARNER_MODS", out var control) || control is not CheckBox box || box.IsChecked == true) return;
+        if (EditorDirty("darner"))
+        {
+            LocBox.Show(this, "Darner loads DLL mods only when Load mods is on. Save or Revert your Darner settings, then turn on Load mods under Game Settings > Tools.", "World Smith Trainer VI", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (LocBox.Show(this, "Darner loads DLL mods only when Load mods is on. Turn it on now? It loads every DLL in Darner's mods folder the next time the game starts.",
+                "World Smith Trainer VI", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes) != MessageBoxResult.Yes) return;
+        box.IsChecked = true;
+        if (!NvSaveSettings()) box.IsChecked = false;
     }
 }

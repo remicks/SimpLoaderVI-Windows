@@ -360,6 +360,10 @@ Thin lists ||| İnce listeler
 Video memory limit ||| Video belleği sınırı
 Caps the video memory the game uses, leaving room for other programs. A number in MB, at least 2048. Empty: Windows' budget. ||| Oyunun kullandığı video belleğini sınırlar; diğer programlar için yer bırakır. MB cinsinden bir sayı, en az 2048. Boş: Windows'un bütçesi.
 Clear shader cache ||| Shader önbelleğini temizle
+Load mods ||| Modları yükle
+On: Darner loads every DLL in its mods folder the next time the game starts (World Smith and other DLL mods need this). Keep only mods you trust in that folder. ||| Açık: Darner, oyun bir sonraki başlatılışında mods klasöründeki tüm DLL'leri yükler (World Smith ve diğer DLL modları buna ihtiyaç duyar). O klasörde yalnızca güvendiğiniz modları tutun.
+Darner loads DLL mods only when Load mods is on. Save or Revert your Darner settings, then turn on Load mods under Game Settings > Tools. ||| Darner, DLL modlarını yalnızca Modları yükle açıkken yükler. Darner ayarlarınızı kaydedin veya geri alın, ardından Oyun Ayarları > Araçlar altında Modları yükle'yi açın.
+Darner loads DLL mods only when Load mods is on. Turn it on now? It loads every DLL in Darner's mods folder the next time the game starts. ||| Darner, DLL modlarını yalnızca Modları yükle açıkken yükler. Şimdi açılsın mı? Oyun bir sonraki başlatılışında Darner'ın mods klasöründeki tüm DLL'ler yüklenir.
 On: Deletes the translated shaders at start, so they are built again. Use after an update breaks the picture. ||| Açık: Başlangıçta çevrilmiş shader'ları siler, böylece yeniden oluşturulurlar. Bir güncelleme görüntüyü bozduktan sonra kullanın.
 Preload shaders ||| Shader'ları önceden yükle
 On: Builds all shaders before the game starts. Fewer stutters later, but a long first wait. ||| Açık: Oyun başlamadan önce tüm shader'ları oluşturur. Sonradan daha az takılma, ama ilk beklemesi uzun.
