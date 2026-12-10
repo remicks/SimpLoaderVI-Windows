@@ -22,6 +22,10 @@ public static class ProcessRunner
         env["GIT_CONFIG_COUNT"] = "1";           // credential.helper cleared for these git runs (git 2.31+)
         env["GIT_CONFIG_KEY_0"] = "credential.helper";
         env["GIT_CONFIG_VALUE_0"] = "";
+        // Git for Windows sets credential.helper=manager in its system config, and the user's own config can name
+        // another helper or an SSH rewrite; either could still show a sign-in or passkey window. Neither is read.
+        env["GIT_CONFIG_NOSYSTEM"] = "1";
+        env["GIT_CONFIG_GLOBAL"] = "NUL";        // git 2.32+
     }
 
     /// <summary>

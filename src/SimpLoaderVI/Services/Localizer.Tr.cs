@@ -550,6 +550,9 @@ View test report ||| Test raporunu görüntüle
 Open this build's test report on portwatch-vi.xyz ||| Bu derlemenin test raporunu portwatch-vi.xyz'de aç
 GitHub ↗ ||| GitHub ↗
 Open this project's repository ||| Bu projenin deposunu aç
+Add runner ||| Çalıştırıcı ekle
+Add this project to your runners. You check the details before anything is saved. ||| Bu projeyi çalıştırıcılarınıza ekler. Kaydedilmeden önce ayrıntıları kontrol edersiniz.
+{0} is already in your runners as {1}. ||| {0} zaten çalıştırıcılarınızda {1} adıyla var.
 Where each runner and tool comes from. Click one to open its repository in your browser. ||| Her runner ve aracın nereden geldiği. Deposunu tarayıcıda açmak için birine tıklayın.
 Auto Save ||| Auto Save
 Install selected save ||| Seçili kaydı yükle

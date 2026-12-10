@@ -124,7 +124,27 @@ public partial class MainWindow
         EditRepository(null);
     }
     private void EditRepository_Click(object sender, RoutedEventArgs e) => EditRepository(Selected);
-    private bool EditRepository(RunnerProfile? profile)
+
+    /// <summary>Port Status > Add runner: opens Add repository with the project's name and GitHub address filled in and
+    /// its type detected. Nothing is saved until the user presses Save. A project already in the library is selected instead.</summary>
+    private void PortAddRunner_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: RaceEntry { HasRepo: true } entry } || RunnerService.ProblemWithGitUrl(entry.RepoUrl) != null) return;
+        var wanted = RunnerService.NormalizeGitUrl(entry.RepoUrl);
+        if (_profiles.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p.GitUrl) && RunnerService.NormalizeGitUrl(p.GitUrl) == wanted) is { } known)
+        {
+            LaunchNavButton.IsChecked = true;
+            RefreshRunnerLibrary(selectProfile: known);
+            LocBox.Show(this, string.Format(Localizer.T("{0} is already in your runners as {1}."), entry.Name, known.Name), Localizer.T("Add runner"), MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (RefuseWhileStorageWorkActive("Adding a repository")) return;
+        if ((_librarySelection?.IsLocalLoader == true || _editingLocalLoader == null) && HasLocalLoaderEdits() && !CanDiscardLocalLoaderEdits()) return;
+        LaunchNavButton.IsChecked = true;
+        EditRepository(null, entry.Name.Length > 80 ? entry.Name[..80] : entry.Name, entry.RepoUrl);
+    }
+
+    private bool EditRepository(RunnerProfile? profile, string? suggestedName = null, string? suggestedUrl = null)
     {
         if (RefuseWhileStorageWorkActive("Editing a repository")) return false;
         if (profile != null && _runnerPages.TryGetValue(RunnerRegistry.Key(profile), out var draft) && draft.HasLocalSettings && draft.Dirty)
@@ -132,8 +152,8 @@ public partial class MainWindow
         if (profile != null && !profile.IsCustom)
         { LocBox.Show(this, "This is a built-in runner. Use Launch options to customize it, or add your own repository entry.", "Add runners", MessageBoxButton.OK, MessageBoxImage.Information); return false; }
         var win = NewDialog(profile == null ? "Add repository" : "Edit repository", 660, 640);
-        var name = new TextBox { Text = profile?.Name ?? "", Margin = new Thickness(0, 4, 0, 12) };
-        var url = new TextBox { Text = profile?.GitUrl ?? "", Margin = new Thickness(0, 4, 0, 12) };
+        var name = new TextBox { Text = profile?.Name ?? suggestedName ?? "", Margin = new Thickness(0, 4, 0, 12) };
+        var url = new TextBox { Text = profile?.GitUrl ?? suggestedUrl ?? "", Margin = new Thickness(0, 4, 0, 12) };
         var exe = new TextBox { Text = profile?.Exe ?? @"target\release\victory.exe", Margin = new Thickness(0, 4, 0, 12) };
         var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
         foreach (var box in new[] { name, url, exe }) box.Style = (Style)FindResource("ModernTextBox");
@@ -170,6 +190,7 @@ public partial class MainWindow
             finally { detecting = false; if (!detectCts.IsCancellationRequested) detect.IsEnabled = true; }
         }
         detect.Click += async (_, _) => await Detect();
+        if (profile == null && suggestedUrl != null) win.Loaded += async (_, _) => await Detect();
         kind.SelectionChanged += (_, _) =>
         {
             if (kind.SelectedIndex is 1 or 2) exe.Text = kind.SelectedIndex == 2 ? @"target\release\larp.exe" : @"target\release\victory.exe";

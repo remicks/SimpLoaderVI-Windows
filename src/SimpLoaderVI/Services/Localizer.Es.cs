@@ -560,6 +560,9 @@ View test report ||| Ver informe de prueba
 Open this build's test report on portwatch-vi.xyz ||| Abre el informe de prueba de esta compilación en portwatch-vi.xyz
 GitHub ↗ ||| GitHub ↗
 Open this project's repository ||| Abre el repositorio de este proyecto
+Add runner ||| Añadir runner
+Add this project to your runners. You check the details before anything is saved. ||| Añade este proyecto a tus runners. Revisas los datos antes de guardar nada.
+{0} is already in your runners as {1}. ||| {0} ya está en tus runners como {1}.
 Where each runner and tool comes from. Click one to open its repository in your browser. ||| De dónde viene cada runner y herramienta. Haz clic en uno para abrir su repositorio en el navegador.
 Auto Save ||| Auto Save
 Install selected save ||| Instalar la partida elegida

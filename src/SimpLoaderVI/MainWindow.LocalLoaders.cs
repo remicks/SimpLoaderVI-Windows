@@ -126,7 +126,7 @@ public partial class MainWindow
 
     private void BrowseLocalLoaderFolder_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFolderDialog { Title = "Choose the loader's working folder" };
+        var dialog = StartIn(new OpenFolderDialog { Title = "Choose the loader's working folder" }, LocalLoaderFolderBox.Text.Length > 0 ? LocalLoaderFolderBox.Text : Path.GetDirectoryName(LocalLoaderPathBox.Text));
         if (dialog.ShowDialog(this) == true) LocalLoaderFolderBox.Text = dialog.FolderName;
     }
 
@@ -134,7 +134,7 @@ public partial class MainWindow
     {
         var kind = (sender as Button)?.Tag as string;
         if (kind == "game") { var dlg = new OpenFileDialog { Filter = "Game executable (*.exe)|*.exe" }; if (dlg.ShowDialog(this) == true) LocalLarpGameBox.Text = dlg.FileName; return; }
-        var folder = new OpenFolderDialog { Title = "Choose a dedicated " + kind + " folder outside the runtime" };
+        var folder = StartIn(new OpenFolderDialog { Title = "Choose a dedicated " + kind + " folder outside the runtime" }, kind == "data" ? LocalLarpDataBox.Text : LocalLarpCacheBox.Text);
         if (folder.ShowDialog(this) != true) return;
         if (kind == "data") LocalLarpDataBox.Text = folder.FolderName; else LocalLarpCacheBox.Text = folder.FolderName;
     }

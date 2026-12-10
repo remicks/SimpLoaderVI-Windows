@@ -384,6 +384,26 @@ public partial class MainWindow : Window
         return true;
     }
 
+    /// <summary>Where a picker opens: the folder already chosen or, when that is gone, its nearest existing parent.
+    /// Null (Windows decides) for an empty or relative path.</summary>
+    public static string? PickerStart(string? path)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path.Trim())) return null;
+            for (var dir = Path.GetFullPath(path.Trim()); !string.IsNullOrEmpty(dir); dir = Path.GetDirectoryName(dir))
+                if (Directory.Exists(dir)) return dir;
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException or IOException or UnauthorizedAccessException) { }
+        return null;
+    }
+
+    private static T StartIn<T>(T dialog, string? path) where T : Microsoft.Win32.CommonItemDialog
+    {
+        if (PickerStart(path) is { } start) dialog.InitialDirectory = start;
+        return dialog;
+    }
+
     /// <summary>Asks for a custom folder and returns it, or null when cancelled or not acceptable (the reason is shown).</summary>
     private string? PickCustomStorageFolder(string title)
     {
@@ -2637,7 +2657,7 @@ public partial class MainWindow : Window
 
     private void BrowseFolder_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFolderDialog { Title = Localizer.T("Select the game folder") };
+        var dlg = StartIn(new OpenFolderDialog { Title = Localizer.T("Select the game folder") }, _config.GameFolder);
         if (dlg.ShowDialog() == true)
         {
             GameFolderBox.Text = _config.GameFolder = dlg.FolderName;
@@ -2652,7 +2672,7 @@ public partial class MainWindow : Window
     /// </summary>
     private void ChooseGameFolder_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFolderDialog { Title = Localizer.T("Select the game folder") };
+        var dlg = StartIn(new OpenFolderDialog { Title = Localizer.T("Select the game folder") }, _config.GameFolder);
         if (dlg.ShowDialog(this) != true) return;
         var folder = dlg.FolderName;
         GameFolderBox.Text = _config.GameFolder = folder;

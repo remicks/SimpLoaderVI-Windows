@@ -427,7 +427,7 @@ public partial class MainWindow
 
     private void FoxBrowseStreamline_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new Microsoft.Win32.OpenFolderDialog { Title = Localizer.T("Streamline folder (bin\\x64)") };
+        var dlg = StartIn(new Microsoft.Win32.OpenFolderDialog { Title = Localizer.T("Streamline folder (bin\\x64)") }, FoxStreamlineBox.Text);
         if (dlg.ShowDialog(this) == true) FoxStreamlineBox.Text = dlg.FolderName;
     }
 }
