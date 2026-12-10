@@ -63,8 +63,7 @@ public static class NativePackages
             foreach (var asset in release.GetProperty("assets").EnumerateArray().Take(100))
             {
                 var name = asset.GetProperty("name").GetString() ?? "";
-                var lower = name.ToLowerInvariant();
-                if (!lower.EndsWith(".zip") || new[] { "update", "linux", "proton", "darwin", "macos", "arm64", "aarch64", "source", "symbols", "pdb" }.Any(lower.Contains)) continue;
+                if (!IsPackageName(name)) continue;
                 var url = asset.GetProperty("browser_download_url").GetString() ?? "";
                 if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != "https" || uri.Host != "github.com" || uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0 || !uri.AbsolutePath.StartsWith("/" + repository + "/releases/download/", StringComparison.Ordinal)) continue;
                 var size = asset.GetProperty("size").GetInt64();
@@ -75,14 +74,133 @@ public static class NativePackages
         }
         return result;
     }
+    /// <summary>A complete Windows package by file name: a .zip that is not an update, another OS, source or symbols.</summary>
+    public static bool IsPackageName(string name)
+    {
+        var lower = name.ToLowerInvariant();
+        return lower.EndsWith(".zip") && !new[] { "update", "linux", "proton", "darwin", "macos", "arm64", "aarch64", "source", "symbols", "pdb" }.Any(lower.Contains);
+    }
+
+    /// <summary>
+    /// Gitea / Forgejo sites whose releases are read like GitHub's. They publish no per-file digests, so a package is
+    /// offered only when its release's SHA256SUMS.txt names it; the download is then checked against that hash.
+    /// </summary>
+    public static readonly IReadOnlyList<string> GiteaHosts = ["git.larpcity.xyz", "git.gtahub.st"];
+
+    /// <summary>Projects known to have moved their releases off GitHub: old owner/name → new repository page.</summary>
+    public static readonly IReadOnlyDictionary<string, string> KnownHomes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["larpcity/larp"] = "https://git.larpcity.xyz/larpcity/larp",
+        ["gamingwithhomie/larp"] = "https://git.larpcity.xyz/larpcity/larp",
+    };
+
+    public sealed record ReleaseSource(string Host, string Repository)
+    {
+        public bool IsGitHub => Host == "github.com";
+        public string Api => IsGitHub ? "https://api.github.com/repos/" + Repository : "https://" + Host + "/api/v1/repos/" + Repository;
+    }
+
+    /// <summary>Where a repository URL's releases are read from: github.com or an allowed Gitea site, else null.</summary>
+    public static ReleaseSource? SourceOf(string? url)
+    {
+        if (RunnerService.ProblemWithGitUrl(url) != null || !Uri.TryCreate(url!.Trim(), UriKind.Absolute, out var uri) || !uri.IsDefaultPort) return null;
+        var host = uri.Host.ToLowerInvariant();
+        if (host != "github.com" && !GiteaHosts.Contains(host)) return null;
+        var parts = uri.AbsolutePath.Trim('/').Split('/');
+        if (parts.Length != 2) return null;
+        var name = parts[1].EndsWith(".git", StringComparison.OrdinalIgnoreCase) ? parts[1][..^4] : parts[1];
+        static bool Part(string s) => s is not ("." or "..") && Regex.IsMatch(s, "^[A-Za-z0-9_.-]{1,100}$");
+        return Part(parts[0]) && Part(name) ? new(host, parts[0] + "/" + name) : null;
+    }
+
+    /// <summary>A file of one of the source's own releases, over https on its own host, with nothing extra in the address.</summary>
+    public static bool IsReleaseFile(string? url, ReleaseSource source) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.IsDefaultPort
+        && string.Equals(uri.Host, source.Host, StringComparison.OrdinalIgnoreCase) && uri.UserInfo.Length == 0 && uri.Query.Length == 0 && uri.Fragment.Length == 0
+        && uri.AbsolutePath.StartsWith("/" + source.Repository + "/releases/download/", StringComparison.OrdinalIgnoreCase);
+
+    public sealed record GiteaRelease(string Tag, bool Preview, string SumsUrl, List<(string Name, string Url, long Bytes)> Packages);
+
+    /// <summary>Gitea releases that have a SHA256SUMS.txt and at least one complete Windows package. Parsing only.</summary>
+    public static List<GiteaRelease> ParseGiteaReleases(string json, ReleaseSource source)
+    {
+        if (source.IsGitHub) throw new InvalidDataException("Not a Gitea source.");
+        using var document = JsonDocument.Parse(json);
+        var result = new List<GiteaRelease>();
+        if (document.RootElement.ValueKind != JsonValueKind.Array) return result;
+        foreach (var release in document.RootElement.EnumerateArray().Take(50))
+        {
+            if (release.ValueKind != JsonValueKind.Object || (release.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True)) continue;
+            if (!release.TryGetProperty("tag_name", out var tagValue) || tagValue.GetString() is not { Length: > 0 and <= 120 } tag || !release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) continue;
+            string? sums = null;
+            var packages = new List<(string, string, long)>();
+            foreach (var asset in assets.EnumerateArray().Take(100))
+            {
+                var name = asset.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
+                var url = asset.TryGetProperty("browser_download_url", out var u) ? u.GetString() ?? "" : "";
+                var size = asset.TryGetProperty("size", out var s) && s.TryGetInt64(out var bytes) ? bytes : 0;
+                if (!IsReleaseFile(url, source) || size <= 0) continue;
+                if (name.Equals("SHA256SUMS.txt", StringComparison.OrdinalIgnoreCase)) { if (size <= 65536) sums = url; }
+                else if (IsPackageName(name) && size <= 1L << 30) packages.Add((name, url, size));
+            }
+            if (sums != null && packages.Count > 0)
+                result.Add(new(tag, release.TryGetProperty("prerelease", out var pre) && pre.ValueKind == JsonValueKind.True, sums, packages));
+        }
+        return result;
+    }
+
+    /// <summary>"hash  file" lines of a SHA256SUMS.txt. A file listed twice with different hashes is left out.</summary>
+    public static Dictionary<string, string> ParseSums(string text)
+    {
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        var conflicting = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var line in text.Split('\n').Take(2000))
+        {
+            var match = Regex.Match(line.TrimEnd('\r'), @"^([0-9A-Fa-f]{64}) [ *]?([^\s/\\][^/\\]{0,250})$");
+            if (!match.Success) continue;
+            var (hash, name) = (match.Groups[1].Value.ToUpperInvariant(), match.Groups[2].Value.Trim());
+            if (result.TryGetValue(name, out var known) && known != hash) conflicting.Add(name);
+            result[name] = hash;
+        }
+        foreach (var name in conflicting) result.Remove(name);
+        return result;
+    }
+
     public static async Task<List<Asset>> ReleasesAsync(RunnerProfile profile, CancellationToken ct, Action<string>? log = null)
     {
-        var registered = GitHubRepository(profile.GitUrl) ?? throw new InvalidDataException("Runtime release installation currently supports GitHub repositories. Use a complete local package for other hosts.");
+        var source = SourceOf(profile.GitUrl) ?? throw new InvalidDataException("Runtime release installation supports GitHub, git.larpcity.xyz and git.gtahub.st repositories. Use a complete local package for other hosts.");
+        if (!source.IsGitHub) return await GiteaAssetsAsync(source, ct, log);
+        var registered = source.Repository;
         // A renamed or moved repository still answers under its old name, but its files are served from the new one.
         var repository = CanonicalRepository(await DownloadService.GetApiTextAsync("https://api.github.com/repos/" + registered, ct), registered);
         if (!string.Equals(repository, registered, StringComparison.Ordinal))
             log?.Invoke($"{registered} is now {repository} on GitHub. Its releases are read from there; Edit repository can update the saved URL.");
-        return ParseAssets(await DownloadService.GetApiTextAsync("https://api.github.com/repos/" + repository + "/releases?per_page=30", ct), repository);
+        var assets = ParseAssets(await DownloadService.GetApiTextAsync("https://api.github.com/repos/" + repository + "/releases?per_page=30", ct), repository);
+        if (assets.Count == 0 && (KnownHomes.TryGetValue(repository, out var home) || KnownHomes.TryGetValue(registered, out home)))
+            log?.Invoke($"{repository} no longer publishes packages on GitHub; its releases are now at {home}. Use Edit repository to change the URL to {home}.");
+        return assets;
+    }
+
+    private static async Task<List<Asset>> GiteaAssetsAsync(ReleaseSource source, CancellationToken ct, Action<string>? log)
+    {
+        var releases = ParseGiteaReleases(await DownloadService.GetApiTextAsync(source.Api + "/releases?limit=30", ct), source);
+        var result = new List<Asset>();
+        var unlisted = 0;
+        // Each release's checksum list is a separate small request; the newest releases are enough to choose from.
+        foreach (var release in releases.Take(12))
+        {
+            Dictionary<string, string> sums;
+            try { sums = ParseSums(await DownloadService.GetApiTextAsync(release.SumsUrl, ct)); }
+            catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or IOException)
+            { log?.Invoke($"{release.Tag}: its SHA256SUMS.txt could not be read ({ex.Message}). Its packages are not offered."); continue; }
+            foreach (var (name, url, bytes) in release.Packages)
+            {
+                if (sums.TryGetValue(name, out var hash)) result.Add(new(release.Tag, release.Preview, name, url, bytes, hash));
+                else unlisted++;
+            }
+        }
+        if (unlisted > 0) log?.Invoke($"{unlisted} package(s) are not listed in their release's SHA256SUMS.txt and are not offered.");
+        return result;
     }
 
     /// <summary>The repository's current owner/name as GitHub reports it (after a rename or transfer), or

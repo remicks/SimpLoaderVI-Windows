@@ -20,7 +20,14 @@ public sealed record RaceEntry(
     string PlatformText,
     string GpuText,
     string Status,
-    string ReportUrl);
+    string ReportUrl)
+{
+    /// <summary>"In your runners · Installed" and similar, or "" when the project is not in the library.</summary>
+    public string LibraryText { get; init; } = "";
+    public bool InLibrary => LibraryText.Length > 0;
+    public string AddButtonText { get; init; } = "Add runner";
+    public string AddButtonTip { get; init; } = "Add this project to your runners. You check the details before anything is saved.";
+}
 
 public sealed record PortStatusReport(string UpdatedAt, RaceEntry? Leader, double Top3Average, IReadOnlyList<RaceEntry> Race);
 

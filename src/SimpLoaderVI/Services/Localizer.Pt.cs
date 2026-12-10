@@ -564,6 +564,15 @@ View test report ||| Ver relatório de teste
 Open this build's test report on portwatch-vi.xyz ||| Abrir o relatório de teste desta compilação no portwatch-vi.xyz
 GitHub ↗ ||| GitHub ↗
 Open this project's repository ||| Abrir o repositório deste projeto
+In your runners ||| Nos seus runners
+Installed ||| Instalado
+Update available ||| Atualização disponível
+Needs attention ||| Precisa de atenção
+Open runner ||| Abrir runner
+Show {0} in Add runners. ||| Mostrar {0} em Adicionar runners.
+The build finished, but {0} was not found. It wrote {1} instead. Use {1} as this runner's executable? ||| A compilação terminou, mas {0} não foi encontrado. Em vez disso, foi gerado {1}. Usar {1} como executável deste runner?
+Runner executable ||| Executável do runner
+The runner executable could not be saved:  ||| Não foi possível salvar o executável do runner: 
 Folders ||| Pastas
 Every runner's program, data, mods and saves folders in one place ||| As pastas de programa, dados, mods e saves de cada runner em um só lugar
 Runner folders ||| Pastas dos runners

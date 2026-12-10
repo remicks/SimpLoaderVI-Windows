@@ -38,14 +38,16 @@ public static class RepositoryDetection
         var owner = parts[0]; var repo = parts[1];
         if (repo.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) repo = repo[..^4];
         if (!Regex.IsMatch(owner, @"^[A-Za-z0-9_.-]+$") || !Regex.IsMatch(repo, @"^[A-Za-z0-9_.-]+$")) return null;
-        var prefix = uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) ? "https://api.github.com/repos/"
-            : uri.Host.Equals("git.gtahub.st", StringComparison.OrdinalIgnoreCase) ? "https://git.gtahub.st/api/v1/repos/" : null;
+        if (!uri.IsDefaultPort) return null;
+        var host = uri.Host.ToLowerInvariant();
+        var prefix = host == "github.com" ? "https://api.github.com/repos/"
+            : NativePackages.GiteaHosts.Contains(host) ? "https://" + host + "/api/v1/repos/" : null;
         return prefix == null ? null : prefix + owner + "/" + repo + "/contents/Cargo.toml";
     }
     public static async Task<RepositoryDetectionResult> DetectAsync(string url, CancellationToken ct)
     {
         var api = ManifestApi(url);
-        if (api == null) return new("unknown", "Automatic detection supports GitHub and git.gtahub.st repository URLs. Choose a type manually for this host.");
+        if (api == null) return new("unknown", "Automatic detection supports GitHub, git.larpcity.xyz and git.gtahub.st repository URLs. Choose a type manually for this host.");
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct); timeout.CancelAfter(TimeSpan.FromSeconds(15));
         var root = await ReadManifestAsync(api, timeout.Token);
         if (root == null) return new("unknown", "Cargo.toml was not found. Choose a type manually.");

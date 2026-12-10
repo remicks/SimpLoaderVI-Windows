@@ -554,6 +554,15 @@ View test report ||| Test raporunu görüntüle
 Open this build's test report on portwatch-vi.xyz ||| Bu derlemenin test raporunu portwatch-vi.xyz'de aç
 GitHub ↗ ||| GitHub ↗
 Open this project's repository ||| Bu projenin deposunu aç
+In your runners ||| Çalıştırıcılarınızda
+Installed ||| Yüklü
+Update available ||| Güncelleme var
+Needs attention ||| İlgilenilmesi gerekiyor
+Open runner ||| Çalıştırıcıyı aç
+Show {0} in Add runners. ||| {0} öğesini Çalıştırıcı ekle bölümünde göster.
+The build finished, but {0} was not found. It wrote {1} instead. Use {1} as this runner's executable? ||| Derleme bitti ama {0} bulunamadı. Bunun yerine {1} oluşturuldu. Bu çalıştırıcının programı olarak {1} kullanılsın mı?
+Runner executable ||| Çalıştırıcı programı
+The runner executable could not be saved:  ||| Çalıştırıcı programı kaydedilemedi: 
 Folders ||| Klasörler
 Every runner's program, data, mods and saves folders in one place ||| Her çalıştırıcının program, veri, mod ve kayıt klasörleri tek yerde
 Runner folders ||| Çalıştırıcı klasörleri

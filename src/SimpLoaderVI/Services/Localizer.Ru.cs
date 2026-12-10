@@ -564,6 +564,15 @@ View test report ||| Открыть отчёт о тесте
 Open this build's test report on portwatch-vi.xyz ||| Открыть отчёт о тесте этой сборки на portwatch-vi.xyz
 GitHub ↗ ||| GitHub ↗
 Open this project's repository ||| Открыть репозиторий этого проекта
+In your runners ||| В ваших раннерах
+Installed ||| Установлен
+Update available ||| Есть обновление
+Needs attention ||| Требует внимания
+Open runner ||| Открыть раннер
+Show {0} in Add runners. ||| Показать {0} в разделе «Добавить раннеры».
+The build finished, but {0} was not found. It wrote {1} instead. Use {1} as this runner's executable? ||| Сборка завершена, но {0} не найден. Вместо него создан {1}. Использовать {1} как исполняемый файл этого раннера?
+Runner executable ||| Исполняемый файл раннера
+The runner executable could not be saved:  ||| Не удалось сохранить исполняемый файл раннера: 
 Folders ||| Папки
 Every runner's program, data, mods and saves folders in one place ||| Папки программы, данных, модов и сохранений каждого раннера в одном месте
 Runner folders ||| Папки раннеров

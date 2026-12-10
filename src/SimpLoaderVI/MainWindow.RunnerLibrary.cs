@@ -130,12 +130,13 @@ public partial class MainWindow
     private void PortAddRunner_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: RaceEntry { HasRepo: true } entry } || RunnerService.ProblemWithGitUrl(entry.RepoUrl) != null) return;
-        var wanted = RunnerService.NormalizeGitUrl(entry.RepoUrl);
-        if (_profiles.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p.GitUrl) && RunnerService.NormalizeGitUrl(p.GitUrl) == wanted) is { } known)
+        if (LibraryRunnerFor(entry.RepoUrl) is { } known)
         {
             LaunchNavButton.IsChecked = true;
             RefreshRunnerLibrary(selectProfile: known);
-            LocBox.Show(this, string.Format(Localizer.T("{0} is already in your runners as {1}."), entry.Name, known.Name), Localizer.T("Add runner"), MessageBoxButton.OK, MessageBoxImage.Information);
+            // The card already says it is in the library (Open runner); only an unmarked card explains the jump.
+            if (!entry.InLibrary)
+                LocBox.Show(this, string.Format(Localizer.T("{0} is already in your runners as {1}."), entry.Name, known.Name), Localizer.T("Add runner"), MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         if (RefuseWhileStorageWorkActive("Adding a repository")) return;
