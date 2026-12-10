@@ -12,7 +12,7 @@ internal static class TranslationCoverageChecks
     {
         "%LocalAppData%\\darner\\cache", "DLSS", "Darner", "FoxHound", "ReVIctory", "ReVIctory Launcher", "SimpLoaderVI",
         "World Smith Trainer VI", "INFO", "series-s", "series-x", "portwatch-vi.xyz", "github.com/NotHGM/save-garage",
-        "https://github.com/worldsmithh/WorldSmithTrainerVI", "by ReTerryDavis", "by readmet3xt-lab",
+        "https://git.gtahub.st/WorldSmith/WorldSmithTrainerVI", "by ReTerryDavis", "by readmet3xt-lab",
         "GPU: AMD", "GPU: Nvidia", "GitHub ↗", "NVIDIA REFLEX", "Series X", "Series S", "by TrustNo1-Coder",
         "English", "Español", "Français", "Italiano", "Polski", "Português (BR)", "Türkçe",
     };

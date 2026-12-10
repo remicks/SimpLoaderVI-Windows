@@ -560,6 +560,9 @@ View test report ||| Открыть отчёт о тесте
 Open this build's test report on portwatch-vi.xyz ||| Открыть отчёт о тесте этой сборки на portwatch-vi.xyz
 GitHub ↗ ||| GitHub ↗
 Open this project's repository ||| Открыть репозиторий этого проекта
+Add runner ||| Добавить раннер
+Add this project to your runners. You check the details before anything is saved. ||| Добавить этот проект в ваши раннеры. Перед сохранением вы проверите данные.
+{0} is already in your runners as {1}. ||| {0} уже есть в ваших раннерах как {1}.
 Where each runner and tool comes from. Click one to open its repository in your browser. ||| Откуда взят каждый раннер и инструмент. Нажмите, чтобы открыть его репозиторий в браузере.
 Auto Save ||| Auto Save
 Install selected save ||| Установить выбранное сохранение

@@ -8,14 +8,25 @@ namespace SimpLoaderVI;
 
 /// <summary>
 /// Auto Mod Installer (Mods page): World Smith Trainer VI. Install/Update downloads worldsmith.dll from the newest
-/// GitHub release (https, size-limited, checked against the SHA-256 GitHub publishes for it) and places it in the mods
-/// folder of Darner and/or the Victory-based runners. Delete removes only worldsmith.dll.
+/// release on git.gtahub.st (the project left GitHub in December 2026) over https, size-limited, and places it in the
+/// mods folder of Darner and/or the Victory-based runners. That host publishes no checksums, so like Darner and FoxHound
+/// the first download of each release is remembered by its SHA-256 and a later one must match it (a digest in the
+/// release answer is used when there is one). Delete removes only worldsmith.dll.
 /// Adapted from isaac-btw/AmericasLauncher (MainWindow.WorldSmith.cs).
 /// </summary>
 public partial class MainWindow
 {
-    private const string WorldSmithApi = "https://api.github.com/repos/worldsmithh/WorldSmithTrainerVI/releases/latest";
-    private const string WorldSmithPage = "https://github.com/worldsmithh/WorldSmithTrainerVI";
+    private const string WorldSmithApi = "https://git.gtahub.st/api/v1/repos/WorldSmith/WorldSmithTrainerVI/releases/latest";
+    public const string WorldSmithPage = "https://git.gtahub.st/WorldSmith/WorldSmithTrainerVI";
+    public const string KnownWorldSmith = "worldsmith";
+
+    /// <summary>True only for a release file of the World Smith project on git.gtahub.st (https, no login, query or fragment).</summary>
+    public static bool IsWorldSmithDownload(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps
+        && string.Equals(uri.Host, "git.gtahub.st", StringComparison.OrdinalIgnoreCase) && uri.IsDefaultPort
+        && uri.UserInfo.Length == 0 && uri.Query.Length == 0 && uri.Fragment.Length == 0
+        && uri.AbsolutePath.StartsWith("/WorldSmith/WorldSmithTrainerVI/releases/download/", StringComparison.Ordinal)
+        && !uri.AbsolutePath.Contains("/../", StringComparison.Ordinal);
     private const string WorldSmithFile = "worldsmith.dll";
     private const long WorldSmithMaxBytes = 256L * 1024 * 1024;
 
@@ -108,8 +119,9 @@ public partial class MainWindow
             if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException(Localizer.T("the newest release has no worldsmith.dll."));
             if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
                 throw new InvalidOperationException(Localizer.T("the release's download link is not https."));
-            if (uri.Host != "github.com" || uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0 || !uri.AbsolutePath.StartsWith("/worldsmithh/WorldSmithTrainerVI/releases/download/", StringComparison.OrdinalIgnoreCase) || !DownloadService.IsSha256(sha))
-                throw new InvalidDataException("The release has no verified official DLL URL and SHA-256 digest. Use the project page.");
+            if (!IsWorldSmithDownload(url))
+                throw new InvalidDataException(Localizer.T("The release's download link is not on the World Smith project page. Use the project page."));
+            if (!DownloadService.IsSha256(sha)) sha = KnownDownloadSha(KnownWorldSmith, tag);
             _wsLatestTag = tag;
             _wsLatestUrl = url;
             _wsLatestSha256 = sha;
@@ -225,6 +237,7 @@ public partial class MainWindow
                 LocBox.Show(WorldSmithRunnerName(key) + ": " + Localizer.T("this mods folder cannot be used:") + " " + problem, "World Smith Trainer VI", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
+        if (!ConfirmTrust(TrustWorldSmith, "World Smith Trainer VI", WorldSmithPage)) return;
         var tag = _wsLatestTag!;
         var url = _wsLatestUrl!;
         var tempPath = Path.Combine(Path.GetTempPath(), "SimpLoaderVI-worldsmith-" + Guid.NewGuid().ToString("N") + ".dll");
@@ -234,7 +247,10 @@ public partial class MainWindow
         var errors = new List<string>();
         try
         {
-            await DownloadAsync(url, tempPath, WorldSmithMaxBytes, s => WorldSmithStatusText.Text = Localizer.T("Downloading worldsmith.dll...") + " " + s, _wsLatestSha256);
+            var expected = _wsLatestSha256;
+            try { await DownloadAsync(url, tempPath, WorldSmithMaxBytes, s => WorldSmithStatusText.Text = Localizer.T("Downloading worldsmith.dll...") + " " + s, expected); }
+            catch (InvalidDataException ex) when (expected != null && ex.Message.Contains("SHA-256", StringComparison.Ordinal)) { throw ChangedReleaseError(WorldSmithFile, tag); }
+            await RememberDownloadAsync(KnownWorldSmith, tag, tempPath);
             foreach (var key in chosen)
             {
                 try

@@ -1,5 +1,5 @@
-# Latest upstream comparison — December 8, 2026
+# Latest upstream comparison — December 9, 2026
 
-Current report: [after SimpLoaderVI v3.1.3](AML_COMPARISON_2026-12-08.md).
+Current report: [after SimpLoaderVI v3.2.1](AML_COMPARISON_2026-12-09.md).
 
-Compared local `ccf59eb`, AmericasLauncher `26b5bf1763a3` (latest release v2.5.3, plus main-only idle throttling), and VILauncher `81d7970aa5b4` (latest release v2.3.0; newer 2.4.0 work remains untagged). Highest priorities are independent idle-translation throttling, native session diagnostics, owned graceful stopping and a conflict-safe native settings/bindings editor. Completed v3.1.3 native package installation is excluded from new work. The report distinguishes per-file license gates, already shipped capabilities and carried-forward proposals. Comparison only; no application changes or publishing were performed.
+Compared main after v3.2.1 with AmericasLauncher `94ee84ab7b02` (v2.6.4) and VILauncher `ab333308ce8d` (2.4.0 still untagged). Most urgent: World Smith Trainer VI moved from GitHub to git.gtahub.st, so our installer cannot find it; Git can still show credential prompts; custom runners cannot clone a branch; and the renamed larpcity/larp repository would fail our download-path check. Comparison and suggestions only; no application changes.

@@ -461,6 +461,7 @@ internal static class Program
             MediumFixChecks.Run(Path.Combine(root, "medium"), Check);
             ServiceCoverageChecks.Run(Path.Combine(root, "services"), Check);
             LighterWorkChecks.Run(Path.Combine(root, "lighter"), Check);
+            MovedSourceChecks.Run(Path.Combine(root, "moved"), Check);
 
             SafetyFeatureChecks.Run(Path.Combine(root, "safety"), Check, (action, type, message) =>
             {

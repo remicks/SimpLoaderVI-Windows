@@ -930,6 +930,7 @@
                                             </Grid>
 
                                             <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                                                <Button Style="{StaticResource SecondaryButton}" Content="Add runner" Padding="12,6" Margin="0,0,8,0" Tag="{Binding}" IsEnabled="{Binding HasRepo}" ToolTip="Add this project to your runners. You check the details before anything is saved." Click="PortAddRunner_Click" />
                                                 <Button Style="{StaticResource SecondaryButton}" Content="View test report" Padding="12,6" Margin="0,0,8,0" Tag="{Binding ReportUrl}" ToolTip="Open this build's test report on portwatch-vi.xyz" Click="PortRepo_Click" />
                                                 <Button Style="{StaticResource SecondaryButton}" Content="GitHub ↗" Padding="12,6" Tag="{Binding RepoUrl}" IsEnabled="{Binding HasRepo}" ToolTip="Open this project's repository" Click="PortRepo_Click" />
                                             </StackPanel>
@@ -1300,7 +1301,7 @@
                                 <WrapPanel>
                                     <Button x:Name="WorldSmithInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install" Margin="0,0,10,8" Click="WorldSmithInstall_Click" ToolTip="Asks which runners to install it for. Run it again to add another runner or update." />
                                     <Button x:Name="WorldSmithCheckButton" Style="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,10,8" Click="WorldSmithCheck_Click" />
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Open project page" Margin="0,0,10,8" Click="WorldSmithGitHub_Click" ToolTip="https://github.com/worldsmithh/WorldSmithTrainerVI" />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Open project page" Margin="0,0,10,8" Click="WorldSmithGitHub_Click" ToolTip="https://git.gtahub.st/WorldSmith/WorldSmithTrainerVI" />
                                     <Button x:Name="WorldSmithDeleteButton" Style="{StaticResource DangerButton}" Content="Delete" Margin="0,0,10,8" Click="WorldSmithDelete_Click" />
                                 </WrapPanel>
                                 <TextBlock x:Name="WorldSmithRunnersText" FontSize="12" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,2,0,0" Text="Not installed for any runner." />

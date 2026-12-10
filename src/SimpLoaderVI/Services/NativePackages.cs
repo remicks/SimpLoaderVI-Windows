@@ -52,10 +52,27 @@ public static class NativePackages
         }
         return result;
     }
-    public static async Task<List<Asset>> ReleasesAsync(RunnerProfile profile, CancellationToken ct)
+    public static async Task<List<Asset>> ReleasesAsync(RunnerProfile profile, CancellationToken ct, Action<string>? log = null)
     {
-        var repository = GitHubRepository(profile.GitUrl) ?? throw new InvalidDataException("Runtime release installation currently supports GitHub repositories. Use a complete local package for other hosts.");
+        var registered = GitHubRepository(profile.GitUrl) ?? throw new InvalidDataException("Runtime release installation currently supports GitHub repositories. Use a complete local package for other hosts.");
+        // A renamed or moved repository still answers under its old name, but its files are served from the new one.
+        var repository = CanonicalRepository(await DownloadService.GetApiTextAsync("https://api.github.com/repos/" + registered, ct), registered);
+        if (!string.Equals(repository, registered, StringComparison.Ordinal))
+            log?.Invoke($"{registered} is now {repository} on GitHub. Its releases are read from there; Edit repository can update the saved URL.");
         return ParseAssets(await DownloadService.GetApiTextAsync("https://api.github.com/repos/" + repository + "/releases?per_page=30", ct), repository);
+    }
+
+    /// <summary>The repository's current owner/name as GitHub reports it (after a rename or transfer), or
+    /// <paramref name="registered"/> when the answer has no valid one.</summary>
+    public static string CanonicalRepository(string json, string registered)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            var name = document.RootElement.ValueKind == JsonValueKind.Object && document.RootElement.TryGetProperty("full_name", out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() ?? "" : "";
+            return name.Length > 0 && name.Length <= 200 && GitHubRepository("https://github.com/" + name) == name ? name : registered;
+        }
+        catch (JsonException) { return registered; }
     }
     public static Layout Inspect(string directory, CancellationToken ct = default)
     {
