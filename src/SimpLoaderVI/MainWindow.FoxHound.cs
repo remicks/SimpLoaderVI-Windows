@@ -198,7 +198,7 @@ public partial class MainWindow
 
             if (previous != null) RuntimePackages.SetPrevious(FoxRuntime, previous);
             _config.FoxHoundTag = tag;
-            _configService.Save(_config);
+            _configService.SaveInBackground(_config);
             _foxNote = null;
             NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "FoxHound"), true);
         }

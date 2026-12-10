@@ -114,6 +114,7 @@ public partial class MainWindow
             if (result.SkippedPaths.Count > 0) preview.AppendLine("\nPaths that do not exist here were skipped:\n" + string.Join("\n", result.SkippedPaths));
             if (ShowTextPreview("Import settings", preview.ToString(), false, "Import and restart") == null) return;
             if (!CanDiscardLocalLoaderEdits() || !CanDiscardEditorChanges()) return;
+            _configService.Flush(TimeSpan.FromSeconds(10));
             SettingsTransaction.Commit(Paths.Root, result.Config, launch, library);
             SettingsTransfer.CopyInto(result.Config, _config);
             ApplyRegistryDataProtection(); // protections also apply if automatic restart is unavailable

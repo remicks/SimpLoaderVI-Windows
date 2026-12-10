@@ -50,7 +50,7 @@ public partial class MainWindow
             if (WindowState == WindowState.Minimized && _trayIcon != null && (_config.MinimizeToTray || !ShowInTaskbar)) HideToTray();
         };
         // Signing out or shutting down: close without questions (Windows would wait on a dialog nobody sees).
-        if (Application.Current != null) Application.Current.SessionEnding += (_, _) => { _exitRequested = true; RememberBounds(); CloseActivityWindowForExit(); SaveShellState(); };
+        if (Application.Current != null) Application.Current.SessionEnding += (_, _) => { _exitRequested = true; RememberBounds(); CloseActivityWindowForExit(); SaveShellState(); _configService.Flush(TimeSpan.FromSeconds(5)); };
         Closing += (_, e) =>
         {
             if (e.Cancel) return;
@@ -67,6 +67,8 @@ public partial class MainWindow
             CloseActivityWindowForExit();
             SaveShellState();
         };
+        // The window is gone: queued settings writes finish before the process ends.
+        Closed += (_, _) => _configService.Flush(TimeSpan.FromSeconds(5));
         Loaded += (_, _) =>
         {
             InitializeTray();
@@ -156,10 +158,8 @@ public partial class MainWindow
         ActivityToggleButton.Content = _config.ActivityVisible ? "Hide activity" : "Activity";
     }
 
-    private bool SaveShellState()
-    {
-        return _configService.Save(_config);
-    }
+    /// <summary>Window layout and other small state: written in the background, never waited for.</summary>
+    private void SaveShellState() => _configService.SaveInBackground(_config);
     private void ToggleSidebar_Click(object sender, RoutedEventArgs e)
     {
         _config.SidebarCollapsed = !_config.SidebarCollapsed;

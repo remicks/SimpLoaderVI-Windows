@@ -201,7 +201,7 @@ public partial class MainWindow
 
                 _config.ReVIctoryFolder = folder;
                 _config.ReVIctoryTag = tag;
-                _configService.Save(_config);
+                _configService.SaveInBackground(_config);
                 ReVIctoryLog($"Installed victory.exe {tag} in {folder}.");
                 _reviNote = null;
                 NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "ReVIctory"), true);
@@ -389,7 +389,7 @@ public partial class MainWindow
 
         _config.ReVIctoryFolder = Path.GetDirectoryName(Path.GetFullPath(path))!;
         _config.ReVIctoryTag = tag;
-        _configService.Save(_config);
+        _configService.SaveInBackground(_config);
         ReVIctoryLog(tag == "unknown" ? "No release has this victory.exe: its version is unknown." : $"This victory.exe is release {tag}.");
         _reviNote = null;
         UpdateReVIctoryState();
@@ -433,7 +433,7 @@ public partial class MainWindow
             File.Delete(exe);
             if (File.Exists(exe + ".part")) File.Delete(exe + ".part");
             _config.ReVIctoryTag = "";
-            _configService.Save(_config);
+            _configService.SaveInBackground(_config);
             ReVIctoryLog("Deleted " + exe + ".");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -491,7 +491,7 @@ public partial class MainWindow
         finally
         {
             if (!ReVIctoryInstalled) _config.ReVIctoryTag = "";
-            _configService.Save(_config);
+            _configService.SaveInBackground(_config);
             _reviBusy = false;
             UpdateReVIctoryState();
         }

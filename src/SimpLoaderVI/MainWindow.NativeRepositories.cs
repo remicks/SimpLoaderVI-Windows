@@ -77,7 +77,7 @@ public partial class MainWindow
             {
                 var ok = _config.ReviewBeforeBuild ? await _runners.BuildAsync(profile, _config, Log, ct) : await _runners.InstallOrUpdateAsync(profile, _config, Log, ct);
                 if (!ok) throw new InvalidOperationException("The native build did not finish. Review Activity.");
-                _configService.Save(_config); _operations.ReportResult(true); ApplyRegistryDataProtection(); RefreshRunnerLibrary(); RefreshNativePage(profile);
+                _configService.SaveInBackground(_config); _operations.ReportResult(true); ApplyRegistryDataProtection(); RefreshRunnerLibrary(); RefreshNativePage(profile);
             }
             finally { SetBusy(false); }
         });

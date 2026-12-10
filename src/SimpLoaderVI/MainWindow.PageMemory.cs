@@ -57,7 +57,7 @@ public partial class MainWindow
         }
         finally { _restoringPages = false; }
         _pageSaveTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _pageSaveTimer.Tick += (_, _) => { _pageSaveTimer.Stop(); if (_configService.CanSave) _configService.Save(_config); };
+        _pageSaveTimer.Tick += (_, _) => { _pageSaveTimer.Stop(); if (_configService.CanSave) _configService.SaveInBackground(_config); };
         RunnerLibrarySearch.TextChanged += (_, _) => { _config.LibrarySearch = RunnerLibrarySearch.Text[..Math.Min(200, RunnerLibrarySearch.Text.Length)]; RememberPageChange(); };
         RunnerLibraryKindBox.SelectionChanged += (_, _) => { _config.LibraryKind = RunnerLibraryKindBox.SelectedIndex; RememberPageChange(); };
         RunnerBox.SelectionChanged += (_, _) => { if (RunnerBox.SelectedItem is SimpLoaderVI.Models.RunnerProfile p) { _config.LibrarySelectedKey = RunnerRegistry.Key(p); RememberPageChange(); } };

@@ -90,9 +90,15 @@ public static class ModSets
         var before = Scan(mods, homes); _ = Preview(set, before);
         var changes = set.States.Where(x => before[x.Key] != x.Value).ToArray();
         if (changes.Length == 0) return 0;
+        // Only the mods this set moves are backed up: the others stay where they are. Moving between the two sibling
+        // folders is a rename, and the journal below is what Undo uses; the copies are the safety net behind it.
+        var disabling = changes.Where(x => !x.Value).Select(x => x.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var enabling = changes.Where(x => x.Value).Select(x => x.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
         string? onBackup = null, offBackup = null;
-        if (Directory.Exists(mods)) onBackup = FolderSnapshots.Create(mods, Path.Combine(root, "enabled"), "Before mod set " + set.Name, ct);
-        if (Directory.Exists(mods + ".disabled")) offBackup = FolderSnapshots.Create(mods + ".disabled", Path.Combine(root, "disabled"), "Before mod set " + set.Name, ct);
+        if (disabling.Count > 0)
+            onBackup = FolderSnapshots.Create(mods, Path.Combine(root, "enabled"), $"Before mod set {set.Name} ({disabling.Count} mod(s) it disables)", ct, OnlyItems(disabling));
+        if (enabling.Count > 0)
+            offBackup = FolderSnapshots.Create(mods + ".disabled", Path.Combine(root, "disabled"), $"Before mod set {set.Name} ({enabling.Count} mod(s) it enables)", ct, OnlyItems(enabling));
         ct.ThrowIfCancellationRequested();
         var current = Scan(mods, homes);
         if (current.Count != before.Count || before.Any(x => !current.TryGetValue(x.Key, out var value) || value != x.Value)) throw new IOException("Mods changed while the backup was being made. Review again.");
@@ -116,6 +122,13 @@ public static class ModSets
         catch (Exception ex) { warning?.Invoke("Backup retention needs attention: " + ex.Message); }
         return changes.Length;
     }
+    /// <summary>A snapshot filter that keeps only the named top-level items (and everything inside them).</summary>
+    internal static Func<string, bool> OnlyItems(IReadOnlySet<string> names) => relative =>
+    {
+        var cut = relative.IndexOfAny([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar]);
+        return !names.Contains(cut < 0 ? relative : relative[..cut]);
+    };
+
     public static void Undo(string mods, string root, IReadOnlyList<string>? homes = null)
     {
         mods = CheckRoot(mods, homes); var journal = ReadJournal(mods, root) ?? throw new IOException("No mod-set change is available to undo.");
