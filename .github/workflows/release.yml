@@ -1,4 +1,7 @@
 name: Build & Release
+# Builds a DRAFT release. The maintainer then runs Sign-Release.ps1 on their own PC, which signs SHA256SUMS.txt with the
+# offline release key (never stored on GitHub), uploads SHA256SUMS.txt.sig and publishes. Publishing triggers
+# discord-release.yml (release: published), so only signed releases are announced.
 
 on:
   push:
@@ -78,7 +81,7 @@ jobs:
 
           - **SimpLoaderVI-$tag-Setup-win-x64.exe**: installs for your Windows account, no administrator needed.
           - **SimpLoaderVI-$tag-Portable-win-x64.zip**: extract all files to a writable folder and run SimpLoaderVI.exe.
-          - Both include .NET 10. Settings are kept in %LOCALAPPDATA%\SimpLoaderVI. Checksums are in SHA256SUMS.txt; builds are unsigned.
+          - Both include .NET 10. Settings are kept in %LOCALAPPDATA%\SimpLoaderVI. Checksums are in SHA256SUMS.txt, signed in SHA256SUMS.txt.sig; the programs aren't code-signed.
           "@
           ($notes.TrimEnd() + "`n" + $footer) | Out-File "build/release-$tag/notes.md" -Encoding utf8
 
@@ -124,22 +127,3 @@ jobs:
           fail_on_unmatched_files: true
           draft: true
           prerelease: false
-
-      - name: Publish release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
-        run: gh release edit "$TAG" --draft=false
-
-  discord:
-    name: Announce published release
-    needs: publish
-    permissions:
-      contents: read
-    uses: ./.github/workflows/discord-release.yml
-    with:
-      release_tag: ${{ github.ref_name }}
-      announce: true
-    secrets:
-      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

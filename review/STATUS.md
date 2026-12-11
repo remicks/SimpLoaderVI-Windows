@@ -1,3 +1,9 @@
+# v3.5.1 - signed update checksums
+
+The "Signed SHA256SUMS" item from the review (previously on hold) is implemented at the user's request. Releases are built as drafts; `Sign-Release.ps1` on the maintainer's PC checks the draft's commit and every file against `SHA256SUMS.txt`, signs the list with an offline ECDSA P-256 key (DPAPI-protected in `%USERPROFILE%\.release-signing`, never on GitHub), uploads `SHA256SUMS.txt.sig` and publishes, which triggers the Discord announcement. `LauncherUpdateService` offers a release for install only when the signature asset exists, and `DownloadVerifiedAsync` verifies it against `UpdateSignature.PublicKey` before using the checksums. The signed text names the repository and tag. Storage checks cover signed/unsigned parsing, changed lists, other tags/repositories/keys, malformed signatures, the built-in key and the signing script's format. Updating from 3.5.0 doesn't check signatures; the first signature-checked update will be 3.5.1 to a later release.
+
+---
+
 # v3.1.4 - lighter translation, native diagnostics and mod guidance
 
 Selected December 8 comparison items 1, 2 and 8 are implemented. Recurring translations skip hidden/minimized windows and refresh inactive visible windows every 2 seconds, retaining immediate language/show/activation refresh. Native launches check documented game layout and interpret bounded new play/crash-log evidence, with stale/replaced/shortened logs excluded or marked incomplete. Inspect native logs rereads the same in-memory launch baseline for detached launchers; it does not discover/own detached processes. MFG Unlocker and Vice Mods VI have manual official-link catalog guidance with current compatibility and proxy-DLL notes.

@@ -19,7 +19,7 @@ internal static class UpdateChecks
             "{\"tag_name\":\"" + tag + "\",\"html_url\":\"https://github.com/" + Repo + "/releases/tag/" + tag + "\",\"body\":\"notes\",\"assets\":[" +
             string.Join(",", assets.Select(a => "{\"name\":\"" + a + "\",\"size\":10,\"digest\":\"sha256:" + Sha.ToUpperInvariant() +
                 "\",\"browser_download_url\":\"https://github.com/" + Repo + "/releases/download/" + tag + "/" + a + "\"}")) + "]}";
-        var all = new[] { "SimpLoaderVI-v2.3.0-Setup-win-x64.exe", "SimpLoaderVI-v2.3.0-Portable-win-x64.zip", "SHA256SUMS.txt" };
+        var all = new[] { "SimpLoaderVI-v2.3.0-Setup-win-x64.exe", "SimpLoaderVI-v2.3.0-Portable-win-x64.zip", "SHA256SUMS.txt", "SHA256SUMS.txt.sig" };
 
         var installer = LauncherUpdateService.ParseRelease(Release("v2.3.0", all), current, UpdateInstallKind.Installer, Repo);
         check(installer.IsUpdateAvailable && installer.AssetName == "SimpLoaderVI-v2.3.0-Setup-win-x64.exe" && installer.DownloadUrl!.EndsWith("Setup-win-x64.exe") &&
@@ -37,6 +37,34 @@ internal static class UpdateChecks
         check(noSums.IsUpdateAvailable && noSums.DownloadUrl == null, "A release without SHA256SUMS.txt must not be installable.");
         var otherRepo = LauncherUpdateService.ParseRelease(Release("v2.3.0", all).Replace(Repo, "isaac-btw/AmericasLauncher"), current, UpdateInstallKind.Portable, Repo);
         check(otherRepo.DownloadUrl == null && otherRepo.ReleaseUrl != null, "Downloads from another repository (upstream) must never be offered.");
+        check(installer.SignatureUrl!.EndsWith("/SHA256SUMS.txt.sig"), "A signed release must offer its signature for checking.");
+        var unsigned = LauncherUpdateService.ParseRelease(Release("v2.3.0", all[0], all[1], all[2]), current, UpdateInstallKind.Portable, Repo);
+        check(unsigned.IsUpdateAvailable && unsigned.DownloadUrl == null && unsigned.Message.Contains("isn't signed"), "A release without SHA256SUMS.txt.sig must not be installable in-app.");
+
+        // ---- Signed checksums (throwaway keys; the real private key never appears in tests) ----
+        using (var key = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256))
+        {
+            string pub = Convert.ToBase64String(key.ExportSubjectPublicKeyInfo());
+            var list = System.Text.Encoding.ASCII.GetBytes(Sha + "  SimpLoaderVI-v2.3.0-Setup-win-x64.exe\n");
+            string Sign(string repo, string tag, byte[] data) => Convert.ToBase64String(key.SignData(UpdateSignature.Payload(repo, tag, data),
+                System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.DSASignatureFormat.IeeeP1363FixedFieldConcatenation));
+            var signedList = Sign(Repo, "v2.3.0", list);
+            check(UpdateSignature.Verify(Repo, "v2.3.0", list, signedList, pub), "A checksum list signed with the release key must verify.");
+            var changed = (byte[])list.Clone(); changed[0] = (byte)'f';
+            check(!UpdateSignature.Verify(Repo, "v2.3.0", changed, signedList, pub), "A changed checksum list must fail the signature.");
+            check(!UpdateSignature.Verify(Repo, "v2.3.1", list, signedList, pub), "A signature must not be reusable for another release tag.");
+            check(!UpdateSignature.Verify("isaac-btw/AmericasLauncher", "v2.3.0", list, signedList, pub), "A signature must not be reusable for another repository.");
+            check(!UpdateSignature.Verify(Repo, "v2.3.0", list, signedList), "Throwaway test signatures must not verify against the real release key.");
+            foreach (var bad in new[] { "", "not base64!", Convert.ToBase64String(new byte[64]), new string('A', 2000) })
+                check(!UpdateSignature.Verify(Repo, "v2.3.0", list, bad, pub), "Empty, malformed, wrong or oversized signatures must be refused without errors.");
+        }
+        using (var real = System.Security.Cryptography.ECDsa.Create())
+        { real.ImportSubjectPublicKeyInfo(Convert.FromBase64String(UpdateSignature.PublicKey), out _); check(real.KeySize == 256, "The built-in release key must be a P-256 public key."); }
+        string? script = null;
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null && script == null; dir = dir.Parent)
+            if (File.Exists(Path.Combine(dir.FullName, "Sign-Release.ps1"))) script = File.ReadAllText(Path.Combine(dir.FullName, "Sign-Release.ps1"));
+        check(script != null && script.Contains("$Repo = '" + Repo + "'") && script.Contains("\"$Repo update signature v1`n$Tag`n\"") && !script.Contains("BEGIN " + "PRIVATE KEY"),
+            "The signing script must sign the same text the updater checks and hold no key material.");
 
         // ---- Trusted addresses ----
         check(LauncherUpdateService.TrustedAsset(new Uri("https://github.com/" + Repo + "/releases/download/v2.3.0/x.zip"), Repo) &&
