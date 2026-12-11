@@ -30,20 +30,22 @@ public sealed record LauncherUpdateResult(
     long AssetSize = 0,
     string? Sha256 = null,
     string? ChecksumsUrl = null,
-    string? AssetName = null);
+    string? AssetName = null,
+    string? SignatureUrl = null);
 
 /// <summary>
 /// Self-update from this app's own GitHub releases (<see cref="ProductInfo.UpdateRepository"/>, never upstream). A release
-/// carries SimpLoaderVI-vX.Y.Z-Setup-win-x64.exe, SimpLoaderVI-vX.Y.Z-Portable-win-x64.zip and SHA256SUMS.txt.
+/// carries SimpLoaderVI-vX.Y.Z-Setup-win-x64.exe, SimpLoaderVI-vX.Y.Z-Portable-win-x64.zip, SHA256SUMS.txt and
+/// SHA256SUMS.txt.sig.
 /// <list type="bullet">
 /// <item>Only https downloads from the repository's release URLs (and GitHub's release-asset hosts they redirect to)
-/// are followed, with size limits. Each file is checked against SHA256SUMS.txt and, when GitHub reports one, the
-/// asset's own SHA-256 digest.</item>
+/// are followed, with size limits. SHA256SUMS.txt must carry a valid offline signature (<see cref="UpdateSignature"/>);
+/// then each file is checked against it and, when GitHub reports one, the asset's own SHA-256 digest.</item>
 /// <item>An installed copy runs the new Setup with /VERYSILENT and /AUTOUPDATE; Setup closes and restarts the app.</item>
 /// <item>A portable copy is updated by <see cref="PortableUpdate"/> (journaled in-place swap with rollback) and restarted
 /// with "--wait-pid &lt;pid&gt; --after-update &lt;old version&gt;".</item>
 /// </list>
-/// Builds are unsigned: the checksums catch broken or swapped downloads, not a compromised release account.
+/// Programs aren't code-signed, but the signed checksums mean a compromised release account can't push an update.
 /// </summary>
 public sealed class LauncherUpdateService
 {
@@ -166,12 +168,14 @@ public sealed class LauncherUpdateService
         var sums = FindAsset(root, ChecksumsName, repository);
         if (package is not { } p || sums is not { } s)
             return new(true, true, tag, page, null, notes, $"Update available: {tag} (current: v{CurrentVersionString}). Its download is not ready yet.");
+        if (FindAsset(root, UpdateSignature.FileName, repository) is not { } sig)
+            return new(true, true, tag, page, null, notes, $"Update available: {tag} (current: v{CurrentVersionString}). It isn't signed for in-app updates, so download it from the release page.");
         long size = p.TryGetProperty("size", out var sizeEl) && sizeEl.TryGetInt64(out var n) ? n : 0;
         // GitHub adds "digest": "sha256:<hex>" to assets; when present it must agree with SHA256SUMS.txt too.
         var digest = Str(p, "digest");
         var sha = digest != null && digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) ? digest[7..].ToLowerInvariant() : null;
         return new(true, true, tag, page, Str(p, "browser_download_url"), notes,
-            $"Update available: {tag} (current: v{CurrentVersionString}).", size, sha, Str(s, "browser_download_url"), name);
+            $"Update available: {tag} (current: v{CurrentVersionString}).", size, sha, Str(s, "browser_download_url"), name, Str(sig, "browser_download_url"));
     }
 
     public static string PackageName(Version version, UpdateInstallKind kind) =>
@@ -244,11 +248,19 @@ public sealed class LauncherUpdateService
     {
         if (release.DownloadUrl == null || release.ChecksumsUrl == null || release.AssetName == null)
             throw new InvalidOperationException("This release has no download yet.");
+        if (release.SignatureUrl == null || release.LatestVersion == null)
+            throw new InvalidOperationException("This release isn't signed for in-app updates. Download it from the release page.");
+        var repository = ProductInfo.UpdateRepository ?? throw new InvalidOperationException("No SimpLoaderVI release repository is configured.");
 
-        onStatus("Checking the release checksums...");
-        string sums;
+        onStatus("Checking the release signature and checksums...");
+        byte[] sumBytes, signature;
         using (var resp = await OpenAssetAsync(new Uri(release.ChecksumsUrl), ct))
-            sums = System.Text.Encoding.UTF8.GetString(await DownloadService.ReadBoundedAsync(resp.Content, 65536, ct));
+            sumBytes = await DownloadService.ReadBoundedAsync(resp.Content, UpdateSignature.MaximumSumsBytes, ct);
+        using (var resp = await OpenAssetAsync(new Uri(release.SignatureUrl), ct))
+            signature = await DownloadService.ReadBoundedAsync(resp.Content, UpdateSignature.MaximumBytes, ct);
+        if (!UpdateSignature.Verify(repository, release.LatestVersion, sumBytes, System.Text.Encoding.ASCII.GetString(signature)))
+            throw new InvalidDataException("The release checksums aren't signed with the SimpLoaderVI release key, so nothing was downloaded. Report this on GitHub.");
+        var sums = System.Text.Encoding.UTF8.GetString(sumBytes);
         var expected = ExpectedHash(sums, release.AssetName) ?? throw new InvalidDataException("The release checksums do not list " + release.AssetName + ".");
         if (release.Sha256 != null && release.Sha256 != expected)
             throw new InvalidDataException("The release checksums do not agree with GitHub's digest for " + release.AssetName + ".");
