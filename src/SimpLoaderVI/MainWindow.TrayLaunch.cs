@@ -17,17 +17,40 @@ public partial class MainWindow
     private Forms.ToolStripMenuItem? _trayLaunchItem;
 
     /// <summary>
-    /// Everything the tray can launch: every runner (Darner first), then ReVIctory. The settings page and the
-    /// tray menu are set up before the runners are loaded, so until then there are no runners (the constructor fills the
-    /// list again once they are).
+    /// Every runner a favorite or game profile can name: every runner profile (Darner first), then ReVIctory. Ids are a
+    /// profile's id or "tool:revictory".
     /// </summary>
-    private List<(string Id, string Name)> TrayLaunchChoices()
+    private List<(string Id, string Name)> LaunchTargets()
     {
         var list = (_profiles ?? []).OrderBy(p => IsNvidiaProfile(p) ? 0 : 1)
             .Select(p => (p.Id, IsNvidiaProfile(p) ? "Darner" : p.Name)).ToList();
         list.Add((TrayReVIctory, "ReVIctory"));
         return list;
     }
+
+    /// <summary>
+    /// What the tray can launch: the runners in the Library, in its order, including repositories and local runners added
+    /// on this PC ("loader:&lt;id&gt;"). A runner saved here earlier stays offered while it still exists, even if it has left
+    /// the Library, so the choice never disappears unseen. The settings page and the tray menu are set up before the
+    /// runners are loaded, so until then the list is empty (it is filled again whenever the Library changes).
+    /// </summary>
+    private List<(string Id, string Name)> TrayLaunchChoices()
+    {
+        if (_profiles == null) return [];
+        var list = InstalledRunnerLibrary.Build(_config, _profiles).Select(entry => (Id: TrayId(entry), entry.Name)).ToList();
+        if (_config.TrayRunnerId.Length > 0 && list.All(c => c.Id != _config.TrayRunnerId)
+            && LaunchTargets().FirstOrDefault(c => c.Id == _config.TrayRunnerId) is { Id.Length: > 0 } saved)
+            list.Add(saved);
+        return list;
+    }
+
+    public static string TrayId(InstalledRunnerEntry entry) => entry.Key switch
+    {
+        InstalledRunnerLibrary.DarnerKey => "nvidia",
+        InstalledRunnerLibrary.ReVIctoryKey => TrayReVIctory,
+        _ when entry.Key.StartsWith("loader:", StringComparison.Ordinal) => entry.Key,
+        _ => entry.Profile?.Id ?? entry.Key
+    };
 
     private (string Id, string Name)? TrayLaunchChoice =>
         _config.TrayRunnerId.Length == 0 ? null
@@ -74,6 +97,14 @@ public partial class MainWindow
     private void LaunchTarget(string id)
     {
         if (RefuseWhileStorageWorkActive("Launch")) return;
+        if (id.StartsWith("loader:", StringComparison.Ordinal))
+        {
+            // A local runner: its page holds its settings and starts it, as its own Launch game button does.
+            OpenLibraryEntry(id);
+            if (ActiveRunnerPage is { } localPage && localPage.Key == id) RunnerPageAction(localPage, "launch");
+            else RestoreFromTray();
+            return;
+        }
         if (id == TrayReVIctory)
         {
             if (!ReVIctoryInstalled) { RestoreFromTray(); ReVIctoryNavButton.IsChecked = true; return; }
@@ -97,6 +128,8 @@ public partial class MainWindow
             Log(string.Format(Localizer.T("{0} is not installed yet: install it here, then the tray menu can launch it."), profile.Name));
             return;
         }
-        Launch_Click(this, new RoutedEventArgs());
+        // A CNF / Larp repository starts through its page (its launcher and settings), like its Launch game button.
+        if (ActiveRunnerPage is { } page && page.Key == RunnerRegistry.Key(profile)) RunnerPageAction(page, "launch");
+        else Launch_Click(this, new RoutedEventArgs());
     }
 }
