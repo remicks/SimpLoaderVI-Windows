@@ -66,3 +66,36 @@ test('multiline release output stays data without shell interpolation', () => {
   try { outputFields(file,{body:'line one\n$(not-executed)\nEOF\nline two'}); const text=fs.readFileSync(file,'utf8'); assert.match(text,/body<<SimpLoaderVI_/); assert.match(text,/\$\(not-executed\)/); }
   finally { fs.unlinkSync(file); fs.rmdirSync(dir); }
 });
+test('the post carries only the prepared summary, never the full release notes', () => {
+  const full = { ...release(), published_at: '2026-12-11T14:22:00Z', body: '# SimpLoaderVI v3.1.0\n\n- First change. More detail.\n- Second.\n\n## Downloads\n- Setup' };
+  const payload = require('./prepare-discord-release.cjs').buildPayload(prepareRelease(full, 'v3.1.0'));
+  const embed = payload.embeds[0];
+  assert.equal(embed.title, 'SimpLoaderVI v3.1.0');
+  assert.match(embed.description, /^\*\*New release\*\*\n\n\[Install SimpLoaderVI\]/);
+  assert.match(embed.description, /\[Full release notes and all downloads\]/);
+  assert.doesNotMatch(embed.description, /Downloads|^#/m);
+  assert.equal(embed.timestamp, '2026-12-11T14:22:00.000Z');
+  assert.equal(embed.color, 16732078);
+  assert.deepEqual(payload.allowed_mentions.parse, []);
+  assert.equal(payload.username, 'SimpLoaderVI Releases');
+});
+test('delivery posts once to the checked webhook, waits for the message and never follows redirects', async () => {
+  const { sendDiscord, buildPayload } = require('./prepare-discord-release.cjs');
+  const secret = `https://discord.com/api/webhooks/123456789012345678/${'a'.repeat(68)}`;
+  const calls = [];
+  const id = await sendDiscord(secret, buildPayload(prepareRelease(release(), 'v3.1.0')), { fetcher: async (url, init) => { calls.push([String(url), init]); return { ok: true, status: 200, json: async () => ({ id: '1', mention_everyone: false }) }; } });
+  assert.equal(id, '1');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], secret + '?wait=true');
+  assert.equal(calls[0][1].redirect, 'error');
+  await assert.rejects(sendDiscord('https://example.com/api/webhooks/1/x', {}, { fetcher: async () => { throw new Error('must not be called'); } }));
+  await assert.rejects(sendDiscord(secret, {}, { fetcher: async () => ({ ok: false, status: 404, body: null }) }), /HTTP 404/);
+  let tries = 0;
+  await sendDiscord(secret, {}, { sleep: async () => {}, fetcher: async () => (++tries === 1 ? { ok: false, status: 429, headers: { get: () => '1' }, body: null } : { ok: true, status: 200, json: async () => ({ id: '2', mention_everyone: false }) }) });
+  assert.equal(tries, 2);
+});
+test('a bold or labelled lead-in keeps its next sentence; a plain short sentence stands alone', () => {
+  assert.equal(summarizeNotes('- **Signed update checksums.** Every list is now signed. More.'), '\u2022 Signed update checksums. Every list is now signed.');
+  assert.equal(summarizeNotes('- New: Signed updates. Every list is signed (SHA256SUMS.txt) now. More.'), '\u2022 New: Signed updates. Every list is signed (SHA256SUMS.txt) now.');
+  assert.equal(summarizeNotes('- Fixed upgrades. Technical details follow.'), '\u2022 Fixed upgrades.');
+});
