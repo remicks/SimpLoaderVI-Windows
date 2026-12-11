@@ -26,7 +26,7 @@ internal static class InstalledLibraryChecks
         var rootForRuntime = Path.Combine(Path.GetTempPath(), "SimpLoaderVI-runtime-evidence-" + Guid.NewGuid().ToString("N"));
         var previousRoot = RunnerService.CustomRunnersRoot;
         RunnerService.CustomRunnersRoot = rootForRuntime;
-        var damaged = new RunnerProfile { Id = "custom-damaged", Name = "Damaged runtime", Exe = @"target\release\victory.exe" };
+        var damaged = new RunnerProfile { Id = "fixture-damaged", Name = "Damaged runtime", Exe = @"target\release\victory.exe" };
         var runtimeFolder = RuntimePackages.DirectoryFor(damaged); Directory.CreateDirectory(runtimeFolder);
         var manifest = Path.Combine(runtimeFolder, ".simploader-runtime.json");
         try
@@ -36,42 +36,47 @@ internal static class InstalledLibraryChecks
                 File.WriteAllText(manifest, content);
                 check(!InstalledRunnerLibrary.Available(() => new RunnerService().IsInstalled(damaged)), "Damaged/incomplete runtime metadata must not crash installation detection.");
             }
-            var healthy = new RunnerProfile { Id = "custom-healthy", Name = "Healthy fixture" };
-            var projected = InstalledRunnerLibrary.Build(new AppConfig(), new[] { damaged, healthy }, p => p == healthy || new RunnerService().IsInstalled(p), false, false, false, _ => false);
-            check(projected.Count == 1 && projected.Single().Profile == healthy, "One damaged runtime must not hide or break unrelated installed entries.");
+            var healthy = new RunnerProfile { Id = "fixture-healthy", Name = "Healthy fixture" };
+            var migrated = InstalledRunnerLibrary.Migrate(new[] { damaged, healthy }, p => p == healthy || new RunnerService().IsInstalled(p), false, false);
+            check(migrated.SequenceEqual(new[] { "runner:fixture-healthy" }), "Migration must keep installed runners and survive one damaged runtime.");
         }
         finally
         {
             RunnerService.CustomRunnersRoot = previousRoot;
             File.Delete(manifest); Directory.Delete(runtimeFolder); Directory.Delete(Path.GetDirectoryName(runtimeFolder)!); Directory.Delete(rootForRuntime);
         }
-        var config = new AppConfig();
+        var config = new AppConfig { LibraryRunners = [] };
         var source = new RunnerProfile { Id = "sandbar", Name = "SandBar" };
-        var custom = new RunnerProfile { Id = "custom-test", Name = "My runner" };
+        var custom = new RunnerProfile { Id = "custom-test", Name = "My runner", GitUrl = "https://github.com/example/runner" };
         var profiles = new[] { new RunnerProfile { Id = "nvidia", Name = "Darner" }, source, custom };
-        var installed = new HashSet<string>();
-        var files = new HashSet<string>();
-        List<InstalledRunnerEntry> Build(bool darner = false, bool fox = false, bool revi = false) =>
-            InstalledRunnerLibrary.Build(config, profiles, p => installed.Contains(p.Id), darner, fox, revi, files.Contains);
-        check(Build().Count == 0, "First run must have an empty installed Library.");
-        check(Build(true, true, true).Select(x => x.Name).SequenceEqual(new[] { "Darner", "FoxHound", "ReVIctory" }), "Standalone installation evidence must determine the visible entries.");
-        installed.Add(source.Id); installed.Add(custom.Id);
-        var loader = new LocalLoader { Id = "batch", Name = "Local CMD", FilePath = "fixture.cmd" };
+        List<InstalledRunnerEntry> Build() => InstalledRunnerLibrary.Build(config, profiles);
+        check(InstalledRunnerLibrary.Build(config, profiles.Take(2)).Count == 0, "A new installation must start with an empty Library.");
+        check(InstalledRunnerLibrary.Migrate(profiles.Take(2), p => p == source, true, true).SequenceEqual(new[] { "runner:nvidia", "tool:revictory", "runner:sandbar" }),
+            "Updating from an older version must keep every installed built-in runner in the Library.");
+        check(InstalledRunnerLibrary.Migrate(profiles.Take(2), _ => false, false, false).Count == 0, "Nothing installed must migrate to an empty Library.");
+        config.LibraryRunners.Add("tool:revictory"); config.LibraryRunners.Add("runner:nvidia");
+        check(InstalledRunnerLibrary.Build(config, profiles.Take(2)).Select(x => x.Name).SequenceEqual(new[] { "Darner", "ReVIctory" }), "Added built-in runners must appear, installed or not, in a fixed order.");
+        check(InstalledRunnerLibrary.KeyOf(profiles[0]) == "runner:nvidia" && InstalledRunnerLibrary.KeyOf(source) == "runner:sandbar", "Darner's catalog entry must share Darner's Library key.");
+        config.LibraryRunners.Add("runner:sandbar");
+        var loader = new LocalLoader { Id = "batch", Name = "Local CMD", FilePath = "missing-fixture.cmd" };
         config.LocalLoaders.Add(loader);
-        check(Build().Count == 2, "Missing local loader must not appear installed.");
-        files.Add(loader.FilePath);
-        check(Build().Select(x => x.Key).SequenceEqual(new[] { "runner:sandbar", "runner:custom-test", "loader:batch" }), "Source, custom and local registrations must share the installed Library.");
+        check(Build().Select(x => x.Key).SequenceEqual(new[] { "runner:nvidia", "tool:revictory", "runner:sandbar", "runner:custom-test", "loader:batch" }),
+            "Built-in, custom and local runners must share the Library; a local runner whose file is missing stays so it can be fixed.");
         config.RunnerIcons["loader:batch"] = "star";
         var restored = ConfigService.Normalize(JsonSerializer.Deserialize<AppConfig>(JsonSerializer.Serialize(config))!);
         check(RunnerIcons.Resolve(restored, "loader:batch").Id == "star", "A saved icon must survive settings reload.");
-        check(Build().Last().IconId == "star", "Installed Library must project the saved icon.");
+        check(restored.LibraryRunners?.SequenceEqual(config.LibraryRunners) == true, "The Library must survive settings reload.");
+        check(JsonSerializer.Deserialize<AppConfig>("{}")!.LibraryRunners == null, "Settings from an older version must be recognised for migration.");
+        check(Build().Last().IconId == "star", "The Library must project the saved icon.");
         config.RunnerIcons["runner:sandbar"] = "file:///invalid.ico";
         check(RunnerIcons.Resolve(config, "runner:sandbar").Id == "gamepad", "Unknown/imported icon identifiers must fall back safely.");
         check(!ConfigService.Normalize(config).RunnerIcons.ContainsKey("runner:sandbar"), "Normalization must drop unsupported icon values.");
         check(RunnerIcons.Choices.Select(x => x.Id).Distinct().Count() == RunnerIcons.Choices.Count, "Icon IDs must be unique.");
-        installed.Remove(custom.Id); files.Clear();
-        check(Build().Single().Key == "runner:sandbar", "Removal and missing executables must be reflected without discarding registrations.");
-        check(config.LocalLoaders.Single() == loader, "Refreshing Library must preserve unavailable registrations.");
+        config.LibraryRunners.Remove("runner:nvidia"); config.LibraryRunners.Remove("runner:sandbar");
+        check(Build().Select(x => x.Key).SequenceEqual(new[] { "tool:revictory", "runner:custom-test", "loader:batch" }), "Removing a built-in runner from the Library must hide only that entry.");
+        check(config.LocalLoaders.Single() == loader, "Refreshing the Library must preserve registrations.");
+        check(SimpLoaderVI.MainWindow.SuggestedLocalName(@"C:\Games\LarpCity\series-x.cmd") == "LarpCity (series-x)" && SimpLoaderVI.MainWindow.SuggestedLocalName(@"C:\x\darner.exe") == "darner",
+            "Add runners must suggest a readable name for a picked file.");
         // Preferences imported from another copy must not erase this copy's icon choices.
         var root = Path.Combine(Path.GetTempPath(), "SimpLoaderVI-icons-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);

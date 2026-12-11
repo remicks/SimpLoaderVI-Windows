@@ -77,14 +77,6 @@ La mayoría sigue los pasos de arriba. Estos cuatro funcionan de otra forma:
   - **Check for updates** te avisa si hay una versión más nueva.
   - **Play with Framegen** inicia el juego. Su salida y un cuadro de entrada aparecen en la página.
   - Dentro del juego, pulsa **F1** para abrir el menú de ajustes del juego.
-- **FoxHound:** funciona por separado, como un programa independiente. Es una subpágina de **Launch**, no una tarjeta de runner.
-  - **Install** descarga el zip de FoxHound de su última release y lo descomprime por ti.
-  - **Open FoxHound** inicia `Foxhound.exe`, que tiene su propia ventana de ajustes.
-  - En el juego, pulsa **F1** para los ajustes de FoxHound.
-- **Leila:** se descarga como un `leila.exe` ya listo, así que no se compila nada.
-  - Usa **Install last** (la versión más reciente) o **Install old** (elige una anterior) en la pestaña Launch. Tú eliges la carpeta donde se guardará `leila.exe`.
-  - **Launch** inicia `leila.exe` sin opciones extra. Leila crea su propia carpeta de juego y sus ajustes.
-  - Los botones GPU y Console de Leila están desactivados y no se pueden cambiar, porque Leila no los usa.
 - **XCL:** ejecuta el juego directamente desde tu carpeta de juego sin comprimir. Los archivos del juego nunca se modifican. El primer inicio prepara los shaders del juego en su propia ventana, así que tarda más; los siguientes son más rápidos.
 
 ### Runners personalizados

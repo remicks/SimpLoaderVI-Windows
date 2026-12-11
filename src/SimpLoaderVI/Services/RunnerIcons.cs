@@ -20,7 +20,7 @@ public static class RunnerIcons
     });
     public static string DefaultId(string key) => key switch
     {
-        "runner:nvidia" => "gamepad", "tool:foxhound" => "desktop", "tool:revictory" => "bolt",
+        "runner:nvidia" => "gamepad", "tool:revictory" => "bolt",
         _ => key.StartsWith("loader:", StringComparison.Ordinal) ? "desktop" : "gamepad"
     };
     public static Choice Resolve(AppConfig config, string key) =>
@@ -37,10 +37,33 @@ public static class InstalledRunnerLibrary
         try { return inspect(); }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException or ArgumentException or JsonException or System.Security.SecurityException) { return false; }
     }
-    public static List<InstalledRunnerEntry> Build(AppConfig config, IEnumerable<RunnerProfile> profiles,
-        Func<RunnerProfile, bool> installed, bool darner, bool foxhound, bool revictory,
-        Func<string, bool> fileExists)
+    public const string DarnerKey = "runner:nvidia";
+    public const string ReVIctoryKey = "tool:revictory";
+
+    /// <summary>The Library key of a runner profile; Darner's catalog entry ("nvidia") shares Darner's key.</summary>
+    public static string KeyOf(RunnerProfile profile) => profile.Id == "nvidia" ? DarnerKey : RunnerRegistry.Key(profile);
+
+    /// <summary>
+    /// The first start with an explicit Library keeps what was installed before, so an update never empties it. A new
+    /// installation starts with an empty Library.
+    /// </summary>
+    public static List<string> Migrate(IEnumerable<RunnerProfile> profiles, Func<RunnerProfile, bool> installed, bool darner, bool revictory)
     {
+        var result = new List<string>();
+        if (darner) result.Add(DarnerKey);
+        if (revictory) result.Add(ReVIctoryKey);
+        foreach (var profile in profiles.Where(x => x.Id != "nvidia" && !x.IsCustom && !x.IsLocalLoader))
+            if (Available(() => installed(profile))) result.Add(RunnerRegistry.Key(profile));
+        return result;
+    }
+
+    /// <summary>
+    /// The Library: the built-in runners the user added, then every Custom Runner and local runner (each exists only
+    /// because it was added). Whether a runner is installed does not matter: its page offers Install.
+    /// </summary>
+    public static List<InstalledRunnerEntry> Build(AppConfig config, IEnumerable<RunnerProfile> profiles)
+    {
+        var library = new HashSet<string>(config.LibraryRunners ?? [], StringComparer.Ordinal);
         var result = new List<InstalledRunnerEntry>();
         var keys = new HashSet<string>(StringComparer.Ordinal);
         void Add(string key, string name, RunnerProfile? profile = null)
@@ -49,14 +72,12 @@ public static class InstalledRunnerLibrary
             var icon = RunnerIcons.Resolve(config, key);
             result.Add(new(key, name, icon.Id, icon.Glyph, profile));
         }
-        if (darner) Add("runner:nvidia", "Darner");
-        if (foxhound) Add("tool:foxhound", "FoxHound");
-        if (revictory) Add("tool:revictory", "ReVIctory");
-        foreach (var profile in profiles.Where(x => x.Id != "nvidia"))
-            if (Available(() => installed(profile))) Add(RunnerRegistry.Key(profile), profile.Name, profile);
+        if (library.Contains(DarnerKey)) Add(DarnerKey, "Darner");
+        if (library.Contains(ReVIctoryKey)) Add(ReVIctoryKey, "ReVIctory");
+        foreach (var profile in profiles.Where(x => x.Id != "nvidia" && !x.IsLocalLoader))
+            if (profile.IsCustom || library.Contains(RunnerRegistry.Key(profile))) Add(RunnerRegistry.Key(profile), profile.Name, profile);
         foreach (var loader in config.LocalLoaders)
-            if (fileExists(loader.FilePath)) Add(RunnerRegistry.LoaderKey(loader.Id), loader.Name,
-                new RunnerProfile { Id = "local-" + loader.Id, Name = loader.Name, LocalLoader = loader });
+            Add(RunnerRegistry.LoaderKey(loader.Id), loader.Name, new RunnerProfile { Id = "local-" + loader.Id, Name = loader.Name, LocalLoader = loader });
         return result;
     }
 }

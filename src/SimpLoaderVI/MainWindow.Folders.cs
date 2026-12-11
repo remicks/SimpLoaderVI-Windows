@@ -42,7 +42,6 @@ public partial class MainWindow
         Add("Darner", "Program", () => _config.NvidiaFolder);
         Add("Darner", "Home (saves, settings, cache)", DarnerHome);
         Add("Darner", "Mods", () => ModsFolderFor(WorldSmithKeyDarner));
-        Add("FoxHound", "Program", () => FoxHoundRoot);
         Add("ReVIctory", "Program", () => _config.ReVIctoryFolder);
         Add("ReVIctory", "Home (saves, settings)", ReVIctoryHome);
         Add("ReVIctory", "Mods", () => ModsFolderFor(WorldSmithKeyReVIctory));
@@ -56,7 +55,6 @@ public partial class MainWindow
                 Add(p.Name, "Program", () => FolderOf(local.FilePath));
                 if (!string.IsNullOrWhiteSpace(local.WorkingDirectory)) Add(p.Name, "Working folder", () => local.WorkingDirectory);
             }
-            else if (IsLeila(p)) Add(p.Name, "Program", () => _config.LeilaFolder);
             else if (p.IsNativeRepository) Add(p.Name, "Runtime", () => NativePackages.DirectoryFor(p));
             else
             {

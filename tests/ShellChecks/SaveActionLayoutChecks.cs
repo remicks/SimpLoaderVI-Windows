@@ -28,7 +28,6 @@ internal static class SaveActionLayoutChecks
         var cases = new[] {
             (View: "InstalledRunnerView", Buttons: new[] { "FixtureRunnerSave", "FixtureRunnerRevert", "FixtureRunnerStop", "FixtureRunnerLaunch" }),
             (View: "NvidiaView", Buttons: new[] { "NvSaveSettingsButtonRevertButton", "NvSaveSettingsButton", "NvidiaStopButton", "NvidiaFramegenButton" }),
-            (View: "FoxHoundView", Buttons: new[] { "FoxSaveButtonRevertButton", "FoxSaveButton", "FoxHoundOpenButton" }),
             (View: "ReVIctoryView", Buttons: new[] { "ReviSaveSettingsButtonRevertButton", "ReviSaveSettingsButton", "ReVIctoryStopButton", "ReVIctoryPlayArgsButton", "ReVIctoryPlayButton" }),
             (View: "LaunchView", Buttons: new[] { "SaveLocalLoaderButtonRevertButton", "SaveLocalLoaderButton", "LaunchLocalLoaderButton" }),
             (View: "SettingsView", Buttons: new[] { "SaveAppearanceButtonRevertButton", "SaveAppearanceButton", "SavePresetButton" }),
@@ -58,12 +57,12 @@ internal static class SaveActionLayoutChecks
             ((ColumnDefinition)root.FindName("ActivityColumn")).Width = new GridLength(drawer ? 380 : 0);
             ((UIElement)root.FindName("ActivityPanel")).Visibility = drawer ? Visibility.Visible : Visibility.Collapsed;
             System.Windows.Documents.TextElement.SetForeground(root, ThemeService.Brush("TextBrush")); root.SetResourceReference(Control.FontFamilyProperty, "UiFontFamily");
-            foreach (var name in new[] { "NvSettingsExpander", "FoxSettingsExpander", "ReviSettingsExpander", "RunnerSettingsExpander" }) if (root.FindName(name) is Expander expander) expander.IsExpanded = true;
+            foreach (var name in new[] { "NvSettingsExpander", "ReviSettingsExpander", "RunnerSettingsExpander" }) if (root.FindName(name) is Expander expander) expander.IsExpanded = true;
             var installedNav = (StackPanel)root.FindName("InstalledRunnerNavigation");
             var fixtureEntry = new InstalledRunnerEntry("loader:fixture", "My local runner with a long display name", "star", RunnerIcons.Choices.First(x => x.Id == "star").Glyph);
             var fixtureNav = SimpLoaderVI.MainWindow.CreateInstalledRunnerButton(fixtureEntry, (Style)root.FindResource("NavRadioStyle"));
             installedNav.Children.Add(fixtureNav);
-            ((TextBlock)root.FindName("InstalledLibraryEmpty")).Visibility = Visibility.Collapsed;
+            ((UIElement)root.FindName("LibraryAddNavButton")).Visibility = Visibility.Collapsed;
             if (scenario.View == "LaunchView")
             {
                 var choices = new[] { new RunnerProfile { Id = "fixture-source", Name = "VIctory fixture" }, new RunnerProfile { Id = "fixture-local", Name = "Configured Larp script" } };
@@ -71,7 +70,7 @@ internal static class SaveActionLayoutChecks
                 ((ListBox)root.FindName("RunnerBox")).SelectedItem = choices[0];
             }
             if (scenario.View == "LaunchView") { ((UIElement)root.FindName("LocalRunnerDetails")).Visibility = Visibility.Visible; ((UIElement)root.FindName("SourceRunnerDetails")).Visibility = Visibility.Collapsed; }
-            var navName = scenario.View switch { "NvidiaView" => "NvidiaNavButton", "FoxHoundView" => "FoxHoundNavButton", "ReVIctoryView" => "ReVIctoryNavButton", "LaunchView" => "LaunchNavButton", "SettingsView" => "SettingsNavButton", "SaveView" => "SaveNavButton", "ModsView" => "ModsNavButton", "RunnersView" => "RunnersNavButton", "PortStatusView" => "PortStatusNavButton", _ => "HomeNavButton" };
+            var navName = scenario.View switch { "NvidiaView" => "NvidiaNavButton", "ReVIctoryView" => "ReVIctoryNavButton", "LaunchView" => "HomeNavButton", "SettingsView" => "SettingsNavButton", "SaveView" => "SaveNavButton", "ModsView" => "ModsNavButton", "RunnersView" => "RunnersNavButton", "PortStatusView" => "PortStatusNavButton", _ => "HomeNavButton" };
             ((RadioButton)root.FindName(navName)).IsChecked = true;
             if (scenario.View == "InstalledRunnerView") fixtureNav.IsChecked = true;
             ((TabControl)root.FindName("ActivityTabs")).SelectedIndex = scenario.View switch { "NvidiaView" => 1, "ReVIctoryView" => 2, _ => 0 };
@@ -85,7 +84,9 @@ internal static class SaveActionLayoutChecks
             check(fixtureNav.ActualWidth > 30 && fixtureNav.ActualHeight > 20, "Installed runner navigation must render in the production sidebar.");
             check(System.Windows.Automation.AutomationProperties.GetName(fixtureNav) == fixtureEntry.Name, "Truncated runner names must remain available to screen readers.");
             var sidebar = (StackPanel)root.FindName("SidebarNavigation");
-            check(sidebar.Children.IndexOf((UIElement)root.FindName("LaunchNavButton")) == sidebar.Children.IndexOf((UIElement)root.FindName("HomeNavButton")) + 1, "Add runners must appear directly beneath Home.");
+            check(root.FindName("LaunchNavButton") == null, "Add runners is a wizard opened from Home, not a sidebar page.");
+            check(sidebar.Children.IndexOf((UIElement)root.FindName("LibraryAddNavButton")) == sidebar.Children.IndexOf(installedNav) + 1, "The empty Library's Add runner entry must sit where the runners appear.");
+            check(root.FindName("HomeAddRunnersButton") is Button { Content: "Add runners" }, "Home must offer Add runners.");
             if (scenario.View == "LaunchView") check(((ScrollViewer)root.FindName("RunnerLibraryDetailsScroll")).ActualHeight >= 160, "Add runners editor must retain usable space beside Activity.");
             foreach (var brandName in new[] { "SidebarRepositoryButton", "TitleRepositoryButton" })
             {
@@ -160,9 +161,9 @@ internal static class SaveActionLayoutChecks
                 var bounds = button.TransformToAncestor(root).TransformBounds(new Rect(button.RenderSize)); before[name] = bounds;
                 check(bounds.Width > 20 && bounds.Height > 20 && bounds.Left >= 0 && bounds.Top >= 0 && bounds.Right <= viewBounds.Right + 1 && bounds.Bottom <= size.Height + 1, name + " must fit the visible viewport at " + size);
             }
-            if (scenario.View == "FoxHoundView" || scenario.View == "NvidiaView" || scenario.View == "SaveView")
+            if (scenario.View == "NvidiaView" || scenario.View == "SaveView")
             {
-                foreach (var name in scenario.View switch { "FoxHoundView" => new[] { "FoxGameExeBox", "FoxStreamlineBox" }, "NvidiaView" => new[] { "UpscaleBox" }, _ => new[] { "SaveDefaultBox", "SaveCopyTargetBox", "SaveDefaultLoadButton", "SaveCopyButton" } })
+                foreach (var name in scenario.View switch { "NvidiaView" => new[] { "UpscaleBox" }, _ => new[] { "SaveDefaultBox", "SaveCopyTargetBox", "SaveDefaultLoadButton", "SaveCopyButton" } })
                 {
                     var field = (FrameworkElement)root.FindName(name);
                     var bounds = field.TransformToAncestor(root).TransformBounds(new Rect(field.RenderSize));

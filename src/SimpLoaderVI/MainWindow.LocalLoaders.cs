@@ -83,7 +83,6 @@ public partial class MainWindow
     private void NewLocalLoader_Click(object sender, RoutedEventArgs e)
     {
         if (!CanDiscardLocalLoaderEdits()) return;
-        LaunchNavButton.IsChecked = true;
         RefreshLocalLoaders(null);
         ShowLocalRunnerDraft();
         LocalLoaderStatus.Text = "Browse to a loader, give it a name, then choose Save Loader.";

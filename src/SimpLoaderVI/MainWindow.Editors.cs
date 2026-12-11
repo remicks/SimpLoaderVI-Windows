@@ -46,7 +46,6 @@ public partial class MainWindow
             Update();
         }
         Add("darner", "Darner", NvidiaView, NvSettingsBody, NvSaveSettingsButton, (Panel)NvidiaSaveActionBar.Child);
-        Add("foxhound", "FoxHound", FoxHoundView, FoxSettingsExpander, FoxSaveButton, (Panel)FoxSaveActionBar.Child);
         Add("revictory", "ReVIctory", ReVIctoryView, ReviSettingsBody, ReviSaveSettingsButton, (Panel)ReviSaveActionBar.Child);
         Add("local", "Local loader", LocalRunnerDetails, LocalRunnerDetails, SaveLocalLoaderButton, (Panel)LocalSaveActionBar.Child);
         Add("appearance", "Appearance", SettingsView, SettingsView, SaveAppearanceButton, (Panel)SettingsSaveActionBar.Child,

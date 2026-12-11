@@ -8,7 +8,7 @@ using Microsoft.Win32;
 namespace SimpLoaderVI;
 
 /// <summary>
-/// ReVIctory (github.com/ReTerryDavis/ReVIctory), a sub-page of Launch next to Darner and FoxHound. Install downloads
+/// ReVIctory (github.com/ReTerryDavis/ReVIctory), a sub-page of Launch next to Darner. Install downloads
 /// victory.exe from a release into the Game Folder set in Settings (https, size-limited, checked against the SHA-256
 /// GitHub publishes for the file). ReVIctory Launcher starts victory.exe with no arguments (as upstream 2.2.8 does);
 /// Launch With Arguments starts "victory.exe run &lt;game exe&gt; --execute". Output and an input line are in the

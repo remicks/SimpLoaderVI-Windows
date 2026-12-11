@@ -9,7 +9,7 @@ The review ranks data preservation ahead of new features. Suitable independent a
 - Owned cleanup boundaries and reset behavior, with destructive tests restricted to disposable fixtures.
 - Transactional save import/restore and archive validation.
 - Configuration normalization, recovery, and nonfatal write failures.
-- Runner kinds, Leila routing, and accurate offline/update state.
+- Runner kinds, Library membership, and accurate offline/update state.
 
 Coordinate the first two tasks because they can both touch MainWindow handlers. Do not implement every roadmap feature at once.
 

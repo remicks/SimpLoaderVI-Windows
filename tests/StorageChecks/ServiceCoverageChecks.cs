@@ -119,7 +119,7 @@ internal static class ServiceCoverageChecks
             var p = Path.Combine(folder, name); Directory.CreateDirectory(p); File.WriteAllText(Path.Combine(p, "f"), "x");
             Directory.SetLastWriteTimeUtc(p, written); return p;
         }
-        var oldZip = File_(temp, ProductInfo.Name + "-foxhound-" + hex + ".zip", old);
+        var oldZip = File_(temp, ProductInfo.Name + "-save-" + hex + ".zip", old);
         var oldScript = File_(temp, ProductInfo.Name + "-build-" + hex + ".cmd", old);
         var oldGarage = Dir(temp, ProductInfo.Name + "-savegarage-" + hex, old);
         var fresh = File_(temp, ProductInfo.Name + "-native-" + new string('b', 32) + ".zip", now);

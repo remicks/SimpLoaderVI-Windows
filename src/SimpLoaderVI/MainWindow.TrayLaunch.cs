@@ -13,12 +13,11 @@ namespace SimpLoaderVI;
 public partial class MainWindow
 {
     public const string TrayReVIctory = "tool:revictory";
-    public const string TrayFoxHound = "tool:foxhound";
 
     private Forms.ToolStripMenuItem? _trayLaunchItem;
 
     /// <summary>
-    /// Everything the tray can launch: every runner (Darner first), then ReVIctory and FoxHound. The settings page and the
+    /// Everything the tray can launch: every runner (Darner first), then ReVIctory. The settings page and the
     /// tray menu are set up before the runners are loaded, so until then there are no runners (the constructor fills the
     /// list again once they are).
     /// </summary>
@@ -27,7 +26,6 @@ public partial class MainWindow
         var list = (_profiles ?? []).OrderBy(p => IsNvidiaProfile(p) ? 0 : 1)
             .Select(p => (p.Id, IsNvidiaProfile(p) ? "Darner" : p.Name)).ToList();
         list.Add((TrayReVIctory, "ReVIctory"));
-        list.Add((TrayFoxHound, "FoxHound"));
         return list;
     }
 
@@ -76,12 +74,6 @@ public partial class MainWindow
     private void LaunchTarget(string id)
     {
         if (RefuseWhileStorageWorkActive("Launch")) return;
-        if (id == TrayFoxHound)
-        {
-            if (!FoxHoundInstalled) { RestoreFromTray(); FoxHoundNavButton.IsChecked = true; return; }
-            FoxHoundOpen_Click(this, new RoutedEventArgs());
-            return;
-        }
         if (id == TrayReVIctory)
         {
             if (!ReVIctoryInstalled) { RestoreFromTray(); ReVIctoryNavButton.IsChecked = true; return; }
@@ -98,11 +90,7 @@ public partial class MainWindow
             NvidiaFramegen_Click(this, new RoutedEventArgs());
             return;
         }
-        if (!OpenInstalledRunnerPage(profile))
-        {
-            LaunchNavButton.IsChecked = true;
-            RefreshRunnerLibrary(selectProfile: profile);
-        }
+        FocusRunner(profile);
         if (!RunnerInstalled(profile))
         {
             RestoreFromTray();
