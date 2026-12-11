@@ -17,7 +17,7 @@ public partial class MainWindow
     private Forms.ToolStripMenuItem? _trayLaunchItem;
 
     /// <summary>
-    /// Every runner a favorite or game profile can name: every runner profile (Darner first), then ReVIctory. Ids are a
+    /// Every runner a game profile can name: every runner profile (Darner first), then ReVIctory. Ids are a
     /// profile's id or "tool:revictory".
     /// </summary>
     private List<(string Id, string Name)> LaunchTargets()

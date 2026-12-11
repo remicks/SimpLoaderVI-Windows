@@ -77,8 +77,6 @@ public partial class MainWindow : Window
         RunnerBox.ItemsSource = RunnerRegistry.LibraryProfiles(_launchProfiles, _config.LocalLoaders);
         FillTrayLaunchBox();      // the runners are loaded now
         UpdateTrayLaunchItem();
-        if (RunnersDirectoryList != null)
-            RunnersDirectoryList.ItemsSource = _profiles;   // every runner, the Darner one too
         RunnerService.CustomRunnersRoot = _config.CustomRunnersDir;
         RunnerService.CustomCacheRoot = _config.CustomCacheDir;
         ApplyRegistryDataProtection();
@@ -1504,7 +1502,7 @@ public partial class MainWindow : Window
 
     private async void Nav_Checked(object sender, RoutedEventArgs e)
     {
-        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || ReVIctoryView == null || HomeView == null || SaveView == null || ModsView == null) return;
+        if (LaunchView == null || PortStatusView == null || HelpView == null || SettingsView == null || NvidiaView == null || ReVIctoryView == null || HomeView == null || SaveView == null || ModsView == null) return;
         if (!AcceptInstalledNavigation(sender)) return;
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
         HomeView.Visibility = HomeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -1523,7 +1521,7 @@ public partial class MainWindow : Window
         if (NvidiaNavButton.IsChecked == true) ActivityTabs.SelectedIndex = 1;
         else if (ReVIctoryNavButton.IsChecked == true) ActivityTabs.SelectedIndex = 2;
         PortStatusView.Visibility = PortStatusNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        RunnersView.Visibility = RunnersNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        HelpView.Visibility = HelpNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = SettingsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         RefreshDedicatedRunnerState();
         RefreshInstalledNavigation();
@@ -2354,13 +2352,13 @@ public partial class MainWindow : Window
         UpdateRunnerLegendAndButtons(Selected);
     }
 
-    private void OpenRunnerGithub_Click(object sender, RoutedEventArgs e)
+    /// <summary>Opens a runner's repository in the browser (its page's Open repository). Only an https repository address is opened.</summary>
+    private void OpenRunnerRepository(RunnerProfile profile)
     {
-        if (sender is not System.Windows.Controls.Button { Tag: RunnerProfile profile }) return;
         var url = (profile.GitUrl ?? "").Trim();
         if (string.IsNullOrWhiteSpace(url))
         {
-            LocBox.Show("No GitHub URL is set for this runner yet.", "Runners", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show("No repository address is set for this runner yet.", "Runners", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         if (url.EndsWith(".git", StringComparison.OrdinalIgnoreCase))

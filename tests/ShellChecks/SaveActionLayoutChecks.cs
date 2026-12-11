@@ -33,7 +33,7 @@ internal static class SaveActionLayoutChecks
             (View: "SettingsView", Buttons: new[] { "SaveAppearanceButtonRevertButton", "SaveAppearanceButton", "SavePresetButton" }),
             (View: "HomeView", Buttons: new[] { "SaveGameProfileButton" }),
             (View: "SaveView", Buttons: Array.Empty<string>()), (View: "ModsView", Buttons: Array.Empty<string>()),
-            (View: "RunnersView", Buttons: Array.Empty<string>()), (View: "PortStatusView", Buttons: Array.Empty<string>()) };
+            (View: "HelpView", Buttons: Array.Empty<string>()), (View: "PortStatusView", Buttons: Array.Empty<string>()) };
         FrameworkElement? sample = null;
         foreach (var mode in new[] { "Dark", "Light" })
         foreach (var size in new[] { (Width: 1024, Height: 620), (Width: 1360, Height: 860) })
@@ -70,7 +70,7 @@ internal static class SaveActionLayoutChecks
                 ((ListBox)root.FindName("RunnerBox")).SelectedItem = choices[0];
             }
             if (scenario.View == "LaunchView") { ((UIElement)root.FindName("LocalRunnerDetails")).Visibility = Visibility.Visible; ((UIElement)root.FindName("SourceRunnerDetails")).Visibility = Visibility.Collapsed; }
-            var navName = scenario.View switch { "NvidiaView" => "NvidiaNavButton", "ReVIctoryView" => "ReVIctoryNavButton", "LaunchView" => "HomeNavButton", "SettingsView" => "SettingsNavButton", "SaveView" => "SaveNavButton", "ModsView" => "ModsNavButton", "RunnersView" => "RunnersNavButton", "PortStatusView" => "PortStatusNavButton", _ => "HomeNavButton" };
+            var navName = scenario.View switch { "NvidiaView" => "NvidiaNavButton", "ReVIctoryView" => "ReVIctoryNavButton", "LaunchView" => "HomeNavButton", "SettingsView" => "SettingsNavButton", "SaveView" => "SaveNavButton", "ModsView" => "ModsNavButton", "HelpView" => "HelpNavButton", "PortStatusView" => "PortStatusNavButton", _ => "HomeNavButton" };
             ((RadioButton)root.FindName(navName)).IsChecked = true;
             if (scenario.View == "InstalledRunnerView") fixtureNav.IsChecked = true;
             ((TabControl)root.FindName("ActivityTabs")).SelectedIndex = scenario.View switch { "NvidiaView" => 1, "ReVIctoryView" => 2, _ => 0 };
@@ -85,6 +85,8 @@ internal static class SaveActionLayoutChecks
             check(System.Windows.Automation.AutomationProperties.GetName(fixtureNav) == fixtureEntry.Name, "Truncated runner names must remain available to screen readers.");
             var sidebar = (StackPanel)root.FindName("SidebarNavigation");
             check(root.FindName("LaunchNavButton") == null, "Add runners is a wizard opened from Home, not a sidebar page.");
+            check(root.FindName("RunnersNavButton") == null && root.FindName("FavoritesBox") == null, "Sources and Home favorites are gone; runner pages link their repositories.");
+            check(sidebar.Children.IndexOf((UIElement)root.FindName("HelpNavButton")) == sidebar.Children.IndexOf((UIElement)root.FindName("PortStatusNavButton")) + 1, "Help must sit directly under Port status.");
             check(sidebar.Children.IndexOf((UIElement)root.FindName("LibraryAddNavButton")) == sidebar.Children.IndexOf(installedNav) + 1, "The empty Library's Add runner entry must sit where the runners appear.");
             check(root.FindName("HomeAddRunnersButton") is Button { Content: "Add runners" }, "Home must offer Add runners.");
             if (scenario.View == "LaunchView") check(((ScrollViewer)root.FindName("RunnerLibraryDetailsScroll")).ActualHeight >= 160, "Add runners editor must retain usable space beside Activity.");
