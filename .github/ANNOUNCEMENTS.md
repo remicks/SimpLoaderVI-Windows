@@ -26,7 +26,9 @@ Use Actions > Announce SimpLoaderVI releases > Run workflow, enter an exact publ
 
 To announce an existing release or retry a failed delivery, explicitly run that workflow with the tag and announce enabled. Check previous delivery status first: manual reruns intentionally can send another message. No persistent exactly-once guarantee is claimed. The release job calls the reusable workflow explicitly because releases made with GITHUB_TOKEN do not normally trigger another release-event workflow; manually published releases also have a release:published path.
 
-Offline validation: node --test .github/scripts/prepare-discord-release.test.cjs. No Discord request occurs in these tests or in prepare-discord-release.cjs itself; only the final action performs delivery.
+Offline validation: node --test .github/scripts/prepare-discord-release.test.cjs. No Discord request occurs in these tests or in the preflight. Only the final step, `node .github/scripts/prepare-discord-release.cjs send`, posts, and it posts only the prepared summary.
+
+Since 3.5.1 releases are published by hand after signing, so the workflow runs on `release: published`. A third-party Discord action would read that event's full release notes and ignore the summary (GITHUB_EVENT_PATH cannot be overridden), which is why the post is built and sent by our own script, in the same layout as LootDrop and RMPCS.
 
 ## Activation and first delivery
 
