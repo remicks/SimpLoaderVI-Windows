@@ -41,6 +41,8 @@ public sealed class AppConfig
     public int BackupKeepCount { get; set; } = 5;
     public int BackupBudgetMiB { get; set; }
     public bool MinimizeToTray { get; set; }
+    /// <summary>Move around the app with an Xbox-compatible controller while its window is in front.</summary>
+    public bool ControllerNavigation { get; set; } = true;
     public bool CloseToTray { get; set; }
 
     /// <summary>Settings > Startup, window and tray (starting with Windows itself is the HKCU Run value, not stored here).</summary>

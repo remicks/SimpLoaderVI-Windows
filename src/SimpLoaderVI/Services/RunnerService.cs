@@ -226,6 +226,89 @@ public sealed class RunnerService
         return remote;
     }
 
+    /// <summary>True when a runner follows its newest tagged version instead of the latest commit.</summary>
+    public static bool UsesTags(RunnerProfile p) => string.Equals(p.Channel, RunnerProfile.TagsChannel, StringComparison.Ordinal);
+
+    private static readonly Dictionary<string, ((string Tag, string Commit)? Latest, DateTime At)> RemoteTags = new();
+
+    /// <summary>
+    /// The newest version tag of a repository and the commit it points at, or null when it can't be read or has no
+    /// usable tag. Release candidates and other pre-releases are only chosen when there is no plain version.
+    /// </summary>
+    public static async Task<(string Tag, string Commit)?> GetLatestTagAsync(string gitUrl, CancellationToken ct)
+    {
+        if (ProblemWithGitUrl(gitUrl) != null) return null;
+        var key = NormalizeGitUrl(gitUrl);
+        lock (RemoteTags)
+            if (RemoteTags.TryGetValue(key, out var hit) && DateTime.UtcNow - hit.At < RemoteHeadLifetime) return hit.Latest;
+        var lines = new List<string>();
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limit.CancelAfter(TimeSpan.FromSeconds(60));
+        var code = await GitRecovery.RunAsync(["ls-remote", "--tags", "--", gitUrl.Trim()], null, s => { lock (lines) lines.Add(s); }, limit.Token);
+        if (code != 0)
+        {
+            string said;
+            lock (lines) said = string.Join("\n", lines);
+            lock (RemoteHeads) RemoteProblems[key] = RemoteProblemText(gitUrl, said);
+            return null;
+        }
+        List<string> copy;
+        lock (lines) copy = lines.ToList();
+        var latest = LatestTag(copy);
+        lock (RemoteTags) RemoteTags[key] = (latest, DateTime.UtcNow);
+        return latest;
+    }
+
+    /// <summary>Picks the newest version tag from ls-remote --tags output (annotated tags use their ^{} commit).</summary>
+    public static (string Tag, string Commit)? LatestTag(IEnumerable<string> lsRemote)
+    {
+        var commits = new Dictionary<string, string>(StringComparer.Ordinal);
+        var peeled = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var raw in lsRemote)
+        {
+            var parts = raw.Trim().Split('\t');
+            if (parts.Length != 2 || parts[0].Length != 40 || !parts[0].All(Uri.IsHexDigit) || !parts[1].StartsWith("refs/tags/", StringComparison.Ordinal)) continue;
+            var name = parts[1]["refs/tags/".Length..];
+            if (name.EndsWith("^{}", StringComparison.Ordinal)) peeled[name[..^3]] = parts[0];
+            else commits[name] = parts[0];
+        }
+        var usable = commits.Keys.Where(t => ProblemWithTag(t) == null && VersionParts(t).Count > 0).ToList();
+        if (usable.Count == 0) return null;
+        var stable = usable.Where(t => !IsPreRelease(t)).ToList();
+        var pick = (stable.Count > 0 ? stable : usable).OrderByDescending(t => t, Comparer<string>.Create(CompareVersions)).First();
+        return (pick, peeled.GetValueOrDefault(pick) ?? commits[pick]);
+    }
+
+    /// <summary>Why a tag name can't be used, or null. The same characters as a branch name, plus '+'.</summary>
+    public static string? ProblemWithTag(string tag) =>
+        string.IsNullOrEmpty(tag) || tag.Length > 100 || tag[0] is '-' or '.' or '/' || tag.Contains("..", StringComparison.Ordinal) || tag.EndsWith(".lock", StringComparison.OrdinalIgnoreCase)
+        || tag.Any(c => !(char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '-' or '/' or '+'))
+            ? "That is not a usable tag name." : null;
+
+    private static bool IsPreRelease(string tag)
+    {
+        var t = tag.ToLowerInvariant();
+        return new[] { "rc", "alpha", "beta", "pre", "preview", "nightly", "dev", "test" }.Any(w => System.Text.RegularExpressions.Regex.IsMatch(t, @"(^|[^a-z])" + w + @"([^a-z]|$)"));
+    }
+
+    private static List<int> VersionParts(string tag) =>
+        System.Text.RegularExpressions.Regex.Matches(tag, @"\d+").Select(m => int.TryParse(m.Value, out var n) ? n : int.MaxValue).ToList();
+
+    private static int CompareVersions(string a, string b)
+    {
+        var x = VersionParts(a); var y = VersionParts(b);
+        for (var i = 0; i < Math.Max(x.Count, y.Count); i++)
+        {
+            var c = (i < x.Count ? x[i] : -1).CompareTo(i < y.Count ? y[i] : -1);
+            if (c != 0) return c;
+        }
+        return string.CompareOrdinal(a, b);
+    }
+
+    /// <summary>What the remote side of an update check compares with: the newest tag's commit, or the branch's head.</summary>
+    private static async Task<string?> RemoteTargetAsync(RunnerProfile p, CancellationToken ct) =>
+        UsesTags(p) ? (await GetLatestTagAsync(p.GitUrl, ct))?.Commit ?? null : await GetRemoteHeadAsync(p.GitUrl, BranchOf(p), ct);
+
     // Why the last ls-remote of a repository failed. Kept so Readiness can say so without asking the server again.
     private static readonly Dictionary<string, string> RemoteProblems = new();
 
@@ -247,7 +330,7 @@ public sealed class RunnerService
     /// <summary>Why the last remote check of this runner failed, or null when it worked or was never made. Never contacts the server.</summary>
     public static string? RemoteProblem(RunnerProfile p)
     {
-        var key = NormalizeGitUrl(p.GitUrl) + (BranchOf(p) is { } b ? "#" + b : "");
+        var key = NormalizeGitUrl(p.GitUrl) + (!UsesTags(p) && BranchOf(p) is { } b ? "#" + b : "");
         lock (RemoteHeads) return RemoteProblems.GetValueOrDefault(key);
     }
 
@@ -255,6 +338,7 @@ public sealed class RunnerService
     public static void ForgetRemoteHeads()
     {
         lock (RemoteHeads) { RemoteHeads.Clear(); RemoteProblems.Clear(); }
+        lock (RemoteTags) RemoteTags.Clear();
     }
 
     /// <summary>Compares the installed revision with the remote default branch (needs internet).</summary>
@@ -271,7 +355,7 @@ public sealed class RunnerService
             var local = await GetHeadAsync(SourceDir(p), cts.Token, full: true);
             if (local == "") return UpdateStatus.Unknown;
 
-            var remote = await GetRemoteHeadAsync(p.GitUrl, BranchOf(p), cts.Token);
+            var remote = await RemoteTargetAsync(p, cts.Token);
             if (string.IsNullOrEmpty(remote)) return UpdateStatus.Unknown;
 
             return string.Equals(local, remote, StringComparison.OrdinalIgnoreCase)
@@ -314,7 +398,7 @@ public sealed class RunnerService
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(15));
 
-            var remote = await GetRemoteHeadAsync(p.GitUrl, BranchOf(p), cts.Token);
+            var remote = await RemoteTargetAsync(p, cts.Token);
             if (remote == null)
                 return RunnerHealthState.Unknown;
 
@@ -499,8 +583,20 @@ public sealed class RunnerService
                 log($"[!!] Source update stopped: {dir} came from {origin}, not {p.GitUrl}. Move that source folder aside before downloading another repository. Your files were kept.");
                 return false;
             }
+            // The version channel was changed: a tagged download is detached, a commit download is on a branch.
+            var onBranch = (await ProcessRunner.RunAndCaptureAsync("git", ["rev-parse", "--abbrev-ref", "HEAD"], dir, ct)).Trim();
+            if (UsesTags(p) && onBranch.Length > 0 && onBranch != "HEAD")
+            {
+                log($"[!!] Source update stopped: {dir} follows branch {onBranch}, but this runner now follows tagged versions. Move that source folder aside to download the newest tagged version. Your files were kept.");
+                return false;
+            }
+            if (!UsesTags(p) && onBranch == "HEAD")
+            {
+                log($"[!!] Source update stopped: {dir} holds a tagged version, but this runner now follows the latest commit. Move that source folder aside to download it. Your files were kept.");
+                return false;
+            }
             // The branch was changed: the download is of another branch, so it is not merged into this one.
-            if (BranchOf(p) is { } wanted)
+            if (!UsesTags(p) && BranchOf(p) is { } wanted)
             {
                 var current = (await ProcessRunner.RunAndCaptureAsync("git", ["rev-parse", "--abbrev-ref", "HEAD"], dir, ct)).Trim();
                 if (current.Length > 0 && !string.Equals(current, wanted, StringComparison.Ordinal))
@@ -510,7 +606,33 @@ public sealed class RunnerService
                 }
             }
         }
-        if (HasSource(p))
+        (string Tag, string Commit)? latestTag = null;
+        if (UsesTags(p))
+        {
+            latestTag = await GetLatestTagAsync(p.GitUrl, ct);
+            if (latestTag == null)
+            {
+                log("[!!] No version tag could be read from " + p.GitUrl.Trim() + ". " + (RemoteProblem(p) ?? "The repository has no tags that look like versions; use Edit repository to follow the latest commit instead."));
+                return false;
+            }
+            log($"Newest tagged version: {latestTag.Value.Tag}");
+        }
+        if (HasSource(p) && latestTag is { } tagged)
+        {
+            before = await GetHeadAsync(dir, ct, full: true);
+            log(reviewStep ? "=== Updating source (download only, nothing is built) ===" : "=== Updating source ===");
+            if (await GitRecovery.RunAsync(["fetch", "--progress", "--depth", "1", "origin", "+refs/tags/" + tagged.Tag + ":refs/tags/" + tagged.Tag], dir, log, ct) != 0)
+            {
+                log("[!!] git fetch failed.");
+                return false;
+            }
+            if (await GitRecovery.RunAsync(["-c", "advice.detachedHead=false", "checkout", "--detach", "refs/tags/" + tagged.Tag], dir, log, ct) != 0)
+            {
+                log("[!!] The tagged version could not be checked out. Your files were kept.");
+                return false;
+            }
+        }
+        else if (HasSource(p))
         {
             before = await GetHeadAsync(dir, ct, full: true);
             log(reviewStep ? "=== Updating source (download only, nothing is built) ===" : "=== Updating source ===");
@@ -552,7 +674,7 @@ public sealed class RunnerService
                 return false;
             }
             Directory.CreateDirectory(Path.GetDirectoryName(dir)!);
-            var branchArgs = BranchOf(p) is { } branch ? new[] { "--branch", branch } : [];
+            var branchArgs = latestTag is { } tag ? new[] { "--branch", tag.Tag } : BranchOf(p) is { } branch ? new[] { "--branch", branch } : [];
             if (await GitRecovery.RunAsync(["clone", "--progress", "--depth", "1", .. branchArgs, "--", p.GitUrl.Trim(), dir], null, log, ct) != 0)
             {
                 log("[!!] git clone failed.");
@@ -726,6 +848,9 @@ public sealed class RunnerService
                 lines.Add("set \"AL_CARGO_BIN=%USERPROFILE%\\.cargo\\bin\"");
                 lines.Add("if defined CARGO_HOME set \"AL_CARGO_BIN=%CARGO_HOME%\\bin\"");
                 lines.Add("if exist \"%AL_CARGO_BIN%\\rustup.exe\" set \"PATH=%AL_CARGO_BIN%;%PATH%\"");
+                // vcvars64.bat can leave ERRORLEVEL non-zero, and a command such as "set" doesn't reset it, so the build
+                // would be reported as failed. "ver" sets it back to 0 first.
+                lines.Add("ver >NUL");
                 lines.Add(command);
                 lines.Add("exit /b %ERRORLEVEL%");
                 await File.WriteAllLinesAsync(buildScript, lines, new System.Text.UTF8Encoding(false), ct);

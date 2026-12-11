@@ -149,6 +149,7 @@ public partial class MainWindow
             ConfirmExitCheck.IsChecked = _config.ConfirmExit;
             RememberWindowCheck.IsChecked = _config.RememberWindow;
             TrayNotificationsCheck.IsChecked = _config.TrayNotifications;
+            ControllerNavigationCheck.IsChecked = _config.ControllerNavigation;
             BackupSavesBeforeUpdateCheck.IsChecked = _config.BackupSavesBeforeUpdate;
             FillTrayLaunchBox();
         }
@@ -185,6 +186,8 @@ public partial class MainWindow
         _config.ConfirmExit = ConfirmExitCheck.IsChecked == true;
         _config.RememberWindow = RememberWindowCheck.IsChecked == true;
         _config.TrayNotifications = TrayNotificationsCheck.IsChecked == true;
+        _config.ControllerNavigation = ControllerNavigationCheck.IsChecked == true;
+        if (_gamepad != null) _gamepad.Enabled = _config.ControllerNavigation;
         ShowInTaskbar = _config.ShowInTaskbar || _trayIcon == null;
         if (_config.RememberWindow) RememberBounds();
         WindowSettingsStatus.Text = _configService.Save(_config) ? Localizer.T("Saved.") : Localizer.T("Not saved: ") + _configService.LastSaveError;

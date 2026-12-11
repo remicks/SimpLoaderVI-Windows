@@ -105,6 +105,9 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     [JsonPropertyName("gitUrl")] public string GitUrl { get; set; } = "";
     /// <summary>The branch to download; null or empty means the repository's default branch.</summary>
     [JsonPropertyName("branch")] public string? Branch { get; set; }
+    /// <summary>What to download: null for the latest commit, or <see cref="TagsChannel"/> for the newest tagged version.</summary>
+    [JsonPropertyName("channel")] public string? Channel { get; set; }
+    public const string TagsChannel = "tags";
     [JsonPropertyName("dependencies")] public List<Dependency> Dependencies { get; set; } = new();
 
     /// <summary>Commands run (via cmd.exe) inside the cloned source folder.</summary>

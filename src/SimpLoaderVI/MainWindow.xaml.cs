@@ -61,12 +61,14 @@ public partial class MainWindow : Window
         {
             PersistenceWarning.Visibility = error == null ? Visibility.Collapsed : Visibility.Visible;
             PersistenceWarningText.Text = error == null ? "" : Localizer.T("Settings could not be saved. Your edits are still open; try saving again.") + " " + error;
+            PersistenceFixButton.Visibility = error != null && _configService.BlockingAttributes() != 0 ? Visibility.Visible : Visibility.Collapsed;
             if (error != null) Log("[!!] Settings not saved: " + error);
         });
         ThemeService.Apply(_config);
         ApplyBackupRetention();
         InitializeLocalLoaders();
         InitializeShell();
+        InitializeGamepad();
         _profiles = RunnerRegistry.ManagedProfiles(_config, ConfigService.LoadProfiles(), message => Log("[!] " + message));
         _launchStore = LaunchOptionsStore.Load();   // never throws; an unreadable file is set aside
         if (_launchStore.LoadProblem != null) Log("[!] " + _launchStore.LoadProblem);
@@ -2320,6 +2322,85 @@ public partial class MainWindow : Window
         Localizer.SetLanguage(language);
         TranslateTrayMenu();
         ShowPortLibraryState();   // card labels are set in code, not by the window's translation
+    }
+
+    private GamepadNavigator? _gamepad;
+
+    /// <summary>Controller navigation: on unless turned off in Settings; it acts only while this app's window is in front.</summary>
+    private void InitializeGamepad()
+    {
+        _gamepad = new GamepadNavigator(Dispatcher, SidebarPages, () =>
+        {
+            if (OneClickPlayButton.IsVisible && OneClickPlayButton.IsEnabled) GamepadNavigator.Press(OneClickPlayButton);
+        });
+        _gamepad.Enabled = _config.ControllerNavigation;
+        Closed += (_, _) => _gamepad.Dispose();
+    }
+
+    /// <summary>The sidebar's page buttons, top to bottom, including Library runners and Settings.</summary>
+    private IEnumerable<System.Windows.Controls.Primitives.ToggleButton> SidebarPages()
+    {
+        IEnumerable<System.Windows.Controls.Primitives.ToggleButton> Walk(DependencyObject root)
+        {
+            foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+            {
+                if (child is RadioButton { GroupName: "Nav" } nav) yield return nav;
+                else foreach (var inner in Walk(child)) yield return inner;
+            }
+        }
+        return Walk(SidebarNavigation).Concat(Walk(SidebarFooterNav));
+    }
+
+    /// <summary>Help search: shows only the topics whose title or text contains the words typed, in the language shown, and opens them.</summary>
+    private void HelpSearch_Changed(object sender, TextChangedEventArgs e)
+    {
+        if (HelpTopicsPanel == null) return;
+        var query = HelpSearchBox.Text.Trim();
+        HelpSearchHint.Visibility = HelpSearchBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var shown = 0;
+        foreach (var topic in HelpTopicsPanel.Children.OfType<Border>().Where(b => Equals(b.Tag, "HelpTopic")))
+        {
+            if (topic.Child is not Expander expander) continue;
+            var text = string.Join(" ", HelpTexts(expander));
+            var match = words.All(w => text.Contains(w, StringComparison.CurrentCultureIgnoreCase));
+            topic.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
+            if (match) shown++;
+            if (words.Length > 0) expander.IsExpanded = match;
+        }
+        HelpNoMatch.Visibility = shown == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private static IEnumerable<string> HelpTexts(Expander expander)
+    {
+        if (expander.Header is TextBlock title) yield return title.Text;
+        if (expander.Content is Panel body)
+            foreach (var line in body.Children.OfType<TextBlock>()) yield return line.Text;
+    }
+
+    /// <summary>Settings jump links: scrolls the section named by the button's Tag to the top of the page.</summary>
+    private void SettingsJump_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string name } || FindName(name) is not FrameworkElement card) return;
+        try
+        {
+            var top = card.TransformToAncestor(SettingsViewScroller).Transform(new Point(0, 0)).Y;
+            SettingsViewScroller.ScrollToVerticalOffset(SettingsViewScroller.VerticalOffset + top - 8);
+            if (card is Border { Child: Expander expander }) expander.IsExpanded = true;
+        }
+        catch (InvalidOperationException) { card.BringIntoView(); }   // not laid out yet
+    }
+
+    /// <summary>Allow saving: clears the attributes that stop the settings file being replaced, then saves again.</summary>
+    private void PersistenceFix_Click(object sender, RoutedEventArgs e)
+    {
+        if (_configService.ClearBlockingAttributes() is { } error)
+        {
+            PersistenceWarningText.Text = Localizer.T("The settings file's attributes could not be changed:") + " " + error;
+            return;
+        }
+        Log("[OK] Cleared read-only, hidden and system on the settings file.");
+        _configService.Save(_config);
     }
 
     private void AutoUpdate_Changed(object sender, RoutedEventArgs e)

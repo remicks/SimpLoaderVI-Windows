@@ -98,6 +98,7 @@ public static class RunnerRegistry
             { report?.Invoke($"{profile.Name}: {error} Its saved record was preserved."); continue; }
             if (RunnerService.ProblemWithBranch(profile.Branch) is { } branchError)
             { report?.Invoke($"{profile.Name}: {branchError} Its saved record was preserved."); continue; }
+            if (profile.Channel != null && profile.Channel != RunnerProfile.TagsChannel) profile.Channel = null;   // unknown: the latest commit
             profile.Name ??= profile.Id;
             profile.GitUrl ??= "";
             profile.Dependencies ??= [];

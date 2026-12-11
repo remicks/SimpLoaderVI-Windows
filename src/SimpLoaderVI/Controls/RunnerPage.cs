@@ -73,7 +73,7 @@ public sealed class RunnerPage : UserControl
         {
             if (profile.IsNativeRepository)
             {
-                var nativeTools = new WrapPanel(); Action(nativeTools, "Choose packaged launcher", "native-launcher"); Action(nativeTools, "Run configure.cmd", "native-configure"); Action(nativeTools, "Open runtime folder", "native-folder"); Action(nativeTools, "Build from source", "native-build"); Action(nativeTools, "Edit repository", "edit-repository"); Action(nativeTools, "Remove entry", "remove"); settings.Children.Add(nativeTools);
+                var nativeTools = new WrapPanel(); Action(nativeTools, "Choose packaged launcher", "native-launcher"); Action(nativeTools, "Run configure.cmd", "native-configure"); Action(nativeTools, "Open runtime folder", "native-folder"); Action(nativeTools, "Build from source", "native-build"); Action(nativeTools, "Edit repository", "edit-repository"); Action(nativeTools, "Open repository", "repository"); if (NativePackages.IsLarpCity(profile.GitUrl)) Action(nativeTools, "Error guide", "error-guide"); Action(nativeTools, "Remove entry", "remove"); settings.Children.Add(nativeTools);
                 settings.Children.Add(Text("Install a FULL Windows release, then choose its launcher. Run configure.cmd once when the package requires it. CMD launchers use their saved game path; direct larp.exe uses the advanced fields."));
             }
             AddField(_localFields, "Name", "name"); AddField(_localFields, "Loader file", "file", "browse-file");
