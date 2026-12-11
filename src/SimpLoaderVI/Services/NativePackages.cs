@@ -87,6 +87,20 @@ public static class NativePackages
     /// </summary>
     public static readonly IReadOnlyList<string> GiteaHosts = ["git.larpcity.xyz", "git.gtahub.st"];
 
+    /// <summary>LarpCity's own page of known errors and their fixes.</summary>
+    public const string LarpCityErrorGuide = "https://larpcity.xyz/wiki/errors.html";
+
+    /// <summary>True for a LarpCity repository: on git.larpcity.xyz, or its GitHub names (larpcity/larp, gamingwithhomie/larp).</summary>
+    public static bool IsLarpCity(string? gitUrl)
+    {
+        if (string.IsNullOrWhiteSpace(gitUrl) || !Uri.TryCreate(gitUrl.Trim(), UriKind.Absolute, out var uri)) return false;
+        if (uri.Host.Equals("git.larpcity.xyz", StringComparison.OrdinalIgnoreCase)) return true;
+        if (!uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase)) return false;
+        var path = uri.AbsolutePath.Trim('/');
+        if (path.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) path = path[..^4];
+        return path.Equals("larpcity/larp", StringComparison.OrdinalIgnoreCase) || path.Equals("gamingwithhomie/larp", StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>Projects known to have moved their releases off GitHub: old owner/name → new repository page.</summary>
     public static readonly IReadOnlyDictionary<string, string> KnownHomes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {

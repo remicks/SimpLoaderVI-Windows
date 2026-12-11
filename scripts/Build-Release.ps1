@@ -1,5 +1,5 @@
 param(
-    [string]$Version = '3.5.3',
+    [string]$Version = '4.0.0',
     [string]$IsccPath,
     [string]$OutputDirectory,
     [string]$PackageSource

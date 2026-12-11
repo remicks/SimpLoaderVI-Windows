@@ -96,6 +96,7 @@ public partial class MainWindow
             if (action == "native-diagnostics") { await InspectNativeLogsAsync(page); return; }
             if (action == "library-remove") { RemoveFromLibrary(page.Key, page.Profile.Name); return; }
             if (action == "repository") { OpenRunnerRepository(page.Profile); return; }
+        if (action == "error-guide") { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(NativePackages.LarpCityErrorGuide) { UseShellExecute = true }); return; }
             if (action == "readiness")
             {
                 var profile = page.Profile; var local = page.HasLocalSettings ? page.ReadLocal() : null;

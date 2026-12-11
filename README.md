@@ -7,7 +7,8 @@ A .NET 10 Windows launcher for existing local loaders and supported compatibilit
 - Add `.bat`, `.cmd`, and `.exe` loaders with saved arguments, working folders, and console options.
 - Check native Larp runtime companions and documented game layout before launch; interpret bounded new-session failure logs, and load kept or downloaded Auto Saves into explicitly registered saves folders with verified backups.
 - Save shared game setups as Home game profiles, or named Darner and ReVIctory settings setups with preview and Undo.
-- A Help page under Port status explains every part of the app, with shortcuts to Add runners, Check readiness, Report a problem and Copy support info.
+- A Help page under Port status explains every part of the app, with shortcuts to Add runners, Check readiness, Report a problem and Copy support info, and a search box.
+- Find runners you've already unpacked on any drive from Add runners, move around with an Xbox-compatible controller, and let source runners follow their newest tagged version.
 - Check local readiness from Home, including per-adapter graphics capabilities and advisory compatibility guidance; preview save-backup differences and choose backup retention limits.
 - Preview settings imports and choose which private sections to include in exports.
 - Use a clean RMPCS-style interface with light, dark, and system modes, accent palettes, custom colors, and font choices.

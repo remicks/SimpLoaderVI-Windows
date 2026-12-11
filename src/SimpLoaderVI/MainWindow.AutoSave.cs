@@ -17,6 +17,26 @@ namespace SimpLoaderVI;
 public partial class MainWindow
 {
     private const string AutoSaveListUrl = "https://api.github.com/repos/isaac-btw/AmericasLauncher/contents/saves";
+    // A plain list of the zip names. It's read from raw.githubusercontent.com, which has no hourly limit like the API;
+    // the API listing is only the fallback when the index is missing.
+    private const string AutoSaveIndexUrl = "https://raw.githubusercontent.com/isaac-btw/AmericasLauncher/main/saves/index.json";
+
+    /// <summary>The saves named by saves/index.json (a JSON array of zip file names). Names with a path, or not ending .zip, are skipped.</summary>
+    public static List<(string Name, string Url)> ParseAutoSaveIndex(string json)
+    {
+        var list = new List<(string Name, string Url)>();
+        using var doc = System.Text.Json.JsonDocument.Parse(json);
+        if (doc.RootElement.ValueKind != System.Text.Json.JsonValueKind.Array) throw new InvalidDataException("The saves list is not a list.");
+        foreach (var entry in doc.RootElement.EnumerateArray())
+        {
+            if (entry.ValueKind != System.Text.Json.JsonValueKind.String) continue;
+            var file = entry.GetString() ?? "";
+            if (file.Contains('/') || file.Contains('\\') || !file.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
+            var url = AutoSaveDownloadUrl("saves/" + file);
+            if (url.Length > 0) list.Add((Path.GetFileNameWithoutExtension(file), url));
+        }
+        return list;
+    }
     private const string AutoSaveRawRoot = "https://raw.githubusercontent.com/isaac-btw/AmericasLauncher/main/";
     private const string AutoSaveDarner = "Darner";
 
@@ -187,15 +207,9 @@ public partial class MainWindow
         AutoSaveInfoText.Text = "Loading saves...";
         try
         {
-            using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.GetApiTextAsync(AutoSaveListUrl));
-            var list = new List<(string Name, string Url)>();
-            foreach (var entry in doc.RootElement.EnumerateArray())
-            {
-                var file = JsonText(entry, "name");
-                var url = AutoSaveDownloadUrl(JsonText(entry, "path"));
-                if (JsonText(entry, "type") != "file" || url.Length == 0 || !file.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
-                list.Add((Path.GetFileNameWithoutExtension(file), url));
-            }
+            List<(string Name, string Url)> list;
+            try { list = ParseAutoSaveIndex(await DownloadService.GetApiTextAsync(AutoSaveIndexUrl, refresh: force)); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { list = await AutoSaveListFromApiAsync(); }
             _autoSaveSaves = list.OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ToList();
             _autoSaveListAt = DateTime.UtcNow;
             AutoSaveInfoText.Text = _autoSaveSaves.Count == 0 ? "No saves in the list yet." : "";
@@ -206,6 +220,22 @@ public partial class MainWindow
             AutoSaveInfoText.Text = "Could not load the saves list: " + ex.Message;
         }
         RebuildAutoSaveList();
+    }
+
+    private static async Task<List<(string Name, string Url)>> AutoSaveListFromApiAsync()
+    {
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(await DownloadService.GetApiTextAsync(AutoSaveListUrl));
+            var list = new List<(string Name, string Url)>();
+            foreach (var entry in doc.RootElement.EnumerateArray())
+            {
+                var file = JsonText(entry, "name");
+                var url = AutoSaveDownloadUrl(JsonText(entry, "path"));
+                if (JsonText(entry, "type") != "file" || url.Length == 0 || !file.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
+                list.Add((Path.GetFileNameWithoutExtension(file), url));
+            }
+            return list;
+        }
     }
 
     private void RebuildAutoSaveList()

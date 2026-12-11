@@ -47,7 +47,7 @@ public sealed class LaunchDiagnosis(string runtime = "other")
             "darner" => "On Darner, the Series S console setting (Darner page > Game Settings) uses less graphics memory; Darner also reads DARNER_PIPELINE_WORKERS, and 2 workers use less memory while shaders compile.",
             "victory" => "On VIctory-based runners, the series-s console setting on the runner's page uses less graphics memory than series-x.",
             "revictory" => "On ReVIctory, choose Series S in its Game Settings card; it uses less graphics memory.",
-            "larp" => "On Larp, start the series-s launcher (series-s.cmd) of its package instead of series-x; it uses less graphics memory.",
+            "larp" => "On Larp, start the series-s launcher (series-s.cmd) of its package instead of series-x; it uses less graphics memory. For LarpCity, Error guide on the runner's page opens its list of known errors and fixes.",
             _ => null,
         };
         var pageFile = memory ? "Windows ran out of memory to give the game: let Windows manage the page file size, on a drive with at least 30 GB free, and close other large programs." : null;

@@ -310,15 +310,16 @@ public partial class MainWindow
         ModsPathBox.Text = folder;
         if (SafeStorage.ProblemWithModFolder(folder) is { } overlap)
         { ModsOpenButton.IsEnabled = false; ModsInfoText.Text = overlap; ModsListBox.Items.Clear(); return; }
-        try { Directory.CreateDirectory(folder); }
-        catch (Exception ex)
+        // Looking at the page never creates the folder: a runner that isn't installed must not get a data folder from it.
+        // Installing or importing a mod, or turning one on, creates it when needed.
+        if (!Directory.Exists(folder) && !Directory.Exists(DisabledModsFolder(folder)))
         {
             ModsOpenButton.IsEnabled = false;
-            ModsInfoText.Text = Localizer.T("The mods folder could not be created:") + " " + ex.Message;
+            ModsInfoText.Text = Localizer.T("There's no mods folder yet. It's created when the runner first starts, or when you install or import a mod.");
             ModsListBox.Items.Clear();
             return;
         }
-        ModsOpenButton.IsEnabled = true;
+        ModsOpenButton.IsEnabled = Directory.Exists(folder);
         ModsInfoText.Text = Localizer.T("Loading...");
         var mods = await Task.Run(() => ListMods(folder));
         if (!string.Equals(folder, _modsFolder, StringComparison.OrdinalIgnoreCase)) return;   // another runner was picked meanwhile

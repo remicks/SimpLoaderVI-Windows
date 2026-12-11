@@ -49,6 +49,7 @@ public partial class MainWindow
                 new("source", "", "A runner built from source", remaining.Count == 0 ? Localizer.T("Every built-in source runner is already in your Library.")
                     : Localizer.T("Built on this PC from its repository: ") + string.Join(", ", remaining.Select(p => p.Name)) + ".", remaining.Count > 0),
                 new("repository", "", "A repository", "A runner or CNF / Larp runtime from GitHub, git.larpcity.xyz or git.gtahub.st. Its type is detected for you.", true),
+                new("find", "", "Find runners on this PC", "Looks on every drive (C:, D: and the rest) for runners you've already unpacked, and adds the ones you tick.", true),
                 new("local", "", "A runner already on this PC", "A .exe, .cmd or .bat you already have, such as a configured Larp series-x.cmd. Nothing is copied or installed.", true),
             };
             var list = CardList();
@@ -67,6 +68,7 @@ public partial class MainWindow
                     case "source": SourceRunner(); break;
                     case "repository": win.Close(); AddRepositoryToLibrary(); break;
                     case "local": LocalRunner(); break;
+                    case "find": FindRunners(); break;
                 }
             }
             Show([Heading("What would you like to add?"), Muted("Runners you add appear in the Library in the sidebar, each with its own page. You can remove them again from that page."), list], next, Cancel());
@@ -110,6 +112,84 @@ public partial class MainWindow
                 if (now && ActiveRunnerPage is { } page && page.Key == key) RunnerPageAction(page, "install");
             };
             Show([Heading("A runner built from source"), Muted("These runners are built on this PC with Git, Visual Studio Build Tools and Rust. Install checks those first and asks before installing anything."), list, install], back, add, Cancel());
+        }
+
+        void FindRunners()
+        {
+            var drives = RunnerFinder.FixedDrives();
+            var status = Muted(""); status.Margin = new Thickness(0, 6, 0, 0);
+            var results = new StackPanel();
+            var scroll = new ScrollViewer { Content = results, MaxHeight = 300, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Margin = new Thickness(0, 6, 0, 6) };
+            var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) }; error.SetResourceReference(TextBlock.ForegroundProperty, "DangerBrush");
+            var back = Footer("Back");
+            var again = Footer("Search again");
+            var add = Footer("Add selected", true); add.IsEnabled = false;
+            CancellationTokenSource? cts = null;
+            void StopScan() { cts?.Cancel(); }
+            win.Closed += (_, _) => StopScan();
+            back.Click += (_, _) => { StopScan(); ChooseKind(); };
+            void UpdateAdd() => add.IsEnabled = results.Children.OfType<CheckBox>().Any(c => c.IsChecked == true);
+
+            async Task ScanAsync()
+            {
+                StopScan();
+                var mine = cts = new CancellationTokenSource();
+                results.Children.Clear(); error.Text = ""; add.IsEnabled = false; again.IsEnabled = false;
+                status.Text = string.Format(Localizer.T("Looking on {0}…"), string.Join(", ", drives));
+                var known = KnownRunnerFiles();
+                var owned = OwnedRunnerFolders();
+                bool Exclude(string file) => known.Contains(Path.GetFullPath(file)) || owned.Any(f => RunnerFinder.IsUnder(file, f));
+                try
+                {
+                    var progress = new Progress<string>(folder => { if (!mine.IsCancellationRequested) status.Text = Localizer.T("Looking in") + " " + folder; });
+                    var (found, truncated) = await Task.Run(() => RunnerFinder.Scan(drives, Exclude, f => ((IProgress<string>)progress).Report(f), ct: mine.Token));
+                    if (mine.IsCancellationRequested) return;
+                    foreach (var item in found)
+                    {
+                        var box = new CheckBox { IsChecked = true, Tag = item, Margin = new Thickness(2, 4, 2, 4) };
+                        var text = new StackPanel();
+                        var title = new TextBlock { Text = SuggestedLocalName(item.Path) + "  ·  " + Localizer.T(item.Kind), FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Tag = "UserContent" };
+                        title.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+                        var path = new TextBlock { Text = item.Path, FontSize = 12, TextWrapping = TextWrapping.Wrap, Tag = "UserContent" };
+                        path.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
+                        text.Children.Add(title); text.Children.Add(path); box.Content = text;
+                        box.Click += (_, _) => UpdateAdd();
+                        AutomationProperties.SetName(box, item.Path);
+                        results.Children.Add(box);
+                    }
+                    status.Text = found.Count == 0
+                        ? Localizer.T("No runners were found that aren't already in your Library. Use A runner already on this PC to choose one yourself.")
+                        : string.Format(Localizer.T("Found {0}. Untick any you don't want, then press Add selected."), found.Count);
+                    if (truncated) status.Text += " " + Localizer.T("The search stopped early on a very large drive; if a runner is missing, add it with A runner already on this PC.");
+                    UpdateAdd();
+                }
+                catch (OperationCanceledException) { }
+                finally { if (ReferenceEquals(cts, mine)) again.IsEnabled = true; }
+            }
+            again.Click += async (_, _) => await ScanAsync();
+
+            add.Click += async (_, _) =>
+            {
+                error.Text = "";
+                var picked = results.Children.OfType<CheckBox>().Where(c => c.IsChecked == true).Select(c => (RunnerFinder.Found)c.Tag).ToList();
+                add.IsEnabled = back.IsEnabled = again.IsEnabled = false;
+                string? first = null; var problems = new List<string>();
+                foreach (var item in picked)
+                {
+                    var loader = new LocalLoader { Name = SuggestedLocalName(item.Path), FilePath = item.Path, ShowConsole = true, Arguments = FoundRunnerArguments(item.Path) };
+                    try { await SaveLocalDefinitionAsync(loader); first ??= RunnerRegistry.LoaderKey(loader.Id); }
+                    catch (Exception ex) when (ex is IOException or InvalidOperationException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
+                    { problems.Add(item.Path + ": " + ex.Message); }
+                }
+                back.IsEnabled = again.IsEnabled = true; UpdateAdd();
+                if (problems.Count > 0) { error.Text = string.Join("\n", problems); return; }
+                win.Close();
+                if (first != null) OpenLibraryEntry(first);
+            };
+            Show([Heading("Find runners on this PC"),
+                Muted("Looks on every fixed drive for runners you've already unpacked: victory.exe, vodka.exe, darner.exe and Larp packages (series-x.cmd, series-s.cmd or larp.exe). It only reads folder names; nothing is run, copied or changed."),
+                Muted(Localizer.T("Drives:") + " " + string.Join(", ", drives)), status, scroll, error], back, again, add, Cancel());
+            _ = ScanAsync();
         }
 
         void LocalRunner()
@@ -165,14 +245,52 @@ public partial class MainWindow
         if (_config.CustomRunnerProfiles.FirstOrDefault(p => !before.Contains(p)) is { } added) OpenLibraryEntry(RunnerRegistry.Key(added));
     }
 
-    /// <summary>A name for a picked file: its folder's name for generic launch scripts (series-x.cmd), else the file's.</summary>
+    /// <summary>
+    /// A name for a picked file: for generic names (series-x.cmd, victory.exe, larp.exe) the nearest folder that isn't a
+    /// build folder plus the file's name, for example "VIctory-bogdy (victory)"; else the file's name.
+    /// </summary>
     public static string SuggestedLocalName(string path)
     {
         var stem = Path.GetFileNameWithoutExtension(path);
-        var folder = Path.GetFileName(Path.GetDirectoryName(path) ?? "");
-        var generic = stem.StartsWith("series-", StringComparison.OrdinalIgnoreCase) || stem is "launcher" or "launch" or "start" or "run" or "play";
+        var folder = "";
+        for (var dir = Path.GetDirectoryName(path); !string.IsNullOrEmpty(dir); dir = Path.GetDirectoryName(dir))
+        {
+            var name = Path.GetFileName(dir);
+            if (name.Length == 0) break;   // a drive root
+            if (name.ToLowerInvariant() is "release" or "debug" or "target" or "bin" or "x64" or "build" or "dist") continue;
+            folder = name; break;
+        }
+        var generic = stem.StartsWith("series-", StringComparison.OrdinalIgnoreCase)
+            || stem.ToLowerInvariant() is "launcher" or "launch" or "start" or "run" or "play" or "victory" or "vodka" or "larp";
         var result = generic && folder.Length > 0 ? folder + " (" + stem + ")" : stem;
         return result.Length > 80 ? result[..80] : result;
+    }
+
+    /// <summary>Full paths of files the Library already runs: local runners and every runner's program.</summary>
+    private HashSet<string> KnownRunnerFiles()
+    {
+        var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        void Add(string? file) { try { if (!string.IsNullOrWhiteSpace(file)) known.Add(Path.GetFullPath(file)); } catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { } }
+        foreach (var loader in _config.LocalLoaders) Add(loader.FilePath);
+        foreach (var profile in _profiles) { try { Add(RunnerService.ExePath(profile)); } catch (Exception ex) when (ex is IOException or InvalidDataException or ArgumentException or UnauthorizedAccessException) { } }
+        Add(NvidiaExe);
+        return known;
+    }
+
+    /// <summary>Folders this app installs runners into; nothing found inside them is offered again.</summary>
+    private List<string> OwnedRunnerFolders() =>
+        new[] { Paths.Root, _config.NvidiaFolder, _config.ReVIctoryFolder, _config.CustomRunnersDir, RunnerService.CustomRunnersRoot }
+            .Where(f => !string.IsNullOrWhiteSpace(f)).ToList();
+
+    /// <summary>
+    /// Arguments for a found runner: VIctory-based programs start the game with run "game exe" --execute when the game
+    /// exe is set in Settings; launch scripts and other programs get none.
+    /// </summary>
+    private List<string> FoundRunnerArguments(string path)
+    {
+        var name = Path.GetFileName(path);
+        var victory = name.Equals("victory.exe", StringComparison.OrdinalIgnoreCase) || name.Equals("vodka.exe", StringComparison.OrdinalIgnoreCase);
+        return victory && File.Exists(_config.GameExe) ? new List<string> { "run", _config.GameExe, "--execute" } : new List<string>();
     }
 
     private ListBox CardList()

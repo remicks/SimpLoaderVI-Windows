@@ -36,6 +36,7 @@ internal static class Program
             Check(ModCatalog.Entries.First().Id == "worldsmith", "New guidance must retain the existing catalog's default selection.");
             BrandingChecks.Run(Check);
             InstalledLibraryChecks.Run(Check);
+            Version4Checks.Run(Check);
             EditorDraftChecks.Run(Check);
             RunnerPageChecks.Run(Check);
             GraphicsReportChecks.Run(Check);

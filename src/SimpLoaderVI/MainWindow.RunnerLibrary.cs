@@ -154,6 +154,10 @@ public partial class MainWindow
         var exe = new TextBox { Text = profile?.Exe ?? @"target\release\victory.exe", Margin = new Thickness(0, 4, 0, 12) };
         var branch = new TextBox { Text = profile?.Branch ?? "", MaxLength = 100, Margin = new Thickness(0, 4, 0, 12), Style = (Style)FindResource("ModernTextBox") };
         System.Windows.Automation.AutomationProperties.SetName(branch, "Branch");
+        var channel = new ComboBox { ItemsSource = new[] { "Latest commit", "Newest tagged version" }, SelectedIndex = profile != null && RunnerService.UsesTags(profile) ? 1 : 0, Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 4, 0, 12) };
+        System.Windows.Automation.AutomationProperties.SetName(channel, "Version to download");
+        channel.SelectionChanged += (_, _) => branch.IsEnabled = channel.SelectedIndex == 0;
+        branch.IsEnabled = channel.SelectedIndex == 0;
         var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
         foreach (var box in new[] { name, url, exe }) box.Style = (Style)FindResource("ModernTextBox");
         error.SetResourceReference(TextBlock.ForegroundProperty, "DangerBrush");
@@ -215,6 +219,8 @@ public partial class MainWindow
                 var item = existing ?? RunnerRegistry.CreateCustom(ConfigService.LoadProfiles().First(p => p.IsCustom), name.Text, url.Text);
                 var old = (item.Name, item.GitUrl, item.Exe, item.RepositoryKind, item.BuildCommands, item.LaunchArgs, item.Notes, item.NativeLaunch);
                 var oldBranch = item.Branch;
+                var oldChannel = item.Channel;
+                var wantedChannel = channel.SelectedIndex == 1 ? RunnerProfile.TagsChannel : null;
                 var selectedKind = kind.SelectedIndex switch { 0 => result!.Kind, 1 => "victory", 2 => "larp", _ => item.RepositoryKind };
                 if (kind.SelectedIndex != 3)
                 {
@@ -225,8 +231,8 @@ public partial class MainWindow
                     item.Notes = selectedKind == "larp" ? "CNF / Larp. Install a complete Windows release package and choose its CMD/EXE launcher. Source builds are optional." : "VIctory source. Review launch options for this fork before first launch.";
                 }
                 var originChanged = RunnerService.NormalizeGitUrl(item.GitUrl) != RunnerService.NormalizeGitUrl(url.Text) || item.Exe != exe.Text.Trim() || old.RepositoryKind != item.RepositoryKind || !old.BuildCommands.SequenceEqual(item.BuildCommands)
-                    || !string.Equals(oldBranch ?? "", wantedBranch ?? "", StringComparison.Ordinal);
-                item.Name = name.Text.Trim(); item.GitUrl = url.Text.Trim(); item.Exe = exe.Text.Trim(); item.Branch = wantedBranch;
+                    || !string.Equals(oldBranch ?? "", wantedBranch ?? "", StringComparison.Ordinal) || !string.Equals(oldChannel ?? "", wantedChannel ?? "", StringComparison.Ordinal);
+                item.Name = name.Text.Trim(); item.GitUrl = url.Text.Trim(); item.Exe = exe.Text.Trim(); item.Branch = wantedBranch; item.Channel = wantedChannel;
                 var oldTrust = new List<string>(_config.TrustedSources);
                 var oldVersion = _config.InstalledVersions.GetValueOrDefault(item.Id);
                 if (originChanged) { item.NativeLaunch = null; _config.TrustedSources.RemoveAll(t => t.StartsWith(item.Id + "|", StringComparison.OrdinalIgnoreCase)); _config.InstalledVersions.Remove(item.Id); }
@@ -237,7 +243,7 @@ public partial class MainWindow
                     _config.TrustedSources = oldTrust;
                     if (oldVersion == null) _config.InstalledVersions.Remove(item.Id); else _config.InstalledVersions[item.Id] = oldVersion;
                     (item.Name, item.GitUrl, item.Exe, item.RepositoryKind, item.BuildCommands, item.LaunchArgs, item.Notes, item.NativeLaunch) = old;
-                    item.Branch = oldBranch;
+                    item.Branch = oldBranch; item.Channel = oldChannel;
                     throw new IOException(_configService.LastSaveError);
                 }
                 if (existing == null) { _profiles.Add(item); _launchProfiles.Add(item); }
@@ -253,6 +259,7 @@ public partial class MainWindow
         };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), IsCancel = true };
         win.Content = DialogLayout([new TextBlock { Text = "Name" }, name, new TextBlock { Text = "HTTPS repository URL" }, url,
+            new TextBlock { Text = "Version to download" }, channel,
             new TextBlock { Text = "Branch (leave empty for the repository's default branch)" }, branch,
             new TextBlock { Text = "Repository type" }, kind, detect, detection,
             new TextBlock { Text = "Built executable (relative to source)" }, exe, error], save, cancel);

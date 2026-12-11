@@ -229,7 +229,9 @@ public sealed class ConfigService
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // Do not sleep on the WPF dispatcher. The editor keeps its changes and can retry.
-            LastSaveError = ex.Message;
+            LastSaveError = BlockingAttributes() != 0
+                ? "The settings file is marked read-only, hidden or system, so Windows won't let it be replaced: " + _file
+                : ex.Message;
             SaveCompleted?.Invoke(LastSaveError);
             return false;
         }
@@ -237,6 +239,26 @@ public sealed class ConfigService
         {
             try { if (File.Exists(temporary)) File.Delete(temporary); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
+    }
+
+    private const FileAttributes Blocking = FileAttributes.ReadOnly | FileAttributes.Hidden | FileAttributes.System;
+
+    /// <summary>The read-only, hidden or system attributes set on the settings file (none when it's missing).</summary>
+    public FileAttributes BlockingAttributes()
+    {
+        try { return File.Exists(_file) ? File.GetAttributes(_file) & Blocking : 0; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return 0; }
+    }
+
+    /// <summary>Clears read-only, hidden and system on this app's own settings file only. Returns the error, or null.</summary>
+    public string? ClearBlockingAttributes()
+    {
+        try
+        {
+            if (File.Exists(_file)) File.SetAttributes(_file, File.GetAttributes(_file) & ~Blocking);
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return ex.Message; }
     }
 
     public string? PreservePreV3Config()
