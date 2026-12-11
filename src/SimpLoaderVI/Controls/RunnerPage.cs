@@ -93,7 +93,7 @@ public sealed class RunnerPage : UserControl
         else
         {
             settings.Children.Add(Text("Use this runner's launch options to review game paths, arguments and recommended settings."));
-            var options = new WrapPanel(); Action(options, "Launch options", "options"); if (profile.IsCustom) { Action(options, "Edit repository", "edit-repository"); Action(options, "Remove entry", "remove"); } else Action(options, "Remove from Library", "library-remove"); settings.Children.Add(options);
+            var options = new WrapPanel(); Action(options, "Launch options", "options"); if (!string.IsNullOrWhiteSpace(profile.GitUrl)) Action(options, "Open repository", "repository"); if (profile.IsCustom) { Action(options, "Edit repository", "edit-repository"); Action(options, "Remove entry", "remove"); } else Action(options, "Remove from Library", "library-remove"); settings.Children.Add(options);
         }
         SettingsSection = Expand("2. " + (HasLocalSettings ? "Runner settings" : "Game settings"), settings, true); body.Children.Add(Card(SettingsSection));
         var paths = new StackPanel(); paths.Children.Add(Text("These folders belong to this runner. Existing files stay in place."));

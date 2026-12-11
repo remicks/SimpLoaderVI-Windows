@@ -341,7 +341,7 @@
                         <RadioButton x:Name="ModsNavButton" AutomationProperties.Name="Mods" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked" ToolTip="Mods"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE74C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" /><TextBlock Grid.Column="1" Text="Mods" Tag="NavLabel" Margin="8,0,0,0" VerticalAlignment="Center" /></Grid></RadioButton>
                         <TextBlock Text="INFO" Tag="NavGroup" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" Margin="14,14,0,4" /><Border Tag="NavRule" Height="1" Margin="14,10,14,6" Background="{DynamicResource SubtleBorderBrush}" Visibility="Collapsed" />
                         <RadioButton x:Name="PortStatusNavButton" AutomationProperties.Name="Port status" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked" ToolTip="Port status"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE9D9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" /><TextBlock Grid.Column="1" Text="Port status" Tag="NavLabel" Margin="8,0,0,0" VerticalAlignment="Center" /></Grid></RadioButton>
-                        <RadioButton x:Name="RunnersNavButton" AutomationProperties.Name="Sources" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked" ToolTip="Sources"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE8FD;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" /><TextBlock Grid.Column="1" Text="Sources" Tag="NavLabel" Margin="8,0,0,0" VerticalAlignment="Center" /></Grid></RadioButton>
+                        <RadioButton x:Name="HelpNavButton" AutomationProperties.Name="Help" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked" ToolTip="Help"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE897;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" /><TextBlock Grid.Column="1" Text="Help" Tag="NavLabel" Margin="8,0,0,0" VerticalAlignment="Center" /></Grid></RadioButton>
                     </StackPanel>
                     </ScrollViewer>
 
@@ -512,15 +512,6 @@
                                     </Border>
                                     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">
                                         <StackPanel>
-                                            <Expander x:Name="FavoritesExpander" IsExpanded="True" Style="{StaticResource CardExpanderStyle}"><Expander.Header><TextBlock Text="Favorites" FontSize="18" FontWeight="Bold" /></Expander.Header><StackPanel>
-                                            <TextBlock x:Name="FavoritesEmptyText" Text="Add your favorite runners for quick access." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0" />
-                                            <ComboBox SelectionChanged="LibrarySelectionChanged" x:Name="FavoritesBox" Tag="UserContent" AutomationProperties.Name="Favorites" Margin="0,8,0,8"><ComboBox.ItemTemplate><DataTemplate><StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,8,0" /><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></StackPanel></DataTemplate></ComboBox.ItemTemplate></ComboBox>
-                                            <WrapPanel>
-                                                <Button x:Name="PlayFavoriteButton" IsEnabled="False" Content="Launch" Style="{StaticResource AccentActionButton}" Click="PlayFavorite_Click" Margin="0,0,8,8" />
-                                                <Button Content="Add favorite" Style="{StaticResource SecondaryButton}" Click="AddFavorite_Click" Margin="0,0,8,8" />
-                                                <Button x:Name="RemoveFavoriteButton" IsEnabled="False" Content="Remove" Style="{StaticResource SecondaryButton}" Click="RemoveFavorite_Click" Margin="0,0,8,8" />
-                                            </WrapPanel>
-                                            </StackPanel></Expander>
                                             <TextBlock Text="Game profiles" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,8,0,0" />
                                             <ComboBox SelectionChanged="LibrarySelectionChanged" x:Name="GameProfilesBox" Tag="UserContent" AutomationProperties.Name="Game profiles" Margin="0,8,0,8" />
                                             <WrapPanel>
@@ -956,36 +947,135 @@
                     </ScrollViewer>
                 </Grid>
 
-                <!-- VIEW 2.5: RUNNERS -->
-                <Grid x:Name="RunnersView" Visibility="Collapsed">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <StackPanel Grid.Row="0" Margin="0,0,0,16">
-                        <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Sources" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
-                        <TextBlock Text="Where each runner and tool comes from. Click one to open its repository in your browser." FontSize="13" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0" />
-                    </StackPanel>
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                        <ItemsControl x:Name="RunnersDirectoryList">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Button Tag="{Binding}" Click="OpenRunnerGithub_Click" HorizontalContentAlignment="Stretch" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,10" Cursor="Hand">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel Grid.Column="0">
-                                                <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                                <TextBlock Text="{Binding Notes}" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0" />
-                                            </StackPanel>
-                                            <TextBlock Grid.Column="1" Text="Open GitHub ↗" FontSize="12.5" Margin="16,0,0,0" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
-                                        </Grid>
-                                    </Button>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                <!-- VIEW: HELP (one card per topic; every line is translated through the label tables) -->
+                <Grid x:Name="HelpView" Visibility="Collapsed">
+                    <ScrollViewer x:Name="HelpScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Help" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
+                            <TextBlock Text="How SimpLoaderVI works, from your first runner to fixing problems. Click a topic to open it." FontSize="13" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
+                            <WrapPanel Margin="0,0,0,12">
+                                <Button Content="Add runners" Style="{StaticResource PrimaryActionButton}" Click="AddRunners_Click" Margin="0,0,10,8" />
+                                <Button Content="Check readiness" Style="{StaticResource SecondaryButton}" Click="CheckReadiness_Click" Margin="0,0,10,8" />
+                                <Button Content="Report a problem" Style="{StaticResource SecondaryButton}" Click="ReportProblem_Click" Margin="0,0,10,8" />
+                                <Button Content="Copy support info" Style="{StaticResource SecondaryButton}" Click="CopySupportInfo_Click" Margin="0,0,10,8" />
+                            </WrapPanel>
+                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
+                                <Expander IsExpanded="True" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Getting started"><Expander.Header><TextBlock Text="Getting started" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="1. In Settings, choose your game folder and game exe." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="2. On Home, press Add runners and pick a runner. It appears in the Library in the sidebar." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="3. Open the runner in the Library, press Install, then Launch game." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Quick Play on Home can then check for updates and start your chosen runner with one button." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                    </StackPanel>
+                                </Expander>
+                            </Border>
+                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
+                                <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Adding runners"><Expander.Header><TextBlock Text="Adding runners" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="Add runners (on Home, in the tray menu, or Add runner on Port status) is a guided setup: Darner, ReVIctory, a built-in runner built from source, a repository, or a runner already on this PC." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Repositories can come from GitHub, git.larpcity.xyz or git.gtahub.st, and their type is detected for you. A runner already on this PC can be a .exe, .cmd or .bat; nothing is copied." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Runners built from source need Git, Visual Studio Build Tools and Rust. Install checks for them first and asks before installing anything." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                    </StackPanel>
+                                </Expander>
+                            </Border>
+                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
+                                <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="The Library and runner pages"><Expander.Header><TextBlock Text="The Library and runner pages" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="The Library lists only the runners you add. Each one has its own page with Install or Update, Launch game, Stop, launch options, and its saves and mods folders." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Right-click a runner in the sidebar to choose its icon. Remove from Library takes a built-in runner out of the list without deleting anything; Remove entry does the same for a repository or local runner." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Open repository on a runner&#x27;s page opens its project in your browser." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                    </StackPanel>
+                                </Expander>
+                            </Border>
+                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
+                                <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Darner and ReVIctory"><Expander.Header><TextBlock Text="Darner and ReVIctory" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="Darner and ReVIctory download a ready-made exe, so nothing is built. Their pages have their own settings, runner setups and a Releases page button." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Darner&#x27;s Load mods switch lets it load DLL mods such as World Smith. Keep only mods you trust in that folder." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                    </StackPanel>
+                                </Expander>
+                            </Border>
+                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
+                                <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Quick Play and game profiles"><Expander.Header><TextBlock Text="Quick Play and game profiles" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="Quick Play on Home remembers one runner. Check for updates looks for a newer build, and Play starts the game; if the runner isn&#x27;t installed yet, Play checks for it first." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Game profiles save the current game paths, save titles and a runner&#x27;s launch options, so you can switch between game setups. Using a profile never copies files." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                    </StackPanel>
+                                </Expander>
+                            </Border>
+                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
+                                <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Saves"><Expander.Header><TextBlock Text="Saves" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="The Saves page backs up, restores, imports and exports each runner&#x27;s saves. Every restore first backs up the saves it replaces." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Copying saves between runners doesn&#x27;t convert them, so only copy between runners that use the same kind of save." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                    </StackPanel>
+                                </Expander>
+                            </Border>
+                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
+                                <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Mods"><Expander.Header><TextBlock Text="Mods" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="The Mods page installs mods from the catalog, imports your own files or folders, and turns mods on and off without deleting them." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Mod sets turn a group of mods on or off at once, and can be undone." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                    </StackPanel>
+                                </Expander>
+                            </Border>
+                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
+                                <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Versions and folders"><Expander.Header><TextBlock Text="Versions and folders" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="Versions (on Home) pins a runner to the version you have, and restores its previous build if an update breaks something." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Folders (on Home) lists every runner&#x27;s program, data, mods and saves folders, with buttons to open or copy each one." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                    </StackPanel>
+                                </Expander>
+                            </Border>
+                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
+                                <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Activity and operations"><Expander.Header><TextBlock Text="Activity and operations" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="Activity shows each runner&#x27;s log and the operations queue. Installs and builds run one at a time: you can reorder or remove waiting ones and cancel the current one." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Hide or show Activity from the title bar, or open it in its own window." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                    </StackPanel>
+                                </Expander>
+                            </Border>
+                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
+                                <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Tray menu and startup"><Expander.Header><TextBlock Text="Tray menu and startup" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="In Settings you can start SimpLoaderVI with Windows, start it minimized, and minimize or close it to the tray." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Launch from the tray menu adds Launch and a runner&#x27;s name to the tray icon&#x27;s menu. It lists every runner in your Library." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                    </StackPanel>
+                                </Expander>
+                            </Border>
+                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
+                                <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Port status"><Expander.Header><TextBlock Text="Port status" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="Port status shows how the known ports are doing, from portwatch-vi.xyz. A project you already have shows its state and Open runner; the others offer Add runner." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                    </StackPanel>
+                                </Expander>
+                            </Border>
+                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
+                                <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Updates"><Expander.Header><TextBlock Text="Updates" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="Check for updates in Settings looks for new SimpLoaderVI releases, and Update automatically installs them for you." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Every release&#x27;s checksum list is signed. The updater only installs a release whose signature matches; otherwise it asks you to use the release page." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                    </StackPanel>
+                                </Expander>
+                            </Border>
+                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
+                                <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Your settings and data"><Expander.Header><TextBlock Text="Your settings and data" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="Settings are kept in %LOCALAPPDATA%\SimpLoaderVI. Export settings and Import settings move them to another PC; saves, mods and downloads are not included." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Removing a runner from the Library, or removing an entry, never deletes its files or saves." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                    </StackPanel>
+                                </Expander>
+                            </Border>
+                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
+                                <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Troubleshooting"><Expander.Header><TextBlock Text="Troubleshooting" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="Check readiness checks the game paths, each runner&#x27;s files and the tools they need, and says what to fix." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="If the game isn&#x27;t found, set the game folder and exe in Settings. If an install is blocked, Activity shows the reason." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Report a problem (in Activity) prepares a report from the current log with personal paths removed, and shows it to you first. Copy support info (in Settings) copies the details to paste when you ask for help." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                    </StackPanel>
+                                </Expander>
+                            </Border>
+                        </StackPanel>
                     </ScrollViewer>
                 </Grid>
 

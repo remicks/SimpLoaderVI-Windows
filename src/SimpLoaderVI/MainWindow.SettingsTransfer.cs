@@ -16,7 +16,7 @@ public partial class MainWindow
         var paths = new CheckBox { Content = "Include game and runner paths", Margin = new Thickness(0, 8, 0, 8) };
         var loaders = new CheckBox { Content = "Include local loaders, their paths and arguments", Margin = new Thickness(0, 8, 0, 8) };
         var launch = new CheckBox { Content = "Include launch options and presets", Margin = new Thickness(0, 8, 0, 8) };
-        var library = new CheckBox { Content = "Include game profiles and favorites (paths, launch options and runner settings)", Margin = new Thickness(0, 8, 0, 8) };
+        var library = new CheckBox { Content = "Include game profiles (paths, launch options and runner settings)", Margin = new Thickness(0, 8, 0, 8) };
         var win = NewDialog("Export settings", 640, 460);
         SettingsTransfer.ExportOptions? selected = null;
         var next = new Button { Content = "Continue", Style = (Style)FindResource("PrimaryActionButton"), Margin = new Thickness(0, 0, 8, 0) };
@@ -96,7 +96,7 @@ public partial class MainWindow
             if (result.GameLibraryJson != null && currentLibrary.Problem != null) throw new IOException(currentLibrary.Problem);
             var library = result.GameLibraryJson == null ? null : GameLibraryStore.Serialize(GameLibraryStore.Merge(currentLibrary.Data, GameLibraryStore.Parse(result.GameLibraryJson)));
             var preview = new StringBuilder();
-            preview.AppendLine(library == null ? "Game profiles and favorites: unchanged." : "Game profiles and favorites: merge by ID. No profile is activated and nothing is launched.");
+            preview.AppendLine(library == null ? "Game profiles: unchanged." : "Game profiles: merge by ID. No profile is activated and nothing is launched.");
             preview.AppendLine("Review before importing. The launcher restarts after applying these settings.");
             preview.AppendLine($"\nLocal loaders added or replaced: {result.Loaders}. Missing loader files: {result.LoadersWithMissingFiles}.");
             foreach (var change in result.LoaderChanges ?? []) preview.AppendLine("  " + change);

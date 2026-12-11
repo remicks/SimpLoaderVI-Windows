@@ -95,6 +95,7 @@ public partial class MainWindow
             if (action == "mods") { _modsRunner = page.Key; ModsNavButton.IsChecked = true; return; }
             if (action == "native-diagnostics") { await InspectNativeLogsAsync(page); return; }
             if (action == "library-remove") { RemoveFromLibrary(page.Key, page.Profile.Name); return; }
+            if (action == "repository") { OpenRunnerRepository(page.Profile); return; }
             if (action == "readiness")
             {
                 var profile = page.Profile; var local = page.HasLocalSettings ? page.ReadLocal() : null;
