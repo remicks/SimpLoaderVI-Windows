@@ -94,3 +94,8 @@ test('delivery posts once to the checked webhook, waits for the message and neve
   await sendDiscord(secret, {}, { sleep: async () => {}, fetcher: async () => (++tries === 1 ? { ok: false, status: 429, headers: { get: () => '1' }, body: null } : { ok: true, status: 200, json: async () => ({ id: '2', mention_everyone: false }) }) });
   assert.equal(tries, 2);
 });
+test('a bold or labelled lead-in keeps its next sentence; a plain short sentence stands alone', () => {
+  assert.equal(summarizeNotes('- **Signed update checksums.** Every list is now signed. More.'), '\u2022 Signed update checksums. Every list is now signed.');
+  assert.equal(summarizeNotes('- New: Signed updates. Every list is signed (SHA256SUMS.txt) now. More.'), '\u2022 New: Signed updates. Every list is signed (SHA256SUMS.txt) now.');
+  assert.equal(summarizeNotes('- Fixed upgrades. Technical details follow.'), '\u2022 Fixed upgrades.');
+});

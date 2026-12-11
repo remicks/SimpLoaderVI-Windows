@@ -27,7 +27,11 @@ function summarizeNotes(body) {
   for (const candidate of candidates) {
     let text = candidate.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]*>/g, '').replace(/[*_`~]/g, '').replace(/@/g, '\uFF20').replace(/\s+/g, ' ').trim();
     if (!text) continue;
-    text = text.match(/^.*?[.!?](?=\s|$)/u)?.[0] || text;
+    // The first sentence. When that is only a lead-in, a bold "**Signed update checksums.**" or a label such as
+    // "New: Signed updates.", the next sentence is added so the highlight still says something.
+    const sentences = text.match(/\S.*?(?:[.!?](?=\s|$)|$)/gu) || [text];
+    const leadIn = /^\s*\*\*[^*]+[.!?:]\*\*/.test(candidate) || /^[A-Z][A-Za-z]*: \S+(?: \S+){0,2}[.!?]$/u.test(sentences[0].trim());
+    text = (leadIn && sentences.length > 1 ? sentences[0].trim() + ' ' + sentences[1].trim() : sentences[0].trim());
     if (text.length > 140) {
       const shortened = text.slice(0, 139).replace(/\s+\S*$/, '').trimEnd();
       text = shortened + '\u2026';
