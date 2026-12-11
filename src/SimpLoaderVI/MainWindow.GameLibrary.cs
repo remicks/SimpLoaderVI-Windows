@@ -11,7 +11,7 @@ public partial class MainWindow
     private GameLibraryStore? _gameLibrary;
     private sealed record FavoriteRow(string Key, string Name, string Glyph) { public override string ToString() => Name; }
     private FavoriteRow Favorite(string key, string name) => new(key, name, RunnerIcons.Resolve(_config, key == "runner:tool:revictory" ? "tool:revictory" : key).Glyph);
-    private List<FavoriteRow> FavoriteChoices() => TrayLaunchChoices().Select(c => Favorite("runner:" + c.Id, c.Name))
+    private List<FavoriteRow> FavoriteChoices() => LaunchTargets().Select(c => Favorite("runner:" + c.Id, c.Name))
         .Concat(_config.LocalLoaders.Select(l => Favorite("loader:" + l.Id, l.Name))).ToList();
     private void RefreshGameLibrary()
     {
@@ -61,7 +61,7 @@ public partial class MainWindow
     private void PlayFavorite_Click(object sender, RoutedEventArgs e)
     {
         if (RefuseWhileStorageWorkActive("Launch") || FavoritesBox.SelectedItem is not FavoriteRow row) return;
-        if (row.Key.StartsWith("runner:")) { if (!TrayLaunchChoices().Any(c => "runner:" + c.Id == row.Key)) { GameLibraryStatus.Text = "This runner is unavailable. Remove this favorite or restore its runner."; return; } LaunchTarget(row.Key[7..]); return; }
+        if (row.Key.StartsWith("runner:")) { if (!LaunchTargets().Any(c => "runner:" + c.Id == row.Key)) { GameLibraryStatus.Text = "This runner is unavailable. Remove this favorite or restore its runner."; return; } LaunchTarget(row.Key[7..]); return; }
         var loader = _config.LocalLoaders.FirstOrDefault(l => "loader:" + l.Id == row.Key);
         if (loader == null) { GameLibraryStatus.Text = "This favorite is unavailable. Remove it or add its loader again."; return; }
         var profile = new RunnerProfile { Id = "local-" + loader.Id, Name = loader.Name, LocalLoader = loader };
@@ -74,7 +74,7 @@ public partial class MainWindow
         RefreshGameLibrary();
         if (_launchOptionsRunner != null && !SaveLaunchOptions()) return;
         var name = new TextBox { MaxLength = 80, Text = "My game", MinWidth = 240, Tag = "UserContent" };
-        var choices = TrayLaunchChoices().Where(c => !c.Id.StartsWith("tool:") && _profiles.Any(p => p.Id == c.Id && !IsNvidiaProfile(p))).Select(c => new FavoriteRow(c.Id, c.Name, RunnerIcons.Resolve(_config, "runner:" + c.Id).Glyph)).ToList();
+        var choices = LaunchTargets().Where(c => !c.Id.StartsWith("tool:") && _profiles.Any(p => p.Id == c.Id && !IsNvidiaProfile(p))).Select(c => new FavoriteRow(c.Id, c.Name, RunnerIcons.Resolve(_config, "runner:" + c.Id).Glyph)).ToList();
         var runner = new ComboBox { ItemsSource = choices, SelectedItem = choices.FirstOrDefault(c => c.Key == _config.OneClickRunnerId) ?? choices.FirstOrDefault(c => c.Key == _config.SelectedRunnerId) ?? choices.FirstOrDefault(), Tag = "UserContent" };
         System.Windows.Automation.AutomationProperties.SetName(name, "Profile name");
         System.Windows.Automation.AutomationProperties.SetName(runner, Localizer.T("Runner"));

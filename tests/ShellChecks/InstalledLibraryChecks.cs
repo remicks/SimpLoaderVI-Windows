@@ -77,6 +77,10 @@ internal static class InstalledLibraryChecks
         check(config.LocalLoaders.Single() == loader, "Refreshing the Library must preserve registrations.");
         check(SimpLoaderVI.MainWindow.SuggestedLocalName(@"C:\Games\LarpCity\series-x.cmd") == "LarpCity (series-x)" && SimpLoaderVI.MainWindow.SuggestedLocalName(@"C:\x\darner.exe") == "darner",
             "Add runners must suggest a readable name for a picked file.");
+        // Settings > Launch from the tray menu lists the Library, local runners included, with the ids LaunchTarget starts.
+        config.LibraryRunners.Add("runner:nvidia"); config.LibraryRunners.Add("runner:sandbar");
+        check(Build().Select(SimpLoaderVI.MainWindow.TrayId).SequenceEqual(new[] { "nvidia", "tool:revictory", "sandbar", "custom-test", "loader:batch" }),
+            "The tray launch choice must offer every Library runner, including repositories and local runners added on this PC.");
         // Preferences imported from another copy must not erase this copy's icon choices.
         var root = Path.Combine(Path.GetTempPath(), "SimpLoaderVI-icons-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);

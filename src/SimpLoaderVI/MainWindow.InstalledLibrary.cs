@@ -59,6 +59,9 @@ public partial class MainWindow
             }
             if (selected != null && entries.All(x => x.Key != selected.Key)) { _activeRunnerPageKey = null; HomeNavButton.IsChecked = true; }
             UpdateShellLayout();
+            // Settings > Launch from the tray menu offers the Library: keep it and the tray item in step with it.
+            FillTrayLaunchBox();
+            UpdateTrayLaunchItem();
         }
         finally { _refreshingInstalledNavigation = false; }
     }
