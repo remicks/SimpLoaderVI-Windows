@@ -12,7 +12,6 @@ public partial class MainWindow
     private Dictionary<string, string> SetupPaths(string runner) => runner switch
     {
         "darner" => new() { ["darner-settings.txt"] = NvSettingsPath() },
-        "foxhound" => new() { ["launcher.ini"] = FoxIniPath },
         "revictory" => new() { [ReVIctorySettings.LauncherFile] = ReVIctorySettingsPath(ReVIctorySettings.LauncherFile), [ReVIctorySettings.OverlayFile] = ReVIctorySettingsPath(ReVIctorySettings.OverlayFile) },
         _ => throw new InvalidDataException("Unsupported standalone runner.")
     };
@@ -20,7 +19,6 @@ public partial class MainWindow
     private void RefreshSetupEditor(string runner)
     {
         if (runner == "darner") { _nvDirty = false; EditorCheckpoint(runner); LoadNvidiaSettings(); }
-        else if (runner == "foxhound") { EditorCheckpoint(runner); LoadFoxSettings(); }
         else { _reviSetDirty = false; EditorCheckpoint(runner); LoadReVIctorySettings(); }
     }
     private bool ConfirmSetupDraft(string runner) => !EditorDirty(runner) || LocBox.Show(this,
@@ -52,7 +50,7 @@ public partial class MainWindow
     private void StandaloneSetups_Click(object sender, RoutedEventArgs e)
     {
         var runner = (sender as FrameworkElement)?.Tag as string ?? "";
-        if (runner is not ("darner" or "foxhound" or "revictory")) return;
+        if (runner is not ("darner" or "revictory")) return;
         RefreshGameLibrary(); var win = NewDialog("Runner setups", 740, 520); win.MinWidth = 420; win.MinHeight = 340;
         var list = new ListBox { MinHeight = 100, MaxHeight = 220, Tag = "UserContent" };
         var status = Txt("Capture this runner's saved settings under a name. These setups also appear under Home > Game profiles. Apply always previews changes and never launches a runner. Save or Revert pending settings before capturing.");
@@ -74,7 +72,7 @@ public partial class MainWindow
             {
                 var paths = SetupPaths(runner);
                 if (runner == "revictory" && !RecoverReviSettingsSave()) return;
-                var primary = paths[runner == "darner" ? "darner-settings.txt" : runner == "foxhound" ? "launcher.ini" : ReVIctorySettings.LauncherFile];
+                var primary = paths[runner == "darner" ? "darner-settings.txt" : ReVIctorySettings.LauncherFile];
                 if (!File.Exists(primary)) throw new IOException("Run the runner once to create its settings file before capturing a setup.");
                 StandaloneSetup snapshot;
                 _storageBusy = true;

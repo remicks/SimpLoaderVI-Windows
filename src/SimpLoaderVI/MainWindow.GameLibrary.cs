@@ -10,7 +10,7 @@ public partial class MainWindow
 {
     private GameLibraryStore? _gameLibrary;
     private sealed record FavoriteRow(string Key, string Name, string Glyph) { public override string ToString() => Name; }
-    private FavoriteRow Favorite(string key, string name) => new(key, name, RunnerIcons.Resolve(_config, key == "runner:tool:foxhound" ? "tool:foxhound" : key == "runner:tool:revictory" ? "tool:revictory" : key).Glyph);
+    private FavoriteRow Favorite(string key, string name) => new(key, name, RunnerIcons.Resolve(_config, key == "runner:tool:revictory" ? "tool:revictory" : key).Glyph);
     private List<FavoriteRow> FavoriteChoices() => TrayLaunchChoices().Select(c => Favorite("runner:" + c.Id, c.Name))
         .Concat(_config.LocalLoaders.Select(l => Favorite("loader:" + l.Id, l.Name))).ToList();
     private void RefreshGameLibrary()

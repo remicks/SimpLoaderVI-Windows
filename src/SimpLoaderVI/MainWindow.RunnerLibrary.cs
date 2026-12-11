@@ -125,24 +125,20 @@ public partial class MainWindow
     }
     private void EditRepository_Click(object sender, RoutedEventArgs e) => EditRepository(Selected);
 
-    /// <summary>Port Status > Add runner: opens Add repository with the project's name and GitHub address filled in and
-    /// its type detected. Nothing is saved until the user presses Save. A project already in the library is selected instead.</summary>
+    /// <summary>Port Status > Add runner: opens Add repository with the project's name and address filled in and its type
+    /// detected; nothing is saved until the user presses Save. A project the app already knows is added to the Library
+    /// (built-in runners) or simply opened.</summary>
     private void PortAddRunner_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: RaceEntry { HasRepo: true } entry } || RunnerService.ProblemWithGitUrl(entry.RepoUrl) != null) return;
         if (LibraryRunnerFor(entry.RepoUrl) is { } known)
         {
-            LaunchNavButton.IsChecked = true;
-            RefreshRunnerLibrary(selectProfile: known);
-            // The card already says it is in the library (Open runner); only an unmarked card explains the jump.
-            if (!entry.InLibrary)
-                LocBox.Show(this, string.Format(Localizer.T("{0} is already in your runners as {1}."), entry.Name, known.Name), Localizer.T("Add runner"), MessageBoxButton.OK, MessageBoxImage.Information);
+            var key = InstalledRunnerLibrary.KeyOf(known);
+            if (!known.IsCustom && !InLibrary(key) && !AddToLibrary(key)) return;
+            OpenLibraryEntry(key);
             return;
         }
-        if (RefuseWhileStorageWorkActive("Adding a repository")) return;
-        if ((_librarySelection?.IsLocalLoader == true || _editingLocalLoader == null) && HasLocalLoaderEdits() && !CanDiscardLocalLoaderEdits()) return;
-        LaunchNavButton.IsChecked = true;
-        EditRepository(null, entry.Name.Length > 80 ? entry.Name[..80] : entry.Name, entry.RepoUrl);
+        AddRepositoryToLibrary(entry.Name.Length > 80 ? entry.Name[..80] : entry.Name, entry.RepoUrl);
     }
 
     private bool EditRepository(RunnerProfile? profile, string? suggestedName = null, string? suggestedUrl = null)
@@ -246,7 +242,7 @@ public partial class MainWindow
                 }
                 if (existing == null) { _profiles.Add(item); _launchProfiles.Add(item); }
                 if ((old.RepositoryKind == "larp") != item.IsNativeRepository && _runnerPages.Remove(RunnerRegistry.Key(item), out var oldPage))
-                { InstalledRunnerView.Children.Remove(oldPage); if (_activeRunnerPageKey == RunnerRegistry.Key(item)) LaunchNavButton.IsChecked = true; }
+                { InstalledRunnerView.Children.Remove(oldPage); if (_activeRunnerPageKey == RunnerRegistry.Key(item)) { _activeRunnerPageKey = null; HomeNavButton.IsChecked = true; } }
                 RunnerService.ForgetRemoteHeads();
                 ApplyRegistryDataProtection();
                 RefreshRunnerLibrary(selectProfile: item);

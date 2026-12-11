@@ -27,7 +27,7 @@ public static class ReadinessService
         {
             ct.ThrowIfCancellationRequested();
             var path = p.Id == "nvidia" ? (string.IsNullOrWhiteSpace(config.NvidiaFolder) ? "" : Path.Combine(config.NvidiaFolder, "darner.exe"))
-                : p.Id == "leila" ? (string.IsNullOrWhiteSpace(config.LeilaFolder) ? "" : Path.Combine(config.LeilaFolder, "leila.exe")) : RunnerService.ExePath(p);
+                : RunnerService.ExePath(p);
             rows.Add(new(p.Name, File.Exists(path) ? "Ready" : "Missing", path));
             if (!tools["git"] || !RunnerService.HasSource(p)) continue;
             if (GitRecovery.LockProblem(RunnerService.SourceDir(p)) is { } lockProblem)
@@ -62,7 +62,7 @@ public static class ReadinessService
                 "Documented baseline: Direct3D 12, Shader Model 6.6 and mesh shaders. This reference is not a version-specific assessment of the installed binary. Source: https://github.com/ReTerryDavis/ReVIctory#requirements (reviewed 2026-12-06)."));
         }
         if (legacy) rows.Add(new("Windows runtime caveat", "Information", "Windows 10 system runtime queries can under-report Shader Model support. A compatible runner's bundled Agility SDK may expose newer features. Check that runner's runtime requirements before replacing hardware."));
-        rows.Add(new("Other runner requirements", "Unknown", "Darner, FoxHound, Leila and custom runner builds are not assigned guessed requirements. Consult the documentation for your exact runner version. No driver downloads or graphics configuration changes were performed."));
+        rows.Add(new("Other runner requirements", "Unknown", "Darner, ReVIctory and custom runner builds are not assigned guessed requirements. Consult the documentation for your exact runner version. No driver downloads or graphics configuration changes were performed."));
         return rows;
     }
 

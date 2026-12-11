@@ -79,14 +79,6 @@ Launch sayfasında **Install / Update** düğmesine tıklayın. Launcher her şe
   - **Check for updates** daha yeni bir sürüm olup olmadığını söyler.
   - **Play with Framegen** oyunu başlatır. Çıktısı ve bir giriş kutusu sayfada görünür.
   - Oyunun içindeyken oyunun kendi ayarlar menüsünü açmak için **F1** tuşuna basın.
-- **FoxHound:** Ayrı bir program olarak kendi başına çalışır. Bir runner kartı değil, **Launch** altında bir alt sayfadır.
-  - **Install**, en son sürümden FoxHound zip dosyasını indirir ve sizin için açar.
-  - **Open FoxHound**, kendi ayarlar penceresi olan `Foxhound.exe` dosyasını başlatır.
-  - Oyunda FoxHound ayarları için **F1** tuşuna basın.
-- **Leila:** Hazır bir `leila.exe` olarak indirilir, bu yüzden hiçbir şey derlenmez.
-  - Launch sekmesinde **Install last** (en yeni sürüm) veya **Install old** (eski bir sürüm seçin) kullanın. `leila.exe`'nin nereye konacağını siz seçersiniz.
-  - **Launch**, `leila.exe` dosyasını ek seçenek olmadan başlatır. Leila kendi oyun klasörünü ve ayarlarını kendisi oluşturur.
-  - Leila'nın GPU ve Console düğmeleri kapalıdır ve değiştirilemez, çünkü Leila bunları kullanmaz.
 - **XCL:** Oyunu doğrudan paketi açılmış oyun klasöründen çalıştırır. Oyun dosyaları asla değiştirilmez. İlk başlatmada oyunun shader'ları kendi penceresinde hazırlanır, bu yüzden daha uzun sürer; sonraki başlatmalar daha hızlıdır.
 
 ### Özel runner'lar (Custom Runners)

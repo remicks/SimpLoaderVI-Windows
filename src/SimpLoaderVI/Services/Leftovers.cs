@@ -15,7 +15,7 @@ public static class Leftovers
 
     // Temp-folder items: SimpLoaderVI-<kind>-<32 hex>[.zip|.dll|.cmd]. Updates clean their own work folders.
     private static readonly Regex TempName = new(
-        "^" + Regex.Escape(ProductInfo.Name) + "-(save|foxhound|native|savegarage|worldsmith|build)-[0-9a-f]{32}(\\.zip|\\.dll|\\.cmd)?$",
+        "^" + Regex.Escape(ProductInfo.Name) + "-(save|native|savegarage|worldsmith|build)-[0-9a-f]{32}(\\.zip|\\.dll|\\.cmd)?$",
         RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
     private static readonly Regex Hex32 = new("^[0-9a-f]{32}$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);

@@ -355,7 +355,6 @@ Deletes the darner.exe in the folder you chose. ||| 删除你所选文件夹中�
 Stop the game before deleting darner.exe. ||| 删除 darner.exe 前请先停止游戏。
 There is no darner.exe to delete yet. Install the runner first. ||| 还没有可删除的 darner.exe。请先安装运行器。
 Could not delete darner.exe: {0} ||| 无法删除 darner.exe：{0}
-1. Get FoxHound ||| 1. 获取 FoxHound
 1080p to 1440p ||| 1080p 到 1440p
 2. Game Settings ||| 2. 游戏设置
 30 (the game) ||| 30（游戏默认）
@@ -367,7 +366,6 @@ DARK AREAS (number, e.g. 0.8) ||| 暗部区域（数值，例如 0.8）
 DISPLAY ||| 显示
 DLAA (native) ||| DLAA（原生）
 Default ||| 默认
-Downloads foxhound-windows-x64.zip from the latest release and unpacks it. ||| 从最新版本下载 foxhound-windows-x64.zip 并解压。
 FSR 3 (older cards) ||| FSR 3（较旧显卡）
 Full (default) ||| 完整（默认）
 Half ||| 一半
@@ -387,7 +385,6 @@ RESOLUTION ||| 分辨率
 Releases page ||| 发布页面
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| STREAMLINE 文件夹（用于 DLSS；NVIDIA Streamline SDK 的 bin\x64）
 Series S (faster) ||| Series S（更快）
-Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| 启动 Foxhound.exe。其设置（分辨率、DLSS、文件夹等）在其自己的窗口中。
 TEXTURE LOADING ||| 纹理加载
 Ultra Performance ||| 超级性能
 VRAM LIMIT (GB, or auto) ||| 显存限制（GB，或自动）
@@ -395,9 +392,6 @@ WATER (value from launcher.ini) ||| 水面（取自 launcher.ini 的值）
 Written as it is. Use the value your launcher.ini already has. ||| 按原样写入。请使用 launcher.ini 中已有的值。
 Turn on "Mouse and keyboard" and save. In the game, press F1 > Key bindings (mouse and keyboard) to change the keys. ||| 开启“鼠标和键盘”并保存。在游戏内按 F1 > 按键绑定（鼠标和键盘）更改按键。
 Could not save: ||| 无法保存：
-Downloading FoxHound... ||| 正在下载 FoxHound...
-Run Foxhound.exe once first: the settings file is created then. ||| 请先运行一次 Foxhound.exe：设置文件会在那时创建。
-Saved. FoxHound uses them the next time it starts. ||| 已保存。FoxHound 下次启动时会使用这些设置。
 Streamline folder (bin\x64) ||| Streamline 文件夹（bin\x64）
 Unpacking... ||| 正在解压...
 The mods folder could not be created: ||| 无法创建模组文件夹：
@@ -467,7 +461,6 @@ Every 4 frames ||| 每 4 帧
 100% (max) ||| 100%（最大）
 1 (off) ||| 1（关闭）
 0 (off) ||| 0（关闭）
-# FoxHound page: values filled by MainWindow.FoxHound.cs.
 1080p class: Series S (lightest) ||| 1080p 档：Series S（最轻量）
 1440p: Series X (tested) ||| 1440p：Series X（已测试）
 4K: Series X profile ||| 4K：Series X 配置
@@ -484,23 +477,14 @@ Profile 1 ||| 配置文件 1
 Profile 2 ||| 配置文件 2
 Profile 3 ||| 配置文件 3
 Profile 4 ||| 配置文件 4
-Saved in {0}. FoxHound reads them when it starts. Keys this page does not show are kept as they are. ||| 已保存至 {0}。FoxHound 启动时会读取这些设置；本页未显示的键保持原样。
-No FoxHound settings yet. Run Foxhound.exe once and choose its game folder; then these settings appear here. ||| 还没有 FoxHound 设置。请先运行一次 Foxhound.exe 并选择游戏文件夹，然后这些设置会显示在这里。
 Check for updates ||| 检查更新
 Custom Runner 1 ||| 自定义 runner 1
 Custom Runner 2 ||| 自定义 runner 2
 Custom Runner 3 ||| 自定义 runner 3
 FRAME GENERATION ||| 帧生成
 GAME EXE (game_scarlett_master.exe) ||| 游戏可执行文件 (game_scarlett_master.exe)
-Prebuilt: Install last or Install old downloads leila.exe. Nothing is built. ||| 预编译文件：“安装最新版”或“安装旧版”会下载 leila.exe，不会编译任何内容。
-Could not load the FoxHound releases: {0} ||| 无法加载 FoxHound 版本列表：{0}
 (experimental) ||| （实验性）
 (installed) ||| （已安装）
-No releases with a foxhound zip were found. ||| 未找到包含 foxhound zip 的版本。
-Choose a FoxHound release to download: ||| 选择要下载的 FoxHound 版本：
-Install last downloads the newest stable FoxHound. Install old lets you pick any release, experimental ones included. ||| “安装最新版”下载最新的稳定版 FoxHound。“安装旧版”可选择任意版本，包括实验版。
-Downloads the newest stable foxhound-windows-x64.zip. Experimental releases are not used. ||| 下载最新的稳定版 foxhound-windows-x64.zip。不会使用实验版。
-Pick any FoxHound release, including experimental ones. ||| 选择任意 FoxHound 版本，包括实验版。
 Darner Save ||| Darner 存档
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| 尚无存档文件夹。运行一次基于 Victory 的运行器，文件夹会自动创建。
 Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| 自动查找：%LOCALAPPDATA%\victory\data\<TITLE_ID>\saves。每台电脑的 title ID 不同，启动器会为您查找。如果有多个，你可以选择要使用的标题。
@@ -560,12 +544,6 @@ This runner has no console selection. ||| 此运行器没有主机选项。
 Install latest ||| 安装最新版
 Other versions… ||| 其他版本…
 Other versions ||| 其他版本
-Install latest downloads the newest leila.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| “安装最新版”下载最新的 leila.exe。“其他版本”可选择更早的版本。两者都会询问保存位置。
-Downloads the newest leila.exe into the folder you choose. ||| 将最新的 leila.exe 下载到你选择的文件夹。
-Pick an earlier release of leila.exe. ||| 选择 leila.exe 的较早版本。
-No releases with a leila.exe were found. ||| 未找到包含 leila.exe 的版本。
-Choose a release of leila.exe to download: ||| 选择要下载的 leila.exe 版本：
-Choose the folder for leila.exe (Leila sets up its game folder on first start) ||| 选择 leila.exe 的文件夹(Leila 会在首次启动时设置其游戏文件夹)
 Install latest downloads the newest darner.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| “安装最新版”下载最新的 darner.exe。“其他版本”可选择更早的版本。两者都会询问保存位置。
 Opens the Activity panel on Darner's output (Ctrl+J). ||| 在活动面板中打开 Darner 的输出 (Ctrl+J)。
 Could not load the releases from the release page: {0} ||| 无法从版本页面加载版本：{0}
@@ -573,14 +551,9 @@ No releases with a darner.exe were found on the release page. ||| 版本页面�
 Delete darner.exe from {0}? ||| 要从 {0} 删除 darner.exe 吗？
 Your game files and Darner's settings stay. Install it again from the Install menu. ||| 你的游戏文件和 Darner 的设置会保留。可从“安装”菜单重新安装。
 Saved. Darner is running: restart it to use them (its F1 menu may overwrite them meanwhile). ||| 已保存。Darner 正在运行：重启后生效(在此期间其 F1 菜单可能会覆盖这些设置)。
-Install latest downloads the newest stable FoxHound. Other versions lets you pick any release, experimental ones included. ||| “安装最新版”下载最新的稳定版 FoxHound。“其他版本”可选择任意版本，包括实验版。
-Close FoxHound before installing another version. ||| 安装其他版本前请先关闭 FoxHound。
 Could not check for updates (offline?). ||| 无法检查更新(是否离线？)。
 Latest release: {0}. Click Install to download it. ||| 最新版本：{0}。点击“安装”下载。
 A new release is available ({0} -> {1}). Click Install to update. ||| 有新版本 ({0} -> {1})。点击“安装”更新。
-Could not start Foxhound.exe: {0} ||| 无法启动 Foxhound.exe：{0}
-Could not read FoxHound's settings: {0} ||| 无法读取 FoxHound 的设置：{0}
-Saved. FoxHound is running: restart it to use them. ||| 已保存。FoxHound 正在运行：重启后生效。
 Profile {n0} ||| 配置 {n0}
 Choose game folder ||| 选择游戏文件夹
 Pick the folder with the game; its exe is found for you. ||| 选择游戏所在文件夹，会自动找到它的 exe。
@@ -708,7 +681,6 @@ Busy ||| 忙碌
 {0} is not available while a game, loader, install, download or save operation is running. Stop or finish it first. ||| {0}：游戏、加载器、安装、下载或存档操作正在进行时不可用。请先停止或等待其完成。
 Installing a save ||| 安装存档
 Restoring previous saves ||| 恢复之前的存档
-Installing FoxHound ||| 安装 FoxHound
 Starting Darner ||| 启动 Darner
 Installing or building ||| 安装或构建
 Starting the game ||| 启动游戏

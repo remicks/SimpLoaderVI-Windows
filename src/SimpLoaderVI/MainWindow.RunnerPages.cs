@@ -48,11 +48,11 @@ public partial class MainWindow
         if (!profile.IsLocalLoader && !profile.IsNativeRepository)
         {
             void Bind(DependencyObject target, DependencyProperty property, object source, string name) => BindingOperations.SetBinding(target, property, new Binding(name) { Source = source, Mode = BindingMode.OneWay });
-            if (!IsLeila(profile)) { Bind(page.InstallButton, IsEnabledProperty, InstallButton, "IsEnabled"); Bind(page.InstallButton, ContentControl.ContentProperty, InstallButton, "Content"); }
+            Bind(page.InstallButton, IsEnabledProperty, InstallButton, "IsEnabled"); Bind(page.InstallButton, ContentControl.ContentProperty, InstallButton, "Content");
             Bind(page.SourceButton, VisibilityProperty, UpdateSourceButton, "Visibility"); Bind(page.SourceButton, IsEnabledProperty, UpdateSourceButton, "IsEnabled");
             VersionText.Text = "Checking runner version..."; StatusText.Text = "";
             Bind(page.Version, TextBlock.TextProperty, VersionText, "Text"); Bind(page.Status, TextBlock.TextProperty, StatusText, "Text");
-            UpdateConsoleState(); UpdateGpuState(); UpdateRunnerLegendAndButtons(profile); UpdateLeilaButtons(); _ = RefreshVersionAsync();
+            UpdateConsoleState(); UpdateGpuState(); UpdateRunnerLegendAndButtons(profile); _ = RefreshVersionAsync();
         }
         else if (profile.IsNativeRepository) RefreshNativePage(profile);
     }
@@ -94,12 +94,13 @@ public partial class MainWindow
             if (action == "saves") { _saveRunner = page.Key; SaveNavButton.IsChecked = true; return; }
             if (action == "mods") { _modsRunner = page.Key; ModsNavButton.IsChecked = true; return; }
             if (action == "native-diagnostics") { await InspectNativeLogsAsync(page); return; }
+            if (action == "library-remove") { RemoveFromLibrary(page.Key, page.Profile.Name); return; }
             if (action == "readiness")
             {
                 var profile = page.Profile; var local = page.HasLocalSettings ? page.ReadLocal() : null;
-                var path = local?.FilePath ?? (IsLeila(profile) ? LeilaExe : RunnerService.ExePath(profile));
+                var path = local?.FilePath ?? RunnerService.ExePath(profile);
                 var busy = StorageWorkActive; var game = _config.GameExe; var dirty = page.Dirty;
-                var name = profile.Name; var source = !profile.IsLocalLoader && !IsLeila(profile);
+                var name = profile.Name; var source = !profile.IsLocalLoader;
                 var remote = source ? RunnerService.RemoteProblem(profile) : null;
                 var report = await InspectReadinessAsync(ct => profile.IsNativeRepository ? RunnerReadiness.InspectNative(profile, local!, busy, dirty, ct) : RunnerReadiness.Inspect(name, path, local == null ? game : null, local, busy, source, dirty, ct, remote));
                 ShowTextPreview("Readiness report", string.Join("\n\n", report.Select(x => x.Item + " - " + x.Status + "\n" + x.Detail)), false, "Close"); return;
@@ -140,7 +141,7 @@ public partial class MainWindow
             if (_activeRunnerPageKey != page.Key) return;
             switch (action)
             {
-                case "install": if (IsLeila(page.Profile)) LeilaInstallLast_Click(page.InstallButton, new RoutedEventArgs()); else Install_Click(page.InstallButton, new RoutedEventArgs()); break;
+                case "install": Install_Click(page.InstallButton, new RoutedEventArgs()); break;
                 case "source": UpdateSource_Click(page.SourceButton, new RoutedEventArgs()); break;
                 case "updates": if (page.Profile.IsNativeRepository) await InstallNativeRepositoryAsync(page.Profile); else await RefreshVersionAsync(); break;
                 case "options": ShowRunnerSettingsPopup(page.Profile, false, false); break;
@@ -177,7 +178,7 @@ public partial class MainWindow
         var previous = _config.LocalLoaders;
         _config.LocalLoaders = previous.Where(x => x.Id != page.Profile.LocalLoader!.Id).ToList();
         if (!_configService.Save(_config)) { _config.LocalLoaders = previous; throw new IOException(_configService.LastSaveError); }
-        _runnerPages.Remove(page.Key); LaunchNavButton.IsChecked = true; RefreshRunnerLibrary(); ApplyRegistryDataProtection();
+        _runnerPages.Remove(page.Key); _activeRunnerPageKey = null; HomeNavButton.IsChecked = true; RefreshRunnerLibrary(); ApplyRegistryDataProtection();
     }
     private bool CanDiscardRunnerPageDrafts()
     {

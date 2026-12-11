@@ -104,7 +104,7 @@ public partial class MainWindow
         OneClickSetupButton.Visibility = has ? Visibility.Collapsed : Visibility.Visible;
         OneClickCheckButton.Visibility = OneClickBuildButton.Visibility = OneClickPlayButton.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
         OneClickCheckButton.Content = _oneClickUpdateReady ? "Update" : "Check for updates";
-        OneClickBuildButton.IsEnabled = has && !nvidia && !IsLeila(p!);
+        OneClickBuildButton.IsEnabled = has && !nvidia;
         OneClickBuildButton.ToolTip = nvidia ? "Darner has nothing to build: Update downloads darner.exe." : null;
         OneClickChangeButton.IsEnabled = has;
         OneClickDeleteButton.IsEnabled = has;
@@ -175,7 +175,7 @@ public partial class MainWindow
         if (profile.IsCustom && repositorySettings)
         {
             if (EditRepository(profile) && finishSetup)
-            { _config.OneClickRunnerId = profile.Id; _configService.SaveInBackground(_config); UpdateOneClickState(); }
+            { _config.OneClickRunnerId = profile.Id; IncludeInLibrary(InstalledRunnerLibrary.KeyOf(profile)); _configService.SaveInBackground(_config); UpdateOneClickState(); RefreshInstalledNavigation(); }
             return;
         }
         Expander host;
@@ -255,7 +255,10 @@ public partial class MainWindow
         if (saved && finishSetup)
         {
             _config.OneClickRunnerId = profile.Id;
+            // Quick Play's runner is one the user chose: it belongs in the Library like one added with Add runners.
+            if (!profile.IsCustom) IncludeInLibrary(InstalledRunnerLibrary.KeyOf(profile));
             _configService.SaveInBackground(_config);
+            RefreshInstalledNavigation();
             _oneClickUpdateReady = false;
             if (!IsNvidiaProfile(profile)) RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == profile.Id);
             UpdateOneClickState();
@@ -309,10 +312,8 @@ public partial class MainWindow
             }
             else
             {
-                RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == p.Id);
-                LaunchNavButton.IsChecked = true;   // the log is on the Launch page
-                if (IsLeila(p)) await LeilaInstallAsync(null, null);
-                else if (_config.ReviewBeforeBuild) UpdateSource_Click(this, new RoutedEventArgs());
+                FocusRunner(p);   // its page shows the progress; the log is in Activity
+                if (_config.ReviewBeforeBuild) UpdateSource_Click(this, new RoutedEventArgs());
                 else Install_Click(this, new RoutedEventArgs());
             }
             return;
@@ -332,12 +333,6 @@ public partial class MainWindow
                     { _oneClickUpdateReady = true; OneClickStatusText.Text = $"A new release is available ({latest}). Press Update."; }
                     else OneClickStatusText.Text = $"Up to date (release {latest}).";
                 }
-            }
-            else if (IsLeila(p))
-            {
-                var latest = (await LeilaReleasesAsync()).FirstOrDefault();
-                _oneClickUpdateReady = !LeilaInstalled || (latest.Tag != null && latest.Tag != _config.LeilaTag);
-                OneClickStatusText.Text = _oneClickUpdateReady ? "Update available" : "Up to date";
             }
             else if (IsMissingCustomUrl(p))
             {
@@ -369,8 +364,7 @@ public partial class MainWindow
     private void OneClickBuild_Click(object sender, RoutedEventArgs e)
     {
         if (OneClickProfile is not { } p || IsNvidiaProfile(p)) return;
-        RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == p.Id);
-        LaunchNavButton.IsChecked = true;
+        FocusRunner(p);
         Install_Click(this, new RoutedEventArgs());   // Build with Review Before Build on, else download and build
     }
 
@@ -392,8 +386,7 @@ public partial class MainWindow
             NvidiaFramegen_Click(this, new RoutedEventArgs());
             return;
         }
-        RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == p.Id);
-        LaunchNavButton.IsChecked = true;
+        FocusRunner(p);
         Launch_Click(this, new RoutedEventArgs());
     }
 }

@@ -17,7 +17,6 @@ namespace SimpLoaderVI;
 public partial class MainWindow
 {
     public const string TrustDarner = "darner";
-    public const string TrustFoxHound = "foxhound";
     public const string TrustWorldSmith = "worldsmith";
     public const string TrustReVIctory = "revictory";
 

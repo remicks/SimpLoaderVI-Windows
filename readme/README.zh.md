@@ -77,14 +77,6 @@
   - **Check for updates** 会告诉你是否有更新的版本。
   - **Play with Framegen** 启动游戏，其输出和输入框会显示在页面上。
   - 进入游戏后，按 **F1** 打开游戏自带的设置菜单。
-- **FoxHound：** 作为独立程序单独运行。它是 **Launch** 下的子页面，而不是 runner 卡片。
-  - **Install** 会从最新发布版下载 FoxHound 的 zip 包并为你解压。
-  - **Open FoxHound** 启动 `Foxhound.exe`，它有自己的设置窗口。
-  - 在游戏中按 **F1** 打开 FoxHound 的设置。
-- **Leila：** 以现成的 `leila.exe` 形式下载，因此不需要编译。
-  - 在 Launch 页面使用 **Install last**（最新版）或 **Install old**（选择较早的版本）。你需要选择 `leila.exe` 存放的文件夹。
-  - **Launch** 会不带任何额外参数地启动 `leila.exe`。Leila 会自行创建游戏文件夹和设置。
-  - Leila 的 GPU 和 Console 按钮已关闭且无法更改，因为 Leila 不使用它们。
 - **XCL：** 直接从你已解包的游戏文件夹运行游戏，游戏文件不会被修改。首次启动时，游戏的着色器会在 XCL 自己的窗口中预先准备，所以会更慢；之后的启动会更快。
 
 ### 自定义 runner（Custom Runners）

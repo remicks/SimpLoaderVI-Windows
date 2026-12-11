@@ -392,7 +392,6 @@ Deletes the darner.exe in the folder you chose. ||| Удаляет darner.exe в
 Stop the game before deleting darner.exe. ||| Остановите игру перед удалением darner.exe.
 There is no darner.exe to delete yet. Install the runner first. ||| Удалять пока нечего: darner.exe не скачан. Сначала установите раннер.
 Could not delete darner.exe: {0} ||| Не удалось удалить darner.exe: {0}
-1. Get FoxHound ||| 1. Получить FoxHound
 1080p to 1440p ||| 1080p до 1440p
 2. Game Settings ||| 2. Настройки игры
 30 (the game) ||| 30 (игра)
@@ -404,7 +403,6 @@ DARK AREAS (number, e.g. 0.8) ||| ТЁМНЫЕ ОБЛАСТИ (число, на�
 DISPLAY ||| ЭКРАН
 DLAA (native) ||| DLAA (нативный)
 Default ||| По умолчанию
-Downloads foxhound-windows-x64.zip from the latest release and unpacks it. ||| Скачивает foxhound-windows-x64.zip из последнего релиза и распаковывает его.
 FSR 3 (older cards) ||| FSR 3 (старые карты)
 Full (default) ||| Полная (по умолчанию)
 Half ||| Половинная
@@ -424,7 +422,6 @@ RESOLUTION ||| РАЗРЕШЕНИЕ
 Releases page ||| Страница релизов
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| ПАПКА STREAMLINE (для DLSS; bin\x64 из SDK Streamline от NVIDIA)
 Series S (faster) ||| Series S (быстрее)
-Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| Запускает Foxhound.exe. Его настройки (разрешение, DLSS, папки...) находятся в его собственном окне.
 TEXTURE LOADING ||| ЗАГРУЗКА ТЕКСТУР
 Ultra Performance ||| Ультрапроизводительность
 VRAM LIMIT (GB, or auto) ||| ЛИМИТ VRAM (ГБ или авто)
@@ -432,10 +429,7 @@ WATER (value from launcher.ini) ||| ВОДА (значение из launcher.ini
 Written as it is. Use the value your launcher.ini already has. ||| Записывается как есть. Используйте значение, которое уже есть в launcher.ini.
 Turn on "Mouse and keyboard" and save. In the game, press F1 > Key bindings (mouse and keyboard) to change the keys. ||| Включите «Мышь и клавиатура» и сохраните. В игре нажмите F1 > Управление (мышь и клавиатура), чтобы изменить клавиши.
 Could not save: ||| Не удалось сохранить:
-Downloading FoxHound... ||| Скачивание FoxHound...
 Game exe (game_scarlett_master.exe) ||| EXE игры (game_scarlett_master.exe)
-Run Foxhound.exe once first: the settings file is created then. ||| Сначала запустите Foxhound.exe один раз: тогда создаётся файл настроек.
-Saved. FoxHound uses them the next time it starts. ||| Сохранено. FoxHound применит их при следующем запуске.
 Streamline folder (bin\x64) ||| Папка Streamline (bin\x64)
 Unpacking... ||| Распаковка...
 The mods folder could not be created: ||| Не удалось создать папку модов:
@@ -449,15 +443,8 @@ Update failed: ||| Обновление не удалось:
 Custom Runner 1 ||| Пользовательский runner 1
 Custom Runner 2 ||| Пользовательский runner 2
 Custom Runner 3 ||| Пользовательский runner 3
-Prebuilt: Install last or Install old downloads leila.exe. Nothing is built. ||| Готовый файл: «Установить последнюю» или «Установить старую» скачивает leila.exe. Ничего не собирается.
-Could not load the FoxHound releases: {0} ||| Не удалось загрузить релизы FoxHound: {0}
 (experimental) ||| (экспериментальная)
 (installed) ||| (установлена)
-No releases with a foxhound zip were found. ||| Релизы с архивом foxhound не найдены.
-Choose a FoxHound release to download: ||| Выберите релиз FoxHound для скачивания:
-Install last downloads the newest stable FoxHound. Install old lets you pick any release, experimental ones included. ||| «Установить последнюю» скачивает новейший стабильный FoxHound. «Установить старую» позволяет выбрать любой релиз, включая экспериментальные.
-Downloads the newest stable foxhound-windows-x64.zip. Experimental releases are not used. ||| Скачивает новейший стабильный foxhound-windows-x64.zip. Экспериментальные релизы не используются.
-Pick any FoxHound release, including experimental ones. ||| Выбрать любой релиз FoxHound, включая экспериментальные.
 Darner Save ||| Сохранения Darner
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| Папки сохранений пока нет. Запустите раннер на базе Victory один раз; папка создастся автоматически.
 Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| Находится автоматически: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. Title ID у каждого компьютера свой, поэтому лаунчер находит его сам. Если их несколько, можно выбрать, какой title использовать.
@@ -517,12 +504,6 @@ This runner has no console selection. ||| У этого раннера нет в
 Install latest ||| Установить последнюю
 Other versions… ||| Другие версии…
 Other versions ||| Другие версии
-Install latest downloads the newest leila.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| «Установить последнюю» скачивает новейший leila.exe. «Другие версии» позволяет выбрать более ранний выпуск. Оба спрашивают, куда сохранить.
-Downloads the newest leila.exe into the folder you choose. ||| Скачивает новейший leila.exe в выбранную папку.
-Pick an earlier release of leila.exe. ||| Выберите более ранний выпуск leila.exe.
-No releases with a leila.exe were found. ||| Выпуски с leila.exe не найдены.
-Choose a release of leila.exe to download: ||| Выберите выпуск leila.exe для загрузки:
-Choose the folder for leila.exe (Leila sets up its game folder on first start) ||| Выберите папку для leila.exe (Leila настроит папку игры при первом запуске)
 Install latest downloads the newest darner.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| «Установить последнюю» скачивает новейший darner.exe. «Другие версии» позволяет выбрать более ранний выпуск. Оба спрашивают, куда сохранить.
 Opens the Activity panel on Darner's output (Ctrl+J). ||| Открывает панель «Активность» с выводом Darner (Ctrl+J).
 Could not load the releases from the release page: {0} ||| Не удалось загрузить выпуски со страницы выпусков: {0}
@@ -530,16 +511,9 @@ No releases with a darner.exe were found on the release page. ||| На стра�
 Delete darner.exe from {0}? ||| Удалить darner.exe из {0}?
 Your game files and Darner's settings stay. Install it again from the Install menu. ||| Файлы игры и настройки Darner останутся. Установите его снова из меню «Установить».
 Saved. Darner is running: restart it to use them (its F1 menu may overwrite them meanwhile). ||| Сохранено. Darner запущен: перезапустите его, чтобы применить (пока он работает, меню F1 может их перезаписать).
-Install latest downloads the newest stable FoxHound. Other versions lets you pick any release, experimental ones included. ||| «Установить последнюю» скачивает новейший стабильный FoxHound. «Другие версии» позволяет выбрать любой выпуск, включая экспериментальные.
-Close FoxHound before installing another version. ||| Закройте FoxHound перед установкой другой версии.
 Could not check for updates (offline?). ||| Не удалось проверить обновления (нет сети?).
 Latest release: {0}. Click Install to download it. ||| Последний выпуск: {0}. Нажмите «Установить», чтобы скачать его.
 A new release is available ({0} -> {1}). Click Install to update. ||| Доступен новый выпуск ({0} -> {1}). Нажмите «Установить», чтобы обновить.
-Could not start Foxhound.exe: {0} ||| Не удалось запустить Foxhound.exe: {0}
-Saved in {0}. FoxHound reads them when it starts. Keys this page does not show are kept as they are. ||| Сохранено в {0}. FoxHound читает их при запуске. Ключи, которых нет на этой странице, остаются как есть.
-No FoxHound settings yet. Run Foxhound.exe once and choose its game folder; then these settings appear here. ||| Настроек FoxHound пока нет. Запустите Foxhound.exe один раз и выберите папку игры, после этого настройки появятся здесь.
-Could not read FoxHound's settings: {0} ||| Не удалось прочитать настройки FoxHound: {0}
-Saved. FoxHound is running: restart it to use them. ||| Сохранено. FoxHound запущен: перезапустите его, чтобы применить.
 Fullscreen (borderless) ||| Полный экран (без рамки)
 Borderless window ||| Окно без рамки
 Window with a title bar ||| Окно с заголовком
@@ -673,7 +647,6 @@ Busy ||| Занято
 {0} is not available while a game, loader, install, download or save operation is running. Stop or finish it first. ||| {0}: недоступно, пока работает игра, загрузчик, установка, загрузка или операция с сохранениями. Сначала остановите или дождитесь завершения.
 Installing a save ||| Установка сохранения
 Restoring previous saves ||| Восстановление прежних сохранений
-Installing FoxHound ||| Установка FoxHound
 Starting Darner ||| Запуск Darner
 Installing or building ||| Установка или сборка
 Starting the game ||| Запуск игры

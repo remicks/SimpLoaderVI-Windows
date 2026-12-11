@@ -131,7 +131,7 @@ public partial class MainWindow
         if (_config == null || NavColumn == null) return;
         var collapsed = _config.SidebarCollapsed;
         NavColumn.Width = new GridLength(collapsed ? 76 : 224);
-        InstalledLibraryEmpty.Visibility = !_config.SidebarCollapsed && _installedNavigation.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        LibraryAddNavButton.Visibility = _installedNavigation.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         SidebarBrandBlock.Visibility = SidebarFooter.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
         // Folded: the group names give way to thin rules between the groups.
         foreach (var element in SidebarNavigation.Children.OfType<FrameworkElement>())
@@ -229,9 +229,7 @@ public partial class MainWindow
     private void OpenMainRepository_Click(object sender, RoutedEventArgs e) => OpenSite("https://github.com/remicks/SimpLoaderVI-Windows");
 
     private void GoDarner_Click(object sender, RoutedEventArgs e) => NvidiaNavButton.IsChecked = true;
-    private void GoFoxHound_Click(object sender, RoutedEventArgs e) => FoxHoundNavButton.IsChecked = true;
     private void GoReVIctory_Click(object sender, RoutedEventArgs e) => ReVIctoryNavButton.IsChecked = true;
-    private void ShowFoxHoundLog_Click(object sender, RoutedEventArgs e) => ShowActivity(0);
     private void ShowDarnerLog_Click(object sender, RoutedEventArgs e) => ShowActivity(1);
 
     private void ShowActivity(int tab = 0)
@@ -309,7 +307,7 @@ public partial class MainWindow
             };
             menu.Items.Add(_trayLaunchItem);
             UpdateTrayLaunchItem();
-            Add("Add runners", () => { RestoreFromTray(); LaunchNavButton.IsChecked = true; });
+            Add("Add runners", () => { RestoreFromTray(); OpenAddRunnersWizard(); });
             Add("Activity", () => { RestoreFromTray(); ShowActivity(); });
             menu.Items.Add(new Forms.ToolStripSeparator());
             // No release repository yet: there is nothing to check, so the menu does not offer it.

@@ -17,7 +17,6 @@ public static class StandaloneSetups
     public static string[] Fields(string runner) => runner switch
     {
         "darner" => new[] { "DARNER_MENU_DLSS", "DARNER_MENU_FRAMEGEN", "DARNER_MENU_FG_TYPE", "DARNER_MFG_UNLOCKER", "DARNER_MENU_FPS", "DARNER_REFLEX", "DARNER_FPS_LINE", "DARNER_PANEL", "DARNER_FULLSCREEN", "DARNER_MOUSE_CAPTURE", "DARNER_MNK", "DARNER_MENU_CONSOLE", "DARNER_DLSS_PRESET", "DARNER_TEXTURE_QUALITY", "DARNER_MENU_S_RES", "DARNER_MENU_S_OUT", "DARNER_MENU_RES", "DARNER_ASPECT" }.Concat(NvOtherSettings.All.Select(x => x.Key)).Distinct().Select(k => "darner-settings.txt/" + k).ToArray(),
-        "foxhound" => new[] { "game_exe", "streamline_dir", "resolution", "dlss", "framegen", "display", "fps", "textures", "priority", "profile", "vram", "ambient", "water", "log" }.Select(k => "launcher.ini/" + k).ToArray(),
         "revictory" => ReVIctorySettings.All.Select(x => x.File + "/" + x.Key).Distinct().ToArray(),
         _ => throw new InvalidDataException("Unsupported standalone runner.")
     };

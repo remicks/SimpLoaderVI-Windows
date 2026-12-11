@@ -5,13 +5,12 @@ using SimpLoaderVI.Services;
 namespace SimpLoaderVI;
 
 /// <summary>
-/// Darner and FoxHound releases come from a host that publishes no checksums. The first download of each release is
+/// Darner and World Smith releases come from hosts that publish no checksums. The first download of each release is
 /// remembered by its SHA-256; a later download of the same release must be the same file, or it is not installed.
 /// </summary>
 public partial class MainWindow
 {
     public const string KnownDarner = "darner";
-    public const string KnownFoxHound = "foxhound";
 
     /// <summary>The remembered SHA-256 of a release's download, or null when it was never downloaded (or has no tag).</summary>
     private string? KnownDownloadSha(string kind, string tag) =>

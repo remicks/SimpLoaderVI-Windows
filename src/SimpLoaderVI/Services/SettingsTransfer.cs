@@ -32,7 +32,7 @@ public static class SettingsTransfer
         nameof(AppConfig.WindowLeft), nameof(AppConfig.WindowTop), nameof(AppConfig.WindowWidth), nameof(AppConfig.WindowHeight),
         nameof(AppConfig.WindowMaximized), nameof(AppConfig.LastLauncherUpdateCheck),
         nameof(AppConfig.ActivityWindowLeft), nameof(AppConfig.ActivityWindowTop), nameof(AppConfig.ActivityWindowWidth), nameof(AppConfig.ActivityWindowHeight),
-        nameof(AppConfig.NvidiaTag), nameof(AppConfig.FoxHoundTag), nameof(AppConfig.ReVIctoryTag), nameof(AppConfig.LeilaTag),
+        nameof(AppConfig.NvidiaTag), nameof(AppConfig.ReVIctoryTag),
         nameof(AppConfig.InstalledVersions), nameof(AppConfig.WorldSmithInstalled),
         nameof(AppConfig.PinnedRunnerVersions), nameof(AppConfig.RemovedRunnerIds), nameof(AppConfig.AutoSaveInstalled), nameof(AppConfig.KnownDownloads), nameof(AppConfig.SaveTitle), nameof(AppConfig.TrustedSources)
     };
@@ -40,7 +40,7 @@ public static class SettingsTransfer
     /// <summary>Settings that are a folder or file on disk: imported only when that folder or file exists on this PC.</summary>
     public static readonly IReadOnlySet<string> PathSettings = new HashSet<string>(StringComparer.Ordinal)
     {
-        nameof(AppConfig.NvidiaFolder), nameof(AppConfig.ReVIctoryFolder), nameof(AppConfig.ReVIctoryGameExe), nameof(AppConfig.LeilaFolder),
+        nameof(AppConfig.NvidiaFolder), nameof(AppConfig.ReVIctoryFolder), nameof(AppConfig.ReVIctoryGameExe),
         nameof(AppConfig.GameFolder), nameof(AppConfig.GameExe), nameof(AppConfig.CustomRunnersDir), nameof(AppConfig.CustomCacheDir)
     };
 

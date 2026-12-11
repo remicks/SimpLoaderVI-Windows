@@ -20,18 +20,24 @@ public partial class MainWindow
         _refreshingInstalledNavigation = true;
         try
         {
-            var entries = InstalledRunnerLibrary.Build(_config, _profiles, RunnerInstalled,
-                InstalledRunnerLibrary.Available(() => NvidiaInstalled), InstalledRunnerLibrary.Available(() => FoxHoundInstalled), InstalledRunnerLibrary.Available(() => ReVIctoryInstalled), File.Exists);
+            if (_config.LibraryRunners == null)
+            {
+                _config.LibraryRunners = InstalledRunnerLibrary.Migrate(_profiles, RunnerInstalled,
+                    InstalledRunnerLibrary.Available(() => NvidiaInstalled), InstalledRunnerLibrary.Available(() => ReVIctoryInstalled));
+                _configService.SaveInBackground(_config);
+            }
+            var entries = InstalledRunnerLibrary.Build(_config, _profiles);
             foreach (var entry in entries.Where(x => x.Profile != null))
                 if (_runnerPages.TryGetValue(entry.Key, out var page)) page.RefreshIdentity(entry.Profile!, entry.Glyph);
-            foreach (var (button, key) in new[] { (NvidiaNavButton, "runner:nvidia"), (FoxHoundNavButton, "tool:foxhound"), (ReVIctoryNavButton, "tool:revictory") })
+            foreach (var (button, key) in new[] { (NvidiaNavButton, InstalledRunnerLibrary.DarnerKey), (ReVIctoryNavButton, InstalledRunnerLibrary.ReVIctoryKey) })
             {
                 button.Visibility = entries.Any(x => x.Key == key) ? Visibility.Visible : Visibility.Collapsed;
+                if (button.Visibility != Visibility.Visible && button.IsChecked == true) HomeNavButton.IsChecked = true;
                 if (button.Content is Grid grid && grid.Children.OfType<TextBlock>().FirstOrDefault() is { } icon)
                     icon.Text = RunnerIcons.Resolve(_config, key).Glyph;
                 button.ContextMenu ??= IconMenu(key, button.ToolTip?.ToString() ?? key);
             }
-            InstalledLibraryEmpty.Visibility = entries.Count == 0 && !_config.SidebarCollapsed ? Visibility.Visible : Visibility.Collapsed;
+            LibraryAddNavButton.Visibility = entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             if (_installedNavigation.Select(x => (x.Key, x.Name, x.IconId)).SequenceEqual(entries.Select(x => (x.Key, x.Name, x.IconId))))
             {
                 foreach (var row in InstalledRunnerNavigation.Children.OfType<RadioButton>())
@@ -51,7 +57,7 @@ public partial class MainWindow
                 if (entry.Key == selected?.Key) button.IsChecked = true;
                 button.Checked += Nav_Checked;
             }
-            if (selected != null && entries.All(x => x.Key != selected.Key)) LaunchNavButton.IsChecked = true;
+            if (selected != null && entries.All(x => x.Key != selected.Key)) { _activeRunnerPageKey = null; HomeNavButton.IsChecked = true; }
             UpdateShellLayout();
         }
         finally { _refreshingInstalledNavigation = false; }
@@ -77,10 +83,6 @@ public partial class MainWindow
         if (sender is not RadioButton { Tag: InstalledRunnerEntry entry })
         {
             _activeRunnerPageKey = null;
-            if (ReferenceEquals(sender, LaunchNavButton) && Selected is { } catalog)
-            {
-                UpdateConsoleState(); UpdateGpuState(); UpdateRunnerLegendAndButtons(catalog); UpdateLeilaButtons(); _ = RefreshVersionAsync();
-            }
             return true;
         }
         if (entry.Profile == null) return true;
@@ -99,13 +101,98 @@ public partial class MainWindow
         return _activeRunnerPageKey == key;
     }
 
+    /// <summary>
+    /// Shows a runner's page so Install, Build and Launch act on it (Quick Play, the tray). A built-in runner that is not
+    /// in the Library yet is added: using it from there is choosing it.
+    /// </summary>
+    private void FocusRunner(RunnerProfile profile)
+    {
+        var key = InstalledRunnerLibrary.KeyOf(profile);
+        if (!profile.IsCustom && !InLibrary(key)) { IncludeInLibrary(key); _configService.SaveInBackground(_config); }
+        if (OpenInstalledRunnerPage(profile)) return;
+        // Not shown in the Library (its settings could not be saved): act on it without a page.
+        _activeRunnerPageKey = null;
+        HomeNavButton.IsChecked = true;
+        RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == profile.Id);
+    }
+
+    private bool InLibrary(string key) => _config.LibraryRunners?.Contains(key) == true;
+
+    /// <summary>Adds a built-in runner to the Library in memory; the caller saves the settings.</summary>
+    private void IncludeInLibrary(string key)
+    {
+        _config.LibraryRunners ??= [];
+        if (!_config.LibraryRunners.Contains(key)) _config.LibraryRunners.Add(key);
+    }
+
+    /// <summary>Adds a built-in runner to the Library and saves; rolled back when the settings cannot be written.</summary>
+    private bool AddToLibrary(string key)
+    {
+        if (InLibrary(key)) return true;
+        IncludeInLibrary(key);
+        if (!_configService.Save(_config))
+        {
+            _config.LibraryRunners!.Remove(key);
+            LocBox.Show(this, Localizer.T("The Library could not be saved: ") + _configService.LastSaveError, Localizer.T("Add runners"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+        RefreshInstalledNavigation();
+        return true;
+    }
+
+    /// <summary>Opens a Library entry: Darner's and ReVIctory's own pages, or the runner's page.</summary>
+    private void OpenLibraryEntry(string key)
+    {
+        RefreshInstalledNavigation();
+        if (key == InstalledRunnerLibrary.DarnerKey) { NvidiaNavButton.IsChecked = true; return; }
+        if (key == InstalledRunnerLibrary.ReVIctoryKey) { ReVIctoryNavButton.IsChecked = true; return; }
+        var button = InstalledRunnerNavigation.Children.OfType<RadioButton>().FirstOrDefault(x => x.Tag is InstalledRunnerEntry entry && entry.Key == key);
+        if (button != null) button.IsChecked = true;
+    }
+
+    /// <summary>Takes a built-in runner out of the Library. Nothing is deleted: its files, saves and settings stay.</summary>
+    private void RemoveFromLibrary(string key, string name)
+    {
+        if (!InLibrary(key) || RefuseWhileStorageWorkActive("Changing the Library")) return;
+        if (LocBox.Show(this, string.Format(Localizer.T("Remove {0} from your Library? Its installed files, saves and settings stay on this PC. Add it again with Add runners."), name),
+                Localizer.T("Remove from Library"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        var index = _config.LibraryRunners!.IndexOf(key);
+        _config.LibraryRunners.RemoveAt(index);
+        if (!_configService.Save(_config))
+        {
+            _config.LibraryRunners.Insert(index, key);
+            LocBox.Show(this, Localizer.T("The Library could not be saved: ") + _configService.LastSaveError, Localizer.T("Remove from Library"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (_activeRunnerPageKey == key) { _activeRunnerPageKey = null; HomeNavButton.IsChecked = true; }
+        RefreshInstalledNavigation();
+    }
+
+    private void RemoveBuiltinFromLibrary_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string key }) RemoveFromLibrary(key, key == InstalledRunnerLibrary.DarnerKey ? "Darner" : "ReVIctory");
+    }
+
+    private void LibraryAddNav_Checked(object sender, RoutedEventArgs e)
+    {
+        LibraryAddNavButton.IsChecked = false;   // an action, not a page: the open page stays selected
+        OpenAddRunnersWizard();
+    }
+
     private static TextBlock Glyph(string glyph) => new() { Text = glyph, FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 18, VerticalAlignment = VerticalAlignment.Center };
     private ContextMenu IconMenu(string key, string name)
     {
         var menu = new ContextMenu();
         var item = new MenuItem { Header = "Choose icon" };
         item.Click += (_, _) => ChooseRunnerIcon(key, name);
-        menu.Items.Add(item); return menu;
+        menu.Items.Add(item);
+        if (!key.StartsWith("loader:", StringComparison.Ordinal) && !key.StartsWith("runner:custom", StringComparison.OrdinalIgnoreCase))
+        {
+            var remove = new MenuItem { Header = "Remove from Library" };
+            remove.Click += (_, _) => RemoveFromLibrary(key, name);
+            menu.Items.Add(remove);
+        }
+        return menu;
     }
     private void LibraryIcon_Click(object sender, RoutedEventArgs e)
     {
@@ -113,7 +200,7 @@ public partial class MainWindow
     }
     private void BuiltinIcon_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button { Tag: string key }) ChooseRunnerIcon(key, key switch { "runner:nvidia" => "Darner", "tool:foxhound" => "FoxHound", _ => "ReVIctory" });
+        if (sender is Button { Tag: string key }) ChooseRunnerIcon(key, key == "runner:nvidia" ? "Darner" : "ReVIctory");
     }
     private void ChooseRunnerIcon(string key, string name)
     {

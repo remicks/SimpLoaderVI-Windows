@@ -41,7 +41,6 @@ public partial class MainWindow
         b.AppendLine($"Own runners folder: {YesNo(!string.IsNullOrWhiteSpace(_config.CustomRunnersDir))}, own cache folder: {YesNo(!string.IsNullOrWhiteSpace(_config.CustomCacheDir))}");
         b.AppendLine();
         b.AppendLine($"Darner: {(NvidiaInstalled ? "installed" + Tag(_config.NvidiaTag) : "not installed")}");
-        b.AppendLine($"FoxHound: {(FoxHoundInstalled ? "installed" + Tag(_config.FoxHoundTag) : "not installed")}");
         b.AppendLine($"ReVIctory: {(ReVIctoryInstalled ? "installed" + Tag(_config.ReVIctoryTag) : "not installed")}");
         b.AppendLine($"Save Garage: {(SaveGarage.InstalledVersion(SaveGarage.Folder) is { } sg ? "installed " + sg : "not installed")}");
         foreach (var p in _launchProfiles)

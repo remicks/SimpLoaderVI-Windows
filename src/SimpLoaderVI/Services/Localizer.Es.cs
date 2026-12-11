@@ -392,7 +392,6 @@ Deletes the darner.exe in the folder you chose. ||| Elimina el darner.exe de la 
 Stop the game before deleting darner.exe. ||| Detén el juego antes de eliminar darner.exe.
 There is no darner.exe to delete yet. Install the runner first. ||| Aún no hay ningún darner.exe que eliminar. Primero instala el runner.
 Could not delete darner.exe: {0} ||| No se pudo eliminar darner.exe: {0}
-1. Get FoxHound ||| 1. Obtener FoxHound
 1080p to 1440p ||| 1080p a 1440p
 2. Game Settings ||| 2. Ajustes del juego
 30 (the game) ||| 30 (el juego)
@@ -404,7 +403,6 @@ DARK AREAS (number, e.g. 0.8) ||| ZONAS OSCURAS (número, p. ej. 0.8)
 DISPLAY ||| PANTALLA
 DLAA (native) ||| DLAA (nativo)
 Default ||| Predeterminado
-Downloads foxhound-windows-x64.zip from the latest release and unpacks it. ||| Descarga foxhound-windows-x64.zip de la última versión y lo descomprime.
 FSR 3 (older cards) ||| FSR 3 (tarjetas antiguas)
 Full (default) ||| Completa (predeterminada)
 Half ||| Mitad
@@ -424,7 +422,6 @@ RESOLUTION ||| RESOLUCIÓN
 Releases page ||| Página de versiones
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| CARPETA DE STREAMLINE (para DLSS; bin\x64 del SDK Streamline de NVIDIA)
 Series S (faster) ||| Series S (más rápido)
-Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| Inicia Foxhound.exe. Sus ajustes (resolución, DLSS, carpetas...) están en su propia ventana.
 TEXTURE LOADING ||| CARGA DE TEXTURAS
 Ultra Performance ||| Ultra rendimiento
 VRAM LIMIT (GB, or auto) ||| LÍMITE DE VRAM (GB, o automático)
@@ -432,10 +429,7 @@ WATER (value from launcher.ini) ||| AGUA (valor de launcher.ini)
 Written as it is. Use the value your launcher.ini already has. ||| Se escribe tal cual. Usa el valor que ya tiene tu launcher.ini.
 Turn on "Mouse and keyboard" and save. In the game, press F1 > Key bindings (mouse and keyboard) to change the keys. ||| Activa "Ratón y teclado" y guarda. En el juego, pulsa F1 > Controles (ratón y teclado) para cambiar las teclas.
 Could not save: ||| No se pudo guardar:
-Downloading FoxHound... ||| Descargando FoxHound...
 Game exe (game_scarlett_master.exe) ||| Ejecutable del juego (game_scarlett_master.exe)
-Run Foxhound.exe once first: the settings file is created then. ||| Ejecuta Foxhound.exe una vez primero: entonces se crea el archivo de ajustes.
-Saved. FoxHound uses them the next time it starts. ||| Guardado. FoxHound los usará la próxima vez que se inicie.
 Streamline folder (bin\x64) ||| Carpeta de Streamline (bin\x64)
 Unpacking... ||| Descomprimiendo...
 The mods folder could not be created: ||| No se pudo crear la carpeta de mods:
@@ -449,15 +443,8 @@ Update failed: ||| La actualización falló:
 Custom Runner 1 ||| Runner personalizado 1
 Custom Runner 2 ||| Runner personalizado 2
 Custom Runner 3 ||| Runner personalizado 3
-Prebuilt: Install last or Install old downloads leila.exe. Nothing is built. ||| Archivo ya compilado: «Instalar la última» o «Instalar una antigua» descarga leila.exe. No se compila nada.
-Could not load the FoxHound releases: {0} ||| No se pudieron cargar las versiones de FoxHound: {0}
 (experimental) ||| (experimental)
 (installed) ||| (instalada)
-No releases with a foxhound zip were found. ||| No se encontró ninguna versión con el zip de foxhound.
-Choose a FoxHound release to download: ||| Elige una versión de FoxHound para descargar:
-Install last downloads the newest stable FoxHound. Install old lets you pick any release, experimental ones included. ||| «Instalar la última» descarga la FoxHound estable más reciente. «Instalar una antigua» te deja elegir cualquier versión, incluidas las experimentales.
-Downloads the newest stable foxhound-windows-x64.zip. Experimental releases are not used. ||| Descarga el foxhound-windows-x64.zip estable más reciente. No se usan las versiones experimentales.
-Pick any FoxHound release, including experimental ones. ||| Elige cualquier versión de FoxHound, incluidas las experimentales.
 Darner Save ||| Partidas de Darner
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| Aún no hay carpeta de partidas. Ejecuta un runner basado en Victory una vez; la carpeta se crea automáticamente.
 Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| Se encuentra automáticamente: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. El title ID es distinto en cada ordenador, así que el launcher lo busca por ti. Si hay más de uno, puedes elegir qué title usar.
@@ -517,12 +504,6 @@ This runner has no console selection. ||| Este runner no tiene selección de con
 Install latest ||| Instalar la última
 Other versions… ||| Otras versiones…
 Other versions ||| Otras versiones
-Install latest downloads the newest leila.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| Instalar la última descarga el leila.exe más reciente. Otras versiones te deja elegir una versión anterior. Ambas preguntan dónde guardarlo.
-Downloads the newest leila.exe into the folder you choose. ||| Descarga el leila.exe más reciente en la carpeta que elijas.
-Pick an earlier release of leila.exe. ||| Elige una versión anterior de leila.exe.
-No releases with a leila.exe were found. ||| No se encontraron versiones con leila.exe.
-Choose a release of leila.exe to download: ||| Elige la versión de leila.exe que quieres descargar:
-Choose the folder for leila.exe (Leila sets up its game folder on first start) ||| Elige la carpeta para leila.exe (Leila configura su carpeta del juego al primer inicio)
 Install latest downloads the newest darner.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| Instalar la última descarga el darner.exe más reciente. Otras versiones te deja elegir una versión anterior. Ambas preguntan dónde guardarlo.
 Opens the Activity panel on Darner's output (Ctrl+J). ||| Abre el panel Actividad con la salida de Darner (Ctrl+J).
 Could not load the releases from the release page: {0} ||| No se pudieron cargar las versiones de la página de versiones: {0}
@@ -530,16 +511,9 @@ No releases with a darner.exe were found on the release page. ||| No se encontra
 Delete darner.exe from {0}? ||| ¿Borrar darner.exe de {0}?
 Your game files and Darner's settings stay. Install it again from the Install menu. ||| Tus archivos del juego y los ajustes de Darner se mantienen. Vuelve a instalarlo desde el menú Instalar.
 Saved. Darner is running: restart it to use them (its F1 menu may overwrite them meanwhile). ||| Guardado. Darner está en marcha: reinícialo para usarlos (mientras tanto, su menú F1 puede sobrescribirlos).
-Install latest downloads the newest stable FoxHound. Other versions lets you pick any release, experimental ones included. ||| Instalar la última descarga el FoxHound estable más reciente. Otras versiones te deja elegir cualquier versión, incluidas las experimentales.
-Close FoxHound before installing another version. ||| Cierra FoxHound antes de instalar otra versión.
 Could not check for updates (offline?). ||| No se pudo buscar actualizaciones (¿sin conexión?).
 Latest release: {0}. Click Install to download it. ||| Última versión: {0}. Haz clic en Instalar para descargarla.
 A new release is available ({0} -> {1}). Click Install to update. ||| Hay una versión nueva ({0} -> {1}). Haz clic en Instalar para actualizar.
-Could not start Foxhound.exe: {0} ||| No se pudo iniciar Foxhound.exe: {0}
-Saved in {0}. FoxHound reads them when it starts. Keys this page does not show are kept as they are. ||| Guardado en {0}. FoxHound los lee al iniciarse. Las claves que esta página no muestra se mantienen como están.
-No FoxHound settings yet. Run Foxhound.exe once and choose its game folder; then these settings appear here. ||| Aún no hay ajustes de FoxHound. Ejecuta Foxhound.exe una vez y elige su carpeta del juego; después estos ajustes aparecen aquí.
-Could not read FoxHound's settings: {0} ||| No se pudieron leer los ajustes de FoxHound: {0}
-Saved. FoxHound is running: restart it to use them. ||| Guardado. FoxHound está en marcha: reinícialo para usarlos.
 Fullscreen (borderless) ||| Pantalla completa (sin bordes)
 Borderless window ||| Ventana sin bordes
 Window with a title bar ||| Ventana con barra de título
@@ -673,7 +647,6 @@ Busy ||| Ocupado
 {0} is not available while a game, loader, install, download or save operation is running. Stop or finish it first. ||| {0} no está disponible mientras hay un juego, loader, instalación, descarga u operación con partidas en curso. Detenlo o deja que termine.
 Installing a save ||| Instalar una partida
 Restoring previous saves ||| Restaurar partidas anteriores
-Installing FoxHound ||| Instalar FoxHound
 Starting Darner ||| Iniciar Darner
 Installing or building ||| Instalar o compilar
 Starting the game ||| Iniciar el juego

@@ -125,16 +125,15 @@ public partial class MainWindow
     }
     private void RunnerVersions_Click(object sender, RoutedEventArgs e)
     {
-        var choices = _profiles.Where(p => p.Id != "nvidia" && ((IsLeila(p) ? LeilaInstalled : RunnerInstalled(p)) || _config.PinnedRunnerVersions.ContainsKey(p.Id))).Select(p => (p.Id, p.Name, Version: IsLeila(p) ? _config.LeilaTag : BuiltVersion(p) ?? "unknown")).ToList();
+        var choices = _profiles.Where(p => p.Id != "nvidia" && (RunnerInstalled(p) || _config.PinnedRunnerVersions.ContainsKey(p.Id))).Select(p => (p.Id, p.Name, Version: BuiltVersion(p) ?? "unknown")).ToList();
         if (NvidiaInstalled || _config.PinnedRunnerVersions.ContainsKey("darner")) choices.Add(("darner", "Darner", _config.NvidiaTag));
-        if (FoxHoundInstalled || _config.PinnedRunnerVersions.ContainsKey("foxhound")) choices.Add(("foxhound", "FoxHound", _config.FoxHoundTag));
         if (ReVIctoryInstalled || _config.PinnedRunnerVersions.ContainsKey("revictory")) choices.Add(("revictory", "ReVIctory", _config.ReVIctoryTag));
         if (choices.Count == 0) { LocBox.Show(this, "Install a runner first. Local files are managed externally.", "Versions", MessageBoxButton.OK, MessageBoxImage.Information); return; }
         var list = new ComboBox { ItemsSource = choices.Select(x => x.Name + " — " + x.Version), SelectedIndex = 0, Margin = new Thickness(0, 10, 0, 10) };
         var state = new TextBlock { TextWrapping = TextWrapping.Wrap };
         var pin = new Button { Style = (Style)FindResource("PrimaryActionButton") };
         var restore = new Button { Content = "Restore previous build", Style = (Style)FindResource("SecondaryButton") };
-        string? ProviderExe(string id) => id switch { "darner" => NvidiaExe, "leila" => LeilaExe, "revictory" => ReVIctoryExe, _ => null };
+        string? ProviderExe(string id) => id switch { "darner" => NvidiaExe, "revictory" => ReVIctoryExe, _ => null };
         restore.Click += async (_, _) => {
             var item = choices[list.SelectedIndex];
             if (RefuseWhileStorageWorkActive("Restoring a release")) return;
@@ -143,10 +142,10 @@ public partial class MainWindow
             var restoredIndex = list.SelectedIndex;
             _storageBusy = true; restore.IsEnabled = list.IsEnabled = pin.IsEnabled = false;
             try {
-                var restored = item.Id == "foxhound" ? await Task.Run(() => RuntimePackages.Restore(FoxRuntime, FoxHoundExe, _config.FoxHoundTag)) : await Task.Run(() => PrebuiltRollback.Restore(item.Id, ProviderExe(item.Id)!, item.Version));
-                switch (item.Id) { case "darner": _config.NvidiaTag = restored; break; case "leila": _config.LeilaTag = restored; break; case "foxhound": _config.FoxHoundTag = restored; break; case "revictory": _config.ReVIctoryTag = restored; break; }
+                var restored = await Task.Run(() => PrebuiltRollback.Restore(item.Id, ProviderExe(item.Id)!, item.Version));
+                switch (item.Id) { case "darner": _config.NvidiaTag = restored; break; case "revictory": _config.ReVIctoryTag = restored; break; }
                 if (_config.PinnedRunnerVersions.ContainsKey(item.Id)) _config.PinnedRunnerVersions[item.Id] = restored;
-                _configService.SaveInBackground(_config); UpdateNvidiaState(); UpdateFoxHoundState(); UpdateReVIctoryState(); await RefreshVersionAsync();
+                _configService.SaveInBackground(_config); UpdateNvidiaState(); UpdateReVIctoryState(); await RefreshVersionAsync();
                 var selectedIndex = restoredIndex;
                 choices[selectedIndex] = (item.Id, item.Name, restored);
                 list.ItemsSource = choices.Select(x => x.Name + " — " + x.Version).ToArray(); list.SelectedIndex = selectedIndex;
@@ -154,7 +153,7 @@ public partial class MainWindow
             } catch (Exception ex) { state.Text = "Restore failed: " + ex.Message; }
             finally { _storageBusy = false; restore.IsEnabled = list.IsEnabled = pin.IsEnabled = true; }
         };
-        void Refresh() { if (list.SelectedIndex < 0) return; var item = choices[list.SelectedIndex]; var pinned = _config.PinnedRunnerVersions.ContainsKey(item.Id); pin.Content = pinned ? "Unpin version" : "Pin installed version"; restore.Visibility = item.Id == "foxhound" || ProviderExe(item.Id) != null ? Visibility.Visible : Visibility.Collapsed; state.Text = pinned ? "Pinned: in-app installs, source updates and rebuilds are blocked." : "Updates are allowed. Pinning keeps this installed version until you unpin it."; }
+        void Refresh() { if (list.SelectedIndex < 0) return; var item = choices[list.SelectedIndex]; var pinned = _config.PinnedRunnerVersions.ContainsKey(item.Id); pin.Content = pinned ? "Unpin version" : "Pin installed version"; restore.Visibility = ProviderExe(item.Id) != null ? Visibility.Visible : Visibility.Collapsed; state.Text = pinned ? "Pinned: in-app installs, source updates and rebuilds are blocked." : "Updates are allowed. Pinning keeps this installed version until you unpin it."; }
         list.SelectionChanged += (_, _) => Refresh();
         pin.Click += (_, _) => { if (RefuseWhileStorageWorkActive("Changing a version pin")) return; var item = choices[list.SelectedIndex]; var old = _config.PinnedRunnerVersions.GetValueOrDefault(item.Id); if (old != null) _config.PinnedRunnerVersions.Remove(item.Id); else _config.PinnedRunnerVersions[item.Id] = item.Version; if (!_configService.Save(_config)) { if (old != null) _config.PinnedRunnerVersions[item.Id] = old; else _config.PinnedRunnerVersions.Remove(item.Id); } Refresh(); };
         var win = NewDialog("Runner versions", 560, 310);

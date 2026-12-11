@@ -9,7 +9,7 @@ namespace SimpLoaderVI;
 /// <summary>
 /// Auto Mod Installer (Mods page): World Smith Trainer VI. Install/Update downloads worldsmith.dll from the newest
 /// release on git.gtahub.st (the project left GitHub in December 2026) over https, size-limited, and places it in the
-/// mods folder of Darner and/or the Victory-based runners. That host publishes no checksums, so like Darner and FoxHound
+/// mods folder of Darner and/or the Victory-based runners. That host publishes no checksums, so like Darner
 /// the first download of each release is remembered by its SHA-256 and a later one must match it (a digest in the
 /// release answer is used when there is one). Delete removes only worldsmith.dll.
 /// Adapted from isaac-btw/AmericasLauncher (MainWindow.WorldSmith.cs).

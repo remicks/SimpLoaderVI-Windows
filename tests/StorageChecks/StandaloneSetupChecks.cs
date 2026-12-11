@@ -58,15 +58,6 @@ internal static class StandaloneSetupChecks
         bad = new() { Runner = "revictory", Values = new() { [launchKey] = "new\ninjected=1" } }; failed = false;
         try { StandaloneSetups.Validate(bad); } catch (InvalidDataException) { failed = true; }
         check(failed, "Newline injection in imported settings values must be refused.");
-        var foxFile = Path.Combine(home, "launcher.ini"); File.WriteAllText(foxFile, "game_exe=C:\\Game\\game.exe\r\ncustom=keep\r\n");
-        var foxPaths = new Dictionary<string, string> { ["launcher.ini"] = foxFile };
-        var fox = StandaloneSetups.Capture("foxhound", foxPaths);
-        check(fox.Values["launcher.ini/game_exe"] == @"C:\Game\game.exe", "FoxHound path escaping must be captured without reinterpretation.");
-        fox.Values["launcher.ini/dlss"] = "quality"; var foxOriginal = File.ReadAllBytes(foxFile);
-        StandaloneSetups.Apply(fox, foxPaths, Path.Combine(recovery, "fox"));
-        check(File.ReadAllText(foxFile).Contains("custom=keep") && File.ReadAllText(foxFile).Contains("dlss=quality"), "FoxHound adapter must preserve unknown settings.");
-        StandaloneSetups.Undo("foxhound", foxPaths, Path.Combine(recovery, "fox"));
-        check(File.ReadAllBytes(foxFile).SequenceEqual(foxOriginal), "FoxHound undo must restore exact original text and line endings.");
         var darnerFile = Path.Combine(home, "darner-settings.txt"); File.WriteAllBytes(darnerFile, new byte[] { 0xEF, 0xBB, 0xBF }.Concat(Encoding.UTF8.GetBytes("DARNER_MENU_DLSS=quality\nunknown=keep\n")).ToArray());
         var darnerPaths = new Dictionary<string, string> { ["darner-settings.txt"] = darnerFile };
         var darner = StandaloneSetups.Capture("darner", darnerPaths); darner.Values["darner-settings.txt/DARNER_MENU_DLSS"] = "performance";

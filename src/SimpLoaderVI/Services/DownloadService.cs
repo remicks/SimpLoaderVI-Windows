@@ -6,7 +6,7 @@ using System.Security.Cryptography;
 namespace SimpLoaderVI.Services;
 
 /// <summary>
-/// Downloads for the runner, FoxHound, Leila, Darner and save pages: one place for the size limit, the stall
+/// Downloads for the runner, Darner, ReVIctory and save pages: one place for the size limit, the stall
 /// timeout, cancellation and the "never leave half a file under the real name" rule.
 /// </summary>
 public static class DownloadService

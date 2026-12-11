@@ -378,7 +378,7 @@ internal static class Program
                   && !DownloadService.IsSha256("abc") && !DownloadService.IsSha256(null) && !DownloadService.IsSha256(new string('g', 64)),
                 "A file's SHA-256 must be right, and only 64 hex characters count as one.");
             Check(SimpLoaderVI.MainWindow.KnownDownloadKey(SimpLoaderVI.MainWindow.KnownDarner, "v1.2") == "darner|v1.2"
-                  && SimpLoaderVI.MainWindow.KnownDownloadKey(SimpLoaderVI.MainWindow.KnownFoxHound, "v1.2") != "darner|v1.2",
+                  && SimpLoaderVI.MainWindow.KnownDownloadKey(SimpLoaderVI.MainWindow.KnownWorldSmith, "v1.2") != "darner|v1.2",
                 "Each tool and release must have its own remembered download.");
 
             // Own mods (Add mods... / drag and drop): copies files and folders in, originals stay, links are not followed,

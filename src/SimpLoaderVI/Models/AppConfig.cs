@@ -34,7 +34,7 @@ public sealed class AppConfig
     public string LibrarySearch { get; set; } = "";
     public int LibraryKind { get; set; }
     public string LibrarySelectedKey { get; set; } = "";
-    /// <summary>Runners and programs whose source the user agreed to trust before their first install (runner ids, "darner", "foxhound", ...).</summary>
+    /// <summary>Runners and programs whose source the user agreed to trust before their first install (runner ids, "darner", ...).</summary>
     public List<string> TrustedSources { get; set; } = new();
     /// <summary>Back up a runner's saves (and check the copy) before it is updated or rolled back; the update stops if that fails.</summary>
     public bool BackupSavesBeforeUpdate { get; set; }
@@ -58,9 +58,6 @@ public sealed class AppConfig
     /// <summary>Darner page: the folder darner.exe was downloaded to (next to the game files and exe).</summary>
     public string NvidiaFolder { get; set; } = "";
 
-    /// <summary>FoxHound page: the release tag of the FoxHound zip that was unpacked.</summary>
-    public string FoxHoundTag { get; set; } = "";
-
     /// <summary>ReVIctory page: the folder victory.exe was downloaded to (the game exe's folder), the game exe and the release tag.</summary>
     public string ReVIctoryFolder { get; set; } = "";
     public string ReVIctoryGameExe { get; set; } = "";
@@ -72,11 +69,12 @@ public sealed class AppConfig
     /// <summary>Darner page: the release tag of the darner.exe that was downloaded.</summary>
     public string NvidiaTag { get; set; } = "";
 
-    /// <summary>Leila page-less runner: the folder its leila.exe was downloaded to.</summary>
-    public string LeilaFolder { get; set; } = "";
-
-    /// <summary>Leila: the release tag of the leila.exe that was downloaded.</summary>
-    public string LeilaTag { get; set; } = "";
+    /// <summary>
+    /// The built-in runners the user added to the Library with Add runners or Quick Play: "runner:nvidia" (Darner),
+    /// "tool:revictory" and "runner:&lt;id&gt;". Custom repositories and local runners are always in the Library. Null
+    /// until the first start of a version that has this list, which keeps the runners that were already installed.
+    /// </summary>
+    public List<string>? LibraryRunners { get; set; }
 
     /// <summary>Custom Runner id -> the name the user gave it (Launch page, pencil on the card).</summary>
     public Dictionary<string, string> CustomRunnerNames { get; set; } = new();
@@ -84,7 +82,7 @@ public sealed class AppConfig
     /// <summary>Home > Quick Play: the runner of the finished setup ("" = no setup).</summary>
     public string OneClickRunnerId { get; set; } = "";
 
-    /// <summary>The runner the tray icon's right-click menu can launch ("" = none): a runner id, or tool:revictory / tool:foxhound.</summary>
+    /// <summary>The runner the tray icon's right-click menu can launch ("" = none): a runner id, or tool:revictory.</summary>
     public string TrayRunnerId { get; set; } = "";
 
     public string GameFolder { get; set; } = "";
@@ -128,7 +126,7 @@ public sealed class AppConfig
     public Dictionary<string, string> AutoSaveInstalled { get; set; } = new();
 
     /// <summary>
-    /// SHA-256 of the first download of each Darner / FoxHound release ("darner|v1.2" -> hash). Those release hosts publish
+    /// SHA-256 of the first download of each Darner release ("darner|v1.2" -> hash). Those release hosts publish
     /// no checksums, so a later download of the same release must match this one.
     /// </summary>
     public Dictionary<string, string> KnownDownloads { get; set; } = new();

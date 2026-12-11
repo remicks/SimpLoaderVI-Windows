@@ -131,7 +131,6 @@ public partial class MainWindow : Window
             UpdateConsoleState();
             UpdateGpuState();
             UpdateRunnerLegendAndButtons(Selected);
-            UpdateLeilaButtons();
             await RefreshVersionAsync();
         };
         Closing += (_, _) => FlushLaunchOptionsSave();   // a launch-options edit made just before closing is saved
@@ -294,18 +293,16 @@ public partial class MainWindow : Window
     private static void SelectByTag(System.Windows.Controls.ComboBox box, string tag) =>
         box.SelectedItem = box.Items.OfType<System.Windows.Controls.ComboBoxItem>().FirstOrDefault(i => (string?)i.Tag == tag);
 
+    private bool RunnerInstalled(RunnerProfile p) => _runners.IsInstalled(p);
+
     private void UpdateGpuState()
     {
         if (GpuBox == null) return;
-        // Leila has no AMD / Nvidia setting of its own: the box shows N/A and cannot be changed.
-        var noGpu = Selected != null && IsLeila(Selected);
         _syncingRunnerBoxes = true;
-        GpuBox.IsEnabled = Selected != null && !noGpu;
-        SelectByTag(GpuBox, noGpu ? "na" : SelectedGpu);
+        GpuBox.IsEnabled = Selected != null;
+        SelectByTag(GpuBox, SelectedGpu);
         _syncingRunnerBoxes = false;
-        GpuBox.ToolTip = noGpu
-            ? "This runner has no graphics card setting."
-            : "Your graphics card (AMD, Nvidia, or Off). When Off, recommended settings are not used.";
+        GpuBox.ToolTip = "Your graphics card (AMD, Nvidia, or Off). When Off, recommended settings are not used.";
         UpdateRecommendedText();
     }
 
@@ -383,12 +380,12 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// True while anything may be reading or writing runner, cache or save storage: a build/update/install, a running
-    /// game or local loader, a Darner/FoxHound/Leila job, a save install/restore, or another cleanup.
+    /// game or local loader, a Darner or ReVIctory job, a save install/restore, or another cleanup.
     /// Storage locations must not change and nothing may be deleted meanwhile.
     /// </summary>
     private bool StorageWorkActive => (_operations.HasWork && !_operations.OwnsLease) ||
-        _backupBusy || _mainBusy || _storageBusy || _launchCts != null || _autoSaveBusy || _foxBusy || _leilaBusy ||
-        _nvidiaBusy || _nvidiaRunning || _localLoaderProcess != null || FoxHoundRunning || _reviBusy || _reviRunning || _wsBusy || _modsImportBusy || _launcherUpdateBusy || _sgBusy;
+        _backupBusy || _mainBusy || _storageBusy || _launchCts != null || _autoSaveBusy ||
+        _nvidiaBusy || _nvidiaRunning || _localLoaderProcess != null || _reviBusy || _reviRunning || _wsBusy || _modsImportBusy || _launcherUpdateBusy || _sgBusy;
 
     private bool _mainBusy;
     private bool _storageBusy;
@@ -398,7 +395,7 @@ public partial class MainWindow : Window
     /// <see cref="StorageWorkActive"/> a running game or loader does not count, since it only reads.
     /// </summary>
     private bool FileWorkActive => (_operations.HasWork && !_operations.OwnsLease) ||
-        _backupBusy || _mainBusy || _storageBusy || _autoSaveBusy || _foxBusy || _leilaBusy || _nvidiaBusy || _reviBusy || _wsBusy || _modsImportBusy || _launcherUpdateBusy || _sgBusy;
+        _backupBusy || _mainBusy || _storageBusy || _autoSaveBusy || _nvidiaBusy || _reviBusy || _wsBusy || _modsImportBusy || _launcherUpdateBusy || _sgBusy;
 
     /// <summary>Shows a message and returns true when another job is writing files, so the caller stops.</summary>
     private bool RefuseWhileFileWorkActive(string action)
@@ -604,7 +601,7 @@ public partial class MainWindow : Window
     private void UpdateConsoleState()
     {
         if (ConsoleBox == null) return;
-        var supported = Selected is { SupportsConsole: true } && !IsLeila(Selected);
+        var supported = Selected is { SupportsConsole: true };
         _syncingRunnerBoxes = true;
         ConsoleBox.IsEnabled = supported;
         SelectByTag(ConsoleBox, supported ? SelectedConsoleMode : "na");
@@ -1507,7 +1504,7 @@ public partial class MainWindow : Window
 
     private async void Nav_Checked(object sender, RoutedEventArgs e)
     {
-        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || ReVIctoryView == null || HomeView == null || SaveView == null || ModsView == null) return;
+        if (LaunchView == null || PortStatusView == null || RunnersView == null || SettingsView == null || NvidiaView == null || ReVIctoryView == null || HomeView == null || SaveView == null || ModsView == null) return;
         if (!AcceptInstalledNavigation(sender)) return;
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
         HomeView.Visibility = HomeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -1516,18 +1513,14 @@ public partial class MainWindow : Window
         if (SaveNavButton.IsChecked == true) { RefreshSavePage(); _ = RefreshAutoSaveListAsync(); }
         ModsView.Visibility = ModsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (ModsNavButton.IsChecked == true) RefreshModsPage();
-        LaunchView.Visibility = LaunchNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        LaunchView.Visibility = Visibility.Collapsed;   // plumbing for the runner pages, never a page of its own
         InstalledRunnerView.Visibility = _activeRunnerPageKey != null ? Visibility.Visible : Visibility.Collapsed;
-        if (ReferenceEquals(sender, LaunchNavButton)) RunnerLibraryDetailsScroll.ScrollToTop();
         NvidiaView.Visibility = NvidiaNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (NvidiaNavButton.IsChecked == true) { UpdateNvidiaState(); LoadNvidiaSettings(); }
-        FoxHoundView.Visibility = FoxHoundNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (FoxHoundNavButton.IsChecked == true) { UpdateFoxHoundState(); LoadFoxSettings(); }
         ReVIctoryView.Visibility = ReVIctoryNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (ReVIctoryNavButton.IsChecked == true) { UpdateReVIctoryState(); LoadReVIctorySettings(); }
         // The Activity panel shows the log of the page that is open (Runners, Darner or ReVIctory).
-        if (LaunchNavButton.IsChecked == true || FoxHoundNavButton.IsChecked == true) ActivityTabs.SelectedIndex = 0;
-        else if (NvidiaNavButton.IsChecked == true) ActivityTabs.SelectedIndex = 1;
+        if (NvidiaNavButton.IsChecked == true) ActivityTabs.SelectedIndex = 1;
         else if (ReVIctoryNavButton.IsChecked == true) ActivityTabs.SelectedIndex = 2;
         PortStatusView.Visibility = PortStatusNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         RunnersView.Visibility = RunnersNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -2052,7 +2045,7 @@ public partial class MainWindow : Window
         if (_portRace.Count == 0) return;
         PortRaceList.ItemsSource = _portRace.Select(entry =>
         {
-            if (!entry.HasRepo || LibraryRunnerFor(entry.RepoUrl) is not { } runner)
+            if (!entry.HasRepo || LibraryRunnerFor(entry.RepoUrl) is not { } runner || !runner.IsCustom && !InLibrary(InstalledRunnerLibrary.KeyOf(runner)))
                 return entry with { AddButtonText = Localizer.T("Add runner"), AddButtonTip = Localizer.T("Add this project to your runners. You check the details before anything is saved.") };
             var state = runner.HealthState switch
             {
@@ -2499,16 +2492,6 @@ public partial class MainWindow : Window
             SetStatus(!installed ? "Install a complete Windows ZIP; a bare source-built exe or missing runtime files cannot launch." : "Use this runner's page to choose and configure its packaged launcher.", "MutedBrush");
             return;
         }
-        if (IsLeila(profile))
-        {
-            VersionText.Text = LeilaInstalled ? "Leila: " + _config.LeilaTag : "Leila: not installed";
-            profile.HealthState = LeilaInstalled ? RunnerHealthState.Unknown : RunnerHealthState.NotInstalled;
-            UpdateRunnerLegendAndButtons(profile);
-            SetStatus(LeilaInstalled ? "Installed; use Check for updates" : "Not installed", "MutedBrush");
-            UpdateLeilaButtons();
-            return;
-        }
-
         try
         {
             var gitAvailable = await CanCheckRunnerUpdatesAsync();
@@ -2608,7 +2591,6 @@ public partial class MainWindow : Window
         RestorePreviousButton.IsEnabled = !busy;
         ResetOperationProgress();
         Progress.IsIndeterminate = busy;
-        UpdateLeilaButtons();
     }
 
     /// <summary>Switches the Launch button between "Launch game" and "Stop game" and locks the rest of the UI.</summary>
@@ -2625,7 +2607,6 @@ public partial class MainWindow : Window
         RunnerBox.IsEnabled = !active;
         ResetOperationProgress();
         Progress.IsIndeterminate = active;
-        UpdateLeilaButtons();
     }
 
     private void EndLaunch(CancellationTokenSource cts)
@@ -2691,8 +2672,7 @@ public partial class MainWindow : Window
                 await limiter.WaitAsync(cts.Token);
                 try
                 {
-            var state = IsLeila(p) ? (LeilaInstalled ? SimpLoaderVI.Models.RunnerHealthState.Unknown : SimpLoaderVI.Models.RunnerHealthState.NotInstalled)
-                : gitAvailable ? await _runners.CheckHealthAsync(p, cts.Token) : RunnerHealthState.Unknown;
+            var state = gitAvailable ? await _runners.CheckHealthAsync(p, cts.Token) : RunnerHealthState.Unknown;
             // Source already updated but not built yet: show it like an update (yellow).
             if (state == RunnerHealthState.UpToDate && BuiltVersion(p) is { } built)
             {
@@ -2785,8 +2765,7 @@ public partial class MainWindow : Window
             var known = Path.Combine(folder, "game_scarlett_master.exe");
             if (File.Exists(known)) return known;
             var exes = Directory.GetFiles(folder, "*.exe", SearchOption.TopDirectoryOnly)
-                .Where(f => !Path.GetFileName(f).StartsWith("darner", StringComparison.OrdinalIgnoreCase) &&
-                            !Path.GetFileName(f).StartsWith("leila", StringComparison.OrdinalIgnoreCase))
+                .Where(f => !Path.GetFileName(f).StartsWith("darner", StringComparison.OrdinalIgnoreCase))
                 .ToList();
             return exes.Count == 1 ? exes[0] : null;
         }
@@ -2835,7 +2814,6 @@ public partial class MainWindow : Window
     {
         if (Selected is not { } profile || RefusePinned(profile.Id)) return;
         if (!ConfirmGamePathsBeforeInstall(profile.Name)) return;
-        if (IsLeila(profile)) { await LeilaInstallAsync(null, null); return; }
         if (profile.IsNativeRepository) { await InstallNativeRepositoryAsync(profile); return; }
         if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl)) return;
         await QueueOperationAsync("runner:" + profile.Id, "Install / build: " + profile.Name, () => RunnerDefinition(profile), async ct => {
@@ -2888,13 +2866,6 @@ public partial class MainWindow : Window
         {
             if (!RunnerInstalled(profile)) { await InstallNativeRepositoryAsync(profile); return; }
             if (OpenInstalledRunnerPage(profile) && ActiveRunnerPage is { } page) RunnerPageAction(page, "launch");
-            return;
-        }
-
-        if (IsLeila(profile))
-        {
-            if (!LeilaInstalled) { Log("Click 'Install latest' first."); return; }
-            LaunchLeila(profile);
             return;
         }
 

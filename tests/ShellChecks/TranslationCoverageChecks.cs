@@ -10,7 +10,7 @@ internal static class TranslationCoverageChecks
 {
     private static readonly HashSet<string> Exempt = new(StringComparer.Ordinal)
     {
-        "%LocalAppData%\\darner\\cache", "DLSS", "Darner", "FoxHound", "ReVIctory", "ReVIctory Launcher", "SimpLoaderVI",
+        "%LocalAppData%\\darner\\cache", "DLSS", "Darner", "ReVIctory", "ReVIctory Launcher", "SimpLoaderVI",
         "World Smith Trainer VI", "INFO", "series-s", "series-x", "portwatch-vi.xyz", "github.com/NotHGM/save-garage",
         "https://git.gtahub.st/WorldSmith/WorldSmithTrainerVI", "by ReTerryDavis", "by readmet3xt-lab",
         "GPU: AMD", "GPU: Nvidia", "GitHub ↗", "NVIDIA REFLEX", "Series X", "Series S", "by TrustNo1-Coder",

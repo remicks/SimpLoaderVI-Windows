@@ -382,7 +382,6 @@ Deletes the darner.exe in the folder you chose. ||| Seçtiğiniz klasördeki dar
 Stop the game before deleting darner.exe. ||| darner.exe'yi silmeden önce oyunu durdurun.
 There is no darner.exe to delete yet. Install the runner first. ||| Henüz silinecek bir darner.exe yok. Önce runner'ı kurun.
 Could not delete darner.exe: {0} ||| darner.exe silinemedi: {0}
-1. Get FoxHound ||| 1. FoxHound'u al
 1080p to 1440p ||| 1080p'den 1440p'ye
 2. Game Settings ||| 2. Oyun ayarları
 30 (the game) ||| 30 (oyun)
@@ -394,7 +393,6 @@ DARK AREAS (number, e.g. 0.8) ||| KARANLIK ALANLAR (sayı, ör. 0.8)
 DISPLAY ||| EKRAN
 DLAA (native) ||| DLAA (yerel)
 Default ||| Varsayılan
-Downloads foxhound-windows-x64.zip from the latest release and unpacks it. ||| En son sürümden foxhound-windows-x64.zip dosyasını indirir ve açar.
 FSR 3 (older cards) ||| FSR 3 (eski kartlar)
 Full (default) ||| Tam (varsayılan)
 Half ||| Yarım
@@ -414,7 +412,6 @@ RESOLUTION ||| ÇÖZÜNÜRLÜK
 Releases page ||| Sürümler sayfası
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| STREAMLINE KLASÖRÜ (DLSS için; NVIDIA'nın Streamline SDK'sının bin\x64 klasörü)
 Series S (faster) ||| Series S (daha hızlı)
-Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| Foxhound.exe'yi başlatır. Ayarları (çözünürlük, DLSS, klasörler...) kendi penceresinde.
 TEXTURE LOADING ||| DOKU YÜKLEME
 Ultra Performance ||| Ultra Performans
 VRAM LIMIT (GB, or auto) ||| VRAM SINIRI (GB, veya otomatik)
@@ -422,10 +419,7 @@ WATER (value from launcher.ini) ||| SU (launcher.ini'deki değer)
 Written as it is. Use the value your launcher.ini already has. ||| Olduğu gibi yazılır. launcher.ini dosyanızdaki mevcut değeri kullanın.
 Turn on "Mouse and keyboard" and save. In the game, press F1 > Key bindings (mouse and keyboard) to change the keys. ||| "Fare ve klavye"yi açın ve kaydedin. Tuşları değiştirmek için oyunda F1 > Tuş atamaları (fare ve klavye) yolunu izleyin.
 Could not save: ||| Kaydedilemedi:
-Downloading FoxHound... ||| FoxHound indiriliyor...
 Game exe (game_scarlett_master.exe) ||| Oyun exe'si (game_scarlett_master.exe)
-Run Foxhound.exe once first: the settings file is created then. ||| Önce Foxhound.exe'yi bir kez çalıştırın: ayar dosyası o zaman oluşur.
-Saved. FoxHound uses them the next time it starts. ||| Kaydedildi. FoxHound bunları bir sonraki başlatmasında kullanır.
 Streamline folder (bin\x64) ||| Streamline klasörü (bin\x64)
 Unpacking... ||| Açılıyor...
 The mods folder could not be created: ||| Mod klasörü oluşturulamadı:
@@ -439,15 +433,8 @@ Update failed: ||| Güncelleme başarısız:
 Custom Runner 1 ||| Özel Runner 1
 Custom Runner 2 ||| Özel Runner 2
 Custom Runner 3 ||| Özel Runner 3
-Prebuilt: Install last or Install old downloads leila.exe. Nothing is built. ||| Hazır dosya: "Son sürümü kur" ya da "Eski sürümü kur" leila.exe indirir. Hiçbir şey derlenmez.
-Could not load the FoxHound releases: {0} ||| FoxHound sürümleri yüklenemedi: {0}
 (experimental) ||| (deneysel)
 (installed) ||| (kurulu)
-No releases with a foxhound zip were found. ||| foxhound zip'i içeren hiçbir sürüm bulunamadı.
-Choose a FoxHound release to download: ||| İndirmek için bir FoxHound sürümü seçin:
-Install last downloads the newest stable FoxHound. Install old lets you pick any release, experimental ones included. ||| «Son sürümü kur» en yeni kararlı FoxHound'u indirir. «Eski sürümü kur» deneysel olanlar dahil her sürümü seçmenizi sağlar.
-Downloads the newest stable foxhound-windows-x64.zip. Experimental releases are not used. ||| En yeni kararlı foxhound-windows-x64.zip'i indirir. Deneysel sürümler kullanılmaz.
-Pick any FoxHound release, including experimental ones. ||| Deneysel olanlar dahil herhangi bir FoxHound sürümünü seçin.
 Darner Save ||| Darner Kayıtları
 No save folder yet. Run a Victory-based runner once; the folder is created automatically. ||| Henüz kayıt klasörü yok. Bir Victory tabanlı runner'ı bir kez çalıştırın; klasör otomatik oluşturulur.
 Found automatically: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. If there is more than one, you can choose which title to use. ||| Otomatik bulunur: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves. Title ID her bilgisayarda farklıdır, bu yüzden launcher onu sizin için bulur. Birden fazla varsa hangi oyun kimliğinin kullanılacağını seçebilirsiniz.
@@ -507,12 +494,6 @@ This runner has no console selection. ||| Bu runner'da konsol seçimi yok.
 Install latest ||| En yenisini yükle
 Other versions… ||| Diğer sürümler…
 Other versions ||| Diğer sürümler
-Install latest downloads the newest leila.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| En yenisini yükle en yeni leila.exe'yi indirir. Diğer sürümler daha eski bir sürümü seçmenizi sağlar. İkisi de nereye kaydedileceğini sorar.
-Downloads the newest leila.exe into the folder you choose. ||| En yeni leila.exe'yi seçtiğiniz klasöre indirir.
-Pick an earlier release of leila.exe. ||| leila.exe'nin daha eski bir sürümünü seçin.
-No releases with a leila.exe were found. ||| leila.exe içeren sürüm bulunamadı.
-Choose a release of leila.exe to download: ||| İndirilecek leila.exe sürümünü seçin:
-Choose the folder for leila.exe (Leila sets up its game folder on first start) ||| leila.exe için klasör seçin (Leila oyun klasörünü ilk açılışta ayarlar)
 Install latest downloads the newest darner.exe. Other versions lets you pick an earlier release. Both ask where to save it. ||| En yenisini yükle en yeni darner.exe'yi indirir. Diğer sürümler daha eski bir sürümü seçmenizi sağlar. İkisi de nereye kaydedileceğini sorar.
 Opens the Activity panel on Darner's output (Ctrl+J). ||| Etkinlik panelini Darner çıktısında açar (Ctrl+J).
 Could not load the releases from the release page: {0} ||| Sürümler sürüm sayfasından yüklenemedi: {0}
@@ -520,16 +501,9 @@ No releases with a darner.exe were found on the release page. ||| Sürüm sayfas
 Delete darner.exe from {0}? ||| darner.exe {0} konumundan silinsin mi?
 Your game files and Darner's settings stay. Install it again from the Install menu. ||| Oyun dosyalarınız ve Darner ayarları kalır. Yükle menüsünden yeniden yükleyin.
 Saved. Darner is running: restart it to use them (its F1 menu may overwrite them meanwhile). ||| Kaydedildi. Darner çalışıyor: kullanmak için yeniden başlatın (bu arada F1 menüsü bunların üzerine yazabilir).
-Install latest downloads the newest stable FoxHound. Other versions lets you pick any release, experimental ones included. ||| En yenisini yükle en yeni kararlı FoxHound'u indirir. Diğer sürümler deneysel olanlar dahil herhangi bir sürümü seçmenizi sağlar.
-Close FoxHound before installing another version. ||| Başka bir sürüm yüklemeden önce FoxHound'u kapatın.
 Could not check for updates (offline?). ||| Güncellemeler denetlenemedi (çevrimdışı mı?).
 Latest release: {0}. Click Install to download it. ||| Son sürüm: {0}. İndirmek için Yükle'ye tıklayın.
 A new release is available ({0} -> {1}). Click Install to update. ||| Yeni bir sürüm var ({0} -> {1}). Güncellemek için Yükle'ye tıklayın.
-Could not start Foxhound.exe: {0} ||| Foxhound.exe başlatılamadı: {0}
-Saved in {0}. FoxHound reads them when it starts. Keys this page does not show are kept as they are. ||| {0} içine kaydedildi. FoxHound bunları başlarken okur. Bu sayfanın göstermediği anahtarlar olduğu gibi kalır.
-No FoxHound settings yet. Run Foxhound.exe once and choose its game folder; then these settings appear here. ||| Henüz FoxHound ayarı yok. Foxhound.exe'yi bir kez çalıştırıp oyun klasörünü seçin; ardından bu ayarlar burada görünür.
-Could not read FoxHound's settings: {0} ||| FoxHound ayarları okunamadı: {0}
-Saved. FoxHound is running: restart it to use them. ||| Kaydedildi. FoxHound çalışıyor: kullanmak için yeniden başlatın.
 Fullscreen (borderless) ||| Tam ekran (kenarlıksız)
 Borderless window ||| Kenarlıksız pencere
 Window with a title bar ||| Başlık çubuklu pencere
@@ -663,7 +637,6 @@ Busy ||| Meşgul
 {0} is not available while a game, loader, install, download or save operation is running. Stop or finish it first. ||| {0}, bir oyun, yükleyici, yükleme, indirme veya kayıt işlemi sürerken kullanılamaz. Önce durdurun ya da bitmesini bekleyin.
 Installing a save ||| Kayıt yükleme
 Restoring previous saves ||| Önceki kayıtları geri yükleme
-Installing FoxHound ||| FoxHound yükleme
 Starting Darner ||| Darner'ı başlatma
 Installing or building ||| Yükleme veya derleme
 Starting the game ||| Oyunu başlatma
