@@ -134,8 +134,7 @@ public partial class MainWindow
         var usedAlt = false;
         var list = new ListBox
         {
-            ItemsSource = rows, Background = Hex("#131823"), Foreground = Hex("#F8FAFC"), BorderBrush = Hex("#2E3A52"),
-            FontSize = 13, Height = listHeight, SelectedIndex = Math.Max(0, selected)
+            ItemsSource = rows, FontSize = 13, Height = listHeight, SelectedIndex = Math.Max(0, selected)
         };
         ChoiceRow? picked = null;
         var win = NewDialog(title, 620, listHeight + (altText != null ? 250 : 200));

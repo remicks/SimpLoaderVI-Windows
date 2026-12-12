@@ -296,7 +296,7 @@ public partial class MainWindow
     private ListBox CardList()
     {
         var list = new ListBox { Style = (Style)FindResource("RunnerListStyle"), ItemContainerStyle = (Style)FindResource("RunnerCardStyle"), Margin = new Thickness(0, 6, 0, 8),
-            MaxHeight = 380, HorizontalContentAlignment = HorizontalAlignment.Stretch };
+            HorizontalContentAlignment = HorizontalAlignment.Stretch };
         ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled);
         return list;
     }
