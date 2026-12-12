@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const { versionTag, webhookToken, summarizeNotes, prepareRelease, testMessage, readRelease, outputFields } = require('./prepare-discord-release.cjs');
 const base = 'https://github.com/remicks/SimpLoaderVI-Windows';
 function release(tag = 'v3.1.0') {
-  const names = [`SimpLoaderVI-${tag}-Setup-win-x64.exe`, `SimpLoaderVI-${tag}-Portable-win-x64.zip`, 'SHA256SUMS.txt'];
+  const names = [`SimpLoaderVI-${tag}-Setup-win-x64.exe`, `SimpLoaderVI-${tag}-Portable-win-x64.zip`, 'SHA256SUMS.txt', 'SHA256SUMS.txt.sig'];
   return { draft: false, tag_name: tag, prerelease: false, html_url: `${base}/releases/tag/${tag}`, body: '# Changes\n- Cleaner Home. Technical detail.\n- Saved icons.\n- Easier setup.\n- More changes.', assets: names.map(name => ({ name, size: 100, state: 'uploaded', browser_download_url: `${base}/releases/download/${tag}/${name}` })) };
 }
 test('exact version tags reject paths, whitespace and shell syntax', () => {
@@ -33,6 +33,10 @@ test('draft, wrong repository/tag, incomplete and duplicate assets fail closed',
   for (const change of [{draft:true}, {tag_name:'v3.1.1'}, {html_url:'https://evil.test'}, {assets:[]}, {prerelease:null}]) assert.throws(() => prepareRelease({...release(),...change},'v3.1.0'));
   for (const change of [{state:'new'}, {size:0}, {browser_download_url:'https://evil.test/file'}]) { const value=release(); Object.assign(value.assets[0],change); assert.throws(()=>prepareRelease(value,'v3.1.0')); }
   const duplicate = release(); duplicate.assets.push(duplicate.assets[0]); assert.throws(()=>prepareRelease(duplicate,'v3.1.0'));
+});
+test('a release without the update signature is not announced', () => {
+  const unsigned = release(); unsigned.assets = unsigned.assets.filter(a => a.name !== 'SHA256SUMS.txt.sig');
+  assert.throws(() => prepareRelease(unsigned, 'v3.1.0'));
 });
 test('summary is three short highlights without mentions or code examples', () => {
   const summary = summarizeNotes('```text\n- Hidden example\n```\n- **Updated** [settings](https://example.com). More details.\n- Notify @everyone safely.\n- ' + 'Long detail '.repeat(80) + '\n- Fourth item');

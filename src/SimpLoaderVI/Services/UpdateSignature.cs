@@ -7,9 +7,14 @@ namespace SimpLoaderVI.Services;
 /// <summary>
 /// Signed update checksums. Each release's SHA256SUMS.txt is signed offline on the maintainer's PC with an ECDSA P-256
 /// key that never goes to GitHub (see Sign-Release.ps1), and the signature is published as SHA256SUMS.txt.sig.
-/// The self-updater refuses a release whose checksum list doesn't verify against <see cref="PublicKey"/>, so taking over
-/// the GitHub account or the release workflow isn't enough to push an update. The signed text names the repository and
-/// the release tag, so a signature can't be reused for another release.
+/// The self-updater refuses a release whose checksum list doesn't verify against <see cref="PublicKey"/>.
+/// What this protects: files changed or added after signing (a replaced release asset, a new release published by hand or
+/// by someone else who gets into the GitHub account) are refused, because nobody without the offline key can sign them.
+/// The signed text names the repository and the release tag, so a signature can't be reused for another release.
+/// What it does not protect: the signature vouches for what CI built, not for an independent build. Sign-Release.ps1 checks
+/// that the draft was built from the commit it has checked out and that the files match the CI-written SHA256SUMS.txt, but
+/// it doesn't rebuild them. Someone who can change what CI produces (a poisoned runner or pinned action, a malicious commit
+/// that gets tagged, or draft files swapped together with a matching SHA256SUMS.txt before signing) gets their files signed.
 /// </summary>
 public static class UpdateSignature
 {

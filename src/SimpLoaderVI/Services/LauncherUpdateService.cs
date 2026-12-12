@@ -46,7 +46,8 @@ public sealed record LauncherUpdateResult(
 /// <item>A portable copy is updated by <see cref="PortableUpdate"/> (journaled in-place swap with rollback) and restarted
 /// with "--wait-pid &lt;pid&gt; --after-update &lt;old version&gt;".</item>
 /// </list>
-/// Programs aren't code-signed, but the signed checksums mean a compromised release account can't push an update.
+/// Programs aren't code-signed. The signed checksums stop files that were changed or published after signing (for example
+/// through a taken-over GitHub account) from being installed, but they vouch for what CI built: see <see cref="UpdateSignature"/>.
 /// </summary>
 public sealed class LauncherUpdateService
 {
