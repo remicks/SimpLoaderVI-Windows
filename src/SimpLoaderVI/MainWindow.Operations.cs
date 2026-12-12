@@ -26,6 +26,24 @@ public partial class MainWindow
         };
         _operations.Message += message => Log("[Queue] " + message);
     }
+    /// <summary>
+    /// The shared guard for async event handlers: an error the handler didn't expect is written to Activity and crash.log
+    /// and, unless <paramref name="quiet"/>, shown in a short message. SimpLoaderVI keeps running; only errors that leave the
+    /// process in doubt (<see cref="App.IsFatal"/>) still go to the app's crash handler.
+    /// </summary>
+    private async void RunGuarded(string action, Func<Task> work, bool quiet = false)
+    {
+        try { await work(); }
+        catch (OperationCanceledException) { Log("[" + action + "] Cancelled."); }
+        catch (Exception ex) when (!App.IsFatal(ex))
+        {
+            Log("[!] " + action + ": " + ex.Message);
+            App.WriteCrashLog(action + " failed (SimpLoaderVI kept running):", ex);
+            if (!quiet)
+                LocBox.Show(this, string.Format(Localizer.T("{0} did not work: {1}"), Localizer.T(action), ex.Message), ProductInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private async Task QueueOperationAsync(string key, string name, Func<string> definition, Func<CancellationToken, Task> run)
     {
         if (!_operations.HasWork && RefuseWhileStorageWorkActive(name)) return;

@@ -292,7 +292,8 @@ public partial class MainWindow
     }
 
     // async: a mods folder with many files is listed off the window's thread.
-    private async void RefreshModsPage()
+    private void RefreshModsPage() => RunGuarded("Refreshing the Mods page", RefreshModsPageAsync, quiet: true);
+    private async Task RefreshModsPageAsync()
     {
         if (ModsPathBox == null) return;
         RefreshWorldSmithPanel();

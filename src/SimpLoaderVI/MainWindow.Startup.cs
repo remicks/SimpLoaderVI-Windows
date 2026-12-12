@@ -36,7 +36,8 @@ public partial class MainWindow
     }
 
     private bool _backgroundStartupStarted;
-    private async void BeginBackgroundStartupChecks()
+    private void BeginBackgroundStartupChecks() => RunGuarded("Startup checks", BackgroundStartupChecksAsync, quiet: true);
+    private async Task BackgroundStartupChecksAsync()
     {
         if (_backgroundStartupStarted) return;
         _backgroundStartupStarted = true;

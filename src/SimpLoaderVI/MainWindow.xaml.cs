@@ -521,7 +521,8 @@ public partial class MainWindow : Window
             .ToList();
     }
 
-    private async void CoolStart_Click(object sender, RoutedEventArgs e)
+    private void CoolStart_Click(object sender, RoutedEventArgs e) => RunGuarded("Cool Start", CoolStartAsync);
+    private async Task CoolStartAsync()
     {
         if (RefuseWhileStorageWorkActive("Cool Start")) return;
         var targets = CoolStartTargets().Where(t => Directory.Exists(t.Target)).ToList();
@@ -1502,7 +1503,8 @@ public partial class MainWindow : Window
         ReleaseNotesColumn.Visibility = hasNotes ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private async void Nav_Checked(object sender, RoutedEventArgs e)
+    private void Nav_Checked(object sender, RoutedEventArgs e) => RunGuarded("Opening the page", () => NavCheckedAsync(sender));
+    private async Task NavCheckedAsync(object sender)
     {
         if (LaunchView == null || PortStatusView == null || HelpView == null || SettingsView == null || NvidiaView == null || ReVIctoryView == null || HomeView == null || SaveView == null || ModsView == null) return;
         if (!AcceptInstalledNavigation(sender)) return;
@@ -2926,7 +2928,8 @@ public partial class MainWindow : Window
         return await BackupSavesBeforeUpdateAsync(AutoSaveVictory, profile.Name, log);
     }
 
-    private async void Launch_Click(object sender, RoutedEventArgs e)
+    private void Launch_Click(object sender, RoutedEventArgs e) => RunGuarded("Starting the game", LaunchClickAsync);
+    private async Task LaunchClickAsync()
     {
         // The button is "Stop game" from the first moment of the launch.
         if (_launchCts != null)
