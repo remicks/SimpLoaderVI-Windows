@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- SimpLoaderVI Setup: the per-user installer, built like RustyLlama's (a themed WPF app with the portable ZIP inside). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SimpLoaderVI-Setup</AssemblyName>
+    <RootNamespace>SimpLoaderVI.Setup</RootNamespace>
+    <Product>SimpLoaderVI Setup</Product>
+    <Description>Installs SimpLoaderVI for the current Windows user</Description>
+    <!-- Keep in step with SimpLoaderVI.csproj; Build-Release.ps1 passes the same -p:Version to both. -->
+    <Version>4.0.1</Version>
+    <ApplicationIcon>..\SimpLoaderVI\assets\simp-loader-vi.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- SimpLoaderVI's own install code, theme and styles, so setup looks like the app. -->
+    <Compile Include="..\SimpLoaderVI\Services\Installation.cs" Link="Shared\Installation.cs" />
+    <Compile Include="..\SimpLoaderVI\Services\SetupOptions.cs" Link="Shared\SetupOptions.cs" />
+    <Compile Include="..\SimpLoaderVI\Services\ThemeService.cs" Link="Shared\ThemeService.cs" />
+    <Compile Include="..\SimpLoaderVI\Services\ThemeCatalog.cs" Link="Shared\ThemeCatalog.cs" />
+    <Compile Include="..\SimpLoaderVI\Services\DialogChrome.cs" Link="Shared\DialogChrome.cs" />
+    <Compile Include="..\SimpLoaderVI\Models\AppConfig.cs" Link="Shared\AppConfig.cs" />
+    <Compile Include="..\SimpLoaderVI\Models\LocalLoader.cs" Link="Shared\LocalLoader.cs" />
+    <Compile Include="..\SimpLoaderVI\Models\RunnerProfile.cs" Link="Shared\RunnerProfile.cs" />
+    <Compile Include="..\SimpLoaderVI\Models\RunnerDataPaths.cs" Link="Shared\RunnerDataPaths.cs" />
+    <Compile Include="..\SimpLoaderVI\Models\NamedModSet.cs" Link="Shared\NamedModSet.cs" />
+    <Page Include="..\SimpLoaderVI\Themes\ThemeStyles.xaml" Link="Themes\ThemeStyles.xaml" />
+    <!-- Heading fonts (SIL Open Font License 1.1); the licenses travel with them inside setup and in the installed app. -->
+    <Resource Include="..\SimpLoaderVI\assets\fonts\*.ttf" Link="assets\fonts\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\SimpLoaderVI\assets\fonts\OFL-*.txt" LogicalName="licenses/%(Filename)%(Extension)" />
+    <Resource Include="..\SimpLoaderVI\assets\simp-loader-vi.ico" Link="assets\simp-loader-vi.ico" />
+    <Resource Include="..\SimpLoaderVI\assets\simp-loader-vi-tray.png" Link="assets\simp-loader-vi-tray.png" />
+    <!-- The portable ZIP is embedded at release time: dotnet publish -p:AppZip=path\to\SimpLoaderVI-vX.Y.Z-Portable-win-x64.zip -->
+    <EmbeddedResource Include="$(AppZip)" LogicalName="SimpLoaderVI-app.zip" Condition="'$(AppZip)' != ''" />
+  </ItemGroup>
+
+</Project>

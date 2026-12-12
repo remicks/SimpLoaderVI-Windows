@@ -1,9 +1,19 @@
-# Installer appearance
+# SimpLoaderVI Setup
 
-Setup uses the app's Vice Nights surface palette, approved VI master and bundled Bowlby One wordmark, a sunset stripe, native readable page headings, and a cyan current-stage marker. Installation stays per-user and preserves the existing AppId, folders, shortcut choices, uninstall behavior and silent auto-update handoff. Welcome contains the installation details formerly shown on a separate information page; the GPL license page remains in production.
+Since this change, the installer is **SimpLoaderVI Setup** (`src/SimpLoaderVI.Setup`), SimpLoaderVI's own WPF setup app, built the same way as RustyLlama's and LootDrop's: a brand panel on the left (VI logo, Bowlby One wordmark, version, "No administrator rights needed") and Welcome, Options, Installing and Done pages in the app's Vice Nights look, with the sunset stripe and the app's own buttons and switches. It replaces the Inno Setup wizard used up to 4.0.1; Inno Setup is no longer needed to build a release.
 
-Rebuild the small generated assets with `./scripts/Build-Installer-Art.ps1`. The generator reads the existing VI/font assets and adds no fonts or external dependencies.
+What stays the same:
 
-Build a normal installer through `scripts/Build-Release.ps1`. For safe visual inspection, compile this same script with Inno's `/DDesignPreview` plus explicit `/DPayloadDir` and `/DArtifactDir`. The output is `SimpLoaderVI-Installer-DesignPreview.exe`. This preview omits the license acceptance step, blocks Next on Ready and blocks PrepareToInstall; it cannot install or start the application. Its Finish preview button displays the actual finish-page controls without performing installation. Never distribute that binary as the installer. Normal builds do not define DesignPreview and keep the license and normal install/cancel behavior.
+- Per-user install into `%LOCALAPPDATA%\Programs\SimpLoaderVI` by default, without administrator rights.
+- Start menu shortcut on, desktop shortcut off by default; start with Windows off unless the user turns it on (it uses the same Run value as Settings).
+- Settings, loaders and saves in `%LOCALAPPDATA%\SimpLoaderVI` and game folders are never touched; uninstall keeps them.
+- Release asset names: `SimpLoaderVI-vX.Y.Z-Setup-win-x64.exe`, `SimpLoaderVI-vX.Y.Z-Portable-win-x64.zip`, `SHA256SUMS.txt`.
+- The in-app updater still runs Setup with `/VERYSILENT ... /AUTOUPDATE /LOG=...`; Setup waits for SimpLoaderVI to close, installs and restarts it with `--after-update`. 4.0.1 and earlier update to this Setup in one step.
 
-Native preview checks cover welcome, folder choice, shortcut options, review and simulated finish rendering. They do not exercise a real installation, uninstall, silent update, high contrast, or mixed-DPI/multiple-monitor setups.
+What's new:
+
+- Setup takes over an install made by the old Inno installer in place: it removes `unins000.*` and the old `{61A74670-915D-47F0-94CC-A2AA03670C7E}_is1` Installed apps entry, so there is one entry, `HKCU\...\Uninstall\SimpLoaderVI`.
+- Installed apps uninstalls with `SimpLoaderVI.exe --uninstall` (`--quiet` for no questions). Only the program files Setup installed (listed in `.simploadervi-files.json`) are removed.
+- `SimpLoaderVI-Setup.exe --ui-test <folder>` walks every page, takes over a fake Inno install, installs, updates quietly and uninstalls the embedded payload using test registry keys (`HKCU\Software\SimpLoaderVI-Tests`) and folders only, saves `setup-*.png` pictures of the pages and writes `setup-ui-result.txt`. `scripts/Build-Release.ps1` runs it and fails the build unless it passes; the Build workflow uploads the pictures.
+
+`ReleaseInfo.txt` is copied into the portable ZIP and therefore also into installed copies.

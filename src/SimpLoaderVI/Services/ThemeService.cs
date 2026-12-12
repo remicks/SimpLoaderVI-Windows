@@ -93,7 +93,8 @@ public static class ThemeService
         }
     }
 
-    private static readonly Uri FontBase = new("pack://application:,,,/SimpLoaderVI;component/");
+    // Resources of the assembly this code is compiled into: SimpLoaderVI, or SimpLoaderVI Setup, which links this file and the fonts.
+    private static readonly Uri FontBase = new("pack://application:,,,/" + typeof(ThemeService).Assembly.GetName().Name + ";component/");
     private static HashSet<string>? _bundledFamilies;
 
     /// <summary>Family names of the fonts bundled in assets/fonts (read once per run; empty if none could be loaded).</summary>

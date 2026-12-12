@@ -95,7 +95,11 @@ internal static class UpdateChecks
         Directory.CreateDirectory(kindDir);
         check(LauncherUpdateService.KindOf(kindDir) == UpdateInstallKind.Portable, "A folder without the uninstaller is a portable copy.");
         File.WriteAllText(Path.Combine(kindDir, LauncherUpdateService.UninstallerName), "");
-        check(LauncherUpdateService.KindOf(kindDir) == UpdateInstallKind.Installer, "A folder with unins000.exe was installed by Setup.");
+        check(LauncherUpdateService.KindOf(kindDir) == UpdateInstallKind.Installer, "A folder with unins000.exe was installed by the old Inno Setup installer.");
+        var setupDir = Path.Combine(root, "kind-setup");
+        Directory.CreateDirectory(setupDir);
+        File.WriteAllText(Path.Combine(setupDir, Installation.ManifestName), "[\"SimpLoaderVI.exe\"]");
+        check(LauncherUpdateService.KindOf(setupDir) == UpdateInstallKind.Installer, "A folder with SimpLoaderVI Setup's program-file list was installed by Setup.");
         check(LauncherUpdateService.IsDevelopmentFolder(Path.Combine(root, "src", "bin", "Release", "net10.0-windows")) &&
               !LauncherUpdateService.IsDevelopmentFolder(kindDir), "Build output must count as a development folder; a release folder must not.");
 
