@@ -40,7 +40,13 @@ internal sealed class SetupWindow : Window
     private readonly TextBlock doneText = new() { TextWrapping = TextWrapping.Wrap };
     private CancellationTokenSource? work;
     private string installedFolder = "";
-    private bool installed, silentTest;
+    private volatile bool installed;
+    private bool silentTest;
+
+    /// <summary>The folder being installed into, once known: the app's crash handler starts SimpLoaderVI from it after a failed silent update.</summary>
+    internal volatile string? RelaunchFolder;
+    /// <summary>True once the new program files are in place (what follows only registers them).</summary>
+    internal bool FilesInstalled => installed;
 
     /// <summary>0 installed, 1602 cancelled, 1603 failed (MSI-style, like RustyLlama's and LootDrop's setup).</summary>
     public int ExitCode { get; private set; } = Installation.ExitCancelled;
@@ -189,13 +195,32 @@ internal sealed class SetupWindow : Window
 
     private void Launch(bool afterUpdate)
     {
-        var exe = Path.Combine(installedFolder, Installation.ExeName);
+        try { Start(installedFolder, afterUpdate); }
+        catch (System.ComponentModel.Win32Exception ex) { Log("SimpLoaderVI could not be started: " + ex.Message); }
+    }
+
+    private static void Start(string folder, bool afterUpdate)
+    {
+        var exe = Path.Combine(folder, Installation.ExeName);
         if (!File.Exists(exe)) return;
-        var info = new ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = installedFolder };
+        var info = new ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = folder };
         // The same switch the old installer passed after an in-app update: the app waits for the old copy and shows what's new.
         if (afterUpdate) info.ArgumentList.Add(LauncherUpdateArgs.AfterUpdate);
-        try { Process.Start(info)?.Dispose(); }
-        catch (System.ComponentModel.Win32Exception ex) { Log("SimpLoaderVI could not be started: " + ex.Message); }
+        Process.Start(info)?.Dispose();
+    }
+
+    /// <summary>
+    /// After a silent update that failed: the in-app updater closed SimpLoaderVI, so start the copy that is in the folder now
+    /// (the new one when its files were installed, otherwise the old one, which an install failure puts back). Nothing is
+    /// started when a copy from that folder is still running.
+    /// </summary>
+    internal static void RelaunchAfterFailure(string? folder, bool filesInstalled)
+    {
+        if (string.IsNullOrWhiteSpace(folder) || !Installation.IsSafeTarget(folder)) return;
+        var running = RunningCopies(folder);
+        var any = running.Count > 0;
+        foreach (var p in running) p.Dispose();
+        if (!any) Start(folder, afterUpdate: filesInstalled);
     }
 
     private void Log(string line)
@@ -247,11 +272,25 @@ internal sealed class SetupWindow : Window
     private async Task InstallAsync()
     {
         work = new CancellationTokenSource();
-        var target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder.Text.Trim()));
         var temp = Path.Combine(Path.GetTempPath(), "SimpLoaderVI-setup-" + Guid.NewGuid().ToString("N"));
-        var updating = File.Exists(Path.Combine(target, Installation.ExeName));
+        var target = "";
+        var updating = false;
+        var warnings = new List<string>();
+        // After the program files are in place nothing can undo them, so a later step that fails is a warning, not a failed install.
+        void Step(string what, Action action)
+        {
+            try { action(); }
+            catch (Exception ex)
+            {
+                warnings.Add(what + ": " + ex.Message);
+                Log("Warning: " + what + " did not work: " + ex.Message);
+            }
+        }
         try
         {
+            target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder.Text.Trim()));
+            RelaunchFolder = target;
+            updating = File.Exists(Path.Combine(target, Installation.ExeName));
             await WaitForSimpLoaderToCloseAsync(target, work.Token);
             Directory.CreateDirectory(temp);
             Log("Unpacking SimpLoaderVI " + VersionText + "…"); bar.Value = 5;
@@ -261,49 +300,61 @@ internal sealed class SetupWindow : Window
             bar.Value = 25;
             Log(updating ? "Updating the program files in " + target + "…" : "Copying program files to " + target + "…");
             var token = work.Token;
-            await Task.Run(() => Installation.InstallFiles(zip, target, temp, SetupVersion), token);
+            // The size for Installed apps is that of the files setup installed, counted off the UI thread.
+            var bytes = await Task.Run(() => Installation.InstallFiles(zip, target, temp, SetupVersion).Sum(f => SizeOf(Path.Combine(target, f))), token);
             installedFolder = target; installed = true; bar.Value = 70;
-            if (install.IsInnoInstall(target) || Directory.EnumerateFiles(target, "unins*").Any())
+            // From here on a cancel is not honoured: the registration below takes a moment and keeps the install complete.
+            Step("Replacing the old installer", () =>
             {
+                if (!install.IsInnoInstall(target) && !Directory.EnumerateFiles(target, "unins*").Any()) return;
                 Log("Replacing the old installer's uninstaller and Installed apps entry…");
                 install.RemoveInnoLeftovers(target);
-            }
+            });
             Log("Adding shortcuts and the Installed apps entry…");
-            long bytes = Directory.EnumerateFiles(target, "*", SearchOption.AllDirectories).Sum(f => new FileInfo(f).Length);
-            install.Register(target, bytes, SetupVersion);
+            Step("Adding the Installed apps entry", () => install.Register(target, bytes, SetupVersion));
             if (!Silent || !updating)
             {
-                install.CreateShortcuts(target, startMenu.IsChecked == true, desktop.IsChecked == true);
-                install.SetStartWithWindows(target, startup.IsChecked == true);
+                Step("Creating the shortcuts", () => install.CreateShortcuts(target, startMenu.IsChecked == true, desktop.IsChecked == true));
+                Step("Setting start with Windows", () => install.SetStartWithWindows(target, startup.IsChecked == true));
             }
             bar.Value = 100;
-            Log("SimpLoaderVI " + VersionText + " is installed.");
+            Log("SimpLoaderVI " + VersionText + " is installed" + (warnings.Count > 0 ? ", with warnings." : "."));
             if (uiTestFolder != null) { await Task.Delay(100); Snap("3-installing"); }
             ExitCode = Installation.ExitSuccess;
             doneText.Text = "SimpLoaderVI " + VersionText + " is installed in " + target + "." +
+                (warnings.Count > 0 ? "\n\nSome finishing steps did not work. Run setup again to finish them:\n• " + string.Join("\n• ", warnings) : "") +
                 "\n\nYour settings, loader entries, saves and game files stay in place." +
                 "\n\nMake it yours in Settings: themes, fonts, backgrounds and tray behavior. Uninstall any time from Windows Settings > Apps > Installed apps.";
         }
         catch (OperationCanceledException)
         {
-            ExitCode = installed ? Installation.ExitSuccess : Installation.ExitCancelled;
+            // A cancel can only land before the files are installed; if it ever lands after, the install is not complete.
+            ExitCode = installed ? Installation.ExitFailed : Installation.ExitCancelled;
             Log("Setup was cancelled.");
             doneText.Text = installed ? "Setup stopped after installing the program files. Run setup again to finish." : "Setup was cancelled. Nothing was installed or changed.";
             launch.IsChecked = false;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException or System.Security.SecurityException)
+        catch (Exception ex)
         {
+            // Any error, not only file errors: a COM, Win32 or path error must end here too, with 1603 and a log line.
             ExitCode = Installation.ExitFailed;
-            Log("Setup failed: " + ex.Message);
-            doneText.Text = "SimpLoaderVI could not be " + (updating ? "updated" : "installed") + ":\n" + ex.Message + (installed ? "" : "\n\nNo program files were changed.");
+            Log("Setup failed: " + ex.Message + " (" + ex.GetType().Name + ")");
+            doneText.Text = "SimpLoaderVI could not be " + (updating ? "updated" : "installed") + ":\n" + ex.Message +
+                (installed ? "\n\nThe program files were installed, but setup could not finish. Run setup again." : "\n\nNo program files were changed.");
             launch.IsChecked = false;
         }
         finally
         {
             work.Dispose(); work = null;
-            try { Directory.Delete(temp, true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            try { if (Directory.Exists(temp)) Directory.Delete(temp, true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
         Go(Page.Done);
+    }
+
+    private static long SizeOf(string file)
+    {
+        try { return new FileInfo(file).Length; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return 0; }
     }
 
     /// <summary>--silent: the in-app updater's one-step install over the existing copy, then (with --relaunch or /AUTOUPDATE) SimpLoaderVI reopens.</summary>
@@ -314,7 +365,16 @@ internal sealed class SetupWindow : Window
         { Log("Setup failed: " + path + " is not a folder SimpLoaderVI can be installed in."); return ExitCode = Installation.ExitFailed; }
         Go(Page.Installing);
         await InstallAsync();
-        if (installed && options.Relaunch) Launch(afterUpdate: true);
+        if (options.Relaunch)
+        {
+            if (installed) Launch(afterUpdate: true);
+            // A failed update puts the previous program files back: start that copy, as the updater closed it.
+            else if (ExitCode == Installation.ExitFailed)
+            {
+                try { RelaunchAfterFailure(RelaunchFolder, filesInstalled: false); }
+                catch (System.ComponentModel.Win32Exception ex) { Log("SimpLoaderVI could not be started: " + ex.Message); }
+            }
+        }
         return ExitCode;
     }
 
