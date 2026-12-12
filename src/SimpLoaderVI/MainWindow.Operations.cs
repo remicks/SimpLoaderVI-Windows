@@ -26,6 +26,24 @@ public partial class MainWindow
         };
         _operations.Message += message => Log("[Queue] " + message);
     }
+    /// <summary>
+    /// The shared guard for async event handlers: an error the handler didn't expect is written to Activity and crash.log
+    /// and, unless <paramref name="quiet"/>, shown in a short message. SimpLoaderVI keeps running; only errors that leave the
+    /// process in doubt (<see cref="App.IsFatal"/>) still go to the app's crash handler.
+    /// </summary>
+    private async void RunGuarded(string action, Func<Task> work, bool quiet = false)
+    {
+        try { await work(); }
+        catch (OperationCanceledException) { Log("[" + action + "] Cancelled."); }
+        catch (Exception ex) when (!App.IsFatal(ex))
+        {
+            Log("[!] " + action + ": " + ex.Message);
+            App.WriteCrashLog(action + " failed (SimpLoaderVI kept running):", ex);
+            if (!quiet)
+                LocBox.Show(this, string.Format(Localizer.T("{0} did not work: {1}"), Localizer.T(action), ex.Message), ProductInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private async Task QueueOperationAsync(string key, string name, Func<string> definition, Func<CancellationToken, Task> run)
     {
         if (!_operations.HasWork && RefuseWhileStorageWorkActive(name)) return;
@@ -94,13 +112,16 @@ public partial class MainWindow
     private void QueueUp_Click(object sender, RoutedEventArgs e) { if (OperationQueue.SelectedItem is OperationCoordinator.Job job) _operations.Move(job, -1); }
     private void QueueDown_Click(object sender, RoutedEventArgs e) { if (OperationQueue.SelectedItem is OperationCoordinator.Job job) _operations.Move(job, 1); }
 
-    private async Task DownloadPrebuiltAsync(string id, string currentVersion, string url, string target, long maxBytes, Action<string>? status, string? sha256)
+    /// <param name="approve">Asked with the downloaded file before anything is replaced; false stops with <see cref="DownloadDeclinedException"/>.</param>
+    private async Task DownloadPrebuiltAsync(string id, string currentVersion, string url, string target, long maxBytes, Action<string>? status, string? sha256, Func<string, Task<bool>>? approve = null)
     {
         if (SafeStorage.HasReparsePoint(target)) throw new InvalidDataException("A linked installation cannot be updated.");
         var staged = target + ".download-" + Guid.NewGuid().ToString("N");
         try {
             await DownloadAsync(url, staged, maxBytes, status, sha256);
             _operations.Token.ThrowIfCancellationRequested();
+            if (approve != null && !await approve(staged))
+                throw new DownloadDeclinedException(string.Format(Localizer.T("{0} was not installed: you chose not to install the download."), Path.GetFileName(target)));
             await Task.Run(() => PrebuiltRollback.Keep(id, target, currentVersion, _operations.Token));
             _operations.Token.ThrowIfCancellationRequested();
             File.Move(staged, target, overwrite: true);

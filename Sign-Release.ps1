@@ -6,8 +6,14 @@ Signs SimpLoaderVI releases for in-app updates and publishes them.
 The release workflow builds each release as a draft. This script runs on the maintainer's PC, where the private
 signing key lives (never on GitHub). It checks the draft, signs its SHA256SUMS.txt, uploads SHA256SUMS.txt.sig and
 publishes the release, which sends the Discord announcement. SimpLoaderVI's in-app updater refuses any release whose
-checksum list isn't signed with this key, so someone who takes over the GitHub account or the workflow still can't
-push an update through the in-app updater.
+checksum list isn't signed with this key, so files changed or published after signing (for example by someone who takes
+over the GitHub account) aren't installed through the in-app updater.
+
+What the signature does not cover: this script checks that the draft was built from the commit checked out here and
+that its files match the CI-written SHA256SUMS.txt, then signs that list. It doesn't rebuild the files or compare them
+with a local build, so it vouches for what CI produced. Anyone who can change the build itself (a poisoned runner or
+pinned action, a malicious commit that is tagged, or draft files swapped together with a matching SHA256SUMS.txt before
+you sign) gets their files signed. Review the commits you tag, and sign soon after the release workflow finishes.
 
   ./Sign-Release.ps1 -Version 1.2.3      Sign and publish the draft for that version.
   ./Sign-Release.ps1 -NoPublish          Sign and upload the signature, but leave the release as a draft.

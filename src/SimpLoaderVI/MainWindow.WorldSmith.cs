@@ -244,11 +244,15 @@ public partial class MainWindow
         _wsBusy = true;
         RefreshWorldSmithPanel();
         var errors = new List<string>();
+        var declined = false;
         try
         {
             var expected = _wsLatestSha256;
             try { await DownloadAsync(url, tempPath, WorldSmithMaxBytes, s => WorldSmithStatusText.Text = Localizer.T("Downloading worldsmith.dll...") + " " + s, expected); }
             catch (InvalidDataException ex) when (expected != null && ex.Message.Contains("SHA-256", StringComparison.Ordinal)) { throw ChangedReleaseError(WorldSmithFile, tag); }
+            // Asked before worldsmith.dll goes into any mods folder, where a runner would load it at the next game start.
+            if (!await ConfirmUnverifiedDownloadAsync(KnownWorldSmith, WorldSmithFile, url, tag, tempPath))
+                throw new DownloadDeclinedException(string.Format(Localizer.T("{0} was not installed: you chose not to install the download."), WorldSmithFile));
             await RememberDownloadAsync(KnownWorldSmith, tag, tempPath);
             foreach (var key in chosen)
             {
@@ -264,6 +268,7 @@ public partial class MainWindow
             }
             _configService.Save(_config);
         }
+        catch (DownloadDeclinedException ex) { declined = true; _operations.ReportResult(false, ex.Message); }
         catch (Exception ex)
         {
             errors.Add(ex.Message);
@@ -274,6 +279,7 @@ public partial class MainWindow
             try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch (IOException) { }
         }
         RefreshWorldSmithPanel();
+        if (declined) return;   // the user said No after seeing the host and SHA-256: nothing was installed
         RefreshModsPage();
         _operations.ReportResult(errors.Count == 0, string.Join("; ", errors));
         if (errors.Count > 0)

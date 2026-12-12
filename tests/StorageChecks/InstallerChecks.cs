@@ -44,7 +44,9 @@ internal static class InstallerChecks
         check(SetupOptions.Parse(new[] { "/VERYSILENT", "/DIR=\"C:\\Games\\SimpLoaderVI\"" }).Folder == @"C:\Games\SimpLoaderVI" && SetupOptions.Parse(new[] { "--ui-test", "x", "--payload", "y.zip" }) is { UiTestFolder: "x", Payload: "y.zip" },
             "Setup reads /DIR=, --ui-test and --payload");
         check(SetupOptions.Parse(new[] { "--ui-test" }).UiTestFolder == null && SetupOptions.Parse(new[] { "--dir", " " }).Folder == null, "Setup ignores a switch whose value is missing");
-        check(LauncherUpdateService.SetupAutoUpdateArg == "/AUTOUPDATE" && LauncherUpdateService.AfterUpdateArg == "--after-update", "The updater and Setup agree on /AUTOUPDATE and --after-update");
+        check(SetupOptions.Parse(SetupOptions.UpdateArguments.Concat(new[] { "--log", @"C:\Temp\update-setup.log" }).ToArray()) is { Silent: true, Relaunch: true, LogFile: @"C:\Temp\update-setup.log", Folder: null },
+            "What the updater passes (the update switches and --log) installs silently, reopens SimpLoaderVI and writes the log");
+        check(LauncherUpdateService.AfterUpdateArg == "--after-update", "The updater and Setup agree on --after-update");
 
         // Versions and wiring.
         var repo = Repo();
@@ -59,6 +61,10 @@ internal static class InstallerChecks
             "Setup embeds the app ZIP and links SimpLoaderVI's own install code, theme and styles");
         check(File.ReadAllText(Path.Combine(repo, "src", "SimpLoaderVI.Setup", "app.manifest")).Contains("level=\"asInvoker\""), "Setup runs without administrator rights");
         check(!File.Exists(Path.Combine(repo, "installer", "SimpLoaderVI.iss")), "The Inno Setup script is gone");
+        var appManifest = File.ReadAllText(Path.Combine(repo, "src", "SimpLoaderVI", "app.manifest"));
+        check(File.ReadAllText(Path.Combine(repo, "src", "SimpLoaderVI", "SimpLoaderVI.csproj")).Contains("<ApplicationManifest>app.manifest</ApplicationManifest>") &&
+              appManifest.Contains("level=\"asInvoker\"") && appManifest.Contains(">PerMonitorV2<") && appManifest.Contains("<longPathAware") && appManifest.Contains(">true</longPathAware>"),
+            "SimpLoaderVI declares per-monitor DPI and long paths like Setup, without administrator rights");
         if (!OperatingSystem.IsWindows()) return;
 
         Registry.CurrentUser.DeleteSubKeyTree(@"Software\SimpLoaderVI-Tests", false);
@@ -181,6 +187,15 @@ internal static class InstallerChecks
             check(!File.Exists(Path.Combine(inno, "SimpLoaderVI.exe")) && File.Exists(Path.Combine(inno, "notes.txt")) && install.ExistingFolder() == null, "Uninstalling a taken-over install keeps the user's own files");
 
             check(UninstallCommand.Requested(new[] { "--uninstall", "--quiet" }) && !UninstallCommand.Requested(new[] { "--tray" }), "SimpLoaderVI.exe recognises --uninstall");
+
+            // Files in use at uninstall go to a trash folder that a helper removes after SimpLoaderVI exits (the helper is not started here).
+            var trashFolder = Installation.TrashFolderFor(folder);
+            var cleanup = UninstallCommand.TrashCleanup(trashFolder);
+            check(cleanup != null && !cleanup.UseShellExecute && cleanup.Environment[UninstallCommand.TrashVariable] == Path.TrimEndingDirectorySeparator(Path.GetFullPath(trashFolder)) &&
+                cleanup.Arguments.Contains("rmdir /s /q \"%" + UninstallCommand.TrashVariable + "%\"") && !cleanup.Arguments.Contains(trashFolder, StringComparison.OrdinalIgnoreCase),
+                "The uninstall trash folder is removed after exit, with its path passed as data");
+            foreach (var notTrash in new[] { work, folder, Path.Combine(work, "SimpLoaderVI-uninstall-notaguid"), Path.Combine(work, "Other-uninstall-" + Guid.NewGuid().ToString("N")), @"\\server\share\SimpLoaderVI-uninstall-" + Guid.NewGuid().ToString("N") })
+                check(UninstallCommand.TrashCleanup(notTrash) == null, "Only an uninstall trash folder is removed after exit: " + notTrash);
         }
         finally
         {

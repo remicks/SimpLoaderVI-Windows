@@ -2,7 +2,8 @@
 namespace SimpLoaderVI.Services;
 
 /// <summary>
-/// SimpLoaderVI Setup's command line. Shared with SimpLoaderVI, whose in-app updater starts setup with <see cref="UpdateArguments"/>.
+/// SimpLoaderVI Setup's command line. Shared with SimpLoaderVI, whose in-app updater starts setup with <see cref="UpdateArguments"/>
+/// and --log &lt;file&gt;.
 /// The Inno Setup switches SimpLoaderVI 4.0.1 and earlier pass to a downloaded setup (/VERYSILENT ... /AUTOUPDATE /LOG=...) still
 /// work, so older installs update to this setup in one step.
 /// </summary>

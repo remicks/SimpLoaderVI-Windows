@@ -12,14 +12,44 @@ public partial class App : Application
         if (Services.GraphicsCapabilities.IsProbeInvocation(Environment.GetCommandLineArgs().Skip(1).ToArray())) return;
         DispatcherUnhandledException += (_, e) =>
         {
-            ReportCrash(e.Exception);
             e.Handled = true;
+            // SimpLoaderVI waits in the tray for days: one failed click or refresh must not close it. Only an error that
+            // leaves the process in doubt (out of memory, a broken runtime), one during startup, or the same kind of error
+            // over and over (a layout or render loop) closes it.
+            var fatal = !_started || IsFatal(e.Exception) || Repeating(e.Exception);
+            ReportCrash(e.Exception, fatal);
+            if (!fatal) return;
             // While files are being written (a save swap, an install) the launcher is not closed under it: the job
             // finishes or puts things back first. It can be closed normally afterwards.
             if (IsFileWorkActive?.Invoke() == true) return;
             Shutdown(1);
         };
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => ReportCrash(e.ExceptionObject as Exception);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => ReportCrash(e.ExceptionObject as Exception, fatal: true);
+        // Fire-and-forget tasks (update cleanup, leftover cleanup) that fail are logged, never left to surface later.
+        TaskScheduler.UnobservedTaskException += (_, e) => { e.SetObserved(); WriteCrashLog("Background task error (the app kept running):", e.Exception); };
+    }
+
+    private bool _started;
+    private static readonly Queue<(DateTime At, string Kind)> RecentErrors = new();
+
+    /// <summary>Errors after which the process can't be trusted to keep going.</summary>
+    public static bool IsFatal(Exception? ex)
+    {
+        for (var e = ex; e != null; e = e.InnerException)
+            if (e is OutOfMemoryException or InsufficientExecutionStackException or AccessViolationException or InvalidProgramException
+                or BadImageFormatException or TypeLoadException or MissingMemberException or TypeInitializationException
+                or System.Runtime.InteropServices.SEHException) return true;
+        return false;
+    }
+
+    /// <summary>True when the same kind of error came at least 5 times within 30 seconds: something keeps failing.</summary>
+    private static bool Repeating(Exception ex)
+    {
+        var now = DateTime.UtcNow;
+        var kind = ex.GetType().FullName + "|" + ex.TargetSite?.Name;
+        while (RecentErrors.Count > 0 && now - RecentErrors.Peek().At > TimeSpan.FromSeconds(30)) RecentErrors.Dequeue();
+        RecentErrors.Enqueue((now, kind));
+        return RecentErrors.Count(x => x.Kind == kind) >= 5;
     }
 
     /// <summary>Set by the main window: true while a download, install or save operation is writing files.</summary>
@@ -78,6 +108,7 @@ public partial class App : Application
         MainWindow = window;
         _instance.Listen(() => Dispatcher.BeginInvoke(window.ShowFromOtherInstance));
         window.Open(startInTray: Services.WindowsStartup.StartInTray(e.Args));
+        _started = true;
 #if DEBUG
         if (Services.Paths.IsReview) window.OpenReviewController();
 #endif
@@ -89,18 +120,45 @@ public partial class App : Application
         base.OnExit(e);
     }
 
-    private static void ReportCrash(Exception? ex)
+    private static string CrashLogPath => Path.Combine(Services.Paths.LocalData, Services.ProductInfo.Name, "crash.log");
+
+    /// <summary>Writes the error to crash.log, with personal details hidden (the file is what users attach to a report).</summary>
+    internal static void WriteCrashLog(string heading, Exception? ex)
     {
-        var text = ex?.ToString() ?? "Unknown error";
         try
         {
-            var dir = Path.Combine(
-                SimpLoaderVI.Services.Paths.LocalData, Services.ProductInfo.Name);
-            Directory.CreateDirectory(dir);
-            File.WriteAllText(Path.Combine(dir, "crash.log"), DateTime.Now + Environment.NewLine + text);
+            Directory.CreateDirectory(Path.GetDirectoryName(CrashLogPath)!);
+            File.WriteAllText(CrashLogPath, DateTime.Now + Environment.NewLine + heading + Environment.NewLine + Services.Redact.Text(ex?.ToString() ?? "Unknown error"));
         }
         catch { /* logging must never crash the app */ }
+    }
 
-        MessageBox.Show(text, Services.ProductInfo.Name + " crashed", MessageBoxButton.OK, MessageBoxImage.Error);
+    private static bool _showingError;
+
+    /// <summary>Logs the error and tells the user briefly (the stack trace stays in crash.log, not on screen).</summary>
+    private void ReportCrash(Exception? ex, bool fatal)
+    {
+        WriteCrashLog(fatal ? "SimpLoaderVI stopped after this error:" : "Unexpected error (SimpLoaderVI kept running):", ex);
+        string message;
+        try { message = Services.Redact.Text(ex?.Message ?? "Unknown error"); }
+        catch { message = "Unknown error"; }
+        var text = (fatal ? "SimpLoaderVI ran into a problem it can't recover from and will close.\n\n"
+                          : "Something went wrong, but SimpLoaderVI kept running. If it keeps happening, restart SimpLoaderVI.\n\n") +
+                   message + "\n\nThe details were saved to " + CrashLogPath + " (Ctrl+C copies this message).";
+        if (fatal)
+        {
+            try { MessageBox.Show(text, Services.ProductInfo.Name + " crashed", MessageBoxButton.OK, MessageBoxImage.Error); }
+            catch { /* nothing more can be shown */ }
+            return;
+        }
+        // One message at a time, shown after the handler returns; errors meanwhile are only logged.
+        if (_showingError) return;
+        _showingError = true;
+        Dispatcher.InvokeAsync(() =>
+        {
+            try { Services.ThemedMessageBox.Show(null, text, Services.ProductInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning, MessageBoxResult.OK); }
+            catch { /* the error is in crash.log */ }
+            finally { _showingError = false; }
+        });
     }
 }

@@ -21,7 +21,7 @@ internal static class SettingsTransferChecks
         {
             ThemeMode = "Light", Language = "fr", TrayRunnerId = "tool:revictory", AccentName = "Custom", CustomAccent = "#123456", MinimizeToTray = true,
             GameFolder = gameHere, NvidiaFolder = Path.Combine(root, "not-on-the-other-pc"),
-            WindowLeft = 4321, NvidiaTag = "v9", KnownDownloads = { ["darner|v9"] = new string('A', 64) }, SaveTitle = { ["Darner"] = "TITLE" },
+            WindowLeft = 4321, NvidiaTag = "v9", KnownDownloads = { ["darner|v9"] = new string('A', 64) }, ConfirmedDownloads = { "darner|" + new string('C', 64) }, SaveTitle = { ["Darner"] = "TITLE" },
             LocalLoaders =
             {
                 new LocalLoader { Id = "same", Name = "Exported", FilePath = loaderExe },
@@ -37,8 +37,8 @@ internal static class SettingsTransferChecks
                 "An export must hold the settings, the launch options and its description, nothing else.");
             using var reader = new StreamReader(archive.GetEntry(SettingsTransfer.ConfigName)!.Open());
             var text = reader.ReadToEnd();
-            check(text.Contains("\"Light\"") && text.Contains("Exported") && !text.Contains("\"v9\"") && !text.Contains("darner|v9") && !text.Contains("TITLE")
-                  && !text.Contains("4321"), "An export must leave out window placement, install state, remembered downloads and save titles.");
+            check(text.Contains("\"Light\"") && text.Contains("Exported") && !text.Contains("\"v9\"") && !text.Contains("darner|v9") && !text.Contains("darner|CCCC") && !text.Contains("TITLE")
+                  && !text.Contains("4321"), "An export must leave out window placement, install state, remembered and confirmed downloads and save titles.");
         }
         check(!Directory.EnumerateFiles(root, "*.tmp").Any(), "An export must not leave a temporary file.");
 
