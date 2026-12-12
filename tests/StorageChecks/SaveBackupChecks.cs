@@ -150,11 +150,11 @@ internal static class SaveBackupChecks
         check(second != null && second != copied && Directory.Exists(copied!), "A second copy in the same second must not replace the first.");
         throws(() => SaveBackups.CopyBeforeDelete(home, Path.Combine(home, "copies"), "darner", DateTime.Now), typeof(InvalidOperationException),
             "The copy of the saves must not go into the folder that is deleted.");
-        var empty = Path.Combine(root, "empty-home");
-        Directory.CreateDirectory(Path.Combine(empty, "data", "T", "saves"));
-        check(SaveBackups.CopyBeforeDelete(empty, deletedSaves, "darner", DateTime.Now) == null && SaveBackups.SavesInHome(Path.Combine(root, "gone")).Count == 0,
+        var emptyHome = Path.Combine(root, "empty-home");
+        Directory.CreateDirectory(Path.Combine(emptyHome, "data", "T", "saves"));
+        check(SaveBackups.CopyBeforeDelete(emptyHome, deletedSaves, "darner", DateTime.Now) == null && SaveBackups.SavesInHome(Path.Combine(root, "gone")).Count == 0,
             "With no saves there must be nothing to copy.");
-        SafeStorage.DeleteTreeNoFollow(empty);
+        SafeStorage.DeleteTreeNoFollow(emptyHome);
         SafeStorage.DeleteTreeNoFollow(deletedSaves);
 
         SafeStorage.DeleteGameData(home, homes);
