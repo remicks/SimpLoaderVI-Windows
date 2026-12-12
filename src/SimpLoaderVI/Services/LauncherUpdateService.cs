@@ -13,7 +13,7 @@ namespace SimpLoaderVI.Services;
 /// <summary>How this copy was installed, which decides how it updates.</summary>
 public enum UpdateInstallKind
 {
-    /// <summary>Installed by Setup (unins000.exe beside the exe): the new Setup runs silently and restarts the app.</summary>
+    /// <summary>Installed by Setup (its program-file list, or unins000.exe from the old Inno installer, beside the exe): the new Setup runs silently and restarts the app.</summary>
     Installer,
     /// <summary>The portable zip: the files are swapped in place with a journal, so a failure or "Restore" puts them back.</summary>
     Portable
@@ -41,7 +41,8 @@ public sealed record LauncherUpdateResult(
 /// <item>Only https downloads from the repository's release URLs (and GitHub's release-asset hosts they redirect to)
 /// are followed, with size limits. SHA256SUMS.txt must carry a valid offline signature (<see cref="UpdateSignature"/>);
 /// then each file is checked against it and, when GitHub reports one, the asset's own SHA-256 digest.</item>
-/// <item>An installed copy runs the new Setup with /VERYSILENT and /AUTOUPDATE; Setup closes and restarts the app.</item>
+/// <item>An installed copy (SimpLoaderVI Setup, or the Inno Setup installer up to 4.0.1) runs the new Setup with /VERYSILENT
+/// and /AUTOUPDATE; Setup waits for the app to close, installs and starts it again with --after-update.</item>
 /// <item>A portable copy is updated by <see cref="PortableUpdate"/> (journaled in-place swap with rollback) and restarted
 /// with "--wait-pid &lt;pid&gt; --after-update &lt;old version&gt;".</item>
 /// </list>
@@ -61,7 +62,8 @@ public sealed class LauncherUpdateService
     }
 
     public const string ExeName = "SimpLoaderVI.exe";
-    public const string UninstallerName = "unins000.exe";
+    /// <summary>Left beside the exe by the Inno Setup installer used up to 4.0.1 (SimpLoaderVI Setup writes <see cref="Installation.ManifestName"/>).</summary>
+    public const string UninstallerName = Installation.InnoUninstaller;
     public const string ChecksumsName = "SHA256SUMS.txt";
     private const string OldSuffix = ".update-old";   // left by versions before 2.2.6; cleaned on start
     private const string WorkPrefix = "SimpLoaderVI-update-";
@@ -72,7 +74,7 @@ public sealed class LauncherUpdateService
     public const string WaitPidArg = "--wait-pid";
     /// <summary>"--after-update &lt;version&gt;": started by an update from that version (Setup passes no version).</summary>
     public const string AfterUpdateArg = "--after-update";
-    /// <summary>Passed to Setup so its [Run] section starts the app again after a silent update.</summary>
+    /// <summary>Passed to Setup so it starts the app again after a silent update. The old Inno Setup installer understood it too.</summary>
     public const string SetupAutoUpdateArg = "/AUTOUPDATE";
 
     /// <summary>Set at start when this process was started by an update: the version it replaced ("" when unknown).</summary>
@@ -112,7 +114,7 @@ public sealed class LauncherUpdateService
     public static UpdateInstallKind InstallKind => KindOf(InstallDir);
 
     public static UpdateInstallKind KindOf(string folder) =>
-        File.Exists(Path.Combine(folder, UninstallerName)) ? UpdateInstallKind.Installer : UpdateInstallKind.Portable;
+        Installation.IsSetupFolder(folder) ? UpdateInstallKind.Installer : UpdateInstallKind.Portable;
 
     /// <summary>True for build output (bin\Debug, bin\Release, or anything inside the source tree): never updated in place.</summary>
     public static bool IsDevelopmentFolder(string folder)

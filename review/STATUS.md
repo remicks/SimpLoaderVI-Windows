@@ -1,3 +1,9 @@
+# Unreleased - SimpLoaderVI Setup replaces the Inno installer
+
+At the user's request (make the installer look like their other installers, based on RustyLlama's), the Inno Setup wizard is replaced by SimpLoaderVI Setup, a themed WPF setup app built like RustyLlama Setup and LootDrop Setup: a brand panel with the VI logo and Bowlby One wordmark, then Welcome, Options (folder, Start menu, desktop, start with Windows, open when done), Installing and Done pages in Vice Nights. It keeps the per-user folder, shortcut defaults, asset names and the in-app updater's Inno switches, takes over Inno installs in place (one Installed apps entry), and adds `SimpLoaderVI.exe --uninstall`. Its `--ui-test` (install, Inno takeover, quiet update, uninstall with test registry keys) runs in every CI build and saves page pictures. See installer/README.md.
+
+---
+
 # v3.5.1 - signed update checksums
 
 The "Signed SHA256SUMS" item from the review (previously on hold) is implemented at the user's request. Releases are built as drafts; `Sign-Release.ps1` on the maintainer's PC checks the draft's commit and every file against `SHA256SUMS.txt`, signs the list with an offline ECDSA P-256 key (DPAPI-protected in `%USERPROFILE%\.release-signing`, never on GitHub), uploads `SHA256SUMS.txt.sig` and publishes, which triggers the Discord announcement. `LauncherUpdateService` offers a release for install only when the signature asset exists, and `DownloadVerifiedAsync` verifies it against `UpdateSignature.PublicKey` before using the checksums. The signed text names the repository and tag. Storage checks cover signed/unsigned parsing, changed lists, other tags/repositories/keys, malformed signatures, the built-in key and the signing script's format. Updating from 3.5.0 doesn't check signatures; the first signature-checked update will be 3.5.1 to a later release.

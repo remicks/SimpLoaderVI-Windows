@@ -48,6 +48,12 @@ public partial class App : Application
             catch { Shutdown(1); }
             return;
         }
+        // Windows Installed apps runs "SimpLoaderVI.exe --uninstall" for a copy installed by SimpLoaderVI Setup.
+        if (Services.UninstallCommand.Requested(e.Args) && !Services.Paths.IsReview)
+        {
+            Shutdown(Services.UninstallCommand.Run(e.Args));
+            return;
+        }
         // Started by the self-updater: wait for the old version to exit, then delete the files it left behind.
         if (!Services.Paths.IsReview) Services.LauncherUpdateService.FinishUpdate(e.Args);
         // Temporary downloads and work folders that an interrupted operation left behind (older than half a day).

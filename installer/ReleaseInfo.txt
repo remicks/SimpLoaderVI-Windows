@@ -2,9 +2,11 @@ SimpLoaderVI for Windows x64
 
 Includes the .NET 10 runtime. No separate runtime download is needed.
 Installs for your Windows account without administrator access.
-Desktop and Start Menu shortcuts are configurable. Startup remains off.
+Desktop and Start Menu shortcuts are configurable. Start with Windows stays off
+unless you turn it on in Setup or Settings.
 
-Uninstall removes installed application files and shortcuts. Your settings,
+Uninstall (Windows Settings > Apps > Installed apps) removes the installed
+application files and shortcuts. Your settings,
 local loader targets and game data remain in their existing locations.
 
 Release notes and checksums are on the GitHub release page.
