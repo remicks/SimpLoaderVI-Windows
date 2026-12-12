@@ -16,7 +16,8 @@ namespace SimpLoaderVI.Services;
 /// Launcher language (English, Russian, Spanish, French, Turkish, Polish, Portuguese, Simplified Chinese or Italian). The interface text is written in English in XAML and in code; this class
 /// swaps it for the translation on screen: <see cref="T"/> translates one string, and <see cref="ApplyAll"/> walks every open
 /// window and translates the text it finds (it keeps the English original, so switching back restores it). While a translation is
-/// on, a timer repeats the walk so text that code sets later is translated too. Logs and release notes stay in English.
+/// on, text that code sets later is translated after the layout pass it causes (and when a window is loaded, shown, restored or
+/// activated); nothing runs while the screen doesn't change. Logs and release notes stay in English.
 /// </summary>
 public static partial class Localizer
 {
@@ -39,7 +40,8 @@ public static partial class Localizer
     // ---------------------------------------------------------------- translation
 
     private static readonly Dictionary<string, string> Exact = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly List<(Regex Pattern, string Target)> Patterns = new();
+    // Each pattern with its literal start (the text before its first placeholder), so most texts skip most patterns cheaply.
+    private static readonly List<(Regex Pattern, string Prefix, string Target)> Patterns = new();
     private static readonly ConcurrentDictionary<string, string> Cache = new();
     private static readonly Regex Placeholder = new(@"\{(n?)(\d)\}", RegexOptions.CultureInvariant);
     private static string _loadedFor = "";
@@ -91,7 +93,8 @@ public static partial class Localizer
             pos = m.Index + m.Length;
         }
         sb.Append(Regex.Escape(english[pos..])).Append('$');
-        Patterns.Add((new Regex(sb.ToString(), RegexOptions.Singleline | RegexOptions.CultureInvariant), translation));
+        var prefix = english[..Placeholder.Match(english).Index];
+        Patterns.Add((new Regex(sb.ToString(), RegexOptions.Singleline | RegexOptions.CultureInvariant), prefix, translation));
     }
 
     /// <summary>The text in the current language (the text itself when it has no translation or the language is English).</summary>
@@ -99,9 +102,21 @@ public static partial class Localizer
     {
         if (!Translating || string.IsNullOrEmpty(text)) return text;
         Load();
+        // Text with digits ("Downloading… 45%", sizes, counts, times) changes all the time: translated, never cached, so the
+        // cache keeps the fixed labels instead of filling up with one-off texts and being wiped.
+        if (HasDigit(text)) return Translate(text);
         if (Cache.Count > 4000) Cache.Clear();
         return Cache.GetOrAdd(text, Translate);
     }
+
+    private static bool HasDigit(string text)
+    {
+        foreach (var c in text) if (char.IsDigit(c)) return true;
+        return false;
+    }
+
+    /// <summary>For the checks: how many texts are cached.</summary>
+    internal static int CachedTexts => Cache.Count;
 
     /// <summary>Whether the current language has an entry for the text, even one spelled the same as the English.</summary>
     public static bool Has(string text)
@@ -128,8 +143,9 @@ public static partial class Localizer
             }
         }
 
-        foreach (var (pattern, target) in Patterns)
+        foreach (var (pattern, prefix, target) in Patterns)
         {
+            if (!s.StartsWith(prefix, StringComparison.Ordinal)) continue;
             var m = pattern.Match(s);
             if (!m.Success) continue;
             return Placeholder.Replace(target, p =>
@@ -178,15 +194,18 @@ public static partial class Localizer
     private sealed class Entry { public readonly Slot[] Slots = { new(), new(), new(), new(), new(), new() }; }
 
     private static readonly ConditionalWeakTable<object, Entry> Entries = new();
-    private static DispatcherTimer? _timer;
     private static readonly ConditionalWeakTable<Window, object> WatchedWindows = new();
     private static bool _windowHookRegistered;
-    private static readonly TimeSpan ActiveRefresh = TimeSpan.FromMilliseconds(300);
-    private static readonly TimeSpan BackgroundRefresh = TimeSpan.FromSeconds(2);
+    // One walk shortly after the screen changed, however many layout passes there were; stopped while nothing changes.
+    private static DispatcherTimer? _refresh;
+    private static readonly TimeSpan RefreshDelay = TimeSpan.FromMilliseconds(200);
     // English from the start has nothing to restore: no tree walks and no reverse table built from all eight languages.
     private static bool _everTranslated;
 
-    /// <summary>Updates all labels once; subsequent refreshes follow window visibility and activation.</summary>
+    /// <summary>For the checks: how many window walks ran.</summary>
+    internal static int Walks { get; private set; }
+
+    /// <summary>Updates all labels once; later text is translated when a window loads, shows, is restored or activated, or its layout changes.</summary>
     public static void SetLanguage(string language)
     {
         Language = language switch
@@ -209,48 +228,45 @@ public static partial class Localizer
             EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((sender, e) =>
             {
                 if (sender is Window window && ReferenceEquals(e.OriginalSource, window))
-                { WatchWindow(window); if (Translating) { Apply(window); UpdateRefreshInterval(); } }
+                { WatchWindow(window); if (Translating) Apply(window); }
             }));
             _windowHookRegistered = true;
         }
         foreach (Window window in Application.Current.Windows) WatchWindow(window);
+        if (!Translating) _refresh?.Stop();
         ApplyAll();
-        if (Translating)
-        {
-            _timer ??= new DispatcherTimer(DispatcherPriority.Background, Application.Current.Dispatcher) { Interval = TimeSpan.FromMilliseconds(300) };
-            _timer.Tick -= OnTick;
-            _timer.Tick += OnTick;
-            UpdateRefreshInterval();
-            _timer.Start();
-        }
-        else
-        {
-            _timer?.Stop();
-        }
     }
 
     private static void WatchWindow(Window window)
     {
         if (WatchedWindows.TryGetValue(window, out _)) return;
         WatchedWindows.Add(window, new object());
-        window.Activated += (_, _) => { if (Translating) { Apply(window); UpdateRefreshInterval(); } };
-        window.StateChanged += (_, _) => UpdateRefreshInterval();
-        window.IsVisibleChanged += (_, _) => { if (Translating && window.IsVisible && window.WindowState != WindowState.Minimized) Apply(window); UpdateRefreshInterval(); };
+        window.Activated += (_, _) => { if (Translating) Apply(window); };
+        window.StateChanged += (_, _) => { if (Translating && window.IsVisible && window.WindowState != WindowState.Minimized) Apply(window); };
+        window.IsVisibleChanged += (_, _) => { if (Translating && window.IsVisible && window.WindowState != WindowState.Minimized) Apply(window); };
+        // A layout pass follows any change of text, of a page shown or of a panel opened, in any window: walk once it settles.
+        window.LayoutUpdated += OnLayoutUpdated;
+        window.Closed += (_, _) => window.LayoutUpdated -= OnLayoutUpdated;
     }
-    private static Window[] VisibleTranslationWindows() => Application.Current == null ? [] : Application.Current.Windows.Cast<Window>()
-        .Where(w => w.IsVisible && w.WindowState != WindowState.Minimized).ToArray();
-    private static void UpdateRefreshInterval()
+
+    private static void OnLayoutUpdated(object? sender, EventArgs e)
     {
-        if (_timer == null) return;
-        var interval = VisibleTranslationWindows().Any(w => w.IsActive) ? ActiveRefresh : BackgroundRefresh;
-        if (_timer.Interval != interval) _timer.Interval = interval;
+        if (!Translating || Application.Current == null) return;
+        if (_refresh == null)
+        {
+            _refresh = new DispatcherTimer(DispatcherPriority.Background, Application.Current.Dispatcher) { Interval = RefreshDelay };
+            _refresh.Tick += OnRefresh;
+        }
+        // Already waiting: the walk will see this change too.
+        if (!_refresh.IsEnabled) _refresh.Start();
     }
-    private static void OnTick(object? sender, EventArgs e)
+
+    private static void OnRefresh(object? sender, EventArgs e)
     {
-        if (!Translating) return;
-        var windows = VisibleTranslationWindows();
-        foreach (var window in windows) { WatchWindow(window); Apply(window); }
-        UpdateRefreshInterval();
+        _refresh?.Stop();
+        if (!Translating || Application.Current == null) return;
+        foreach (var window in Application.Current.Windows.Cast<Window>().Where(w => w.IsVisible && w.WindowState != WindowState.Minimized).ToArray())
+        { WatchWindow(window); Apply(window); }
     }
 
     public static void ApplyAll()
@@ -264,6 +280,7 @@ public static partial class Localizer
     public static void Apply(DependencyObject root)
     {
         if (!Translating && !_everTranslated) return;
+        Walks++;
         try { Walk(root, new HashSet<DependencyObject>()); }
         catch { /* the interface must never break over a translation */ }
     }
@@ -273,7 +290,7 @@ public static partial class Localizer
         if (!seen.Add(d)) return;
         // Log output and user-chosen loader names are data, not interface labels.
         if (d is SimpLoaderVI.Controls.AnsiLogBox || d is FrameworkElement { Tag: "UserContent" }) return;
-        // While translating, hidden pages and panels wait until they are shown (the refresh pass then reaches them);
+        // While translating, hidden pages and panels wait until they are shown (the layout pass that shows them starts a walk);
         // this keeps the regular pass to what is on screen. Going back to English still walks everything once.
         // The root itself is always walked: it was asked for (a window not shown yet is not Visible).
         if (Translating && seen.Count > 1 && d is UIElement { Visibility: not Visibility.Visible }) return;

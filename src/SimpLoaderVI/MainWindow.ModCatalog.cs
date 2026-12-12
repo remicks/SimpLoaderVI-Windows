@@ -104,11 +104,26 @@ public partial class MainWindow
         restore.Click += (_, _) => { accepted = true; win.Close(); };
         win.Content = DialogLayout(new UIElement[] { Txt("Restore this folder's mods? Current mods are backed up first. Stop the game first."), box }, restore, new Button { Content = "Cancel", IsCancel = true });
         win.ShowDialog();
-        if (!accepted || box.SelectedIndex < 0 || RefuseWhileStorageWorkActive("Restoring mods")) return;
-        _modsImportBusy = true; ShowCatalogSelection();
+        if (!accepted || box.SelectedIndex < 0) return;
         var snapshot = backups[box.SelectedIndex].Path;
-        try { if (SafeStorage.ProblemWithModFolder(mods) is { } overlap) throw new InvalidOperationException(overlap); await Task.Run(() => FolderSnapshots.Restore(snapshot, mods)); ModCatalogStatus.Text = "Mods restored."; }
-        catch (Exception ex) { ModCatalogStatus.Text = "Restore failed: " + ex.Message; }
+        var key = _modsRunner;
+        // Through the operation queue like Install: one writer at a time, recorded in Operation history, cancellable, and
+        // refused if this runner's mods folder changed while it waited.
+        await QueueOperationAsync("mod-restore:" + key, "Restore mods for " + SaveRunnerName(key), () => ModsFolderFor(key), ct => CatalogRestoreCoreAsync(key, mods, snapshot, ct));
+    }
+    private async Task CatalogRestoreCoreAsync(string key, string mods, string snapshot, CancellationToken ct)
+    {
+        if (!string.Equals(ModsFolderFor(key), mods, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("The mods folder changed. Choose the backup again.");
+        _modsImportBusy = true; ShowCatalogSelection();
+        try
+        {
+            if (SafeStorage.ProblemWithModFolder(mods) is { } overlap) throw new InvalidOperationException(overlap);
+            await Task.Run(() => FolderSnapshots.Restore(snapshot, mods, ct), ct);
+            _operations.ReportResult(true);
+            ModCatalogStatus.Text = "Mods restored.";
+        }
+        catch (OperationCanceledException) { ModCatalogStatus.Text = "Restore cancelled."; throw; }
+        catch (Exception ex) { ModCatalogStatus.Text = "Restore failed: " + ex.Message; throw; }
         finally { _modsImportBusy = false; RefreshModsPage(); }
     }
 }

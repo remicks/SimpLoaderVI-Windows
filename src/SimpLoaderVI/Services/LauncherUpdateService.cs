@@ -41,12 +41,14 @@ public sealed record LauncherUpdateResult(
 /// <item>Only https downloads from the repository's release URLs (and GitHub's release-asset hosts they redirect to)
 /// are followed, with size limits. SHA256SUMS.txt must carry a valid offline signature (<see cref="UpdateSignature"/>);
 /// then each file is checked against it and, when GitHub reports one, the asset's own SHA-256 digest.</item>
-/// <item>An installed copy (SimpLoaderVI Setup, or the Inno Setup installer up to 4.0.1) runs the new Setup with /VERYSILENT
-/// and /AUTOUPDATE; Setup waits for the app to close, installs and starts it again with --after-update.</item>
+/// <item>An installed copy (SimpLoaderVI Setup, or the Inno Setup installer up to 4.0.1) runs the new Setup with
+/// <see cref="SetupOptions.UpdateArguments"/> and --log; Setup waits for the app to close, installs and starts it again with
+/// --after-update. (4.0.1 and earlier passed the old installer's /VERYSILENT ... /AUTOUPDATE, which Setup still accepts.)</item>
 /// <item>A portable copy is updated by <see cref="PortableUpdate"/> (journaled in-place swap with rollback) and restarted
 /// with "--wait-pid &lt;pid&gt; --after-update &lt;old version&gt;".</item>
 /// </list>
-/// Programs aren't code-signed, but the signed checksums mean a compromised release account can't push an update.
+/// Programs aren't code-signed. The signed checksums stop files that were changed or published after signing (for example
+/// through a taken-over GitHub account) from being installed, but they vouch for what CI built: see <see cref="UpdateSignature"/>.
 /// </summary>
 public sealed class LauncherUpdateService
 {
@@ -74,8 +76,6 @@ public sealed class LauncherUpdateService
     public const string WaitPidArg = "--wait-pid";
     /// <summary>"--after-update &lt;version&gt;": started by an update from that version (Setup passes no version).</summary>
     public const string AfterUpdateArg = "--after-update";
-    /// <summary>Passed to Setup so it starts the app again after a silent update. The old Inno Setup installer understood it too.</summary>
-    public const string SetupAutoUpdateArg = "/AUTOUPDATE";
 
     /// <summary>Set at start when this process was started by an update: the version it replaced ("" when unknown).</summary>
     public static string? UpdatedFrom { get; private set; }
@@ -328,9 +328,9 @@ public sealed class LauncherUpdateService
             {
                 onStatus("Starting the installer...");
                 var info = new ProcessStartInfo(package) { UseShellExecute = false, WorkingDirectory = work };
-                foreach (var arg in new[] { "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/NOCANCEL", SetupAutoUpdateArg })
-                    info.ArgumentList.Add(arg);
-                info.ArgumentList.Add("/LOG=" + Path.Combine(DataDir, "update-setup.log"));
+                foreach (var arg in SetupOptions.UpdateArguments) info.ArgumentList.Add(arg);
+                info.ArgumentList.Add("--log");
+                info.ArgumentList.Add(Path.Combine(DataDir, "update-setup.log"));
                 Directory.CreateDirectory(DataDir);
                 using (Process.Start(info) ?? throw new IOException("The installer could not be started.")) { }
                 // Setup is running from the work folder: it is removed on the next start instead.

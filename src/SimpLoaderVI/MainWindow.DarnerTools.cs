@@ -161,12 +161,17 @@ public partial class MainWindow
                 ", including its settings, cache, NVIDIA files, mods and every Darner save. It cannot be undone. Continue?",
                 "Darner", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
+        var keepSaves = Directory.Exists(home) ? AskKeepSavesBeforeDelete("Darner", home) : false;
+        if (keepSaves == null) return;
         if (RefuseWhileStorageWorkActive("Deleting Darner")) return;
 
         _nvidiaBusy = true;
         UpdateNvidiaState();
         try
         {
+            // The copy comes first: when it fails, nothing is deleted.
+            if (keepSaves == true && await Task.Run(() => SaveBackups.CopyBeforeDelete(home, DeletedSavesFolder, "darner", DateTime.Now)) is { } copy)
+                NvidiaLog("Saves copied to " + copy + " before deleting.");
             if (hasExe)
             {
                 if (File.Exists(exe)) File.Delete(exe);

@@ -131,6 +131,32 @@ internal static class SaveBackupChecks
         if (originalA != null)
             throws(() => SaveBackups.SetPinned(originalA, true), typeof(InvalidOperationException), "The original backup must not be renamed.");
 
+        // ---- Delete everything: the saves are copied out of the home folder first ----
+        var deletedSaves = Path.Combine(root, "deleted-saves");
+        Write(Path.Combine(home, "save-profiles", "Main", "profile.sav"), "profile");
+        Write(Path.Combine(home, "cache", "big.bin"), "not a save");
+        var keep = SaveBackups.SavesInHome(home);
+        check(keep.Any(f => f.EndsWith(Path.Combine("TITLE_B", "saves"), StringComparison.OrdinalIgnoreCase))
+              && keep.Any(f => f.EndsWith("save-profiles", StringComparison.OrdinalIgnoreCase))
+              && !keep.Select(f => Path.GetRelativePath(home, f)).Any(f => f.StartsWith("cache", StringComparison.OrdinalIgnoreCase) || f.Contains("NO_SAVES_HERE", StringComparison.OrdinalIgnoreCase)),
+            "The saves found before Delete everything must be the title saves and save profiles, nothing else.");
+        var copied = SaveBackups.CopyBeforeDelete(home, deletedSaves, "darner", new DateTime(2026, 12, 12, 9, 30, 0));
+        check(copied != null && Path.GetFileName(copied) == "darner-saves-20261212-093000"
+              && File.ReadAllText(Path.Combine(copied, "data", "TITLE_B", "saves", "game.sav")) == File.ReadAllText(Path.Combine(savesB, "game.sav"))
+              && File.Exists(Path.Combine(copied, "save-profiles", "Main", "profile.sav"))
+              && !Directory.Exists(Path.Combine(copied, "cache")),
+            "Delete everything must copy the saves, in the home folder's layout, and leave out the rest.");
+        var second = SaveBackups.CopyBeforeDelete(home, deletedSaves, "darner", new DateTime(2026, 12, 12, 9, 30, 0));
+        check(second != null && second != copied && Directory.Exists(copied!), "A second copy in the same second must not replace the first.");
+        throws(() => SaveBackups.CopyBeforeDelete(home, Path.Combine(home, "copies"), "darner", DateTime.Now), typeof(InvalidOperationException),
+            "The copy of the saves must not go into the folder that is deleted.");
+        var emptyHome = Path.Combine(root, "empty-home");
+        Directory.CreateDirectory(Path.Combine(emptyHome, "data", "T", "saves"));
+        check(SaveBackups.CopyBeforeDelete(emptyHome, deletedSaves, "darner", DateTime.Now) == null && SaveBackups.SavesInHome(Path.Combine(root, "gone")).Count == 0,
+            "With no saves there must be nothing to copy.");
+        SafeStorage.DeleteTreeNoFollow(emptyHome);
+        SafeStorage.DeleteTreeNoFollow(deletedSaves);
+
         SafeStorage.DeleteGameData(home, homes);
         check(!Directory.Exists(home), "The backup fixture must be cleaned up.");
     }

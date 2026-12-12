@@ -46,7 +46,8 @@ function prepareRelease(release, tag) {
   if (!release || release.draft !== false || release.tag_name !== tag || release.html_url !== `${BASE}/releases/tag/${tag}` || typeof release.body !== 'string' || release.body.length > 65536 || typeof release.prerelease !== 'boolean') throw new Error('The requested release is not a valid published SimpLoaderVI release.');
   const setupName = `SimpLoaderVI-${tag}-Setup-win-x64.exe`;
   const portableName = `SimpLoaderVI-${tag}-Portable-win-x64.zip`;
-  const names = [setupName, portableName, 'SHA256SUMS.txt'];
+  // The signature is required too: a release published without Sign-Release.ps1 (by hand, or by someone else) is not announced.
+  const names = [setupName, portableName, 'SHA256SUMS.txt', 'SHA256SUMS.txt.sig'];
   if (!Array.isArray(release.assets) || !names.every(name => release.assets.filter(a => a.name === name && a.state === 'uploaded' && Number.isSafeInteger(a.size) && a.size > 0 && a.browser_download_url === `${BASE}/releases/download/${tag}/${name}`).length === 1)) throw new Error('Release files are missing or still uploading. No announcement prepared.');
   const download = `${BASE}/releases/download/${tag}`;
   const notes = summarizeNotes(release.body);

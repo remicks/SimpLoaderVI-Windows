@@ -11,6 +11,7 @@
     <RootNamespace>SimpLoaderVI</RootNamespace>
     <Version>4.0.1</Version>
     <ApplicationIcon>assets\simp-loader-vi.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- The app ships its own translations; framework resource folders for other languages are not needed. -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>

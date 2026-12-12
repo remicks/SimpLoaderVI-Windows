@@ -133,6 +133,12 @@ public sealed class AppConfig
     /// </summary>
     public Dictionary<string, string> KnownDownloads { get; set; } = new();
 
+    /// <summary>
+    /// Downloads without published checksums (darner.exe, worldsmith.dll) that the user saw and agreed to install, as
+    /// "kind|sha256". A file with another SHA-256 is asked about again before it is installed.
+    /// </summary>
+    public List<string> ConfirmedDownloads { get; set; } = new();
+
     /// <summary>Saves: runner label ("Darner" or "VIctory") -> the TITLE_ID folder the user chose, when there is more than one.</summary>
     public Dictionary<string, string> SaveTitle { get; set; } = new();
 }

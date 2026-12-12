@@ -8,7 +8,7 @@ What stays the same:
 - Start menu shortcut on, desktop shortcut off by default; start with Windows off unless the user turns it on (it uses the same Run value as Settings).
 - Settings, loaders and saves in `%LOCALAPPDATA%\SimpLoaderVI` and game folders are never touched; uninstall keeps them.
 - Release asset names: `SimpLoaderVI-vX.Y.Z-Setup-win-x64.exe`, `SimpLoaderVI-vX.Y.Z-Portable-win-x64.zip`, `SHA256SUMS.txt`.
-- The in-app updater still runs Setup with `/VERYSILENT ... /AUTOUPDATE /LOG=...`; Setup waits for SimpLoaderVI to close, installs and restarts it with `--after-update`. 4.0.1 and earlier update to this Setup in one step.
+- The in-app updater runs Setup with `--silent --relaunch --log ...` (`SetupOptions.UpdateArguments`); Setup waits for SimpLoaderVI to close, installs and restarts it with `--after-update`. 4.0.1 and earlier pass the old installer's `/VERYSILENT ... /AUTOUPDATE /LOG=...`, which Setup still accepts, so they update to this Setup in one step.
 
 What's new:
 

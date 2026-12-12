@@ -471,12 +471,17 @@ public partial class MainWindow
                 ", including its settings, cache and saves. It cannot be undone. Continue?",
                 "ReVIctory", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
+        var keepSaves = Directory.Exists(home) ? AskKeepSavesBeforeDelete("ReVIctory", home) : false;
+        if (keepSaves == null) return;
         if (RefuseWhileStorageWorkActive("Deleting ReVIctory")) return;
 
         _reviBusy = true;
         UpdateReVIctoryState();
         try
         {
+            // The copy comes first: when it fails, nothing is deleted.
+            if (keepSaves == true && await Task.Run(() => SaveBackups.CopyBeforeDelete(home, DeletedSavesFolder, "revictory", DateTime.Now)) is { } copy)
+                ReVIctoryLog("Saves copied to " + copy + " before deleting.");
             if (hasExe)
             {
                 if (File.Exists(exe)) File.Delete(exe);
@@ -485,7 +490,7 @@ public partial class MainWindow
             await Task.Run(() => SafeStorage.DeleteGameData(home));
             ReVIctoryLog("Deleted victory.exe and " + home + ".");
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException)
         {
             LocBox.Show("Could not delete everything about ReVIctory: " + ex.Message, "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Error);
         }
