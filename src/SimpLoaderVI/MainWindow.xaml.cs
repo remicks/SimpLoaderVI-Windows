@@ -1060,14 +1060,16 @@ public partial class MainWindow : Window
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return ""; }
     }
 
-    /// <summary>While the Darner page is open, reloads the settings whenever the file appears or changes (unless edited here).</summary>
+    /// <summary>While the Darner page is open, reloads the settings whenever the file appears or changes (unless edited here).
+    /// The check stops when another page is opened and starts again with the Darner page.</summary>
     private void NvWatchSettingsFile()
     {
-        if (_nvWatchTimer != null) return;
+        if (_nvWatchTimer != null) { _nvWatchTimer.Start(); return; }
         _nvWatchTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         _nvWatchTimer.Tick += (_, _) =>
         {
-            if (NvidiaNavButton.IsChecked != true || _nvLoading || _nvDirty) return;
+            if (NvidiaNavButton.IsChecked != true) { _nvWatchTimer?.Stop(); return; }
+            if (_nvLoading || _nvDirty) return;
             if (NvSettingsStamp() != _nvFileStamp) LoadNvidiaSettings();
         };
         _nvWatchTimer.Start();
