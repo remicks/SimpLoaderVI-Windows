@@ -3,6 +3,7 @@ using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -199,6 +200,26 @@ internal static class SaveActionLayoutChecks
             var bounds = action.TransformToAncestor(modLayout).TransformBounds(new Rect(action.RenderSize));
             check(bounds.Left >= 0 && bounds.Right <= 420 && bounds.Top >= 0 && bounds.Bottom <= 320 && bounds.Height >= 44, "Six-action mod dialog must retain visible footer actions at minimum size.");
         }
+        // Add runners: the card list fills the dialog and scrolls, so the last choice is never cut off.
+        var card = typeof(SimpLoaderVI.MainWindow).GetMethod("Card", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var cards = new ListBox { Style = (Style)sample.FindResource("RunnerListStyle"), ItemContainerStyle = (Style)sample.FindResource("RunnerCardStyle"), HorizontalContentAlignment = HorizontalAlignment.Stretch };
+        ScrollViewer.SetHorizontalScrollBarVisibility(cards, ScrollBarVisibility.Disabled);
+        foreach (var n in Enumerable.Range(1, 6))
+            cards.Items.Add(card.Invoke(null, ["\uE7FC", $"Choice {n}", "A longer description of this choice that wraps onto a second line in a narrow dialog.", n, n > 2, false]));
+        var next = new Button { Content = "Next", Style = (Style)sample.FindResource("FooterPrimaryButton"), IsEnabled = false };
+        var wizard = (FrameworkElement)typeof(SimpLoaderVI.MainWindow).GetMethod("DialogLayout", BindingFlags.Static | BindingFlags.NonPublic)!
+            .Invoke(null, [new UIElement[] { new TextBlock { Text = "What would you like to add?", FontSize = 18 }, cards }, new[] { next, new Button { Content = "Cancel", Style = (Style)sample.FindResource("FooterButton") } }])!;
+        var frame = new Border { Child = wizard, Width = 690, Height = 560 }; frame.SetResourceReference(Border.BackgroundProperty, "WindowBrush"); frame.SetResourceReference(TextElement.ForegroundProperty, "TextBrush");
+        frame.Measure(new Size(690, 560)); frame.Arrange(new Rect(0, 0, 690, 560)); frame.UpdateLayout();
+        var cardScroll = Descendants(cards).OfType<ScrollViewer>().FirstOrDefault();
+        check(cardScroll != null && cardScroll.ScrollableHeight > 0, "Add runners card list must scroll when its choices don't fit.");
+        var listBounds = cards.TransformToAncestor(frame).TransformBounds(new Rect(cards.RenderSize));
+        var nextBounds = next.TransformToAncestor(frame).TransformBounds(new Rect(next.RenderSize));
+        check(listBounds.Bottom <= nextBounds.Top && listBounds.Height > 300, "Add runners card list must fill the dialog above its buttons.");
+        check(next.Effect == null, "A disabled main button must drop its glow.");
+        var wizardImage = new RenderTargetBitmap(690, 560, 96, 96, PixelFormats.Pbgra32); wizardImage.Render(frame);
+        var wizardPng = new PngBitmapEncoder(); wizardPng.Frames.Add(BitmapFrame.Create(wizardImage));
+        using (var file = File.Create(Path.Combine(output, "AddRunnersWizard.png"))) wizardPng.Save(file);
         ThemeService.Apply(new AppConfig());
     }
     private static IEnumerable<DependencyObject> Descendants(DependencyObject parent)

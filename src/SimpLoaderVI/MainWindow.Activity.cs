@@ -90,8 +90,7 @@ public partial class MainWindow
             Width = Math.Max(360, _config.ActivityWindowWidth), Height = Math.Max(300, _config.ActivityWindowHeight),
             MinWidth = 360, MinHeight = 300
         };
-        win.SetResourceReference(BackgroundProperty, "SurfaceBrush");
-        win.SetResourceReference(ForegroundProperty, "TextBrush");
+        DialogChrome.Apply(win, "SurfaceBrush");
         if (_config.ActivityWindowLeft is { } left && _config.ActivityWindowTop is { } top
             && IsOnScreen(new Rect(left, top, win.Width, win.Height)))
         {

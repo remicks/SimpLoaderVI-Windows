@@ -39,9 +39,7 @@ public static class ThemedMessageBox
             WindowStartupLocation = owner == null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner
         };
         if (owner != null) { win.Owner = owner; win.Icon = owner.Icon; }
-        win.SetResourceReference(Window.BackgroundProperty, "SurfaceBrush");
-        win.SetResourceReference(Window.ForegroundProperty, "TextBrush");
-        win.SetResourceReference(Window.FontFamilyProperty, "UiFontFamily");
+        DialogChrome.Apply(win, "SurfaceBrush");
 
         var grid = new Grid { Margin = new Thickness(22, 20, 22, 18) };
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });

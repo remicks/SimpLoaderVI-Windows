@@ -15,8 +15,7 @@ public partial class MainWindow
     {
         var box = new TextBox
         {
-            Text = initial, Background = Hex("#131823"), Foreground = Hex("#F8FAFC"), CaretBrush = Hex("#F8FAFC"),
-            BorderBrush = Hex("#2E3A52"), Padding = new Thickness(10, 8, 10, 8), FontSize = 13, MaxLength = 40
+            Text = initial, Style = (Style)FindResource("ModernTextBox"), MaxLength = 40
         };
         string? result = null;
         var win = NewDialog(title, 420, 190);
@@ -46,10 +45,14 @@ public partial class MainWindow
 
     private static Brush Hex(string hex) => ThemeService.FromLegacyHex(hex);
 
-    private static TextBlock Txt(string text, double size = 13, string color = "#CBD5E1") => new()
+    /// <summary>Dialog text; the color follows the theme, including a theme change while the dialog is open.</summary>
+    private static TextBlock Txt(string text, double size = 13, string color = "#CBD5E1")
     {
-        Text = text, FontSize = size, Foreground = Hex(color), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8)
-    };
+        var block = new TextBlock { Text = text, FontSize = size, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
+        if (ThemeService.LegacyBrushes.TryGetValue(color, out var key)) block.SetResourceReference(TextBlock.ForegroundProperty, key);
+        else block.Foreground = Hex(color);
+        return block;
+    }
 
     private Window NewDialog(string title, double width, double height)
     {
@@ -57,10 +60,34 @@ public partial class MainWindow
         {
             Title = title, Owner = this, Width = Math.Min(width, Math.Max(320, SystemParameters.WorkArea.Width - 40)),
             Height = Math.Min(height, Math.Max(240, SystemParameters.WorkArea.Height - 40)), WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Background = Hex("#191E29"), Foreground = Hex("#F8FAFC"), Icon = Icon, ShowInTaskbar = false, ResizeMode = ResizeMode.CanResize
+            Icon = Icon, ShowInTaskbar = false, ResizeMode = ResizeMode.CanResize
         };
+        DialogChrome.Apply(win);
         win.Loaded += (_, _) => Localizer.Apply(win);   // the launcher language
         return win;
+    }
+
+    /// <summary>
+    /// Dialog buttons share the page footers' size and spacing; the main action stays accented and a delete stays red.
+    /// </summary>
+    private static void UseFooterStyle(Button button)
+    {
+        if (Application.Current?.MainWindow is not { } shell) return;
+        string? Key(Style? style) => style == null ? null
+            : new[] { "FooterPrimaryButton", "FooterDangerButton", "FooterButton", "PrimaryActionButton", "AccentActionButton", "PrimaryButton", "DangerButton", "SecondaryButton" }
+                .FirstOrDefault(k => ReferenceEquals(shell.TryFindResource(k), style));
+        var footer = Key(button.Style) switch
+        {
+            "FooterPrimaryButton" or "FooterDangerButton" or "FooterButton" => null,
+            "PrimaryActionButton" or "AccentActionButton" or "PrimaryButton" => "FooterPrimaryButton",
+            "DangerButton" => "FooterDangerButton",
+            null when button.Style != null => null,   // a style of its own is kept
+            _ => "FooterButton",
+        };
+        if (footer == null || shell.TryFindResource(footer) is not Style style) return;
+        button.Style = style;
+        button.ClearValue(Control.PaddingProperty);
+        button.ClearValue(FrameworkElement.MarginProperty);
     }
 
     private static UIElement DialogLayout(IEnumerable<UIElement> body, params Button[] buttons)
@@ -72,12 +99,29 @@ public partial class MainWindow
             var footerPrimary = shell.TryFindResource("FooterPrimaryButton");
             if (buttons.FirstOrDefault(b => b.Style != null && (ReferenceEquals(b.Style, primary) || ReferenceEquals(b.Style, footerPrimary))) is { } main) main.IsDefault = true;
         }
+        foreach (var b in buttons) UseFooterStyle(b);
         var grid = new Grid { Margin = new Thickness(20) };
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        var stack = new StackPanel();
-        foreach (var e in body) stack.Children.Add(e);
-        grid.Children.Add(new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
+        var items = body.ToList();
+        if (items.OfType<ListBox>().Count() == 1)
+        {
+            // A card list takes the room that's left and scrolls itself, so it's never cut off or scrolled twice.
+            var fill = new Grid();
+            for (var i = 0; i < items.Count; i++)
+            {
+                fill.RowDefinitions.Add(new RowDefinition { Height = items[i] is ListBox ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });
+                Grid.SetRow(items[i], i);
+                fill.Children.Add(items[i]);
+            }
+            grid.Children.Add(fill);
+        }
+        else
+        {
+            var stack = new StackPanel();
+            foreach (var e in items) stack.Children.Add(e);
+            grid.Children.Add(new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
+        }
         var bar = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
         foreach (var b in buttons) bar.Children.Add(b);
         Grid.SetRow(bar, 1);
@@ -149,8 +193,7 @@ public partial class MainWindow
 
         var list = new ListBox
         {
-            ItemsSource = _profiles.ToList(), DisplayMemberPath = "Name", Background = Hex("#131823"), Foreground = Hex("#F8FAFC"),
-            BorderBrush = Hex("#2E3A52"), FontSize = 13, Height = 260
+            ItemsSource = _profiles.ToList(), DisplayMemberPath = "Name", FontSize = 13, Height = 260
         };
         // The default runner (Darner) is picked first.
         list.SelectedItem = _profiles.FirstOrDefault(p => p.Id == new AppConfig().SelectedRunnerId) ?? _profiles.FirstOrDefault();
