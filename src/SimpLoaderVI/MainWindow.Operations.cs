@@ -112,13 +112,16 @@ public partial class MainWindow
     private void QueueUp_Click(object sender, RoutedEventArgs e) { if (OperationQueue.SelectedItem is OperationCoordinator.Job job) _operations.Move(job, -1); }
     private void QueueDown_Click(object sender, RoutedEventArgs e) { if (OperationQueue.SelectedItem is OperationCoordinator.Job job) _operations.Move(job, 1); }
 
-    private async Task DownloadPrebuiltAsync(string id, string currentVersion, string url, string target, long maxBytes, Action<string>? status, string? sha256)
+    /// <param name="approve">Asked with the downloaded file before anything is replaced; false stops with <see cref="DownloadDeclinedException"/>.</param>
+    private async Task DownloadPrebuiltAsync(string id, string currentVersion, string url, string target, long maxBytes, Action<string>? status, string? sha256, Func<string, Task<bool>>? approve = null)
     {
         if (SafeStorage.HasReparsePoint(target)) throw new InvalidDataException("A linked installation cannot be updated.");
         var staged = target + ".download-" + Guid.NewGuid().ToString("N");
         try {
             await DownloadAsync(url, staged, maxBytes, status, sha256);
             _operations.Token.ThrowIfCancellationRequested();
+            if (approve != null && !await approve(staged))
+                throw new DownloadDeclinedException(string.Format(Localizer.T("{0} was not installed: you chose not to install the download."), Path.GetFileName(target)));
             await Task.Run(() => PrebuiltRollback.Keep(id, target, currentVersion, _operations.Token));
             _operations.Token.ThrowIfCancellationRequested();
             File.Move(staged, target, overwrite: true);

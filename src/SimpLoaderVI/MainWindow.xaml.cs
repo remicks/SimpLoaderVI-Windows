@@ -897,7 +897,11 @@ public partial class MainWindow : Window
                     exeUrl = downloadUrl ?? $"{NvidiaSite}/{NvidiaRepo}/releases/download/{tag}/darner.exe";
                 }
                 var expected = KnownDownloadSha(KnownDarner, tag);
-                try { await DownloadPrebuiltAsync("darner", _config.NvidiaTag, exeUrl, target, 1L << 30, s => NvidiaStatusText.Text = Localizer.T("Downloading darner.exe...") + " " + s, expected); }
+                try
+                {
+                    await DownloadPrebuiltAsync("darner", _config.NvidiaTag, exeUrl, target, 1L << 30, s => NvidiaStatusText.Text = Localizer.T("Downloading darner.exe...") + " " + s, expected,
+                        staged => ConfirmUnverifiedDownloadAsync(KnownDarner, "darner.exe", exeUrl, tag, staged));
+                }
                 catch (InvalidDataException ex) when (expected != null && ex.Message.Contains("SHA-256", StringComparison.Ordinal)) { throw ChangedReleaseError("darner.exe", tag); }
                 var sha = await RememberDownloadAsync(KnownDarner, tag, target);
                 NvidiaLog($"SHA-256: {sha}" + (expected != null ? " (the same file as the earlier download of this release)" : tag.Length > 0 ? " (remembered for this release)" : ""));
@@ -907,6 +911,13 @@ public partial class MainWindow : Window
                 _configService.SaveInBackground(_config);
                 NvidiaLog($"Downloaded: {target}" + (tag.Length > 0 ? $" (release {tag})" : ""));
                 NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "Darner"), true);
+            }
+            catch (DownloadDeclinedException ex)
+            {
+                // The user said No after seeing the host and SHA-256: nothing was replaced.
+                NvidiaLog(ex.Message);
+                NvidiaStatusText.Text = ex.Message;
+                _operations.ReportResult(false, ex.Message);
             }
             catch (Exception ex)
             {
