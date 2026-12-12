@@ -37,6 +37,22 @@ public partial class MainWindow
         return true;
     }
 
+    /// <summary>Where "Delete everything" keeps the copy of a runner's saves: %LOCALAPPDATA%\SimpLoaderVI\deleted-saves.</summary>
+    private static string DeletedSavesFolder => Path.Combine(Paths.Root, "deleted-saves");
+
+    /// <summary>
+    /// "Delete everything": asks whether to copy the runner's saves out of <paramref name="home"/> first. True: copy, then
+    /// delete. False: delete without a copy (also when there are no saves). Null: delete nothing.
+    /// </summary>
+    private bool? AskKeepSavesBeforeDelete(string runner, string home)
+    {
+        try { if (SaveBackups.SavesInHome(home).Count == 0) return false; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* unreadable: ask, and the copy reports the problem */ }
+        var answer = LocBox.Show(this, string.Format(Localizer.T("Keep a copy of the {0} saves first?\n\nYes: copy them to {1}, then delete.\nNo: I don't need a backup, delete without a copy.\nCancel: delete nothing."),
+            runner, DeletedSavesFolder), runner, MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+        return answer switch { MessageBoxResult.Yes => true, MessageBoxResult.No => false, _ => null };
+    }
+
     /// <summary>
     /// Settings > Back up saves before runner updates: copies every save title of <paramref name="label"/> (Darner,
     /// VIctory or ReVIctory) and checks the copy file by file. False (and the update must stop) when that fails.

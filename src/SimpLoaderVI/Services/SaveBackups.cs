@@ -128,6 +128,61 @@ public static class SaveBackups
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
     }
 
+    /// <summary>
+    /// The save folders in a runner's home folder that "Delete everything" would remove: each data\&lt;TITLE_ID&gt;\saves
+    /// and kept saves.keep-* backup, and save-profiles, when they hold files. Linked folders are left out (deleting the home
+    /// folder does not follow them).
+    /// </summary>
+    public static List<string> SavesInHome(string home)
+    {
+        var found = new List<string>();
+        if (!Directory.Exists(home) || SafeStorage.HasReparsePoint(home)) return found;
+        bool Keep(string folder) => !SafeStorage.HasReparsePoint(folder) && HasFiles(folder);
+        var data = Path.Combine(home, "data");
+        if (Directory.Exists(data) && !SafeStorage.HasReparsePoint(data))
+            foreach (var title in Directory.EnumerateDirectories(data).Where(t => !SafeStorage.HasReparsePoint(t)))
+                foreach (var folder in Directory.EnumerateDirectories(title))
+                {
+                    var name = Path.GetFileName(folder);
+                    if ((name.Equals(SavesFolderName, StringComparison.OrdinalIgnoreCase) || name.StartsWith(PinnedPrefix, StringComparison.OrdinalIgnoreCase)) && Keep(folder))
+                        found.Add(folder);
+                }
+        var profiles = Path.Combine(home, "save-profiles");
+        if (Keep(profiles)) found.Add(profiles);
+        return found;
+    }
+
+    /// <summary>
+    /// Before "Delete everything" removes a runner's home folder: copies <see cref="SavesInHome"/> into a new
+    /// &lt;label&gt;-saves-&lt;time&gt; folder in <paramref name="destinationRoot"/> (same layout as in the home folder), checks
+    /// every copy file by file and returns the new folder, or null when there are no saves. Throws when a copy fails or does
+    /// not match; the caller must then delete nothing.
+    /// </summary>
+    public static string? CopyBeforeDelete(string home, string destinationRoot, string label, DateTime nowLocal)
+    {
+        var sources = SavesInHome(home);
+        if (sources.Count == 0) return null;
+        var root = SafeStorage.Normalize(destinationRoot);
+        var homeFull = SafeStorage.Normalize(home);
+        if (root.StartsWith(Path.TrimEndingDirectorySeparator(homeFull) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || root.Equals(homeFull, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("The copy of the saves must not go into the folder that is deleted.");
+        Directory.CreateDirectory(root);
+        if (SafeStorage.HasReparsePoint(root)) throw new InvalidOperationException("Refusing to copy saves into a linked folder: " + root);
+        var baseName = label + "-saves-" + nowLocal.ToString(StampFormat, CultureInfo.InvariantCulture);
+        var target = Path.Combine(root, baseName);
+        for (var n = 2; Directory.Exists(target) || File.Exists(target); n++)
+            target = Path.Combine(root, baseName + "-" + n.ToString(CultureInfo.InvariantCulture));
+        foreach (var source in sources)
+        {
+            var copy = Path.Combine(target, Path.GetRelativePath(homeFull, SafeStorage.Normalize(source)));
+            Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            SafeStorage.CopyTreeTo(source, copy);
+            if (DifferenceBetween(source, copy) is { } difference)
+                throw new InvalidDataException("The copy of the saves does not match the saves: " + difference);
+        }
+        return target;
+    }
+
     /// <summary>File count and total size of a folder (links are not followed). Unreadable parts are left out.</summary>
     public static (int Files, long Bytes) Measure(string folder)
     {
