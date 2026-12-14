@@ -95,8 +95,11 @@ public partial class App : Application
         var afterUpdate = e.Args.Contains(Services.LauncherUpdateService.WaitPidArg) || e.Args.Contains(Services.LauncherUpdateService.AfterUpdateArg);
         var instanceName = Services.Paths.IsReview ? "SimpLoaderVI.Review." + Path.GetFileName(Services.Paths.Root) : null;
         _instance = new Services.SingleInstance(TimeSpan.FromSeconds(afterUpdate ? 20 : 0), instanceName);
+        var play = Services.PlayCommand.Requested(e.Args);
         if (!_instance.IsOwner)
         {
+            // A shortcut's --play is handed to the running copy, which starts the runner.
+            if (play != null) Services.PlayCommand.Leave(Services.Paths.Root, play);
             if (!Services.WindowsStartup.IsStartupLaunch(e.Args)) Services.SingleInstance.SignalOwner(instanceName);
             _instance.Dispose();
             _instance = null;
@@ -108,6 +111,7 @@ public partial class App : Application
         MainWindow = window;
         _instance.Listen(() => Dispatcher.BeginInvoke(window.ShowFromOtherInstance));
         window.Open(startInTray: Services.WindowsStartup.StartInTray(e.Args));
+        if (play != null) window.PlayFromCommand(play);
         _started = true;
 #if DEBUG
         if (Services.Paths.IsReview) window.OpenReviewController();

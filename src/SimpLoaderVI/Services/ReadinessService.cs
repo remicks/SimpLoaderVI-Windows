@@ -14,7 +14,9 @@ public static class ReadinessService
         var rows = new List<ReadinessItem>();
         rows.Add(new("Current work", active ? "Busy" : "Ready", active ? "Wait for the current game or storage operation to finish." : "No game or storage operation is active."));
         rows.Add(new("Game folder", Directory.Exists(config.GameFolder) ? "Ready" : "Missing", config.GameFolder));
-        rows.Add(new("Game executable", File.Exists(config.GameExe) ? "Ready" : "Missing", config.GameExe));
+        var gameProblem = File.Exists(config.GameExe) ? GameExe.Problem(config.GameExe) : null;
+        rows.Add(new("Game executable", !File.Exists(config.GameExe) ? "Missing" : gameProblem != null ? "Needs attention" : "Ready",
+            gameProblem != null ? gameProblem + " " + config.GameExe : config.GameExe));
         var tools = new Dictionary<string, bool>();
         foreach (var tool in new[] { "git", "rustup", "cargo" })
         {

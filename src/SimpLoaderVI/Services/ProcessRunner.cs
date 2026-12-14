@@ -25,8 +25,56 @@ public static class ProcessRunner
         // Git for Windows sets credential.helper=manager in its system config, and the user's own config can name
         // another helper or an SSH rewrite; either could still show a sign-in or passkey window. Neither is read.
         env["GIT_CONFIG_NOSYSTEM"] = "1";
-        env["GIT_CONFIG_GLOBAL"] = "NUL";        // git 2.32+
+        env["GIT_CONFIG_GLOBAL"] = EmptyGitConfigFile();   // in place of the user's ~/.gitconfig (git 2.32+)
     }
+
+    /// <summary>
+    /// An empty file git reads in place of the user's ~/.gitconfig. The device name NUL did that on most PCs, but on
+    /// some every git command stopped with "unable to access 'NUL': Invalid argument", so no source runner could be
+    /// cloned or updated. The file is emptied again if anything wrote to it, so no setting carries over; NUL is used
+    /// only when the file cannot be made.
+    /// </summary>
+    public static string EmptyGitConfigFile(string? folder = null)
+    {
+        folder ??= Path.Combine(Paths.Root, "git");
+        var file = Path.Combine(folder, "empty.gitconfig");
+        try
+        {
+            var info = new FileInfo(file);
+            if (info.Exists && (info.Attributes & (FileAttributes.ReparsePoint | FileAttributes.Directory)) != 0) return "NUL";
+            if (!info.Exists || info.Length != 0)
+            {
+                Directory.CreateDirectory(folder);
+                File.WriteAllBytes(file, []);
+            }
+            return file;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return "NUL";
+        }
+    }
+
+    /// <summary>
+    /// Takes quote marks out of PATH for the processes this app starts. Some installers write a PATH entry with a stray
+    /// quote, and every batch file that reads PATH then breaks: vcvars64.bat stopped with exit code 255 before printing
+    /// anything, so a build failed on its first line with no reason given. A quote is never part of a folder name.
+    /// Windows' own PATH is not changed.
+    /// </summary>
+    public static void CleanPath(IDictionary<string, string?> env)
+    {
+        var key = env.Keys.FirstOrDefault(k => string.Equals(k, "PATH", StringComparison.OrdinalIgnoreCase));
+        if (key == null || env[key] is not { } path || !path.Contains('"')) return;
+        env[key] = CleanPathValue(path);
+    }
+
+    /// <summary>PATH without quote marks and without the entries left empty.</summary>
+    public static string CleanPathValue(string path) =>
+        string.Join(';', path.Split(';').Select(entry => entry.Replace("\"", "").Trim()).Where(entry => entry.Length > 0));
+
+    /// <summary>How many entries of this process's PATH have a quote mark (0 when PATH is fine).</summary>
+    public static int QuotedPathEntries(string? path = null) =>
+        (path ?? Environment.GetEnvironmentVariable("PATH") ?? "").Split(';').Count(entry => entry.Contains('"'));
 
     /// <summary>
     /// The full path of a tool given by bare name (git, winget, rustc, notepad.exe...). Windows would look in the
@@ -91,6 +139,7 @@ public static class ProcessRunner
         // Programs this one starts by bare name (git's helpers, cmd scripts) skip the working folder too.
         psi.Environment["NoDefaultCurrentDirectoryInExePath"] = "1";
         if (environment != null) LaunchOptionsService.Apply(psi.Environment, environment);
+        CleanPath(psi.Environment);   // after the passed environment, so a PATH set there is cleaned too
         return psi;
     }
 
@@ -202,6 +251,7 @@ public static class ProcessRunner
         if (argumentList != null) foreach (var argument in argumentList) psi.ArgumentList.Add(argument);
         NoGitPrompts(psi.Environment);
         if (environment != null) LaunchOptionsService.Apply(psi.Environment, environment);
+        CleanPath(psi.Environment);
 
         using var process = new Process { StartInfo = psi };
         process.Start();

@@ -358,13 +358,14 @@ public sealed class Installation
 [SupportedOSPlatform("windows")]
 public static class Shortcut
 {
-    public static void Create(string path, string target, string workingFolder, string description)
+    public static void Create(string path, string target, string workingFolder, string description, string? arguments = null)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var link = (IShellLinkW)new ShellLink();
         try
         {
             link.SetPath(target); link.SetWorkingDirectory(workingFolder); link.SetDescription(description); link.SetIconLocation(target, 0);
+            if (!string.IsNullOrEmpty(arguments)) link.SetArguments(arguments);
             ((IPersistFile)link).Save(path, true);
         }
         finally { Marshal.FinalReleaseComObject(link); }

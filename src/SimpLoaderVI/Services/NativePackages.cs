@@ -133,12 +133,30 @@ public static class NativePackages
         && string.Equals(uri.Host, source.Host, StringComparison.OrdinalIgnoreCase) && uri.UserInfo.Length == 0 && uri.Query.Length == 0 && uri.Fragment.Length == 0
         && uri.AbsolutePath.StartsWith("/" + source.Repository + "/releases/download/", StringComparison.OrdinalIgnoreCase);
 
-    public sealed record GiteaRelease(string Tag, bool Preview, string SumsUrl, List<(string Name, string Url, long Bytes)> Packages);
+    /// <summary>
+    /// A release whose packages are checked against a checksum file it publishes: its SHA256SUMS.txt
+    /// (<paramref name="SumsUrl"/>, empty when there is none) or a "&lt;package&gt;.sha256" file beside a package
+    /// (<paramref name="Sidecars"/>, by package name).
+    /// </summary>
+    public sealed record GiteaRelease(string Tag, bool Preview, string SumsUrl, List<(string Name, string Url, long Bytes)> Packages,
+        Dictionary<string, string>? Sidecars = null);
 
-    /// <summary>Gitea releases that have a SHA256SUMS.txt and at least one complete Windows package. Parsing only.</summary>
+    /// <summary>Gitea releases that publish checksums and at least one complete Windows package. Parsing only.</summary>
     public static List<GiteaRelease> ParseGiteaReleases(string json, ReleaseSource source)
     {
         if (source.IsGitHub) throw new InvalidDataException("Not a Gitea source.");
+        return ParseChecksumReleases(json, source, skipDigested: false);
+    }
+
+    /// <summary>
+    /// GitHub releases with packages that GitHub gives no SHA-256 digest for (files uploaded before GitHub added them),
+    /// when the release publishes its own checksums for them. Packages with a digest are checked by it instead.
+    /// </summary>
+    public static List<GiteaRelease> ParseUndigestedGitHubReleases(string json, string repository) =>
+        ParseChecksumReleases(json, new ReleaseSource("github.com", repository), skipDigested: true);
+
+    private static List<GiteaRelease> ParseChecksumReleases(string json, ReleaseSource source, bool skipDigested)
+    {
         using var document = JsonDocument.Parse(json);
         var result = new List<GiteaRelease>();
         if (document.RootElement.ValueKind != JsonValueKind.Array) return result;
@@ -147,7 +165,8 @@ public static class NativePackages
             if (release.ValueKind != JsonValueKind.Object || (release.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True)) continue;
             if (!release.TryGetProperty("tag_name", out var tagValue) || tagValue.GetString() is not { Length: > 0 and <= 120 } tag || !release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) continue;
             string? sums = null;
-            var packages = new List<(string, string, long)>();
+            var packages = new List<(string Name, string Url, long Bytes)>();
+            var sidecars = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var asset in assets.EnumerateArray().Take(100))
             {
                 var name = asset.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
@@ -155,10 +174,18 @@ public static class NativePackages
                 var size = asset.TryGetProperty("size", out var s) && s.TryGetInt64(out var bytes) ? bytes : 0;
                 if (!IsReleaseFile(url, source) || size <= 0) continue;
                 if (name.Equals("SHA256SUMS.txt", StringComparison.OrdinalIgnoreCase)) { if (size <= 65536) sums = url; }
-                else if (IsPackageName(name) && size <= 1L << 30) packages.Add((name, url, size));
+                else if (name.EndsWith(".zip.sha256", StringComparison.OrdinalIgnoreCase)) { if (size <= 1024) sidecars[name[..^7]] = url; }
+                else if (IsPackageName(name) && size <= 1L << 30)
+                {
+                    var digest = asset.TryGetProperty("digest", out var d) && d.ValueKind == JsonValueKind.String ? d.GetString() ?? "" : "";
+                    if (skipDigested && digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) && DownloadService.IsSha256(digest[7..])) continue;
+                    packages.Add((name, url, size));
+                }
             }
-            if (sums != null && packages.Count > 0)
-                result.Add(new(tag, release.TryGetProperty("prerelease", out var pre) && pre.ValueKind == JsonValueKind.True, sums, packages));
+            var checkable = packages.Where(p => sums != null || sidecars.ContainsKey(p.Name)).ToList();
+            if (checkable.Count > 0)
+                result.Add(new(tag, release.TryGetProperty("prerelease", out var pre) && pre.ValueKind == JsonValueKind.True, sums ?? "", checkable,
+                    sidecars.Where(x => checkable.Any(p => p.Name == x.Key)).ToDictionary(x => x.Key, x => x.Value, StringComparer.Ordinal)));
         }
         return result;
     }
@@ -189,32 +216,64 @@ public static class NativePackages
         var repository = CanonicalRepository(await DownloadService.GetApiTextAsync("https://api.github.com/repos/" + registered, ct), registered);
         if (!string.Equals(repository, registered, StringComparison.Ordinal))
             log?.Invoke($"{registered} is now {repository} on GitHub. Its releases are read from there; Edit repository can update the saved URL.");
-        var assets = ParseAssets(await DownloadService.GetApiTextAsync("https://api.github.com/repos/" + repository + "/releases?per_page=30", ct), repository);
+        var json = await DownloadService.GetApiTextAsync("https://api.github.com/repos/" + repository + "/releases?per_page=30", ct);
+        var assets = ParseAssets(json, repository);
+        // Older uploads have no GitHub digest: they are offered when the release's own checksum file lists them.
+        assets.AddRange(await ChecksummedAssetsAsync(ParseUndigestedGitHubReleases(json, repository), ct, log));
         if (assets.Count == 0 && (KnownHomes.TryGetValue(repository, out var home) || KnownHomes.TryGetValue(registered, out home)))
             log?.Invoke($"{repository} no longer publishes packages on GitHub; its releases are now at {home}. Use Edit repository to change the URL to {home}.");
         return assets;
     }
 
-    private static async Task<List<Asset>> GiteaAssetsAsync(ReleaseSource source, CancellationToken ct, Action<string>? log)
+    private static async Task<List<Asset>> GiteaAssetsAsync(ReleaseSource source, CancellationToken ct, Action<string>? log) =>
+        await ChecksummedAssetsAsync(ParseGiteaReleases(await DownloadService.GetApiTextAsync(source.Api + "/releases?limit=30", ct), source), ct, log);
+
+    /// <summary>
+    /// Packages whose SHA-256 comes from the release's own SHA256SUMS.txt or "&lt;package&gt;.sha256" file. When both
+    /// name a package they must agree; a package neither lists, or with conflicting hashes, is not offered.
+    /// </summary>
+    private static async Task<List<Asset>> ChecksummedAssetsAsync(IEnumerable<GiteaRelease> releases, CancellationToken ct, Action<string>? log)
     {
-        var releases = ParseGiteaReleases(await DownloadService.GetApiTextAsync(source.Api + "/releases?limit=30", ct), source);
         var result = new List<Asset>();
         var unlisted = 0;
-        // Each release's checksum list is a separate small request; the newest releases are enough to choose from.
+        // Each checksum file is a separate small request; the newest releases are enough to choose from.
         foreach (var release in releases.Take(12))
         {
-            Dictionary<string, string> sums;
-            try { sums = ParseSums(await DownloadService.GetApiTextAsync(release.SumsUrl, ct)); }
-            catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or IOException)
-            { log?.Invoke($"{release.Tag}: its SHA256SUMS.txt could not be read ({ex.Message}). Its packages are not offered."); continue; }
+            var sums = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (release.SumsUrl.Length > 0)
+            {
+                try { sums = ParseSums(await DownloadService.GetApiTextAsync(release.SumsUrl, ct)); }
+                catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or IOException)
+                { log?.Invoke($"{release.Tag}: its SHA256SUMS.txt could not be read ({ex.Message})."); }
+            }
             foreach (var (name, url, bytes) in release.Packages)
             {
-                if (sums.TryGetValue(name, out var hash)) result.Add(new(release.Tag, release.Preview, name, url, bytes, hash));
+                string? sidecar = null;
+                if (release.Sidecars?.TryGetValue(name, out var sidecarUrl) == true)
+                {
+                    try { sidecar = ParseSidecar(await DownloadService.GetApiTextAsync(sidecarUrl, ct)); }
+                    catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or IOException)
+                    { log?.Invoke($"{release.Tag}: {name}.sha256 could not be read ({ex.Message})."); }
+                }
+                sums.TryGetValue(name, out var listed);
+                if (listed != null && sidecar != null && !string.Equals(listed, sidecar, StringComparison.OrdinalIgnoreCase))
+                {
+                    log?.Invoke($"{release.Tag}: SHA256SUMS.txt and {name}.sha256 give different hashes, so {name} is not offered.");
+                    continue;
+                }
+                if ((listed ?? sidecar) is { } hash) result.Add(new(release.Tag, release.Preview, name, url, bytes, hash.ToUpperInvariant()));
                 else unlisted++;
             }
         }
-        if (unlisted > 0) log?.Invoke($"{unlisted} package(s) are not listed in their release's SHA256SUMS.txt and are not offered.");
+        if (unlisted > 0) log?.Invoke($"{unlisted} package(s) have no published checksum and are not offered.");
         return result;
+    }
+
+    /// <summary>The hash in a "&lt;file&gt;.sha256" file: its first word when that is 64 hex characters, else null.</summary>
+    public static string? ParseSidecar(string text)
+    {
+        var first = text.Trim().Split((char[]?)null, 2, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+        return DownloadService.IsSha256(first) ? first.ToUpperInvariant() : null;
     }
 
     /// <summary>The repository's current owner/name as GitHub reports it (after a rename or transfer), or

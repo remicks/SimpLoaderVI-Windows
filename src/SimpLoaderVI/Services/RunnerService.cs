@@ -821,6 +821,8 @@ public sealed class RunnerService
             log("[!!] vcvars64.bat was not found and the MSVC / Windows SDK folders could not be used: the build may fail to find link.exe or msvcrt.lib.");
         else if (manualEnv != null)
             log("[..] vcvars64.bat was not found: using the MSVC and Windows SDK folders directly.");
+        if (ProcessRunner.QuotedPathEntries() is var quoted and > 0)
+            log($"[..] {quoted} PATH entries have stray quote marks (an installer wrote them wrong). They break vcvars64.bat, so the quotes are left out for this build. Windows' own PATH is not changed.");
         // A new name for each build: two builds (or another user's leftover file) never share the script.
         var buildScript = Path.Combine(Path.GetTempPath(), $"SimpLoaderVI-build-{Guid.NewGuid():N}.cmd");
         var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");

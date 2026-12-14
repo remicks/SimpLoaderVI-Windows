@@ -26,7 +26,7 @@ public partial class MainWindow
     }
 
     /// <summary>Another copy was started: bring this one to the front.</summary>
-    public void ShowFromOtherInstance() => RestoreFromTray();
+    public void ShowFromOtherInstance() => TakePlayRequestOrShow();
 
     private void PrepareFirstShow()
     {

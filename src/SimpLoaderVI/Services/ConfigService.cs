@@ -34,6 +34,11 @@ public sealed class ConfigService
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
     private readonly string _file;
     private volatile bool _saveBlocked;
+    // True when the settings file on disk was read or written by this app without error, so it may become the backup.
+    private volatile bool _diskIsGood;
+
+    /// <summary>The settings as they were before the last save; read when the settings file itself can't be.</summary>
+    public string BackupFile => _file + ".bak";
 
     // Writes are numbered when the settings are serialized. Only a newer number may reach the disk, so a queued
     // background write never puts back settings older than a save that already finished.
@@ -62,6 +67,7 @@ public sealed class ConfigService
     {
         LoadProblem = null;
         _saveBlocked = false;
+        _diskIsGood = false;
         if (SettingsTransaction.Recover(Path.GetDirectoryName(_file)!) is { } recoveryProblem)
         {
             _saveBlocked = true;
@@ -73,12 +79,19 @@ public sealed class ConfigService
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _saveBlocked = true;
+            if (ReadBackup() is { } previous)
+            {
+                LoadProblem = $"The settings file {_file} could not be read ({ex.Message}). The settings from before the last save are used, and nothing is saved over it this session.";
+                return previous;
+            }
             LoadProblem = $"The settings file {_file} could not be read ({ex.Message}). Default settings are used and will not be saved over it this session.";
             return new AppConfig();
         }
         try
         {
-            return Normalize(JsonSerializer.Deserialize<AppConfig>(text) ?? new AppConfig());
+            var config = Normalize(JsonSerializer.Deserialize<AppConfig>(text) ?? new AppConfig());
+            _diskIsGood = true;
+            return config;
         }
         catch (JsonException ex)
         {
@@ -86,6 +99,11 @@ public sealed class ConfigService
             try
             {
                 File.Copy(_file, aside, overwrite: false);
+                if (ReadBackup() is { } previous)
+                {
+                    LoadProblem = $"The settings file was damaged ({ex.Message}); it was kept as {aside} and the settings from before the last save were restored.";
+                    return previous;
+                }
                 LoadProblem = $"The settings file was damaged ({ex.Message}); it was kept as {aside} and the defaults are used.";
             }
             catch (Exception copyError) when (copyError is IOException or UnauthorizedAccessException)
@@ -94,6 +112,39 @@ public sealed class ConfigService
                 LoadProblem = $"The settings file is damaged and could not be copied aside ({copyError.Message}). Default settings are used and will not be saved over it this session.";
             }
             return new AppConfig();
+        }
+    }
+
+    /// <summary>The backup's settings, or null when there is none or it can't be read either.</summary>
+    private AppConfig? ReadBackup()
+    {
+        try
+        {
+            return File.Exists(BackupFile) ? Normalize(JsonSerializer.Deserialize<AppConfig>(File.ReadAllText(BackupFile)) ?? new AppConfig()) : null;
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Keeps the settings file a save is about to replace as the backup. Only a file this app read or wrote without
+    /// error is kept, so a damaged file never replaces a good backup. A failure here never stops the save.
+    /// </summary>
+    private void KeepBackup()
+    {
+        if (!_diskIsGood || !File.Exists(_file)) return;
+        var temporary = BackupFile + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.Copy(_file, temporary);
+            File.Move(temporary, BackupFile, overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        finally
+        {
+            try { if (File.Exists(temporary)) File.Delete(temporary); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
     }
 
@@ -221,7 +272,9 @@ public sealed class ConfigService
                 stream.Write(json);
                 stream.Flush(flushToDisk: true);   // a power cut must not leave an empty settings file
             }
+            KeepBackup();
             File.Move(temporary, _file, overwrite: true);
+            _diskIsGood = true;
             LastSaveError = null;
             SaveCompleted?.Invoke(null);
             return true;

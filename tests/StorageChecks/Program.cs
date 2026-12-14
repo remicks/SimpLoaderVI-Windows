@@ -462,6 +462,7 @@ internal static class Program
             ServiceCoverageChecks.Run(Path.Combine(root, "services"), Check);
             LighterWorkChecks.Run(Path.Combine(root, "lighter"), Check);
             MovedSourceChecks.Run(Path.Combine(root, "moved"), Check);
+            Version41Checks.Run(Path.Combine(root, "4.1.0"), Check);
             RunnerWorkflowChecks.Run(Path.Combine(root, "workflow"), Check);
             SourceStatusChecks.Run(Path.Combine(root, "sources and status"), Check);
 
