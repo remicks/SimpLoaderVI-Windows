@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using SimpLoaderVI.Services;
 using Forms = System.Windows.Forms;
 
@@ -14,6 +15,7 @@ public partial class MainWindow
     private Forms.NotifyIcon? _trayIcon;
     private Icon? _trayImage;
     private Forms.ContextMenuStrip? _trayMenu;
+    private Forms.ToolStripItem? _trayToggleItem;
     private bool _exitRequested;
     private readonly Dictionary<RadioButton, Thickness> _navigationMargins = new();
 
@@ -284,6 +286,21 @@ public partial class MainWindow
     {
         foreach (var (item, english) in _trayLabels) item.Text = Localizer.T(english);
         UpdateTrayLaunchItem();
+        UpdateTrayToggleItem();
+    }
+
+    private void UpdateTrayToggleItem()
+    {
+        if (_trayToggleItem == null) return;
+        _trayToggleItem.Text = Localizer.T(TrayStartup.ShouldHide(IsVisible, WindowState == WindowState.Minimized) ? "Hide" : "Open");
+        _trayToggleItem.Enabled = !ComponentDispatcher.IsThreadModal;
+    }
+
+    private void OpenTraySettings()
+    {
+        if (ComponentDispatcher.IsThreadModal) return;
+        RestoreFromTray();
+        SettingsNavButton.IsChecked = true;
     }
 
     private void InitializeTray()
@@ -301,7 +318,8 @@ public partial class MainWindow
                 var item = menu.Items.Add(Localizer.T(label), null, (_, _) => Dispatcher.BeginInvoke(action));
                 _trayLabels.Add((item, label));
             }
-            Add("Show / Hide", TrayIconClicked);
+            _trayToggleItem = menu.Items.Add(Localizer.T("Open"), null, (_, _) => Dispatcher.BeginInvoke(TrayIconClicked));
+            menu.Opening += (_, _) => UpdateTrayToggleItem();
             _trayLaunchItem = new Forms.ToolStripMenuItem("", null, (_, _) => Dispatcher.BeginInvoke(TrayLaunch))
             {
                 Font = new System.Drawing.Font(menu.Font, System.Drawing.FontStyle.Bold)   // the one action that starts something
@@ -310,10 +328,11 @@ public partial class MainWindow
             UpdateTrayLaunchItem();
             Add("Add runners", () => { RestoreFromTray(); OpenAddRunnersWizard(); });
             Add("Activity", () => { RestoreFromTray(); ShowActivity(); });
+            Add("Settings", OpenTraySettings);
             menu.Items.Add(new Forms.ToolStripSeparator());
             // No release repository yet: there is nothing to check, so the menu does not offer it.
             if (ProductInfo.UpdateRepository != null)
-                Add("Check for updates", () => { RestoreFromTray(); SettingsNavButton.IsChecked = true; CheckLauncherUpdate_Click(this, new RoutedEventArgs()); });
+                Add("Check for updates", () => { if (ComponentDispatcher.IsThreadModal) return; OpenTraySettings(); CheckLauncherUpdate_Click(this, new RoutedEventArgs()); });
             Add("Exit", RequestExit);
             _trayIcon = new Forms.NotifyIcon { Icon = _trayImage, Text = ProductInfo.Name, ContextMenuStrip = menu, Visible = true };
             // One left click opens or hides the window (a double click counts once: Windows sends one click for it).
@@ -323,6 +342,9 @@ public partial class MainWindow
         {
             _trayIcon?.Dispose(); _trayIcon = null;
             _trayMenu?.Dispose(); _trayMenu = null;
+            _trayToggleItem = null;
+            _trayLaunchItem = null;
+            _trayLabels.Clear();
             _trayImage?.Dispose(); _trayImage = null;
             Log("Tray icon unavailable: " + ex.Message);
         }

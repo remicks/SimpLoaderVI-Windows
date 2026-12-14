@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using SimpLoaderVI.Services;
 using Forms = System.Windows.Forms;
 
@@ -125,11 +126,8 @@ public partial class MainWindow
     }
 
     /// <summary>One click on the tray icon: hide when the window is open, otherwise open it.</summary>
-    private void TrayIconClicked()
-    {
-        if (IsVisible && WindowState != WindowState.Minimized) HideToTray();
-        else RestoreFromTray();
-    }
+    private void TrayIconClicked() =>
+        TrayStartup.Toggle(IsVisible, WindowState == WindowState.Minimized, ComponentDispatcher.IsThreadModal, HideToTray, RestoreFromTray);
 
     // ---- Settings card ----
 

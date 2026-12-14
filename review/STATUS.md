@@ -1,3 +1,9 @@
+# Unreleased - tray menu
+
+A single left click still toggles the window, and it no longer disrupts a modal dialog. The tray menu shows Open or Hide as appropriate and includes Settings alongside the existing runner, Activity, updates, and Exit actions. The saved start-in-tray choice still applies to manual opens independently of Windows autostart. Existing sign-in flags, updater and runner handling are unchanged. Headless fixtures cover the startup routing and visibility decisions; live Explorer tray clicks and Windows sign-in remain unverified here.
+
+---
+
 # Unreleased - settings backup recovery
 
 A missing or JSON-null primary config now recovers a valid previous copy when available. Any damaged primary is still kept aside before saving over it, and a bad primary can never be rotated into the backup just because it had been valid earlier in the session. Temporary-file check cases cover missing/null recovery, recovery followed by a save, late damage, and rejection of a null backup. These fixtures do not exercise a live setup or the user's settings.
