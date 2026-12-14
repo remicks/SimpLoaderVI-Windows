@@ -470,7 +470,7 @@
                         <StackPanel>
                         <TextBlock x:Name="SaveLocalLoaderButtonDraftStatus" Text="No unsaved appearance changes" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource MutedBrush}" AutomationProperties.LiveSetting="Polite" />
                         <WrapPanel HorizontalAlignment="Right">
-                        <Button x:Name="SaveLocalLoaderButtonRevertButton" Content="Revert appearance" Style="{StaticResource FooterButton}" IsEnabled="False" ToolTip="Revert unsaved appearance changes" />
+                        <Button x:Name="SaveLocalLoaderButtonRevertButton" Content="Revert" Style="{StaticResource FooterButton}" IsEnabled="False" ToolTip="Revert unsaved changes" />
                         <Button x:Name="SaveLocalLoaderButton" Content="Save loader" Style="{StaticResource FooterButton}" Click="SaveLocalLoader_Click" />
                         <Button x:Name="LaunchLocalLoaderButton" Content="Save and launch" Style="{StaticResource FooterPrimaryButton}" ToolTip="Saves any changes to this loader, then starts it." Click="LaunchLocalLoader_Click" />
                         <Button x:Name="StopLocalLoaderButton" Content="Stop loader" Style="{StaticResource FooterButton}" Click="StopLocalLoader_Click" IsEnabled="False" />
@@ -819,7 +819,7 @@
                         <StackPanel>
                         <TextBlock x:Name="NvSaveSettingsButtonDraftStatus" Text="No unsaved appearance changes" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource MutedBrush}" AutomationProperties.LiveSetting="Polite" />
                         <WrapPanel HorizontalAlignment="Right">
-                        <Button x:Name="NvSaveSettingsButtonRevertButton" Content="Revert appearance" Style="{StaticResource FooterButton}" IsEnabled="False" ToolTip="Revert unsaved appearance changes" />
+                        <Button x:Name="NvSaveSettingsButtonRevertButton" Content="Revert" Style="{StaticResource FooterButton}" IsEnabled="False" ToolTip="Revert unsaved changes" />
                         <Button x:Name="NvSaveSettingsButton" Style="{StaticResource FooterButton}" Content="Save settings" Click="NvSaveSettings_Click" IsEnabled="{Binding IsEnabled, ElementName=NvSettingsBody}" />
                         <Button x:Name="NvidiaStopButton" Style="{StaticResource FooterButton}" Content="Stop" IsEnabled="False" Click="NvidiaStop_Click" />
                         <Button x:Name="NvidiaFramegenButton" Style="{StaticResource FooterPrimaryButton}" Content="Launch game" ToolTip="Starts the downloaded darner.exe." Click="NvidiaFramegen_Click" />
@@ -1168,7 +1168,7 @@
                         <StackPanel>
                         <TextBlock x:Name="ReviSaveSettingsButtonDraftStatus" Text="No unsaved appearance changes" FontSize="12" Margin="0,0,0,6" Foreground="{DynamicResource MutedBrush}" AutomationProperties.LiveSetting="Polite" />
                         <WrapPanel HorizontalAlignment="Right">
-                        <Button x:Name="ReviSaveSettingsButtonRevertButton" Content="Revert appearance" Style="{StaticResource FooterButton}" IsEnabled="False" ToolTip="Revert unsaved appearance changes" />
+                        <Button x:Name="ReviSaveSettingsButtonRevertButton" Content="Revert" Style="{StaticResource FooterButton}" IsEnabled="False" ToolTip="Revert unsaved changes" />
                         <Button Style="{StaticResource FooterButton}" Content="Save settings" Click="ReviSaveSettings_Click" x:Name="ReviSaveSettingsButton" IsEnabled="{Binding IsEnabled, ElementName=ReviSettingsBody}" />
                         <Button x:Name="ReVIctoryStopButton" Style="{StaticResource FooterButton}" Content="Stop" IsEnabled="False" Click="ReVIctoryStop_Click" />
                         <Button x:Name="ReVIctoryPlayArgsButton" Style="{StaticResource FooterButton}" Content="Launch With Arguments" ToolTip="Starts victory.exe run &lt;Game Exe&gt; --execute, with the Game Exe from Settings." Click="ReVIctoryPlayArgs_Click" />

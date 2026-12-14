@@ -19,6 +19,9 @@ public partial class MainWindow
         foreach (var combo in new[] { AppearanceModeBox, AppearanceAccentBox, AppearanceFontBox, AppearanceHeadingFontBox })
             combo.SelectionChanged += (_, _) => RefreshAppearancePreview();
         AppearanceHexBox.TextChanged += (_, _) => RefreshAppearancePreview();
+        foreach (var combo in new[] { AppearanceModeBox, AppearanceAccentBox, AppearanceFontBox, AppearanceHeadingFontBox, AppearanceBackgroundBox })
+            combo.SelectionChanged += (_, _) => _appearanceDraftRevision.Changed();
+        AppearanceHexBox.TextChanged += (_, _) => _appearanceDraftRevision.Changed();
         SystemParameters.StaticPropertyChanged += RefreshPreviewForSystem;
         Closed += (_, _) => SystemParameters.StaticPropertyChanged -= RefreshPreviewForSystem;
         RefreshAppearancePreview();
@@ -43,7 +46,7 @@ public partial class MainWindow
         AppearancePreviewHeading.Foreground = AppearancePreviewBody.Foreground = highContrast ? SystemColors.WindowTextBrush : ColorBrush(surface.Text);
         AppearancePreviewAccent.Background = highContrast ? SystemColors.HighlightBrush : ColorBrush(accent);
         AppearancePreviewAction.Foreground = highContrast ? SystemColors.HighlightTextBrush : ColorBrush(ThemeCatalog.OnAccent(accent));
-        var ui = new FontFamily((AppearanceFontBox.SelectedItem as string ?? "Segoe UI") + ", Segoe UI");
+        var ui = ThemeService.InterfaceFont(AppearanceFontBox.SelectedItem as string);
         AppearancePreviewBody.FontFamily = AppearancePreviewAction.FontFamily = ui;
         AppearancePreviewHeading.FontFamily = ThemeService.BundledHeadingFamily(ThemeCatalog.NormalizeHeadingFont(AppearanceHeadingFontBox.SelectedItem as string), ui) ?? ui;
         AppearancePreviewStatus.Text = highContrast
@@ -55,6 +58,7 @@ public partial class MainWindow
 
     private void ResetAppearanceDraft_Click(object sender, RoutedEventArgs e)
     {
+        _appearanceDraftRevision.Changed();
         var defaults = new AppConfig();
         AppearanceModeBox.SelectedItem = defaults.ThemeMode;
         AppearanceAccentBox.SelectedItem = defaults.AccentName;
@@ -67,6 +71,7 @@ public partial class MainWindow
 
     private const string FamilyPaletteFilter = "Family palette (*.palette.json)|*.palette.json";
     private bool _paletteBusy;
+    private readonly AppearanceDraftVersion _appearanceDraftRevision = new();
 
     private async void ImportFamilyPalette_Click(object sender, RoutedEventArgs e)
     {
@@ -74,10 +79,16 @@ public partial class MainWindow
         var dialog = new OpenFileDialog { Filter = FamilyPaletteFilter, CheckFileExists = true, Multiselect = false };
         if (dialog.ShowDialog(this) != true) return;
         _paletteBusy = true;
+        var revision = _appearanceDraftRevision.Current;
         try
         {
             await using var input = new FileStream(dialog.FileName, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
             var accent = await FamilyPalette.ReadAsync(input);
+            if (!_appearanceDraftRevision.Matches(revision))
+            {
+                SetPaletteStatus("Appearance changed while the file was loading. Import again to use that palette.");
+                return;
+            }
             AppearanceAccentBox.SelectedItem = "Custom";
             AppearanceHexBox.Text = accent;
             SetPaletteStatus("Accent imported into the preview. Select Save appearance to keep it.");
@@ -194,4 +205,12 @@ public partial class MainWindow
             string.Format(Localizer.T("Latest known: {0}"), _latestLauncherVersionSeen ?? Localizer.T("Unknown")) + "\n" +
             string.Format(Localizer.T("Last successful check: {0}"), last);
     }
+}
+
+/// <summary>UI-thread generation gate for work that completes after appearance edits.</summary>
+internal sealed class AppearanceDraftVersion
+{
+    internal long Current { get; private set; }
+    internal void Changed() => Current++;
+    internal bool Matches(long snapshot) => snapshot == Current;
 }

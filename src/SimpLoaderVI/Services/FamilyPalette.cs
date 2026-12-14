@@ -24,6 +24,7 @@ internal static class FamilyPalette
         if (data.Length > MaxBytes) throw new InvalidDataException("The palette is larger than 4 KB.");
         try
         {
+            if (data.Span.StartsWith("\uFEFF"u8)) data = data[3..];
             using var json = JsonDocument.Parse(data, new JsonDocumentOptions { MaxDepth = 2 });
             if (json.RootElement.ValueKind != JsonValueKind.Object) throw Invalid();
             var seen = new HashSet<string>(StringComparer.Ordinal);

@@ -103,11 +103,12 @@ internal static class Version41Checks
             check(!PlayCommand.IsValidId(bad) && PlayCommand.Requested(["--play", bad]) == null, "A path or odd text is never a runner id: " + bad);
         check(PlayCommand.Arguments("tool:revictory") == "--play \"tool:revictory\"", "A shortcut passes the id as one quoted argument.");
         var requests = Path.Combine(root, "requests");
-        check(PlayCommand.Leave(requests, "nvidia") && PlayCommand.Take(requests) == "nvidia" && PlayCommand.Take(requests) == null, "A request is taken once.");
-        PlayCommand.Leave(requests, "nvidia");
-        check(PlayCommand.Take(requests, DateTime.UtcNow.AddMinutes(5)) == null && PlayCommand.Take(requests) == null, "A stale request is dropped, not played later.");
-        File.WriteAllText(Path.Combine(requests, "play-request.txt"), @"C:\evil.exe");
-        check(PlayCommand.Take(requests) == null, "A request that isn't a runner id is dropped.");
+        check(PlayCommand.Enqueue(requests, "nvidia") != null && PlayCommand.Drain(requests).SequenceEqual(["nvidia"]) &&
+            PlayCommand.Drain(requests).Count == 0, "A request is taken once.");
+        PlayCommand.Enqueue(requests, "nvidia");
+        check(PlayCommand.Drain(requests, at: DateTime.UtcNow.AddMinutes(5)).Count == 0 &&
+            PlayCommand.Drain(requests).Count == 0, "A stale request is dropped, not played later.");
+        check(PlayCommand.Enqueue(requests, @"C:\not-a-runner.exe") == null, "Only runner ids enter the queue.");
 
         // Release checksum files when GitHub gives no digest.
         const string page = "https://github.com/example/larp/releases/download/";

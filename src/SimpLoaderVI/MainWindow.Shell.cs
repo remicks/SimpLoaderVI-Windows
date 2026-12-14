@@ -33,8 +33,8 @@ public partial class MainWindow
             if (AppearanceHexBox.IsKeyboardFocusWithin && ThemeCatalog.ValidHex(AppearanceHexBox.Text))
                 AppearanceAccentBox.SelectedItem = "Custom";
         };
-        AppearanceFontBox.ItemsSource = new[] { "Segoe UI", "Segoe UI Variable Text", "Aptos", "Calibri", "Tahoma" };
-        AppearanceFontBox.SelectedItem = _config.UiFont;
+        AppearanceFontBox.ItemsSource = ThemeCatalog.UiFonts.ToArray();
+        AppearanceFontBox.SelectedItem = ThemeCatalog.NormalizeUiFont(_config.UiFont);
         AppearanceHeadingFontBox.ItemsSource = ThemeCatalog.HeadingFonts;
         AppearanceHeadingFontBox.SelectedItem = ThemeCatalog.NormalizeHeadingFont(_config.HeadingFont);
         AppearanceHeadingFontBox.SelectionChanged += (_, _) => UpdateHeadingFontHint();
@@ -249,6 +249,7 @@ public partial class MainWindow
             AppearanceHexBox.Focus();
             return;
         }
+        _appearanceDraftRevision.Changed();
         var before = (_config.ThemeMode, _config.AccentName, _config.CustomAccent, _config.UiFont, _config.HeadingFont, _config.Background);
         try
         {

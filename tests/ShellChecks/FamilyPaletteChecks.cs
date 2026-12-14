@@ -17,6 +17,12 @@ internal static class FamilyPaletteChecks
         var max = Enumerable.Repeat((byte)' ', FamilyPalette.MaxBytes).ToArray();
         bytes.CopyTo(max, 0);
         check(FamilyPalette.Parse(max) == "#1B2C3D", "Accept the inclusive byte limit.");
+        var bom = Encoding.UTF8.GetBytes("\uFEFF" + canonical);
+        var withBom = Enumerable.Repeat((byte)' ', FamilyPalette.MaxBytes).ToArray();
+        bom.CopyTo(withBom, 0);
+        check(FamilyPalette.Parse(withBom) == "#1B2C3D", "Accept optional UTF-8 BOM within the full byte limit.");
+        try { _ = FamilyPalette.Parse(withBom.Append((byte)' ').ToArray()); throw new Exception("Oversized BOM palette accepted."); }
+        catch (InvalidDataException) { check(true, "Optional UTF-8 BOM counts toward the byte limit."); }
         var rejects = new[]
         {
             canonical.Replace("family-palette", "other"), canonical.Replace(":1,", ":2,"),

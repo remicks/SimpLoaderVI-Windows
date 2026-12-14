@@ -96,20 +96,43 @@ public partial class App : Application
         var instanceName = Services.Paths.IsReview ? "SimpLoaderVI.Review." + Path.GetFileName(Services.Paths.Root) : null;
         _instance = new Services.SingleInstance(TimeSpan.FromSeconds(afterUpdate ? 20 : 0), instanceName);
         var play = Services.PlayCommand.Requested(e.Args);
+        var defaultScope = Services.SingleInstance.DefaultName();
+        var playScope = instanceName ?? defaultScope;
+        var allowFileHandoff = !defaultScope.EndsWith(".Admin", StringComparison.Ordinal);
         if (!_instance.IsOwner)
         {
-            // A shortcut's --play is handed to the running copy, which starts the runner.
-            if (play != null) Services.PlayCommand.Leave(Services.Paths.Root, play);
-            if (!Services.WindowsStartup.IsStartupLaunch(e.Args)) Services.SingleInstance.SignalOwner(instanceName);
+            // An elevated receiver cannot trust an inbox writable by its unelevated user account.
+            var queued = true;
+            if (play != null)
+            {
+                var ticket = allowFileHandoff ? Services.PlayCommand.Enqueue(Services.Paths.Root, play, playScope) : null;
+                queued = ticket != null && Services.SingleInstance.SignalOwner(instanceName);
+                if (!queued)
+                {
+                    var notQueued = ticket == null || Services.PlayCommand.Withdraw(Services.Paths.Root, ticket, playScope);
+                    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+                    Services.Localizer.SetLanguage(culture.Name.StartsWith("zh", StringComparison.OrdinalIgnoreCase)
+                        ? culture.Name : culture.TwoLetterISOLanguageName);
+                    var message = !allowFileHandoff
+                        ? "Open the administrator copy of SimpLoaderVI and launch the runner from its Library page."
+                        : notQueued
+                            ? "The shortcut was not queued. Open SimpLoaderVI and launch the runner from its Library page."
+                            : "Shortcut receipt could not be confirmed. Check SimpLoaderVI Activity before retrying.";
+                    System.Windows.MessageBox.Show(Services.Localizer.T(message), Services.ProductInfo.Name,
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
+            else if (!Services.WindowsStartup.IsStartupLaunch(e.Args)) Services.SingleInstance.SignalOwner(instanceName);
             _instance.Dispose();
             _instance = null;
-            Shutdown(0);
+            Shutdown(queued ? 0 : 1);
             return;
         }
 
         var window = new MainWindow();
         MainWindow = window;
-        _instance.Listen(() => Dispatcher.BeginInvoke(window.ShowFromOtherInstance));
+        _instance.Listen(() => Dispatcher.BeginInvoke(() => window.HandleOtherInstance(playScope, allowFileHandoff)));
+        if (allowFileHandoff) window.HandleOtherInstance(playScope, allowFileHandoff, showIfEmpty: false);
         window.Open(startInTray: Services.WindowsStartup.StartInTray(e.Args));
         if (play != null) window.PlayFromCommand(play);
         _started = true;

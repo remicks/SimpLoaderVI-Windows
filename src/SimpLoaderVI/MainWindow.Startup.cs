@@ -27,7 +27,11 @@ public partial class MainWindow
     }
 
     /// <summary>Another copy was started: bring this one to the front.</summary>
-    public void ShowFromOtherInstance() => TakePlayRequestOrShow();
+    public void ShowFromOtherInstance()
+    {
+        var scope = SingleInstance.DefaultName();
+        HandleOtherInstance(scope, !scope.EndsWith(".Admin", StringComparison.Ordinal));
+    }
 
     private void PrepareFirstShow()
     {

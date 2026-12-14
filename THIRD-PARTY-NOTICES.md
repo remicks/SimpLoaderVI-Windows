@@ -16,6 +16,8 @@ SimpLoaderVI is licensed under the GNU General Public License version 3 only (GP
 
 ## Bundled fonts
 
+The shared optional interface fonts (Barlow, Rajdhani, Atkinson Hyperlegible, Lato, Poppins, Hind, PT Sans, Oxygen, Outfit, Sora, IBM Plex Sans, Source Sans 3, Montserrat and Space Grotesk) use the SIL Open Font License 1.1. The binaries match the app-family bundle; source and SHA-256 records are in `src/SimpLoaderVI/assets/fonts/family-font-provenance.json`. Each family’s copyright and license ship in the corresponding `licenses/OFL-*.txt` file.
+
 The heading fonts are bundled unmodified from the [Google Fonts repository](https://github.com/google/fonts) under the SIL Open Font License, Version 1.1. Each license, with its copyright and Reserved Font Names, is in `src/SimpLoaderVI/assets/fonts/OFL-*.txt` and is copied to `licenses/` beside the executable.
 
 | Font | Copyright | License file |

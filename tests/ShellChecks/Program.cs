@@ -9,7 +9,7 @@ using SimpLoaderVI.Services;
 internal static class Program
 {
     [STAThread]
-    public static void Main()
+    public static void Main(string[] args)
     {
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/SimpLoaderVI;component/Themes/ThemeStyles.xaml") });
@@ -25,6 +25,20 @@ internal static class Program
         string ColorOf(string key) => ((SolidColorBrush)ThemeService.Brush(key)).Color.ToString()[3..].Insert(0, "#");
         try
         {
+            if (args is ["--shared-fonts-only"])
+            {
+                CheckSharedFonts(Check);
+                Console.WriteLine($"PASS: {checks} shared font checks; no windows constructed.");
+                return;
+            }
+            if (args is ["--opt-only"])
+            {
+                OptReliabilityChecks.Run(Check);
+                FamilyPaletteChecks.Run(Check);
+                Console.WriteLine($"PASS: {checks} reliability checks; no windows constructed.");
+                return;
+            }
+            OptReliabilityChecks.Run(Check);
             TranslationScheduleChecks.Run(Check);
             TranslationCoverageChecks.Run(Check);
             TerminalTextChecks.Run(Check);
@@ -38,6 +52,7 @@ internal static class Program
             InstalledLibraryChecks.Run(Check);
             Version4Checks.Run(Check);
             EditorDraftChecks.Run(Check);
+            CheckSharedFonts(Check);
             FamilyPaletteChecks.Run(Check);
             RunnerPageChecks.Run(Check);
             GraphicsReportChecks.Run(Check);
@@ -412,5 +427,26 @@ internal static class Program
             Console.WriteLine($"PASS: {checks} shell checks (theme contrast, isolated app identity, update guard, icon loading, repository addresses, downloads, translation tables, language switching, runner list, upscale sizes).");
         }
         finally { ThemeService.Dispose(); app.Shutdown(); }
+    }
+
+    private static void CheckSharedFonts(Action<bool, string> Check)
+    {
+        var sharedFontNames = new[] { "Barlow", "Rajdhani", "Atkinson Hyperlegible", "Lato", "Poppins", "Hind",
+            "PT Sans", "Oxygen", "Outfit", "Sora", "IBM Plex Sans", "Source Sans 3", "Montserrat", "Space Grotesk" };
+        Check(ThemeCatalog.SharedUiFonts.SequenceEqual(sharedFontNames), "The canonical interface font order must match the app family.");
+        foreach (var name in sharedFontNames)
+        {
+            Check(ThemeService.BundledFontFamilies().Contains(name), "Bundled WPF interface resource is missing: " + name);
+            Check(ThemeService.InterfaceFont(name).Source.Contains("/#"+name+",", StringComparison.Ordinal), "The interface font must resolve from bundle: " + name);
+            var selected = ThemeService.InterfaceFont(name);
+            var family = new FontFamily(selected.BaseUri, selected.Source.Split(',')[0]);
+            var face = new Typeface(family, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+            Check(face.TryGetGlyphTypeface(out var glyph) && glyph.FamilyNames.Values.Contains(name, StringComparer.OrdinalIgnoreCase)
+                && glyph.FontUri.ToString().Contains("SimpLoaderVI;component/assets/fonts/", StringComparison.OrdinalIgnoreCase),
+                "The actual glyph face must be the packaged family, not a platform fallback: " + name);
+        }
+        Check(ThemeCatalog.WindowsUiFonts.All(name => ThemeCatalog.NormalizeUiFont(name) == name), "Previously saved Windows fonts must remain available.");
+        Check(ThemeService.InterfaceFont("unrecognized-path").Source == "Segoe UI", "Unrecognized interface font must use Windows fallback.");
+        Check(new AppConfig().UiFont == "Segoe UI" && new AppConfig().HeadingFont == "Bowlby One", "Default typography and branding must not change.");
     }
 }
