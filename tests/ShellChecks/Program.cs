@@ -182,6 +182,8 @@ internal static class Program
                 && SimpLoaderVI.MainWindow.SeriesSOutputLabel(true, "native", "Native", 1920, 1080) == "Native"
                 && SimpLoaderVI.MainWindow.SeriesSOutputLabel(true, "1280x720", "720p", 2560, 1440) == "720p", "Series S must relabel only sizes above 1920×1080.");
 
+            TrayPolicyChecks.Run(Check);
+
             // Real WPF fixture windows, without MainWindow/config/registry/game initialization.
             foreach (var (requested, preference) in new[] { (true, false), (false, true), (true, true) })
             {
