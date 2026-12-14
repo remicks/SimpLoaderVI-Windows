@@ -29,10 +29,11 @@ public partial class MainWindow
     }
 
     /// <summary>Another copy was started: play what it asked for, or just come to the front.</summary>
-    private void TakePlayRequestOrShow()
+    internal void HandleOtherInstance(string scope, bool allowFileHandoff, bool showIfEmpty = true)
     {
-        if (PlayCommand.Take(Paths.Root) is { } id) PlayFromCommand(id);
-        else RestoreFromTray();
+        var requests = allowFileHandoff ? PlayCommand.Drain(Paths.Root, scope) : Array.Empty<string>();
+        foreach (var id in requests) PlayFromCommand(id);
+        if (requests.Count == 0 && showIfEmpty) RestoreFromTray();
     }
 
     /// <summary>A desktop shortcut that starts this runner through SimpLoaderVI (also good for a non-Steam game in Steam).</summary>

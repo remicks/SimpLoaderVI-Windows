@@ -69,7 +69,7 @@ public static class ThemeService
         Set("DangerSurfaceBrush", IsDark ? "#2EFF8D9C" : "#1AB4233A");
         ApplyDecor(app, config.AccentName == ThemeCatalog.DefaultPreset, palette, accent);
         ApplyBackground(app, config.Background, palette);
-        var font = new FontFamily(config.UiFont is "Segoe UI" or "Segoe UI Variable Text" or "Aptos" or "Calibri" or "Tahoma" ? config.UiFont + ", Segoe UI" : "Segoe UI");
+        var font = InterfaceFont(config.UiFont);
         app.Resources["UiFontFamily"] = font;
         var display = BundledHeadingFamily(ThemeCatalog.NormalizeHeadingFont(config.HeadingFont), font);
         app.Resources["HeadingFontFamily"] = display ?? font;
@@ -114,6 +114,17 @@ public static class ThemeService
         }
         catch { /* fonts missing or unreadable: headings fall back to the interface font */ }
         return _bundledFamilies = found;
+    }
+
+    /// <summary>Resolves the selected offline resource or Windows font, with Segoe UI fallback.</summary>
+    public static FontFamily InterfaceFont(string? selection)
+    {
+        var name = ThemeCatalog.NormalizeUiFont(selection);
+        if (ThemeCatalog.SharedUiFonts.Contains(name) && BundledFontFamilies().Contains(name))
+            return new FontFamily(FontBase, "./assets/fonts/#" + name + ", Segoe UI");
+        if (ThemeCatalog.WindowsUiFonts.Contains(name))
+            return new FontFamily(name == "Segoe UI" ? name : name + ", Segoe UI");
+        return new FontFamily("Segoe UI");
     }
 
     /// <summary>The bundled heading font with the interface font as fallback, or null for "Interface font" or a missing font.</summary>

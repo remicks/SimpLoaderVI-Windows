@@ -22,6 +22,8 @@ Settings > Appearance previews draft colors and fonts before you save. Reset to 
 
 This working copy has its own `%LOCALAPPDATA%\SimpLoaderVI` settings directory. Settings > App updates checks for new SimpLoaderVI releases and can install them from this repository (silently through Setup for installed copies, in place with a restore option for portable copies) and restarts the app; upstream Americas Launcher releases can never replace it.
 
+Runner shortcuts hand off to an open standard SimpLoaderVI through a bounded local queue. A successful handoff does not mean the runner has started; check Activity when the launcher is busy. An already-open administrator copy does not accept queued shortcut requests. Launch from that copy’s Library instead.
+
 See [BUILD.md](BUILD.md) for building and the local executable, [local loader instructions](docs/LOCAL_LOADERS.md), and the [review and ranked roadmap](review/REVIEW_AND_ROADMAP.md).
 
 The latest source includes ownership-checked cleanup and transactional save replacement. Remaining configuration and runner-installation hardening is described in the review. Storage checks use temporary fixtures, not real game data.

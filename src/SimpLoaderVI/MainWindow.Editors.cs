@@ -52,7 +52,7 @@ public partial class MainWindow
                 var nv = _nvLoading; var revi = _reviSetLoading; _nvLoading = _reviSetLoading = true;
                 try { draft.Revert(); }
                 finally { _nvLoading = nv; _reviSetLoading = revi; }
-                if (key == "appearance") { PaletteTransferStatus.Text = ""; ThemeSettingsStatus.Text = ""; }
+                if (key == "appearance") { _appearanceDraftRevision.Changed(); PaletteTransferStatus.Text = ""; ThemeSettingsStatus.Text = ""; }
                 if (key == "darner") { _nvDirty = false; NvUpdatePictureRows(); UpdateUpscaleInfo(); }
                 if (key == "revictory") { _reviSetDirty = false; UpdateReviOutputLabels(); }
             };

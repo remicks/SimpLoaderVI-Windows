@@ -17,9 +17,8 @@ public partial class MainWindow
         try
         {
             Log("Checking complete Windows runtime releases for " + profile.Name + "...");
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
             List<NativePackages.Asset> assets;
-            try { assets = await NativePackages.ReleasesAsync(profile, timeout.Token, Log); }
+            try { assets = await NativePackages.ReleasesAsync(profile, CancellationToken.None, Log); }
             catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or IOException or InvalidDataException or JsonException or InvalidOperationException or OperationCanceledException)
             { assets = []; Log("Release lookup unavailable: " + ex.Message + ". A reviewed local source build remains available."); }
             var win = NewDialog("Install " + profile.Name, 780, 550);

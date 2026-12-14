@@ -209,20 +209,44 @@ public static class NativePackages
 
     public static async Task<List<Asset>> ReleasesAsync(RunnerProfile profile, CancellationToken ct, Action<string>? log = null)
     {
+        using var primary = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        primary.CancelAfter(TimeSpan.FromSeconds(30));
+
         var source = SourceOf(profile.GitUrl) ?? throw new InvalidDataException("Runtime release installation supports GitHub, git.larpcity.xyz and git.gtahub.st repositories. Use a complete local package for other hosts.");
-        if (!source.IsGitHub) return await GiteaAssetsAsync(source, ct, log);
+        if (!source.IsGitHub) return await GiteaAssetsAsync(source, primary.Token, log);
         var registered = source.Repository;
         // A renamed or moved repository still answers under its old name, but its files are served from the new one.
-        var repository = CanonicalRepository(await DownloadService.GetApiTextAsync("https://api.github.com/repos/" + registered, ct), registered);
+        var repository = CanonicalRepository(await DownloadService.GetApiTextAsync("https://api.github.com/repos/" + registered, primary.Token), registered);
         if (!string.Equals(repository, registered, StringComparison.Ordinal))
             log?.Invoke($"{registered} is now {repository} on GitHub. Its releases are read from there; Edit repository can update the saved URL.");
-        var json = await DownloadService.GetApiTextAsync("https://api.github.com/repos/" + repository + "/releases?per_page=30", ct);
+        var json = await DownloadService.GetApiTextAsync("https://api.github.com/repos/" + repository + "/releases?per_page=30", primary.Token);
         var assets = ParseAssets(json, repository);
         // Older uploads have no GitHub digest: they are offered when the release's own checksum file lists them.
-        assets.AddRange(await ChecksummedAssetsAsync(ParseUndigestedGitHubReleases(json, repository), ct, log));
+        assets.AddRange(await OptionalLegacyAssetsAsync(
+            token => ChecksummedAssetsAsync(ParseUndigestedGitHubReleases(json, repository), token, log),
+            ct, log, TimeSpan.FromSeconds(4)));
         if (assets.Count == 0 && (KnownHomes.TryGetValue(repository, out var home) || KnownHomes.TryGetValue(registered, out home)))
             log?.Invoke($"{repository} no longer publishes packages on GitHub; its releases are now at {home}. Use Edit repository to change the URL to {home}.");
         return assets;
+    }
+
+    internal static async Task<List<Asset>> OptionalLegacyAssetsAsync(
+        Func<CancellationToken, Task<List<Asset>>> fetch, CancellationToken caller, Action<string>? log, TimeSpan budget)
+    {
+        caller.ThrowIfCancellationRequested();
+        using var optional = CancellationTokenSource.CreateLinkedTokenSource(caller);
+        optional.CancelAfter(budget);
+        try
+        {
+            var result = await fetch(optional.Token);
+            caller.ThrowIfCancellationRequested();
+            return result;
+        }
+        catch (OperationCanceledException) when (!caller.IsCancellationRequested && optional.IsCancellationRequested)
+        {
+            log?.Invoke("Optional legacy checksum lookup timed out; releases with GitHub digests are still available.");
+            return [];
+        }
     }
 
     private static async Task<List<Asset>> GiteaAssetsAsync(ReleaseSource source, CancellationToken ct, Action<string>? log) =>

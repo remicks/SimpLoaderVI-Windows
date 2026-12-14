@@ -7,6 +7,16 @@ public sealed record ThemePalette(string Window, string Surface, string Raised, 
 public static class ThemeCatalog
 {
     public static readonly string[] Modes = ["System", "Light", "Dark"];
+    public static IReadOnlyList<string> SharedUiFonts { get; } = Array.AsReadOnly(new[]
+    {
+        "Barlow", "Rajdhani", "Atkinson Hyperlegible", "Lato", "Poppins", "Hind", "PT Sans", "Oxygen",
+        "Outfit", "Sora", "IBM Plex Sans", "Source Sans 3", "Montserrat", "Space Grotesk"
+    });
+    public static IReadOnlyList<string> WindowsUiFonts { get; } = Array.AsReadOnly(new[]
+    { "Segoe UI", "Segoe UI Variable Text", "Aptos", "Calibri", "Tahoma" });
+    public static IEnumerable<string> UiFonts => SharedUiFonts.Concat(WindowsUiFonts);
+    public static string NormalizeUiFont(string? name) => UiFonts.Contains(name) ? name! : "Segoe UI";
+
     public const string DefaultHeadingFont = "Bowlby One";
     public const string SameAsInterfaceFont = "Interface font";
     /// <summary>
