@@ -59,9 +59,9 @@ public sealed class ConfigService
     public bool CanSave => !_saveBlocked;
 
     /// <summary>
-    /// Reads the settings. Nothing here throws: a damaged file is copied aside (config.json.damaged-...) and the defaults
-    /// are used; a file that cannot be read at all is left alone and is not overwritten during this session.
-    /// Missing (null) values from a hand-edited file get their defaults.
+    /// Reads the settings, falling back to a valid backup before using defaults. A damaged file is copied aside;
+    /// an unreadable file, or a damaged file that cannot be preserved, is not overwritten during this session.
+    /// Missing (null) properties from a hand-edited settings object get their defaults.
     /// </summary>
     public AppConfig Load()
     {
@@ -73,9 +73,14 @@ public sealed class ConfigService
             _saveBlocked = true;
             LoadProblem = recoveryProblem;
         }
-        if (!File.Exists(_file)) return new AppConfig();
         string text;
         try { text = File.ReadAllText(_file); }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            if (ReadBackup() is not { } previous) return new AppConfig();
+            LoadProblem ??= "The settings file is missing; the settings from before the last save were restored.";
+            return previous;
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _saveBlocked = true;
@@ -89,38 +94,39 @@ public sealed class ConfigService
         }
         try
         {
-            var config = Normalize(JsonSerializer.Deserialize<AppConfig>(text) ?? new AppConfig());
+            var config = Normalize(ParseSettings(text));
             _diskIsGood = true;
             return config;
         }
         catch (JsonException ex)
         {
+            var previous = ReadBackup();
             var aside = _file + ".damaged-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
             try
             {
                 File.Copy(_file, aside, overwrite: false);
-                if (ReadBackup() is { } previous)
-                {
-                    LoadProblem = $"The settings file was damaged ({ex.Message}); it was kept as {aside} and the settings from before the last save were restored.";
-                    return previous;
-                }
-                LoadProblem = $"The settings file was damaged ({ex.Message}); it was kept as {aside} and the defaults are used.";
+                var fallback = previous == null ? "the defaults are used." : "the settings from before the last save were restored.";
+                LoadProblem = $"The settings file was damaged ({ex.Message}); it was kept as {aside} and {fallback}";
             }
             catch (Exception copyError) when (copyError is IOException or UnauthorizedAccessException)
             {
                 _saveBlocked = true;
-                LoadProblem = $"The settings file is damaged and could not be copied aside ({copyError.Message}). Default settings are used and will not be saved over it this session.";
+                var fallback = previous == null ? "Default settings are used" : "The settings from before the last save are used";
+                LoadProblem = $"The settings file is damaged and could not be copied aside ({copyError.Message}). {fallback}, and nothing is saved over it this session.";
             }
-            return new AppConfig();
+            return previous ?? new AppConfig();
         }
     }
+
+    private static AppConfig ParseSettings(string text) =>
+        JsonSerializer.Deserialize<AppConfig>(text) ?? throw new JsonException("Expected a settings object, not null.");
 
     /// <summary>The backup's settings, or null when there is none or it can't be read either.</summary>
     private AppConfig? ReadBackup()
     {
         try
         {
-            return File.Exists(BackupFile) ? Normalize(JsonSerializer.Deserialize<AppConfig>(File.ReadAllText(BackupFile)) ?? new AppConfig()) : null;
+            return Normalize(ParseSettings(File.ReadAllText(BackupFile)));
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or NotSupportedException)
         {
@@ -139,9 +145,11 @@ public sealed class ConfigService
         try
         {
             File.Copy(_file, temporary);
+            // Validate the actual copy in case the settings file changed since the last successful read or save.
+            ParseSettings(File.ReadAllText(temporary));
             File.Move(temporary, BackupFile, overwrite: true);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or NotSupportedException) { }
         finally
         {
             try { if (File.Exists(temporary)) File.Delete(temporary); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }

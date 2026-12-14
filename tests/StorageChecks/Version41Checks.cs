@@ -65,6 +65,37 @@ internal static class Version41Checks
         File.WriteAllText(settings, "{ broken");
         check(new ConfigService(settings).Load().GameFolder == new AppConfig().GameFolder, "Without a backup, a damaged file still gives the defaults.");
 
+        // Missing and null primary files are not first-run settings when a valid backup exists.
+        var recoveryPath = Path.Combine(root, "settings-recovery", "config.json");
+        var seed = new ConfigService(recoveryPath);
+        seed.Load();
+        check(seed.Save(new AppConfig { GameFolder = @"D:\Kept" }) && seed.Save(new AppConfig { GameFolder = @"D:\MoreRecent" }),
+            "Prepare a current settings file and a previous version.");
+        var backupContents = File.ReadAllText(seed.BackupFile);
+        File.Delete(recoveryPath);
+        var missing = new ConfigService(recoveryPath);
+        var missingSettings = missing.Load();
+        check(missingSettings.GameFolder == @"D:\Kept" && missing.LoadProblem?.Contains("missing", StringComparison.Ordinal) == true,
+            "A missing primary settings file recovers the backup and explains the fallback.");
+        check(missing.Save(missingSettings) && File.Exists(recoveryPath) && File.ReadAllText(seed.BackupFile) == backupContents,
+            "Saving after missing-file recovery recreates the primary without replacing the backup.");
+        File.WriteAllText(recoveryPath, "null");
+        var nullPrimary = new ConfigService(recoveryPath);
+        var recovered = nullPrimary.Load();
+        check(recovered.GameFolder == @"D:\Kept" && nullPrimary.LoadProblem?.Contains("restored", StringComparison.Ordinal) == true
+            && Directory.GetFiles(Path.GetDirectoryName(recoveryPath)!, "config.json.damaged-*").Length == 1,
+            "A null primary is treated as damaged and preserved; recover the valid backup, not defaults.");
+        check(nullPrimary.Save(recovered) && File.ReadAllText(seed.BackupFile) == backupContents,
+            "Saving after null-file recovery does not rotate the bad file into the backup.");
+        File.WriteAllText(recoveryPath, "null");
+        check(nullPrimary.Save(new AppConfig { GameFolder = @"D:\New" }) && File.ReadAllText(seed.BackupFile) == backupContents,
+            "A primary damaged after the app loaded it must not replace the last valid backup either.");
+        File.Delete(recoveryPath);
+        File.WriteAllText(seed.BackupFile, "null");
+        var invalidBackup = new ConfigService(recoveryPath);
+        check(invalidBackup.Load().GameFolder == new AppConfig().GameFolder && invalidBackup.LoadProblem == null,
+            "A null backup is not reported as recovered settings.");
+
         // --play.
         check(PlayCommand.Requested(["--play", "nvidia"]) == "nvidia" && PlayCommand.Requested(["/PLAY", "loader:3f2a"]) == "loader:3f2a"
             && PlayCommand.Requested(["--play"]) == null && PlayCommand.Requested(["--startup"]) == null, "--play reads the runner id that follows it.");
