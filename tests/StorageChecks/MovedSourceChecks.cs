@@ -7,6 +7,9 @@ using SimpLoaderVI.Services;
 // Parsing and path logic only: nothing is downloaded and no game data is touched.
 internal static class MovedSourceChecks
 {
+    private static bool GitConfigIsEmpty(string? file) =>
+        file == "NUL" || file != null && file.EndsWith("empty.gitconfig", StringComparison.Ordinal) && new FileInfo(file).Length == 0;
+
     public static void Run(string root, Action<bool, string> check)
     {
         const string good = "https://git.gtahub.st/WorldSmith/WorldSmithTrainerVI/releases/download/v2026.12.09.4/worldsmith.dll";
@@ -39,7 +42,7 @@ internal static class MovedSourceChecks
 
         var env = new Dictionary<string, string?>();
         ProcessRunner.NoGitPrompts(env);
-        check(env.GetValueOrDefault("GIT_CONFIG_NOSYSTEM") == "1" && env.GetValueOrDefault("GIT_CONFIG_GLOBAL") == "NUL" && env.GetValueOrDefault("GIT_TERMINAL_PROMPT") == "0",
+        check(env.GetValueOrDefault("GIT_CONFIG_NOSYSTEM") == "1" && GitConfigIsEmpty(env.GetValueOrDefault("GIT_CONFIG_GLOBAL")) && env.GetValueOrDefault("GIT_TERMINAL_PROMPT") == "0",
             "Git runs read neither the system nor the user config, so no credential helper can open a sign-in window.");
 
         var folder = Path.Combine(root, "picker", "existing");

@@ -66,7 +66,7 @@ public sealed class RunnerPage : UserControl
         if (IsLocal) { InstallButton.Visibility = SourceButton.Visibility = Visibility.Collapsed; }
         else { Action(tools, "Check for updates", "updates"); Action(tools, "Releases page", "release"); }
         if (HasLocalSettings) Action(tools, "Inspect native logs", "native-diagnostics");
-        Action(tools, "Check readiness", "readiness"); Action(tools, "Choose icon", "icon");
+        Action(tools, "Check readiness", "readiness"); Action(tools, "Choose icon", "icon"); Action(tools, "Create shortcut", "shortcut");
         runner.Children.Add(tools); runner.Children.Add(Version); body.Children.Add(Card(runner));
         var settings = new StackPanel();
         if (HasLocalSettings)

@@ -2289,7 +2289,7 @@ public partial class MainWindow : Window
 
     private async Task AutoCheckUpdateAsync()
     {
-        if (Paths.IsReview) return;
+        if (Paths.IsReview || _startedToPlay) return;   // a --play start goes straight to the game; the next normal start checks
         RefreshLauncherVersionState();
         // At most one quiet check every 20 hours (GitHub allows few anonymous calls). A failed check is tried once more.
         var sinceLastCheck = DateTime.UtcNow - _config.LastLauncherUpdateCheck;
@@ -2856,10 +2856,11 @@ public partial class MainWindow : Window
     {
         try
         {
-            var known = Path.Combine(folder, "game_scarlett_master.exe");
-            if (File.Exists(known)) return known;
+            var known = Path.Combine(folder, GameExe.KnownName);
+            if (File.Exists(known) && GameExe.Problem(known) == null) return known;
+            // Otherwise the only exe there that could be the game: runners and 32-bit tools are left out.
             var exes = Directory.GetFiles(folder, "*.exe", SearchOption.TopDirectoryOnly)
-                .Where(f => !Path.GetFileName(f).StartsWith("darner", StringComparison.OrdinalIgnoreCase))
+                .Where(f => GameExe.Problem(f) == null)
                 .ToList();
             return exes.Count == 1 ? exes[0] : null;
         }
@@ -2878,6 +2879,11 @@ public partial class MainWindow : Window
 
         if (dlg.ShowDialog() == true)
         {
+            if (GameExe.Problem(dlg.FileName) is { } problem)
+            {
+                LocBox.Show(problem, "Game exe", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
             GameExeBox.Text = _config.GameExe = dlg.FileName;
 
             // Convenience: if no folder was chosen yet, use the exe's folder.
