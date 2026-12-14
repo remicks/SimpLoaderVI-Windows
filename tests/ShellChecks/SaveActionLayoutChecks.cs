@@ -31,7 +31,7 @@ internal static class SaveActionLayoutChecks
             (View: "NvidiaView", Buttons: new[] { "NvSaveSettingsButtonRevertButton", "NvSaveSettingsButton", "NvidiaStopButton", "NvidiaFramegenButton" }),
             (View: "ReVIctoryView", Buttons: new[] { "ReviSaveSettingsButtonRevertButton", "ReviSaveSettingsButton", "ReVIctoryStopButton", "ReVIctoryPlayArgsButton", "ReVIctoryPlayButton" }),
             (View: "LaunchView", Buttons: new[] { "SaveLocalLoaderButtonRevertButton", "SaveLocalLoaderButton", "LaunchLocalLoaderButton" }),
-            (View: "SettingsView", Buttons: new[] { "SaveAppearanceButtonRevertButton", "SaveAppearanceButton", "SavePresetButton" }),
+            (View: "SettingsView", Buttons: new[] { "SaveAppearanceButtonRevertButton", "SaveAppearanceButton" }),
             (View: "HomeView", Buttons: new[] { "SaveGameProfileButton" }),
             (View: "SaveView", Buttons: Array.Empty<string>()), (View: "ModsView", Buttons: Array.Empty<string>()),
             (View: "HelpView", Buttons: Array.Empty<string>()), (View: "PortStatusView", Buttons: Array.Empty<string>()) };

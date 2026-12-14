@@ -32,21 +32,25 @@ public static class ThemeService
     public static Brush FromLegacyHex(string hex) => LegacyBrushes.TryGetValue(hex, out var key)
         ? Brush(key) : (Brush)new BrushConverter().ConvertFromString(hex)!;
 
+    internal static bool ResolveDark(string? mode)
+    {
+        if (mode != "System") return mode == "Dark";
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            return key?.GetValue("AppsUseLightTheme") is int value && value == 0;
+        }
+        catch { return false; }
+    }
+
     public static void Apply(AppConfig config)
     {
         _current = config;
         config.AccentName = ThemeCatalog.NormalizePreset(config.AccentName);
         var app = Application.Current;
-        bool systemDark = false;
-        try
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            systemDark = key?.GetValue("AppsUseLightTheme") is int value && value == 0;
-        }
-        catch { /* explicit Light and Dark modes still work */ }
-        IsDark = config.ThemeMode == "Dark" || config.ThemeMode == "System" && systemDark;
+        IsDark = ResolveDark(config.ThemeMode);
         var palette = ThemeCatalog.Surfaces(config.AccentName is "Pink & Blue" or "Custom" ? "Graphite" : config.AccentName, IsDark);
-        var accent = config.AccentName == "Custom" ? ThemeCatalog.NormalizeHex(config.CustomAccent) : ThemeCatalog.Accent(config.AccentName, config.CustomAccent);
+        var accent = ThemeCatalog.EffectiveAccent(config.AccentName, config.CustomAccent);
         void Set(string key, string hex)
         {
             var color = (Color)ColorConverter.ConvertFromString(hex);

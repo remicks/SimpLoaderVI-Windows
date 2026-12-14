@@ -17,7 +17,11 @@ public partial class MainWindow
     {
         if (!_editors.TryGetValue(key, out var editor)) return;
         editor.Draft.Checkpoint();
-        if (saved) editor.Badge.Text = Localizer.T("Saved.");
+        if (saved)
+        {
+            editor.Badge.Text = Localizer.T("Saved.");
+            if (key == "appearance") RaiseLiveStatus(editor.Badge);
+        }
     }
     private void InitializeEditors()
     {
@@ -29,9 +33,17 @@ public partial class MainWindow
             var editor = new Editor(name, page, draft, save, revert, badge); _editors.Add(key, editor);
             void Update()
             {
-                badge.Text = Localizer.T(draft.Dirty ? "Unsaved changes" : "No unsaved changes");
+                badge.Text = Localizer.T(key == "appearance"
+                    ? draft.Dirty ? "Unsaved appearance changes" : "No unsaved appearance changes"
+                    : draft.Dirty ? "Unsaved changes" : "No unsaved changes");
                 badge.SetResourceReference(TextBlock.ForegroundProperty, draft.Dirty ? "WarningBrush" : "MutedBrush");
                 revert.IsEnabled = draft.Dirty;
+                if (key == "appearance")
+                {
+                    save.IsEnabled = draft.Dirty;
+                    if (draft.Dirty) ThemeSettingsStatus.Text = "";
+                    RaiseLiveStatus(badge);
+                }
             }
             draft.Changed += Update;
             revert.Click += (_, _) =>
@@ -40,6 +52,7 @@ public partial class MainWindow
                 var nv = _nvLoading; var revi = _reviSetLoading; _nvLoading = _reviSetLoading = true;
                 try { draft.Revert(); }
                 finally { _nvLoading = nv; _reviSetLoading = revi; }
+                if (key == "appearance") { PaletteTransferStatus.Text = ""; ThemeSettingsStatus.Text = ""; }
                 if (key == "darner") { _nvDirty = false; NvUpdatePictureRows(); UpdateUpscaleInfo(); }
                 if (key == "revictory") { _reviSetDirty = false; UpdateReviOutputLabels(); }
             };

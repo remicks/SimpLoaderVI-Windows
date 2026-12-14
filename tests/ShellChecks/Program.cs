@@ -38,6 +38,7 @@ internal static class Program
             InstalledLibraryChecks.Run(Check);
             Version4Checks.Run(Check);
             EditorDraftChecks.Run(Check);
+            FamilyPaletteChecks.Run(Check);
             RunnerPageChecks.Run(Check);
             GraphicsReportChecks.Run(Check);
             SaveActionLayoutChecks.Run(Check);

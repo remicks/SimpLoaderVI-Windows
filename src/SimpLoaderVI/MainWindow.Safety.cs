@@ -114,37 +114,20 @@ public partial class MainWindow
         return string.Join("\n", lines.Skip(Math.Max(0, lines.Count - MaxReportLines)));
     }
 
-    /// <summary>The issue text: what the user writes, support info and the log, with personal details hidden.</summary>
-    public static string ProblemReportBody(string supportInfo, string tabName, string log, int maxEscapedLength = 6500)
-    {
-        string Build(string logPart) => Redact.Text(
-            "**What happened**\n\n(Describe what you did and what went wrong.)\n\n" +
-            "**Support info**\n\n```\n" + supportInfo.Trim() + "\n```\n\n" +
-            "**Activity log (" + tabName + ")**\n\n```\n" + (logPart.Length == 0 ? "(empty)" : logPart) + "\n```\n");
-        var lines = log.Split('\n').ToList();
-        var body = Build(log);
-        // GitHub's form takes the text in the address: drop the oldest log lines until it fits.
-        while (Uri.EscapeDataString(body).Length > maxEscapedLength && lines.Count > 0)
-        {
-            lines.RemoveAt(0);
-            body = Build("…\n" + string.Join("\n", lines));
-        }
-        return body;
-    }
+    /// <summary>A redacted, local issue draft. Recent Activity output is excluded unless the user adds it.</summary>
+    public static string ProblemReportBody(string supportInfo, string tabName) =>
+        Redact.Text($"**What happened**\n\n(Describe what you did and what went wrong.)\n\n" +
+            $"**Support info**\n\n```\n{supportInfo.Trim()}\n```\n\n**Activity page**: {tabName}");
 
-    public static string ProblemReportUrl(string title, string body) =>
-        $"https://github.com/{ProductInfo.UpdateRepository ?? "remicks/SimpLoaderVI-Windows"}/issues/new?title={Uri.EscapeDataString(title)}&body={Uri.EscapeDataString(body)}";
+    public static string ProblemReportUrl() =>
+        $"https://github.com/{ProductInfo.UpdateRepository ?? "remicks/SimpLoaderVI-Windows"}/issues/new";
 
     private void ReportProblem_Click(object sender, RoutedEventArgs e)
     {
         ClearProblemReportHighlight();
-        string support;
-        try { support = SupportInfo(); }
-        catch (Exception ex) { support = ProductInfo.Name + " " + LauncherUpdateService.CurrentVersionString + " (" + ex.Message + ")"; }
-        var log = CurrentActivityText(out var tabName);
-        var title = Redact.Text($"[{ProductInfo.Name} {LauncherUpdateService.CurrentVersionString}] Problem with {tabName}");
-        var body = ProblemReportBody(support, tabName, "");
-        body = body[..body.IndexOf("**Activity log", StringComparison.Ordinal)].TrimEnd();
+        var support = CollectRedactedSupportInfo();
+        var tabName = (ActivityTabs.SelectedItem as TabItem)?.Header as string ?? "Runners";
+        var body = ProblemReportBody(support, tabName);
 
         var preview = new TextBox
         {
@@ -155,16 +138,14 @@ public partial class MainWindow
         preview.SetResourceReference(TextBox.BackgroundProperty, "SurfaceBrush");
         preview.SetResourceReference(TextBox.ForegroundProperty, "TextBrush");
         preview.SetResourceReference(TextBox.BorderBrushProperty, "BorderBrush");
-        var open = new Button { Content = "Open GitHub issue", Style = (Style)FindResource("PrimaryActionButton"), Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 10, 0), IsDefault = true };
-        var copy = new Button { Content = "Copy", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 10, 0) };
+        System.Windows.Automation.AutomationProperties.SetName(preview, Localizer.T("Redacted problem report preview"));
+        var open = new Button { Content = "Open blank GitHub issue", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 10, 0) };
+        var copy = new Button { Content = "Copy", Style = (Style)FindResource("PrimaryActionButton"), Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 10, 0) };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
         var win = NewDialog("Report a problem", 680, 560);
         open.Click += (_, _) =>
         {
-            var shared = Redact.Text(preview.Text);
-            if (Uri.EscapeDataString(shared).Length > 6500)
-            { LocBox.Show(win, "This report is too long for a browser address. Use Copy, or shorten the preview.", "Report a problem", MessageBoxButton.OK, MessageBoxImage.Information); return; }
-            try { Process.Start(new ProcessStartInfo(ProblemReportUrl(title, shared)) { UseShellExecute = true }); win.Close(); }
+            try { Process.Start(new ProcessStartInfo(ProblemReportUrl()) { UseShellExecute = true }); }
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
             {
                 LocBox.Show(win, Localizer.T("The browser could not be opened. Use Copy and paste the text into a new issue.") + "\n\n" + ex.Message,
@@ -178,17 +159,19 @@ public partial class MainWindow
         var include = new Button { Content = "Add recent Activity output", Style = (Style)FindResource("SecondaryButton"), Margin = new Thickness(0, 0, 0, 8) };
         include.Click += (_, _) =>
         {
-            var lines = Redact.Text(log).Split('\n').ToList();
-            while (lines.Count > 0 && Uri.EscapeDataString(string.Join("\n", lines)).Length > 3000) lines.RemoveAt(0);
-            preview.AppendText("\n\n**Recent Activity output**\n\n```\n" + string.Join("\n", lines) + "\n```\n");
+            var recent = Redact.Text(CurrentActivityText(out _));
+            const int maxActivityChars = 3000;
+            if (recent.Length > maxActivityChars)
+                recent = "…\n" + recent[(recent.Length - maxActivityChars)..];
+            preview.AppendText("\n\n**Recent Activity output**\n\n```\n" + recent + "\n```\n");
             include.IsEnabled = false;
         };
         win.Content = DialogLayout(new UIElement[]
         {
-            Txt(Localizer.T("This opens a new issue on GitHub with the text below. Folders, user and computer names, MAC addresses and Steam IDs are hidden. Opening GitHub sends this preview to GitHub. Review it for private details before continuing; you choose whether to submit the issue."), 13, "#CBD5E1"),
-            Txt("Edit the preview before sharing. Recent Activity output is excluded unless you add it."),
+            Txt("This preview stays on your PC. Copy the details you want to share, open a blank GitHub issue and paste them there yourself."),
+            Txt("Review the redacted text before sharing. Recent Activity output is excluded unless you add it."),
             include, preview
-        }, open, copy, cancel);
+        }, copy, open, cancel);
         win.ShowDialog();
     }
 }
