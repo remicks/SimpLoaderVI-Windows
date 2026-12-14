@@ -1,3 +1,13 @@
+# Unreleased - unified Settings, Help & About and appearance palettes
+
+Sections follow their jump links and give keyboard focus to the selected heading or expandable section. Appearance uses its own save and revert actions; the runner preset action lives beside the runner presets. The two startup switches still save immediately and remain independent, including when opening SimpLoaderVI manually. App, runner and mod update labels are distinct, and the app section shows installed/latest versions and the last successful check without changing the signed updater or source.
+
+Help & About retains searchable runner guidance and adds keyboard result navigation, version links and a redacted diagnostics preview. The report is local and Activity text is optional. Opening GitHub sends no report text. Appearance preserves Vice Nights, app fonts and artwork. Reset and strict accent-only palette import are previews until saved; full settings transfer is still separate.
+
+Checks cover the shared palette format and byte bound, malformed and unknown data, draft and tray guards, localized labels, redacted report URLs and the production Settings/Help layout. Live Explorer tray/sign-in, display scaling, screen readers, browser clipboard, native pickers and running the real app, installer, updater or game are not exercised here.
+
+---
+
 # Unreleased - tray menu
 
 A single left click still toggles the window, and it no longer disrupts a modal dialog. The tray menu shows Open or Hide as appropriate and includes Settings alongside the existing runner, Activity, updates, and Exit actions. The saved start-in-tray choice still applies to manual opens independently of Windows autostart. Existing sign-in flags, updater and runner handling are unchanged. Headless fixtures cover the startup routing and visibility decisions; live Explorer tray clicks and Windows sign-in remain unverified here.

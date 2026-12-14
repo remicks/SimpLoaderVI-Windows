@@ -53,9 +53,10 @@ public partial class MainWindow : Window
         Title = ProductInfo.Name;
         TitleBarText.Text = Title;
         SidebarVersionText.Text = $"v{version}";
-        LauncherUpdateStatusText.Text = $"Current version: v{version}";
+        LauncherUpdateStatusText.Text = Localizer.T("Ready to check for app updates.");
 
         _config = _configService.Load();
+        RefreshLauncherVersionDetails();
         _configService.PreservePreV3Config();
         _configService.SaveCompleted += error => Dispatcher.BeginInvoke(() =>
         {
@@ -1539,6 +1540,11 @@ public partial class MainWindow : Window
         else if (ReVIctoryNavButton.IsChecked == true) ActivityTabs.SelectedIndex = 2;
         PortStatusView.Visibility = PortStatusNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         HelpView.Visibility = HelpNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        if (HelpView.Visibility == Visibility.Visible)
+            _ = Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new Action(() =>
+            {
+                if (HelpView.IsVisible) HelpSearchBox.Focus();
+            }));
         SettingsView.Visibility = SettingsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         RefreshDedicatedRunnerState();
         RefreshInstalledNavigation();
@@ -2120,10 +2126,12 @@ public partial class MainWindow : Window
 
     private async void CheckLauncherUpdate_Click(object sender, RoutedEventArgs e)
     {
+        if (!CheckLauncherUpdateButton.IsEnabled || _launcherUpdateBusy) return;
         CheckLauncherUpdateButton.IsEnabled = false;
         OpenReleaseButton.Visibility = Visibility.Collapsed;
-        LauncherUpdateStatusText.Text = "Checking for updates...";
+        LauncherUpdateStatusText.Text = Localizer.T("Checking for app updates…");
         LauncherUpdateStatusText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "MutedBrush");
+        RaiseLiveStatus(LauncherUpdateStatusText);
 
         try
         {
@@ -2135,7 +2143,8 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            LauncherUpdateStatusText.Text = "Could not check for updates: " + (ex is OperationCanceledException ? "GitHub did not answer in time." : ex.Message);
+            LauncherUpdateStatusText.Text = "Could not check for app updates: " + (ex is OperationCanceledException ? "GitHub did not answer in time." : ex.Message);
+            RaiseLiveStatus(LauncherUpdateStatusText);
             LauncherUpdateStatusText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "DangerBrush");
         }
         finally
@@ -2147,14 +2156,16 @@ public partial class MainWindow : Window
     /// <summary>Shows a check's result: the message, the title-bar dot, and Update Now (or Open Release when it cannot install).</summary>
     private void ShowUpdateResult(LauncherUpdateResult res)
     {
+        RefreshLauncherVersionDetails(res.LatestVersion);
         SetUpdateIndicator(res.IsUpdateAvailable);
         LauncherUpdateStatusText.Text = res.Message;
+        RaiseLiveStatus(LauncherUpdateStatusText);
         LauncherUpdateStatusText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, res.IsUpdateAvailable
             ? "WarningBrush"
             : res.HasRelease ? "SuccessBrush" : "MutedBrush");
         _latestReleaseUrl = res.ReleaseUrl;
         _latestUpdate = res.IsUpdateAvailable ? res : null;
-        OpenReleaseButton.Content = CanInstall(res) ? "Update now" : "Open Release";
+        OpenReleaseButton.Content = CanInstall(res) ? "Update app now" : "Open release page";
         OpenReleaseButton.Visibility = res.IsUpdateAvailable &&
             (!string.IsNullOrWhiteSpace(res.DownloadUrl) || !string.IsNullOrWhiteSpace(res.ReleaseUrl))
             ? Visibility.Visible
@@ -2303,7 +2314,11 @@ public partial class MainWindow : Window
                 var res = await _launcherUpdates.CheckForUpdateAsync(timeout.Token);
                 _config.LastLauncherUpdateCheck = DateTime.UtcNow;
                 _configService.SaveInBackground(_config);
-                if (!res.IsUpdateAvailable) return;
+                if (!res.IsUpdateAvailable)
+                {
+                    RefreshLauncherVersionDetails(res.LatestVersion);
+                    return;
+                }
                 ShowUpdateResult(res);
                 if (!IsVisible) Notify(ProductInfo.Name, string.Format(Localizer.T("SimpLoaderVI {0} is available. Open Settings to update."), res.LatestVersion));
                 // Update automatically ON: installed right away, no click needed, unless something is running or writing
@@ -2336,6 +2351,9 @@ public partial class MainWindow : Window
         _configService.SaveInBackground(_config);
         Localizer.SetLanguage(language);
         TranslateTrayMenu();
+        RefreshLauncherVersionDetails();
+        RefreshAppearancePreview();
+        UpdateHelpSearch();
         ShowPortLibraryState();   // card labels are set in code, not by the window's translation
     }
 
@@ -2367,7 +2385,9 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Help search: shows only the topics whose title or text contains the words typed, in the language shown, and opens them.</summary>
-    private void HelpSearch_Changed(object sender, TextChangedEventArgs e)
+    private void HelpSearch_Changed(object sender, TextChangedEventArgs e) => UpdateHelpSearch();
+
+    private void UpdateHelpSearch()
     {
         if (HelpTopicsPanel == null) return;
         var query = HelpSearchBox.Text.Trim();
@@ -2384,6 +2404,9 @@ public partial class MainWindow : Window
             if (words.Length > 0) expander.IsExpanded = match;
         }
         HelpNoMatch.Visibility = shown == 0 ? Visibility.Visible : Visibility.Collapsed;
+        HelpSearchResultStatus.Text = words.Length == 0 || shown == 0 ? "" :
+            string.Format(Localizer.T("Matching topics: {0}. Press Enter to go to the first result."), shown);
+        RaiseLiveStatus(shown == 0 ? HelpNoMatch : HelpSearchResultStatus);
     }
 
     private static IEnumerable<string> HelpTexts(Expander expander)
@@ -2397,11 +2420,27 @@ public partial class MainWindow : Window
     private void SettingsJump_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: string name } || FindName(name) is not FrameworkElement card) return;
+        FocusSettingsSection(card);
+    }
+
+    private void FocusSettingsSection(FrameworkElement card)
+    {
+        if (card is Border border)
+        {
+            if (border.Child is Expander expander)
+            {
+                expander.IsExpanded = true;
+                FocusHelpOrSettingsExpander(expander);
+            }
+            else if (border.Child is Panel panel && panel.Children.OfType<TextBlock>().FirstOrDefault() is { } heading)
+            {
+                heading.Focus();
+            }
+        }
         try
         {
             var top = card.TransformToAncestor(SettingsViewScroller).Transform(new Point(0, 0)).Y;
             SettingsViewScroller.ScrollToVerticalOffset(SettingsViewScroller.VerticalOffset + top - 8);
-            if (card is Border { Child: Expander expander }) expander.IsExpanded = true;
         }
         catch (InvalidOperationException) { card.BringIntoView(); }   // not laid out yet
     }

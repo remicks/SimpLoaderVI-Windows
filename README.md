@@ -7,7 +7,7 @@ A .NET 10 Windows launcher for existing local loaders and supported compatibilit
 - Add `.bat`, `.cmd`, and `.exe` loaders with saved arguments, working folders, and console options.
 - Check native Larp runtime companions and documented game layout before launch; interpret bounded new-session failure logs, and load kept or downloaded Auto Saves into explicitly registered saves folders with verified backups.
 - Save shared game setups as Home game profiles, or named Darner and ReVIctory settings setups with preview and Undo.
-- A Help page under Port status explains every part of the app, with shortcuts to Add runners, Check readiness, Report a problem and Copy support info, and a search box.
+- Help & About under Port status includes searchable help, version information, release notes, app updates, redacted diagnostics and a local problem report draft. GitHub opens a blank issue; you decide which text to paste there.
 - Find runners you've already unpacked on any drive from Add runners, move around with an Xbox-compatible controller, and let source runners follow their newest tagged version.
 - Check local readiness from Home, including per-adapter graphics capabilities and advisory compatibility guidance; preview save-backup differences and choose backup retention limits.
 - Preview settings imports and choose which private sections to include in exports.
@@ -15,10 +15,12 @@ A .NET 10 Windows launcher for existing local loaders and supported compatibilit
 - Collapse navigation with **Ctrl+B** and toggle the right-side activity drawer with **Ctrl+J**.
 - Save named mod sets or Clean selections, preview enablement changes and recover interrupted moves without overwriting conflicts.
 - Save actions stay visible in fixed page and dialog footers while settings and editor content scrolls; Activity docks beside the page without covering its actions.
-- Use the clean cyan-to-pink VI icon throughout the app, installer and Discord release announcements; HD PNG and SVG artwork are included in the source. A single left click shows or hides the window. The tray menu offers Open/Hide, Add runners, Activity, Settings, Check for updates, and Exit. Click the sidebar header or title-bar branding to open this repository.
+- Use the clean cyan-to-pink VI icon throughout the app, installer and Discord release announcements; HD PNG and SVG artwork are included in the source. A single left click shows or hides the window. The tray menu offers Open/Hide, Add runners, Activity, Settings, Check for app updates, and Exit. Click the sidebar header or title-bar branding to open this repository.
 - Minimize-to-tray and close-to-tray are optional settings. **Start with Windows** and **Start minimized to the tray** are separate choices in **Settings > Startup, window and tray**. The saved tray choice also applies when you open the app yourself, even when Windows autostart is off.
 
-This working copy has its own `%LOCALAPPDATA%\SimpLoaderVI` settings directory. Settings > Check for updates installs new SimpLoaderVI releases from this repository (silently through Setup for installed copies, in place with a restore option for portable copies) and restarts the app; upstream Americas Launcher releases can never replace it.
+Settings > Appearance previews draft colors and fonts before you save. Reset to defaults and palette imports are also drafts until saved. Use `.palette.json` to transfer only an accent to another compatible app; it does not include fonts, backgrounds or runner settings. Windows sign-in and opening minimized to the tray are separate settings and both take effect immediately.
+
+This working copy has its own `%LOCALAPPDATA%\SimpLoaderVI` settings directory. Settings > App updates checks for new SimpLoaderVI releases and can install them from this repository (silently through Setup for installed copies, in place with a restore option for portable copies) and restarts the app; upstream Americas Launcher releases can never replace it.
 
 See [BUILD.md](BUILD.md) for building and the local executable, [local loader instructions](docs/LOCAL_LOADERS.md), and the [review and ranked roadmap](review/REVIEW_AND_ROADMAP.md).
 

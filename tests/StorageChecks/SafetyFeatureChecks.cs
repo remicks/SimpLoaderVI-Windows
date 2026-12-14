@@ -25,13 +25,11 @@ internal static class SafetyFeatureChecks
         check(Redact.Text("dev build", "dev", "pc", null, null, null) == "<user> build" && Redact.Text("devices", "dev", "pc", null, null, null) == "devices",
             "A short user name must only match a whole word.");
 
-        // ---- Problem report: fits in the address, keeps the newest lines ----
-        var log = string.Join("\n", Enumerable.Range(1, 400).Select(i => $"line {i:D3} " + new string('x', 60)));
-        var body = MainWindow.ProblemReportBody("SimpLoaderVI 9.9.9", "Runners", log, maxEscapedLength: 4000);
-        check(Uri.EscapeDataString(body).Length <= 4000, "The report must fit the address length.");
-        check(body.Contains("line 400") && !body.Contains("line 001") && body.Contains("…"), "The report must drop the oldest lines first and say so.");
-        var url = MainWindow.ProblemReportUrl("A title", "Body & more");
-        check(url.StartsWith("https://github.com/", StringComparison.Ordinal) && url.Contains("/issues/new?title=A%20title&body=Body%20%26%20more"), "The issue link must carry the escaped title and text.");
+        // ---- Problem report stays local, even when opening the blank issue ----
+        var body = MainWindow.ProblemReportBody("SimpLoaderVI 9.9.9", "Runners");
+        check(body.Contains("SimpLoaderVI 9.9.9") && body.Contains("Runners") && !body.Contains("Recent Activity output"), "The default report has support info but no Activity output.");
+        var url = MainWindow.ProblemReportUrl();
+        check(url == "https://github.com/remicks/SimpLoaderVI-Windows/issues/new", "The issue link must not carry report text, query parameters or fragments.");
 
         // ---- Checked save backups ----
         var saves = Path.Combine(root, "safety-saves", "saves");

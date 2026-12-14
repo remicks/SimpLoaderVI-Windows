@@ -41,6 +41,7 @@ public partial class MainWindow
         UpdateHeadingFontHint();
         AppearanceBackgroundBox.ItemsSource = ThemeCatalog.BackgroundNames.ToList();
         AppearanceBackgroundBox.SelectedItem = ThemeCatalog.NormalizeBackground(_config.Background);
+        InitializeAppearancePreview();
         LoadWindowSettings();
         ShowInTaskbar = _config.ShowInTaskbar;
         foreach (var item in SidebarNavigation.Children.OfType<RadioButton>().Concat(SidebarFooterNav.Children.OfType<RadioButton>()))
@@ -91,9 +92,7 @@ public partial class MainWindow
             CheckLauncherUpdateButton.Visibility = Visibility.Collapsed;
             AutoUpdateToggle.Visibility = Visibility.Collapsed;
             LauncherUpdateStatusText.Text = $"SimpLoaderVI v{LauncherUpdateService.CurrentVersionString}. New versions are shared as release downloads.";
-            System.Windows.Controls.Grid.SetColumn(LauncherUpdateStatusText, 0);
-            System.Windows.Controls.Grid.SetColumnSpan(LauncherUpdateStatusText, 3);
-            LauncherUpdateStatusText.Margin = new Thickness(0);
+            HelpAppUpdatesButton.Visibility = Visibility.Collapsed;
         }
     }
 
@@ -245,7 +244,8 @@ public partial class MainWindow
     {
         if (AppearanceAccentBox.SelectedItem as string == "Custom" && !ThemeCatalog.ValidHex(AppearanceHexBox.Text))
         {
-            ThemeSettingsStatus.Text = "Enter a color in #RRGGBB format.";
+            ThemeSettingsStatus.Text = Localizer.T("Enter a color in #RRGGBB format.");
+            RaiseLiveStatus(ThemeSettingsStatus);
             AppearanceHexBox.Focus();
             return;
         }
@@ -261,12 +261,14 @@ public partial class MainWindow
             if (!_configService.Save(_config)) throw new System.IO.IOException(_configService.LastSaveError);
             ThemeService.Apply(_config);
             ThemeSettingsStatus.Text = "Appearance saved.";
+            PaletteTransferStatus.Text = "";
             EditorCheckpoint("appearance", saved: true);
         }
         catch (Exception ex)
         {
             (_config.ThemeMode, _config.AccentName, _config.CustomAccent, _config.UiFont, _config.HeadingFont, _config.Background) = before;
             ThemeSettingsStatus.Text = "Could not save settings: " + ex.Message;
+            RaiseLiveStatus(ThemeSettingsStatus);
         }
     }
 
@@ -332,7 +334,7 @@ public partial class MainWindow
             menu.Items.Add(new Forms.ToolStripSeparator());
             // No release repository yet: there is nothing to check, so the menu does not offer it.
             if (ProductInfo.UpdateRepository != null)
-                Add("Check for updates", () => { if (ComponentDispatcher.IsThreadModal) return; OpenTraySettings(); CheckLauncherUpdate_Click(this, new RoutedEventArgs()); });
+                Add("Check for app updates", () => { if (ComponentDispatcher.IsThreadModal) return; OpenTraySettings(); FocusSettingsSection(SettingsUpdatesCard); CheckLauncherUpdate_Click(this, new RoutedEventArgs()); });
             Add("Exit", RequestExit);
             _trayIcon = new Forms.NotifyIcon { Icon = _trayImage, Text = ProductInfo.Name, ContextMenuStrip = menu, Visible = true };
             // One left click opens or hides the window (a double click counts once: Windows sends one click for it).

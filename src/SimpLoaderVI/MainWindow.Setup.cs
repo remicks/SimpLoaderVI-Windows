@@ -143,11 +143,11 @@ public partial class MainWindow
         var has = p != null;
         var nvidia = p != null && IsNvidiaProfile(p);
         OneClickInfoText.Text = has
-            ? $"Runner: {p!.Name}. Check for updates, Build, then Play."
-            : "Set up once: pick a runner and its settings. After that it is just Check for updates, Build and Play.";
+            ? $"Runner: {p!.Name}. Check for runner updates, Build, then Play."
+            : "Set up once: pick a runner and its settings. After that it is just Check for runner updates, Build and Play.";
         OneClickSetupButton.Visibility = has ? Visibility.Collapsed : Visibility.Visible;
         OneClickCheckButton.Visibility = OneClickBuildButton.Visibility = OneClickPlayButton.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
-        OneClickCheckButton.Content = _oneClickUpdateReady ? "Update" : "Check for updates";
+        OneClickCheckButton.Content = _oneClickUpdateReady ? "Update runner" : "Check for runner updates";
         OneClickBuildButton.IsEnabled = has && !nvidia;
         OneClickBuildButton.ToolTip = nvidia ? "Darner has nothing to build: Update downloads darner.exe." : null;
         OneClickChangeButton.IsEnabled = has;
@@ -305,7 +305,7 @@ public partial class MainWindow
             _oneClickUpdateReady = false;
             if (!IsNvidiaProfile(profile)) RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == profile.Id);
             UpdateOneClickState();
-            OneClickStatusText.Text = "Setup saved. Press Check for updates.";
+            OneClickStatusText.Text = "Setup saved. Press Check for runner updates.";
         }
     }
 
