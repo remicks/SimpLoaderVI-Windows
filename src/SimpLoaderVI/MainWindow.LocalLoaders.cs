@@ -241,6 +241,10 @@ public partial class MainWindow
     {
         if (_localLoaderProcess != null || RefuseWhileStorageWorkActive("Starting the loader")) return;
         Process? process = null;
+        var nativeProfile = _profiles.FirstOrDefault(p => p.IsNativeRepository && NativePackages.LoaderId(p) == loader.Id);
+        var mark = BeginSession(nativeProfile?.Id ?? RunnerRegistry.LoaderKey(loader.Id), nativeProfile == null ? null : BuiltVersion(nativeProfile));
+        RunnerSessionOutcome? outcome = null;
+        var started = false;
         try
         {
             var expected = System.Text.Json.JsonSerializer.Serialize(loader);
@@ -257,6 +261,7 @@ public partial class MainWindow
             if (loader.LarpRuntime) { Directory.CreateDirectory(loader.DataDirectory); Directory.CreateDirectory(loader.CacheDirectory); }
             process = new Process { StartInfo = start };
             if (!process.Start()) throw new InvalidOperationException("The loader could not be started.");
+            started = true;
             _localLoaderProcess = process; _localProcessRunnerId = loader.Id;
             if (diagnostics != null)
             {
@@ -266,6 +271,7 @@ public partial class MainWindow
             UpdateLocalLoaderControls();
             status($"Running {loader.Name}. Stop stops this process and its attached children. Programs it starts separately may continue independently.");
             await process.WaitForExitAsync();
+            outcome = ExitOutcome(process.ExitCode);
             var result = new LaunchDiagnosis(loader.LarpRuntime ? "larp" : "other").Explain(process.ExitCode) + " Programs it started separately may still be running.";
             if (diagnostics != null)
             {
@@ -276,9 +282,11 @@ public partial class MainWindow
             }
             status(result);
         }
-        catch (Exception ex) { status("Could not run loader: " + ex.Message); }
+        catch (OperationCanceledException) { outcome = RunnerSessionOutcome.Stopped; status("Loader check canceled."); }
+        catch (Exception ex) { outcome ??= started ? RunnerSessionOutcome.TrackingEnded : RunnerSessionOutcome.StartFailed; status("Could not run loader: " + ex.Message); }
         finally
         {
+            if (outcome is { } result) FinishSession(mark, result);
             _localLoaderProcess = null; _localProcessRunnerId = null;
             process?.Dispose(); UpdateLocalLoaderControls();
         }

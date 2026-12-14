@@ -1,3 +1,11 @@
+# Unreleased - runner insights
+
+Home/Library > Runner insights offers opt-in local summaries, a read-only monitor and HDR advisory, and installed/pinned/publisher version metadata with a plain-text changelog. The session file is bounded to 40 and is separate from settings transfer and backups. No frame-time number is displayed without trusted capture; process duration is reported separately. Monitor identities are stored only as local hashes. A missing target falls back to runner defaults. Windows HDR or Advanced Color never establishes runner support, and no display configuration is changed.
+
+Publisher reads are explicit, bounded and do not download executable assets. A reported commit signature and an advertised file digest are separate from installed package verification. No updater or runner behavior is changed. Live launches, detached child lifetime, physical HDR behavior and the native picker/dialog are not exercised by the headless fixture.
+
+---
+
 # Unreleased - unified Settings, Help & About and appearance palettes
 
 Sections follow their jump links and give keyboard focus to the selected heading or expandable section. Appearance uses its own save and revert actions; the runner preset action lives beside the runner presets. The two startup switches still save immediately and remain independent, including when opening SimpLoaderVI manually. App, runner and mod update labels are distinct, and the app section shows installed/latest versions and the last successful check without changing the signed updater or source.

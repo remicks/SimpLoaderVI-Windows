@@ -3,6 +3,8 @@ namespace SimpLoaderVI.Models;
 
 public sealed class AppConfig
 {
+    public bool RecordRunnerSessions { get; set; }
+    public Dictionary<string, RunnerDisplayPreference> RunnerDisplayPreferences { get; set; } = new();
     public Dictionary<string, string> RunnerIcons { get; set; } = new();
     public List<NamedModSet> NamedModSets { get; set; } = new();
     public List<LocalLoader> LocalLoaders { get; set; } = new();
