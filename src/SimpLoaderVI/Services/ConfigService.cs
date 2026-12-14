@@ -159,6 +159,7 @@ public sealed class ConfigService
     /// <summary>Gives every null value from the file its default, and drops null entries, so no page has to expect them.</summary>
     public static AppConfig Normalize(AppConfig config)
     {
+        config.RunnerDisplayPreferences ??= new();
         var defaults = new AppConfig();
         foreach (var property in typeof(AppConfig).GetProperties().Where(p => p.CanRead && p.CanWrite))
         {

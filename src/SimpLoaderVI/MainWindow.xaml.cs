@@ -989,6 +989,8 @@ public partial class MainWindow : Window
         _nvidiaRunning = true;
         ShowActivity(1);
         UpdateNvidiaState();
+        var mark = command == null ? BeginSession("darner", _config.NvidiaTag) : null;
+        var outcome = RunnerSessionOutcome.StartFailed;
         var diagnosis = new LaunchDiagnosis("darner");
         NvidiaLog(command == null ? $"> {exe}" : $"> {exe} {command}");
         try
@@ -999,10 +1001,12 @@ public partial class MainWindow : Window
                 send => { _nvidiaSend = send; },
                 cts.Token,
                 environment);
+            outcome = ExitOutcome(code);
             NvidiaLog($"darner.exe: {diagnosis.Explain(code)}");
         }
         catch (OperationCanceledException)
         {
+            outcome = RunnerSessionOutcome.Stopped;
             NvidiaLog("Stopped.");
         }
         catch (Exception ex)
@@ -1011,6 +1015,7 @@ public partial class MainWindow : Window
         }
         finally
         {
+            FinishSession(mark, outcome);
             _nvidiaSend = null;
             _nvidiaCts = null;
             cts.Dispose();
@@ -3054,6 +3059,7 @@ public partial class MainWindow : Window
         var cts = new CancellationTokenSource();
         _launchCts = cts;
         _launchProfile = profile;
+        var mark = BeginSession(profile.Id, BuiltVersion(profile));
         ShowActivity();
         SetLaunchUi(true);
 
@@ -3062,9 +3068,9 @@ public partial class MainWindow : Window
             var options = _launchStore.Get(profile.Id);
             var process = await _launcher.Launch(
                 profile, _config.GameFolder, _config.GameExe, Log,
-                onExited: () =>
+                onExited: code =>
                 {
-                    try { Dispatcher.Invoke(() => EndLaunch(cts)); }
+                    try { Dispatcher.Invoke(() => { FinishSession(mark, cts.IsCancellationRequested ? RunnerSessionOutcome.Stopped : ExitOutcome(code)); EndLaunch(cts); }); }
                     catch { /* the window is closing */ }
                 },
                 ct: cts.Token,
@@ -3099,11 +3105,13 @@ public partial class MainWindow : Window
         catch (OperationCanceledException)
         {
             // Stop game: StopGame() has already cleaned up and logged.
+            FinishSession(mark, RunnerSessionOutcome.Stopped);
             EndLaunch(cts);
         }
         catch (Exception ex)
         {
             if (ReferenceEquals(_launchCts, cts)) Log("ERROR: " + ex.Message);
+            FinishSession(mark, RunnerSessionOutcome.StartFailed);
             EndLaunch(cts);
         }
     }

@@ -24,6 +24,10 @@ This working copy has its own `%LOCALAPPDATA%\SimpLoaderVI` settings directory. 
 
 Runner shortcuts hand off to an open standard SimpLoaderVI through a bounded local queue. A successful handoff does not mean the runner has started; check Activity when the launcher is busy. An already-open administrator copy does not accept queued shortcut requests. Launch from that copy’s Library instead.
 
+Home and Library > **Runner insights** compares installed and pinned versions with publisher metadata on request. Remote release descriptions and signature or digest indicators do not verify a downloaded package. It also remembers which monitor to check for each runner; if that monitor cannot be identified, the runner's default remains in place. HDR and Advanced Color are read-only Windows observations, not a promise that a particular runner can output HDR.
+
+Runner session summaries are off by default. If enabled, the last 40 tracked process results are stored only on this PC, outside settings exports and backups. You can clear them in Runner insights. Process duration does not measure frame time, and a detached child may outlive the launcher process. No frame-time measurements are reported without a trusted source.
+
 See [BUILD.md](BUILD.md) for building and the local executable, [local loader instructions](docs/LOCAL_LOADERS.md), and the [review and ranked roadmap](review/REVIEW_AND_ROADMAP.md).
 
 The latest source includes ownership-checked cleanup and transactional save replacement. Remaining configuration and runner-installation hardening is described in the review. Storage checks use temporary fixtures, not real game data.

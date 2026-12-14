@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using SimpLoaderVI.Services;
+using SimpLoaderVI.Models;
 using Microsoft.Win32;
 
 namespace SimpLoaderVI;
@@ -288,6 +289,8 @@ public partial class MainWindow
         _reviNote = null;
         ShowActivity(2);
         UpdateReVIctoryState();
+        var mark = BeginSession("revictory", _config.ReVIctoryTag);
+        var outcome = RunnerSessionOutcome.StartFailed;
         var diagnosis = new LaunchDiagnosis("revictory");
         ReVIctoryLog("> " + exe + string.Concat(arguments.Select(x => x.Contains(' ') ? $" \"{x}\"" : " " + x)));
         try
@@ -298,10 +301,12 @@ public partial class MainWindow
                 send => { _reviSend = send; },
                 cts.Token);
             // Like Darner: the exit goes to the log; the status line keeps showing what is installed.
+            outcome = ExitOutcome(code);
             ReVIctoryLog("victory.exe: " + diagnosis.Explain(code));
         }
         catch (OperationCanceledException)
         {
+            outcome = RunnerSessionOutcome.Stopped;
             ReVIctoryLog(Localizer.T("Stopped."));
         }
         catch (Exception ex)
@@ -311,6 +316,7 @@ public partial class MainWindow
         }
         finally
         {
+            FinishSession(mark, outcome);
             _reviSend = null;
             _reviCts = null;
             cts.Dispose();

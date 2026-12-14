@@ -14,7 +14,7 @@ public sealed class LaunchService
     /// </summary>
     public async Task<Process> Launch(
         RunnerProfile p, string gameFolder, string gameExe, Action<string> log,
-        Action? onExited = null, CancellationToken ct = default,
+        Action<int>? onExited = null, CancellationToken ct = default,
         RunnerLaunchOptions? options = null, string consoleMode = "x", string gpu = "amd", bool useRecommended = true)
     {
         if (p.IsNativeRepository) throw new InvalidOperationException("This CNF / Larp repository needs a complete native runtime. Select Set up native runtime in Add runners, then launch its saved local runner.");
@@ -118,7 +118,7 @@ public sealed class LaunchService
             }
             catch { /* ignore if window already closed */ }
 
-            try { onExited?.Invoke(); }
+            try { onExited?.Invoke(process.ExitCode); }
             catch { /* ignore if window already closed */ }
         };
 

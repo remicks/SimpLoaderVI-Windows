@@ -38,6 +38,14 @@ internal static class Program
                 Console.WriteLine($"PASS: {checks} reliability checks; no windows constructed.");
                 return;
             }
+            if (args is ["--runner-insights-only"])
+            {
+                RunnerInsightsChecks.Run(Check);
+                TranslationCoverageChecks.Run(Check);
+                Console.WriteLine($"PASS: {checks} runner-insights checks; no windows constructed, no network, and no runner launched.");
+                return;
+            }
+            RunnerInsightsChecks.Run(Check);
             OptReliabilityChecks.Run(Check);
             TranslationScheduleChecks.Run(Check);
             TranslationCoverageChecks.Run(Check);

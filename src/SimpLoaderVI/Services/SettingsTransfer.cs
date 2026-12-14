@@ -28,6 +28,7 @@ public static class SettingsTransfer
     /// </summary>
     public static readonly IReadOnlySet<string> MachineOnly = new HashSet<string>(StringComparer.Ordinal)
     {
+        nameof(AppConfig.RecordRunnerSessions), nameof(AppConfig.RunnerDisplayPreferences),
         nameof(AppConfig.NamedModSets), nameof(AppConfig.LibrarySearch), nameof(AppConfig.LibrarySelectedKey),
         nameof(AppConfig.WindowLeft), nameof(AppConfig.WindowTop), nameof(AppConfig.WindowWidth), nameof(AppConfig.WindowHeight),
         nameof(AppConfig.WindowMaximized), nameof(AppConfig.LastLauncherUpdateCheck),
