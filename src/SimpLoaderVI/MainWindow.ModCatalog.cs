@@ -15,6 +15,12 @@ public partial class MainWindow
         ShowCatalogSelection();
     }
     private void ModCatalogFilter_Changed(object sender, TextChangedEventArgs e) => FilterModCatalog();
+    private void ModCatalogReset_Click(object sender, RoutedEventArgs e)
+    {
+        ModCatalogSearchBox.Clear();
+        ModCatalogFilterBox.SelectedIndex = 0;
+        ModCatalogSearchBox.Focus();
+    }
 
     private void ModCatalog_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -36,17 +42,32 @@ public partial class MainWindow
         ModCatalogBox.ItemsSource = matches;
         ModCatalogBox.SelectedItem = previous != null && matches.Contains(previous) ? previous : matches.FirstOrDefault();
         ModCatalogBox.IsEnabled = matches.Count > 0;
+        ModCatalogBox.Visibility = matches.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ModCatalogResetButton.IsEnabled = route != null || !string.IsNullOrWhiteSpace(ModCatalogSearchBox.Text);
         ShowCatalogSelection();
     }
+    internal static void ApplyCatalogActions(ModCatalog.Mod? mod, FrameworkElement project, FrameworkElement downloads,
+        FrameworkElement worldSmith, FrameworkElement install, FrameworkElement safety)
+    {
+        project.Visibility = mod is { Project.Length: > 0 } ? Visibility.Visible : Visibility.Collapsed;
+        downloads.Visibility = mod is { Downloads.Length: > 0 } ? Visibility.Visible : Visibility.Collapsed;
+        worldSmith.Visibility = mod?.InstallKind == "worldsmith" ? Visibility.Visible : Visibility.Collapsed;
+        install.Visibility = mod?.InstallKind == "kerosene" ? Visibility.Visible : Visibility.Collapsed;
+        safety.Visibility = mod != null && ModCatalog.RouteFor(mod) != ModCatalog.Route.Retired ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private void ShowCatalogSelection()
     {
-        if (CatalogWorldSmithPanel == null) return;
-        if (CatalogSelection is not { } mod)
+        if (CatalogWorldSmithPanel == null || CatalogRestoreButton == null) return;
+        CatalogRestoreButton.IsEnabled = !_modsImportBusy && ModsFolderFor(_modsRunner).Length > 0;
+        ModCatalogStatus.Visibility = CatalogSelection?.InstallKind == "kerosene" ? Visibility.Visible : Visibility.Collapsed;
+        var selection = CatalogSelection;
+        ApplyCatalogActions(selection, CatalogProjectButton, CatalogDownloadsButton, CatalogWorldSmithPanel, CatalogInstallButton, ModCatalogSafetyText);
+        if (selection is not { } mod)
         {
             ModCatalogRouteText.Text = Localizer.T("No mods found. Try another search or filter.");
             ModCatalogDescription.Text = ModCatalogCompatibility.Text = ModCatalogRequirements.Text = "";
-            CatalogProjectButton.Visibility = CatalogDownloadsButton.Visibility = CatalogInstallButton.Visibility =
-                CatalogWorldSmithPanel.Visibility = Visibility.Collapsed;
+
             return;
         }
         var targetReady = _modsRunner is AutoSaveDarner or AutoSaveVictory && ModsFolderFor(_modsRunner).Length > 0;
@@ -61,14 +82,10 @@ public partial class MainWindow
         ModCatalogDescription.Text = mod.Description;
         ModCatalogCompatibility.Text = mod.Compatibility;
         ModCatalogRequirements.Text = mod.Requirements;
-        CatalogProjectButton.Visibility = mod.Project.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        CatalogDownloadsButton.Visibility = mod.Downloads.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        CatalogWorldSmithPanel.Visibility = mod.InstallKind == "worldsmith" ? Visibility.Visible : Visibility.Collapsed;
-        CatalogInstallButton.Visibility = mod.InstallKind == "kerosene" ? Visibility.Visible : Visibility.Collapsed;
+
         CatalogInstallButton.IsEnabled = !_modsImportBusy && targetReady;
         CatalogInstallButton.Content = "Install for " + SaveRunnerName(_modsRunner);
-        CatalogInstallButton.ToolTip = "Choose Darner or VIctory in the Mods folder runner selector below. Other variants use the official instructions.";
-        CatalogRestoreButton.IsEnabled = !_modsImportBusy && ModsFolderFor(_modsRunner).Length > 0;
+        CatalogInstallButton.ToolTip = targetReady ? ModsFolderFor(_modsRunner) : ModCatalogRouteText.Text;
     }
     private void ModCatalogProject_Click(object sender, RoutedEventArgs e) { if (CatalogSelection is { Project.Length: > 0 } mod) OpenSite(mod.Project); }
     private void ModCatalogDownloads_Click(object sender, RoutedEventArgs e) { if (CatalogSelection is { Downloads.Length: > 0 } mod) OpenSite(mod.Downloads); }
@@ -139,7 +156,7 @@ public partial class MainWindow
         var mods = ModsFolderFor(_modsRunner);
         if (mods.Length == 0 || RefuseWhileStorageWorkActive("Restoring mods")) return;
         var backups = FolderSnapshots.List(ModsBackupRoot(mods)).Where(x => string.Equals(x.Metadata.Source, mods, StringComparison.OrdinalIgnoreCase)).ToList();
-        if (backups.Count == 0) { ModCatalogStatus.Text = "No managed mods backup for this folder yet."; return; }
+        if (backups.Count == 0) { ModsRestoreStatusText.Text = "No managed mods backup for this folder yet."; return; }
         var box = new ComboBox { ItemsSource = backups.Select(x => x.Metadata.CreatedUtc.ToLocalTime().ToString("g") + " — " + x.Metadata.Description), SelectedIndex = 0, MinWidth = 340 };
         var win = NewDialog("Restore mods backup", 500, 240); var accepted = false;
         var restore = new Button { Content = "Restore", IsDefault = true, Style = (Style)FindResource("PrimaryActionButton") };
@@ -162,10 +179,10 @@ public partial class MainWindow
             if (SafeStorage.ProblemWithModFolder(mods) is { } overlap) throw new InvalidOperationException(overlap);
             await Task.Run(() => FolderSnapshots.Restore(snapshot, mods, ct), ct);
             _operations.ReportResult(true);
-            ModCatalogStatus.Text = "Mods restored.";
+            ModsRestoreStatusText.Text = "Mods restored.";
         }
-        catch (OperationCanceledException) { ModCatalogStatus.Text = "Restore cancelled."; throw; }
-        catch (Exception ex) { ModCatalogStatus.Text = "Restore failed: " + ex.Message; throw; }
+        catch (OperationCanceledException) { ModsRestoreStatusText.Text = "Restore cancelled."; throw; }
+        catch (Exception ex) { ModsRestoreStatusText.Text = "Restore failed: " + ex.Message; throw; }
         finally { _modsImportBusy = false; RefreshModsPage(); }
     }
 }

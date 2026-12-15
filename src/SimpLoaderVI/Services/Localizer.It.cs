@@ -1123,6 +1123,15 @@ Use ||| Usa
 Add ZIP... ||| Aggiungi ZIP...
 Third-party mods can contain harmful code. A verified checksum confirms the downloaded file, not that it is safe. Continue only if you trust the source. ||| Le mod di terze parti possono contenere codice dannoso. Il checksum conferma il file scaricato, non che sia sicuro. Continua solo se ti fidi della fonte.
 Third-party mods can contain harmful code. SimpLoaderVI does not verify that imported files are safe. Continue only if you trust the source. ||| Le mod di terze parti possono contenere codice dannoso. SimpLoaderVI non verifica che i file importati siano sicuri. Continua solo se ti fidi della fonte.
+No mods found. Try another search or filter. ||| Nessuna mod trovata. Prova un’altra ricerca o un altro filtro.
+In-app install: choose the runners to install or update. ||| Installazione nell’app: scegli i runner da installare o aggiornare.
+In-app install target: ||| Destinazione dell’installazione:
+Select Darner or VIctory above for in-app install. For other variants, follow the publisher instructions. ||| Seleziona Darner o VIctory sopra per installare dall’app. Per le altre varianti, segui le istruzioni dell’autore.
+Retired: no download or installation. ||| Ritirato: nessun download o installazione.
+Publisher instructions: setup depends on the exact runner and build. ||| Istruzioni dell’autore: la configurazione dipende dal runner e dalla build esatti.
+Add mods to: ||| Aggiungi mod a:
+Copies local files only. Originals are not moved and nothing is launched. ||| Vengono copiati solo file locali. Gli originali non vengono spostati e non viene avviato nulla.
+Existing files are kept. The ZIP layout is checked, not the safety of its contents. Mods may run the next time you start the runner. ||| I file esistenti vengono mantenuti. Si verifica la struttura dello ZIP, non la sicurezza del contenuto. Le mod possono essere eseguite al prossimo avvio del runner.
 Search mods ||| Cerca mod
 Filter mods ||| Filtra mod
 All mods ||| Tutte le mod

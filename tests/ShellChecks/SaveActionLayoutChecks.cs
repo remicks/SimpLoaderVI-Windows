@@ -106,7 +106,18 @@ internal static class SaveActionLayoutChecks
                 ((TextBlock)root.FindName("ModCatalogDescription")).Text = mod.Description;
                 ((TextBlock)root.FindName("ModCatalogCompatibility")).Text = mod.Compatibility;
                 ((TextBlock)root.FindName("ModCatalogRequirements")).Text = mod.Requirements;
-                ((UIElement)root.FindName("CatalogWorldSmithPanel")).Visibility = Visibility.Collapsed;
+                var project = (Button)root.FindName("CatalogProjectButton");
+                var downloads = (Button)root.FindName("CatalogDownloadsButton");
+                var worldSmith = (FrameworkElement)root.FindName("CatalogWorldSmithPanel");
+                var install = (Button)root.FindName("CatalogInstallButton");
+                var safety = (TextBlock)root.FindName("ModCatalogSafetyText");
+                SimpLoaderVI.MainWindow.ApplyCatalogActions(null, project, downloads, worldSmith, install, safety);
+                check(new FrameworkElement[] { project, downloads, worldSmith, install, safety }.All(el => el.Visibility == Visibility.Collapsed),
+                    "Empty results hide every result action and the unrelated safety note.");
+                SimpLoaderVI.MainWindow.ApplyCatalogActions(mod, project, downloads, worldSmith, install, safety);
+                check(drawer ? project.Visibility == Visibility.Collapsed && downloads.Visibility == Visibility.Collapsed && safety.Visibility == Visibility.Collapsed
+                    : project.Visibility == Visibility.Visible && downloads.Visibility == Visibility.Visible && safety.Visibility == Visibility.Visible,
+                    "The production action renderer keeps retired entries inert and warns before active publisher links.");
                 Layout();
             }
             var page = (FrameworkElement)root.FindName(scenario.View);
@@ -123,12 +134,40 @@ internal static class SaveActionLayoutChecks
                 var selected = (ModCatalog.Mod)((ComboBox)root.FindName("ModCatalogBox")).SelectedItem;
                 var search = (TextBox)root.FindName("ModCatalogSearchBox");
                 var filter = (ComboBox)root.FindName("ModCatalogFilterBox");
+                var reset = (Button)root.FindName("ModCatalogResetButton");
                 check(search.Focusable && search.Visibility == Visibility.Visible && search.ActualWidth > 30 && filter.Items.Count == 4, "The actual WPF Mods screen has a keyboard-accessible search and four filters.");
+                check(reset.Focusable && !reset.IsEnabled, "Reset is keyboard reachable and disabled until there is a filter to clear.");
                 var zip = (Button)root.FindName("ModsAddZipButton");
                 var manualWarning = (TextBlock)root.FindName("ModImportSafetyText");
                 var catalogWarning = (TextBlock)root.FindName("ModCatalogSafetyText");
                 check(zip.Focusable && manualWarning.Text.Contains("harmful code") && catalogWarning.Text.Contains("checksum"),
                     "The actual WPF Mods screen exposes ZIP import and distinct import and publisher safety warnings.");
+                var restore = (Button)root.FindName("CatalogRestoreButton");
+                var modsFolder = (Border)root.FindName("ModsCard");
+                check(modsFolder.IsAncestorOf(restore), "Folder backup restore is not a retired or empty catalog action.");
+                foreach (var culture in new[] { Localizer.Portuguese, Localizer.Russian })
+                {
+                    Localizer.SetLanguage(culture);
+                    foreach (var item in filter.Items.Cast<ComboBoxItem>())
+                    {
+                        var original = (string)item.Content;
+                        item.Content = Localizer.T(original);
+                    }
+                    zip.Content = Localizer.T("Add ZIP...");
+                    reset.Content = Localizer.T("Reset");
+                    Layout();
+                    foreach (var control in new Control[] { search, filter, reset, zip, restore })
+                    {
+                        var bounds = control.TransformToAncestor(root).TransformBounds(new Rect(control.RenderSize));
+                        check(control.ActualWidth > 20 && bounds.Left >= viewBounds.Left && bounds.Right <= viewBounds.Right + 1,
+                            "Localized Mods controls must stay within the page beside Activity.");
+                    }
+                    Localizer.SetLanguage(Localizer.English);
+                    for (var i = 0; i < 4; i++) ((ComboBoxItem)filter.Items[i]).Content = new[] { "All mods", "In-app install", "Publisher instructions", "Retired" }[i];
+                    zip.Content = "Add ZIP...";
+                    reset.Content = "Reset";
+                    Layout();
+                }
                 var project = (Button)root.FindName("CatalogProjectButton");
                 var downloads = (Button)root.FindName("CatalogDownloadsButton");
                 check(project.Focusable && downloads.Focusable && (selected.Id != "vice-mods" || selected.Project.Length == 0 && selected.Downloads.Length == 0),
@@ -149,7 +188,8 @@ internal static class SaveActionLayoutChecks
                 }
             void Render(string suffix)
             {
-                var bitmap = new RenderTargetBitmap(size.Width, size.Height, 96, 96, PixelFormats.Pbgra32); bitmap.Render(root);
+                var density = size.Width == 1024 ? 1.5 : 1;
+                var bitmap = new RenderTargetBitmap((int)(size.Width * density), (int)(size.Height * density), 96 * density, 96 * density, PixelFormats.Pbgra32); bitmap.Render(root);
                 var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap));
                 using var file = File.Create(Path.Combine(output, $"{scenario.View}-{mode}-{size.Width}{(drawer ? "-activity" : "")}{suffix}.png")); encoder.Save(file);
             }

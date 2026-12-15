@@ -1113,6 +1113,15 @@ Use ||| Kullan
 Add ZIP... ||| ZIP ekle...
 Third-party mods can contain harmful code. A verified checksum confirms the downloaded file, not that it is safe. Continue only if you trust the source. ||| Üçüncü taraf modlar zararlı kod içerebilir. Sağlama toplamı indirilen dosyayı doğrular, güvenli olduğunu değil. Yalnızca kaynağa güveniyorsanız devam edin.
 Third-party mods can contain harmful code. SimpLoaderVI does not verify that imported files are safe. Continue only if you trust the source. ||| Üçüncü taraf modlar zararlı kod içerebilir. SimpLoaderVI içe aktarılan dosyaların güvenliğini doğrulamaz. Yalnızca kaynağa güveniyorsanız devam edin.
+No mods found. Try another search or filter. ||| Mod bulunamadı. Başka bir arama veya filtre deneyin.
+In-app install: choose the runners to install or update. ||| Uygulama içinden kurulum: kurulacak veya güncellenecek çalıştırıcıları seçin.
+In-app install target: ||| Kurulum hedefi:
+Select Darner or VIctory above for in-app install. For other variants, follow the publisher instructions. ||| Uygulama içinden kurulum için yukarıda Darner veya VIctory’yi seçin. Diğer sürümler için yayıncı talimatlarını izleyin.
+Retired: no download or installation. ||| Kaldırıldı: indirme veya kurulum yok.
+Publisher instructions: setup depends on the exact runner and build. ||| Yayıncı talimatları: kurulum çalıştırıcıya ve tam sürüme bağlıdır.
+Add mods to: ||| Modların ekleneceği yer:
+Copies local files only. Originals are not moved and nothing is launched. ||| Yalnızca yerel dosyalar kopyalanır. Orijinaller taşınmaz ve hiçbir şey başlatılmaz.
+Existing files are kept. The ZIP layout is checked, not the safety of its contents. Mods may run the next time you start the runner. ||| Mevcut dosyalar korunur. ZIP düzeni denetlenir, içeriğin güvenliği denetlenmez. Modlar çalıştırıcının sonraki açılışında devreye girebilir.
 Search mods ||| Mod ara
 Filter mods ||| Modları filtrele
 All mods ||| Tüm modlar

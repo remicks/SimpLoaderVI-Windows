@@ -257,7 +257,7 @@ public partial class MainWindow
             (paths.Count > names.Length ? "\n…" : "") + "\n\n" + Localizer.T("Copies local files only. Originals are not moved and nothing is launched.");
         preview += "\n\n" + Localizer.T("Third-party mods can contain harmful code. SimpLoaderVI does not verify that imported files are safe. Continue only if you trust the source.");
         if (keepExisting) preview += "\n" + Localizer.T("Existing files are kept. The ZIP layout is checked, not the safety of its contents. Mods may run the next time you start the runner.");
-        if (ShowTextPreview("Add mods...", preview, false, "Add mods...", cancelDefault: true) == null) return;
+        if (ShowTextPreview("Add mods...", preview, false, "Add mods...", cancelDefault: true, allowCopy: false) == null) return;
         if (_modsImportBusy || RefuseWhileStorageWorkActive("Adding mods") || !ImportTargetUnchanged()) return;
 
         bool ImportTargetUnchanged()
