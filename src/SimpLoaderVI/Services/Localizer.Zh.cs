@@ -1153,7 +1153,9 @@ Full release history on GitHub ||| GitHub 上的完整发布历史
 Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Launch Game starts it; its output is in the Activity panel's Darner tab. ||| 原 Nvidia - VIctory：已更名为 Darner，但运行方式不变。最适合 Nvidia。“安装”会从 git.gtahub.st 上的 Darner 发布页下载最新的 darner.exe；“启动游戏”会运行它；它的输出显示在活动面板的 Darner 标签页中。
 Opens the Activity panel on ReVIctory's output (Ctrl+J). ||| 在活动面板中打开 ReVIctory 的输出（Ctrl+J）。
 Use ||| 使用
-Puts this preset's arguments and variables in the boxes below ||| 将此预设的参数和变量填入下方的框中
+Preview preset ||| 预览预设
+Review the changes before applying this preset ||| 应用此预设前查看更改
+Undo preset ||| 撤销预设
 Save as preset… ||| 另存为预设…
 Saves the selected runner's arguments and variables under a name ||| 将所选运行器的参数和变量保存为命名预设
 Deletes this preset ||| 删除此预设

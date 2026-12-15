@@ -1120,7 +1120,9 @@ Full release history on GitHub ||| Historial completo de versiones en GitHub
 Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Launch Game starts it; its output is in the Activity panel's Darner tab. ||| Antes Nvidia - VIctory: ahora se llama Darner, pero funciona igual. Va mejor con Nvidia. Instalar descarga el darner.exe más reciente de las versiones de Darner en git.gtahub.st; Iniciar juego lo inicia; su salida aparece en la pestaña Darner del panel Actividad.
 Opens the Activity panel on ReVIctory's output (Ctrl+J). ||| Abre el panel Actividad con la salida de ReVIctory (Ctrl+J).
 Use ||| Usar
-Puts this preset's arguments and variables in the boxes below ||| Pone los argumentos y variables de este preajuste en los campos de abajo
+Preview preset ||| Vista previa del preajuste
+Review the changes before applying this preset ||| Revisa los cambios antes de aplicar este preajuste
+Undo preset ||| Deshacer preajuste
 Save as preset… ||| Guardar como preajuste…
 Saves the selected runner's arguments and variables under a name ||| Guarda con un nombre los argumentos y variables del ejecutor seleccionado
 Deletes this preset ||| Elimina este preajuste

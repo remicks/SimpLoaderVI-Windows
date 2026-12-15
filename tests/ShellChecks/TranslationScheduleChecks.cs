@@ -20,7 +20,7 @@ internal static class TranslationScheduleChecks
             Dispatcher.PushFrame(frame);
         }
         var label = new TextBlock();
-        var window = new Window { Content = label, Width = 140, Height = 80, Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false };
+        var window = new Window { Content = label, Width = 140, Height = 80, Opacity = 0, Left = -10000, Top = -10000, ShowInTaskbar = false, ShowActivated = false };
         try
         {
             Localizer.SetLanguage(Localizer.Spanish); label.Text = "Save and launch";
