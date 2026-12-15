@@ -1165,6 +1165,9 @@ Publisher instructions: setup depends on the exact runner and build. ||| 发布�
 Add mods to: ||| 将模组添加到：
 Copies local files only. Originals are not moved and nothing is launched. ||| 只复制本地文件。不移动原始文件，也不启动任何内容。
 Existing files are kept. The ZIP layout is checked, not the safety of its contents. Mods may run the next time you start the runner. ||| 会保留现有文件。只检查 ZIP 的结构，不验证内容安全。下次启动运行器时，模组可能会运行。
+Mods for ||| 模组目标
+No mods folder is configured for this runner. ||| 尚未为此运行器配置模组文件夹。
+No runner is available. ||| 没有可用的运行器。
 Search mods ||| 搜索模组
 Filter mods ||| 筛选模组
 All mods ||| 所有模组

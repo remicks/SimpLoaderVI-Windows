@@ -36,12 +36,13 @@ public partial class MainWindow
                 }
                 expander.Expanded += Changed; expander.Collapsed += Changed;
             }
-            foreach (var name in new[] { "HomeViewScroller", "SettingsViewScroller", "NvidiaPageScroller", "FoxPageScroller", "ReviPageScroller", "SaveView", "ModsView", "RunnerLibraryDetailsScroll" })
+            foreach (var name in new[] { "HomeViewScroller", "SettingsViewScroller", "NvidiaPageScroller", "FoxPageScroller", "ReviPageScroller", "SaveView", "ModsViewScroller", "RunnerLibraryDetailsScroll" })
             {
                 if (FindName(name) is not ScrollViewer scroll) continue;
+                var storageKey = name == "ModsViewScroller" ? "ModsView" : name;
                 void Restore() => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
                 {
-                    if (!scroll.IsVisible || !_config.PageScrollOffsets.TryGetValue(name, out var offset)) return;
+                    if (!scroll.IsVisible || !_config.PageScrollOffsets.TryGetValue(storageKey, out var offset)) return;
                     _restoringPages = true;
                     try { scroll.ScrollToVerticalOffset(offset); scroll.UpdateLayout(); }
                     finally { _restoringPages = false; }
@@ -50,7 +51,7 @@ public partial class MainWindow
                 scroll.ScrollChanged += (_, args) =>
                 {
                     if (_restoringPages || !ReferenceEquals(args.OriginalSource, scroll) || !scroll.IsVisible || scroll.ScrollableHeight <= 0 || args.VerticalChange == 0 || args.ExtentHeightChange != 0 || args.ViewportHeightChange != 0) return;
-                    _config.PageScrollOffsets[name] = scroll.VerticalOffset; RememberPageChange();
+                    _config.PageScrollOffsets[storageKey] = scroll.VerticalOffset; RememberPageChange();
                 };
                 if (scroll.IsVisible) Restore();
             }

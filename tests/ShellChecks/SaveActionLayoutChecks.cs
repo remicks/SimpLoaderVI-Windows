@@ -144,6 +144,33 @@ internal static class SaveActionLayoutChecks
             if (scenario.View == "ModsView")
             {
                 var selected = (ModCatalog.Mod)((ComboBox)root.FindName("ModCatalogBox")).SelectedItem;
+                var modsSelector = (ComboBox)root.FindName("ModsRunnerBox");
+                var modsHeader = (Border)root.FindName("ModsTargetHeader");
+                var modsScroll = (ScrollViewer)root.FindName("ModsViewScroller");
+                var targets = new[] { (Name: "Darner", Key: "darner"), (Name: "Same long custom runner name " + new string('W', 150), Key: "loader:one"),
+                    (Name: "Same long custom runner name " + new string('W', 150), Key: "loader:two") };
+                check(SimpLoaderVI.MainWindow.SetRunnerChoices(modsSelector, [], "missing") == null && !modsSelector.IsEnabled &&
+                      SimpLoaderVI.MainWindow.PickedRunner(modsSelector) == null, "An empty target list does not silently pick a mods folder.");
+                check(SimpLoaderVI.MainWindow.SetRunnerChoices(modsSelector, targets, "removed") == "darner" &&
+                      SimpLoaderVI.MainWindow.PickedRunner(modsSelector) == "darner", "The fallback key exactly matches the displayed target.");
+                check(SimpLoaderVI.MainWindow.SetRunnerChoices(modsSelector, targets, "loader:two") == "loader:two" && modsSelector.SelectedIndex == 2,
+                    "Targets with the same displayed name must retain their distinct runner keys.");
+                modsSelector.SelectedIndex = 1;
+                check(SimpLoaderVI.MainWindow.PickedRunner(modsSelector) == "loader:one" && modsSelector.Focusable &&
+                      modsSelector.IsTabStop && modsSelector.IsEnabled, "The pinned selector remains keyboard reachable and reports the actively selected runner.");
+                Layout();
+                var scrollStart = modsScroll.VerticalOffset;
+                var location = modsHeader.TransformToAncestor(root).TransformBounds(new Rect(modsHeader.RenderSize));
+                var selectorBounds = modsSelector.TransformToAncestor(root).TransformBounds(new Rect(modsSelector.RenderSize));
+                check(modsSelector.ActualHeight <= 44 && selectorBounds.Width > 30 && selectorBounds.Left >= viewBounds.Left && selectorBounds.Right <= viewBounds.Right + 1 &&
+                      location.Bottom <= modsScroll.TranslatePoint(new Point(), root).Y + 1,
+                    "The pinned target fits without overlapping the scroll area or open Activity drawer, even with a long runner name.");
+                modsScroll.ScrollToEnd(); Layout();
+                check(modsScroll.VerticalOffset > scrollStart &&
+                      modsHeader.TransformToAncestor(root).TransformBounds(new Rect(modsHeader.RenderSize)) == location &&
+                      SimpLoaderVI.MainWindow.PickedRunner(modsSelector) == "loader:one",
+                    "Scrolling the Mods body must not move the active runner selector or change its key.");
+                modsScroll.ScrollToTop(); Layout();
                 var search = (TextBox)root.FindName("ModCatalogSearchBox");
                 var filter = (ComboBox)root.FindName("ModCatalogFilterBox");
                 var reset = (Button)root.FindName("ModCatalogResetButton");

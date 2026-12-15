@@ -6,6 +6,12 @@ Native ZIP and prebuilt runner selections show the chosen build, package name, c
 
 ---
 
+# Unreleased - pinned Mods target
+
+Mods has one fixed, keyboard-accessible runner selector above the scrolling catalog and folder controls. The displayed key is the same key used by operations, including when a removed runner falls back to the first available choice. An unavailable folder is called out in the header without changing any files; World Smith still has its own explicit target picker. The previous Mods scroll offset remains usable. Offscreen production layout tests check pinning, disabled and fallback states, long names, and narrow light/dark layouts with Activity open.
+
+---
+
 # Unreleased - Discover mods
 
 The curated catalog can be searched by project and its documented guidance. Filters separate managed installation, publisher directions and retired listings. Kerosene displays its actual managed target or explains the Darner/VIctory requirement. World Smith retains its built-in target picker and lists each destination. No new downloads, third-party execution, or compatibility rules were added. The retired Vice Mods VI listing cannot navigate or install.
