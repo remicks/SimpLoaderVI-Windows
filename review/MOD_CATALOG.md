@@ -18,6 +18,6 @@ Other catalog/feed entries were excluded when they were developer/platform tools
 ## v3.1.4 guidance additions
 
 - MFG Unlocker: https://github.com/dashdogy/MFG-Unlocker; current README blob `86de20befe31ec5415ccdd0206d5fcfa5cacb05c` read December 8, 2026. DLSS MFG requires NVIDIA/game integration; experimental standalone XeMFG also mentions AMD/Intel. Neither statement proves this user's game/runner compatibility. Existing Darner switches do not install the DLL. The catalog only opens official HTTPS instructions/releases; no proxy DLL replacement or generic managed installer is added.
-- Vice Mods VI: https://github.com/figa-0/vicemods6-app; current README blob `ae61839784de40b4cb5ff1513291afcb61ee04a3` read December 8, 2026. It describes an in-development/closed-alpha standalone mod manager/launcher. Package deployment and modded play remain in that app. No registry detection, custom-protocol launch, external installer execution or remote catalog ingestion is added. Existing catalog ordering/default selection is preserved.
+- Vice Mods VI: retired in SimpLoaderVI v4.1.6. The inert entry remains searchable but has no publisher link, download, or installer action. Existing files are untouched.
 
 Only original short metadata was added. No source, artwork or mod binary was copied. New descriptions use English fallback pending human translation review.

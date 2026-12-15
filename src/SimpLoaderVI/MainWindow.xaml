@@ -573,7 +573,6 @@
                     </Grid.RowDefinitions>
                     <ScrollViewer x:Name="NvidiaPageScroller" Grid.Row="0" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-<Button Content="Choose icon" Tag="runner:nvidia" Click="BuiltinIcon_Click" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Margin="0,0,0,8" />
                         <TextBlock VerticalAlignment="Center">
                             <Run Text="Darner" FontSize="22" FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
                             <Run Text="  by TrustNo1-Coder" FontSize="11.5" FontWeight="Normal" Foreground="{DynamicResource MutedBrush}" />
@@ -1113,7 +1112,6 @@
                     </Grid.RowDefinitions>
                     <ScrollViewer x:Name="ReviPageScroller" Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel>
-<Button Content="Choose icon" Tag="tool:revictory" Click="BuiltinIcon_Click" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Margin="0,0,0,8" />
                         <TextBlock VerticalAlignment="Center">
                             <Run Text="ReVIctory" FontSize="22" FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
                             <Run Text="  by ReTerryDavis" FontSize="11.5" FontWeight="Normal" Foreground="{DynamicResource MutedBrush}" />
@@ -1269,9 +1267,22 @@
 <WrapPanel Margin="0,0,0,14"><TextBlock Text="Runner" VerticalAlignment="Center" Margin="0,0,12,0" /><ComboBox x:Name="ModsRunnerBox" Style="{StaticResource ModernComboBox}" AutomationProperties.Name="Runner" ToolTip="Whose mods this card shows: Darner, the Victory-based runners (they share one mods folder) or ReVIctory." SelectionChanged="ModsRunnerBox_SelectionChanged" /></WrapPanel>
                         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16"><StackPanel>
 <TextBlock Text="Discover mods" FontSize="16" FontWeight="SemiBold" /><TextBlock Text="Compatibility below comes from each project. Check your exact game and runner build before installing." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,12" />
-<ComboBox x:Name="ModCatalogBox" DisplayMemberPath="Name" Style="{StaticResource ModernComboBox}" SelectionChanged="ModCatalog_SelectionChanged" AutomationProperties.Name="Mod catalog" />
+<WrapPanel Margin="0,0,0,8">
+    <Label Target="{Binding ElementName=ModCatalogSearchBox}" Content="Search mods" Padding="0" Margin="0,0,8,6" VerticalAlignment="Center" />
+    <TextBox x:Name="ModCatalogSearchBox" Style="{StaticResource ModernTextBox}" AutomationProperties.Name="Search mods" Width="210" MaxLength="120" Margin="0,0,8,6" TextChanged="ModCatalogFilter_Changed" />
+    <ComboBox x:Name="ModCatalogFilterBox" Style="{StaticResource ModernComboBox}" AutomationProperties.Name="Filter mods" Margin="0,0,0,6" SelectionChanged="ModCatalog_SelectionChanged" SelectedIndex="0">
+        <ComboBoxItem Content="All mods" />
+        <ComboBoxItem Content="In-app install" />
+        <ComboBoxItem Content="Publisher instructions" />
+        <ComboBoxItem Content="Retired" />
+    </ComboBox>
+    <Button x:Name="ModCatalogResetButton" Content="Reset" Style="{StaticResource SecondaryButton}" Click="ModCatalogReset_Click" Margin="8,0,0,6" IsEnabled="False" />
+</WrapPanel>
+<ComboBox x:Name="ModCatalogBox" Tag="UserContent" DisplayMemberPath="Name" Style="{StaticResource ModernComboBox}" SelectionChanged="ModCatalog_SelectionChanged" AutomationProperties.Name="Mod catalog" />
+<TextBlock x:Name="ModCatalogRouteText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Margin="0,8,0,0" />
 <TextBlock x:Name="ModCatalogDescription" TextWrapping="Wrap" Margin="0,12,0,6" /><TextBlock x:Name="ModCatalogCompatibility" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,6" /><TextBlock x:Name="ModCatalogRequirements" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
-<WrapPanel Margin="0,12,0,0"><Button x:Name="CatalogProjectButton" Content="Project and instructions" Style="{StaticResource SecondaryButton}" Click="ModCatalogProject_Click" Margin="0,0,8,8" /><Button x:Name="CatalogDownloadsButton" Content="Official downloads" Style="{StaticResource SecondaryButton}" Click="ModCatalogDownloads_Click" Margin="0,0,8,8" /><Button x:Name="CatalogInstallButton" Content="Install for selected runner" Style="{StaticResource PrimaryActionButton}" Click="CatalogInstall_Click" Visibility="Collapsed" Margin="0,0,8,8" /><Button x:Name="CatalogRestoreButton" Content="Restore mods backup" Style="{StaticResource SecondaryButton}" Click="CatalogRestore_Click" Margin="0,0,8,8" /></WrapPanel>
+<TextBlock x:Name="ModCatalogSafetyText" Text="Third-party mods can contain harmful code. A verified checksum confirms the downloaded file, not that it is safe. Continue only if you trust the source." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,10,0,2" />
+<WrapPanel Margin="0,10,0,0"><Button x:Name="CatalogProjectButton" Content="Project and instructions" Style="{StaticResource SecondaryButton}" Click="ModCatalogProject_Click" Margin="0,0,8,8" /><Button x:Name="CatalogDownloadsButton" Content="Official downloads" Style="{StaticResource SecondaryButton}" Click="ModCatalogDownloads_Click" Margin="0,0,8,8" /><Button x:Name="CatalogInstallButton" Content="Install for selected runner" Style="{StaticResource PrimaryActionButton}" Click="CatalogInstall_Click" Visibility="Collapsed" Margin="0,0,8,8" /></WrapPanel>
 <TextBlock x:Name="ModCatalogStatus" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
 <StackPanel x:Name="CatalogWorldSmithPanel" Margin="0,12,0,0">                                <TextBlock Text="World Smith Trainer VI" Style="{StaticResource SettingGroupTitle}" />
                                 <TextBlock Text="For Darner, the Victory-based runners and ReVIctory. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
@@ -1284,7 +1295,7 @@
                                 <TextBlock x:Name="WorldSmithRunnersText" FontSize="12" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,2,0,0" Text="Not installed for any runner." />
                                 <TextBlock x:Name="WorldSmithStatusText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
 </StackPanel>
-<TextBlock Text="Mods run code inside or alongside your game. Review the author and release before installing. Compatibility is project-documented and has not been game-tested by SimpLoaderVI." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,14,0,0" />
+
 </StackPanel></Border>
                         <Border x:Name="ModsCard" AllowDrop="True" PreviewDragEnter="ModsCard_PreviewDragEnter" PreviewDragOver="ModsCard_PreviewDragOver" PreviewDragLeave="ModsCard_PreviewDragLeave" PreviewDrop="ModsCard_PreviewDrop" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                             <StackPanel>
@@ -1298,13 +1309,18 @@
                                 <TextBox x:Name="ModsPathBox" IsReadOnly="True" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" AutomationProperties.Name="Mods folder" />
                                 <WrapPanel Margin="0,0,0,12">
                                     <Button Style="{StaticResource PrimaryActionButton}" Content="Add mods..." Margin="0,0,10,0" Click="ModsAddFiles_Click" ToolTip="Copies the mod files you choose (.dll and the like) into this runner's mods folder." />
+                                    <Button x:Name="ModsAddZipButton" Style="{StaticResource SecondaryButton}" Content="Add ZIP..." Click="ModsAddZip_Click" Margin="0,0,10,0" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Add folder..." Margin="0,0,10,0" Click="ModsAddFolder_Click" ToolTip="Copies a mod's folder into this runner's mods folder." />
+                                    <Button x:Name="CatalogRestoreButton" Content="Restore mods backup" Style="{StaticResource SecondaryButton}" Click="CatalogRestore_Click" Margin="0,0,10,0" />
                                     <Button x:Name="ModsOpenButton" Style="{StaticResource SecondaryButton}" Content="Open mods folder" Margin="0,0,10,0" Click="ModsOpen_Click" />
                                     <Button Content="Mod sets" Style="{StaticResource SecondaryButton}" Click="ModSets_Click" Margin="0,0,10,0" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Margin="0,0,10,0" Click="ModsRefresh_Click" />
                                     <Button Style="{StaticResource DangerButton}" Content="Clear all mods" Click="ModsClear_Click" ToolTip="Deletes every mod of this runner, the ones turned off too. The mods folder itself stays." />
                                 </WrapPanel>
                                 <TextBlock Text="Untick a mod to turn it off: it moves to the mods.disabled folder beside the mods folder, so the runner does not load it. Tick it to turn it back on. Or drop mod files and folders onto this card to add them; the originals stay where they are." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                <TextBlock x:Name="ModImportSafetyText" Text="Third-party mods can contain harmful code. SimpLoaderVI does not verify that imported files are safe. Continue only if you trust the source." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,8" />
+                                <TextBlock x:Name="ModsRestoreStatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Margin="0,0,0,6" />
+                                <TextBlock x:Name="ModsImportResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Margin="0,0,0,6" />
                                 <TextBlock x:Name="ModsInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
                                 <Border Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4">
                                     <ListBox x:Name="ModsListBox" Height="220" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}" FontSize="13" AutomationProperties.Name="Mods" ScrollViewer.HorizontalScrollBarVisibility="Auto" />

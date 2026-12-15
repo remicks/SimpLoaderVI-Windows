@@ -190,7 +190,7 @@ public partial class MainWindow
         var reviBox = new CheckBox { Content = "ReVIctory", IsChecked = preselected.Contains(WorldSmithKeyReVIctory), Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
         var ok = new Button { Content = "Install", Style = (Style)FindResource("PrimaryActionButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        var win = NewDialog("World Smith Trainer VI", 460, 285);
+        var win = NewDialog("World Smith Trainer VI", 620, 400);
         var picked = false;
         ok.Click += (_, _) =>
         {
@@ -202,7 +202,8 @@ public partial class MainWindow
             picked = true;
             win.Close();
         };
-        win.Content = DialogLayout(new UIElement[] { Txt(Localizer.T("Install worldsmith.dll into:"), 14, "#F8FAFC"), darnerBox, victoryBox, reviBox }, ok, cancel);
+        win.Content = DialogLayout(new UIElement[] { Txt(Localizer.T("Install worldsmith.dll into:"), 14, "#F8FAFC"), darnerBox, Txt(WorldSmithModsFolder(WorldSmithKeyDarner)), victoryBox, Txt(WorldSmithModsFolder(WorldSmithKeyVictory)),
+            reviBox, Txt(WorldSmithModsFolder(WorldSmithKeyReVIctory)) }, ok, cancel);
         win.ShowDialog();
         if (!picked) return null;
 

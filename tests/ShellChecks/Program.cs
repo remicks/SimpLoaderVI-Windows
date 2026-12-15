@@ -56,6 +56,12 @@ internal static class Program
                 Check(mod.InstallKind == "manual" && new Uri(mod.Project).Scheme == "https" && new Uri(mod.Downloads).Scheme == "https", "New external mod guidance must expose HTTPS links and no managed installer.");
             }
             Check(ModCatalog.Entries.Single(x => x.Id == "vice-mods") is { Project: "", Downloads: "", InstallKind: "manual" }, "Retired listing cannot navigate or install.");
+            Check(ModCatalog.Search("  KEROSENE  darner ", ModCatalog.Route.Managed).Single().Id == "kerosene", "Discover search is case insensitive and combines query terms.");
+            Check(ModCatalog.Search("larp", ModCatalog.Route.Instructions).Any(x => x.Id == "chiev"), "Runner names in guidance are searchable without guessing compatibility.");
+            Check(ModCatalog.Search("", ModCatalog.Route.Managed).Select(x => x.Id).SequenceEqual(new[] { "worldsmith", "kerosene" }), "Only the two verified in-app routes are managed.");
+            Check(ModCatalog.Search("vice mods", ModCatalog.Route.Retired).Single() is { Project: "", Downloads: "" } &&
+                ModCatalog.Search("vice mods", ModCatalog.Route.Instructions).Count == 0, "Retired listing is discoverable without active links.");
+            Check(ModCatalog.Search("not present anywhere").Count == 0, "Search returns an honest empty list.");
             Check(ModCatalog.Entries.First().Id == "worldsmith", "New guidance must retain the existing catalog's default selection.");
             BrandingChecks.Run(Check);
             InstalledLibraryChecks.Run(Check);

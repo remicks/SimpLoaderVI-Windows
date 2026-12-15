@@ -37,7 +37,7 @@ public partial class MainWindow
     /// skipped. Each item is copied into a staging folder first, then the old item (when <paramref name="replaceExisting"/>)
     /// is deleted through <see cref="SafeStorage.DeleteGameData"/> and the copy moved in, so a failed copy changes nothing.
     /// </summary>
-    public static ModImportResult ImportMods(string mods, IEnumerable<string> sources, bool replaceExisting, IReadOnlyList<string>? homes = null)
+    public static ModImportResult ImportMods(string mods, IEnumerable<string> sources, bool replaceExisting, IReadOnlyList<string>? homes = null, bool keepDisabled = false)
     {
         var result = new ModImportResult(new(), new(), new());
         if ((SafeStorage.ProblemWithModFolder(mods) ?? SafeStorage.ProblemWithGameDataDelete(mods, homes)) is { } problem)
@@ -79,7 +79,9 @@ public partial class MainWindow
 
                 var target = Path.Combine(modsFull, name);
                 var exists = File.Exists(target) || Directory.Exists(target);
-                if (exists && !replaceExisting) { result.Skipped.Add(name); continue; }
+                var disabled = Path.Combine(modsFull + ".disabled", name);
+                if (exists && !replaceExisting || keepDisabled && (SafeStorage.HasReparsePoint(disabled) || File.Exists(disabled) || Directory.Exists(disabled)))
+                { result.Skipped.Add(name); continue; }
 
                 var staging = Path.Combine(modsFull, ".import-" + Guid.NewGuid().ToString("N")[..8]);
                 Directory.CreateDirectory(staging);
@@ -160,6 +162,34 @@ public partial class MainWindow
     private void ModsAddFiles_Click(object sender, RoutedEventArgs e) => PickModFiles(_modsRunner);
     private void ModsAddFolder_Click(object sender, RoutedEventArgs e) => PickModFolders(_modsRunner);
 
+    private async void ModsAddZip_Click(object sender, RoutedEventArgs e)
+    {
+        if (_modsImportBusy || RefuseWhileStorageWorkActive("Adding mods")) return;
+        var runner = _modsRunner;
+        var dialog = new OpenFileDialog { Title = Localizer.T("Add ZIP..."), Filter = "ZIP (*.zip)|*.zip", CheckFileExists = true };
+        if (dialog.ShowDialog(this) != true || _modsImportBusy || RefuseWhileStorageWorkActive("Adding mods")) return;
+        var temp = Path.GetTempPath();
+        var stage = Path.Combine(temp, "SimpLoaderVI-loose-mod-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            string[] files;
+            _modsImportBusy = true;
+            try { files = await Task.Run(() => LooseModZip.Extract(dialog.FileName, stage)); }
+            finally { _modsImportBusy = false; }
+            await ImportModsFromUiAsync(runner, files, keepExisting: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            ModsImportResultText.Text = Localizer.T("Not added:") + " " + ex.Message;
+        }
+        finally
+        {
+            try { if (Directory.Exists(stage)) SafeStorage.DeleteOwnedDirectory(stage, temp); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+            { Log("[Mods] Temporary ZIP staging could not be cleared: " + ex.Message); }
+        }
+    }
+
     private void PickModFiles(string runner)
     {
         var dlg = new OpenFileDialog
@@ -205,7 +235,7 @@ public partial class MainWindow
     }
 
     /// <summary>Checks the folder, asks before replacing, copies off the window's thread, then shows what happened.</summary>
-    private async Task ImportModsFromUiAsync(string runnerKey, IReadOnlyList<string> paths)
+    private async Task ImportModsFromUiAsync(string runnerKey, IReadOnlyList<string> paths, bool keepExisting = false)
     {
         if (_modsImportBusy) return;
         var mods = ModsFolderFor(runnerKey);
@@ -216,10 +246,30 @@ public partial class MainWindow
             return;
         }
         if (RefuseWhileStorageWorkActive("Adding mods")) return;
+        var homes = RegisteredModsHomes(runnerKey);
+        var existing = keepExisting ? ModImportConflicts(mods, paths).Concat(ModImportConflicts(mods + ".disabled", paths)).ToArray() : [];
+        var names = paths.Take(keepExisting ? paths.Count : 12).Select(path =>
+        {
+            var name = Path.GetFileName(path);
+            return existing.Contains(name, StringComparer.OrdinalIgnoreCase) ? name + " (" + Localizer.T("Kept as they were:").TrimEnd(':') + ")" : name;
+        }).ToArray();
+        var preview = Localizer.T("Add mods to:") + " " + runner + "\n" + mods + "\n\n" + string.Join("\n", names) +
+            (paths.Count > names.Length ? "\n…" : "") + "\n\n" + Localizer.T("Copies local files only. Originals are not moved and nothing is launched.");
+        preview += "\n\n" + Localizer.T("Third-party mods can contain harmful code. SimpLoaderVI does not verify that imported files are safe. Continue only if you trust the source.");
+        if (keepExisting) preview += "\n" + Localizer.T("Existing files are kept. The ZIP layout is checked, not the safety of its contents. Mods may run the next time you start the runner.");
+        if (ShowTextPreview("Add mods...", preview, false, "Add mods...", cancelDefault: true, allowCopy: false) == null) return;
+        if (_modsImportBusy || RefuseWhileStorageWorkActive("Adding mods") || !ImportTargetUnchanged()) return;
 
+        bool ImportTargetUnchanged()
+        {
+            if (string.Equals(ModsFolderFor(runnerKey), mods, StringComparison.OrdinalIgnoreCase) &&
+                (homes ?? []).SequenceEqual(RegisteredModsHomes(runnerKey) ?? [], StringComparer.OrdinalIgnoreCase)) return true;
+            LocBox.Show(this, "The mods folder changed. Review the destination and try again.", "Mods", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
         var replace = false;
         var conflicts = ModImportConflicts(mods, paths);
-        if (conflicts.Count > 0)
+        if (!keepExisting && conflicts.Count > 0)
         {
             var answer = LocBox.Show(Localizer.T("These are already in the mods folder:") + "\n" + string.Join("\n", conflicts.Take(12)) +
                 (conflicts.Count > 12 ? "\n..." : "") + "\n\n" + Localizer.T("Replace them? No keeps the old ones and adds the rest."),
@@ -228,9 +278,11 @@ public partial class MainWindow
             replace = answer == MessageBoxResult.Yes;
         }
 
+        if (_modsImportBusy || RefuseWhileStorageWorkActive("Adding mods") || !ImportTargetUnchanged()) return;
         _modsImportBusy = true;
+        ModsImportResultText.Text = Localizer.T("Adding mods");
         ModImportResult result;
-        try { result = await Task.Run(() => ImportMods(mods, paths, replace, RegisteredModsHomes(runnerKey))); }
+        try { result = await Task.Run(() => ImportMods(mods, paths, replace, homes, keepDisabled: keepExisting)); }
         finally { _modsImportBusy = false; }
 
         RefreshModsPage();
@@ -238,6 +290,7 @@ public partial class MainWindow
         if (result.Added.Count > 0) lines.Add(string.Format(Localizer.T("Added to {0}:"), runner) + " " + string.Join(", ", result.Added));
         if (result.Skipped.Count > 0) lines.Add(Localizer.T("Kept as they were:") + " " + string.Join(", ", result.Skipped));
         if (result.Errors.Count > 0) lines.Add(Localizer.T("Not added:") + "\n" + string.Join("\n", result.Errors));
+        ModsImportResultText.Text = string.Join("\n", lines);
         Log("[Mods] " + string.Join(" | ", lines));
         if (result.Errors.Count > 0)
             LocBox.Show(string.Join("\n\n", lines), "Mods", MessageBoxButton.OK, MessageBoxImage.Warning);

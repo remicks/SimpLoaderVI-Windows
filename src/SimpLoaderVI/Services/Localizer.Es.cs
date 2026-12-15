@@ -1120,6 +1120,24 @@ Full release history on GitHub ||| Historial completo de versiones en GitHub
 Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Launch Game starts it; its output is in the Activity panel's Darner tab. ||| Antes Nvidia - VIctory: ahora se llama Darner, pero funciona igual. Va mejor con Nvidia. Instalar descarga el darner.exe más reciente de las versiones de Darner en git.gtahub.st; Iniciar juego lo inicia; su salida aparece en la pestaña Darner del panel Actividad.
 Opens the Activity panel on ReVIctory's output (Ctrl+J). ||| Abre el panel Actividad con la salida de ReVIctory (Ctrl+J).
 Use ||| Usar
+Add ZIP... ||| Añadir ZIP...
+Third-party mods can contain harmful code. A verified checksum confirms the downloaded file, not that it is safe. Continue only if you trust the source. ||| Los mods de terceros pueden contener código dañino. Una suma de comprobación verificada confirma el archivo descargado, no que sea seguro. Continúa solo si confías en la fuente.
+Third-party mods can contain harmful code. SimpLoaderVI does not verify that imported files are safe. Continue only if you trust the source. ||| Los mods de terceros pueden contener código dañino. SimpLoaderVI no comprueba que los archivos importados sean seguros. Continúa solo si confías en la fuente.
+No mods found. Try another search or filter. ||| No se encontraron mods. Prueba otra búsqueda o filtro.
+In-app install: choose the runners to install or update. ||| Instalación en la aplicación: elige los ejecutores que quieres instalar o actualizar.
+In-app install target: ||| Destino de la instalación:
+Select Darner or VIctory above for in-app install. For other variants, follow the publisher instructions. ||| Selecciona Darner o VIctory arriba para instalar desde la aplicación. Para otras variantes, sigue las instrucciones del autor.
+Retired: no download or installation. ||| Retirado: no se puede descargar ni instalar.
+Publisher instructions: setup depends on the exact runner and build. ||| Instrucciones del autor: la instalación depende del ejecutor y de la versión exactos.
+Add mods to: ||| Añadir mods a:
+Copies local files only. Originals are not moved and nothing is launched. ||| Solo se copian archivos locales. No se mueven los originales ni se inicia nada.
+Existing files are kept. The ZIP layout is checked, not the safety of its contents. Mods may run the next time you start the runner. ||| Se conservan los archivos existentes. Se comprueba la estructura del ZIP, no la seguridad de su contenido. Los mods podrían ejecutarse al iniciar el ejecutor.
+Search mods ||| Buscar mods
+Filter mods ||| Filtrar mods
+All mods ||| Todos los mods
+In-app install ||| Instalación en la aplicación
+Publisher instructions ||| Instrucciones del autor
+Retired ||| Retirado
 Preview preset ||| Vista previa del preajuste
 Review the changes before applying this preset ||| Revisa los cambios antes de aplicar este preajuste
 Undo preset ||| Deshacer preajuste

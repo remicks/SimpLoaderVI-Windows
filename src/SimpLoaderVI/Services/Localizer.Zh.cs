@@ -1153,6 +1153,24 @@ Full release history on GitHub ||| GitHub 上的完整发布历史
 Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Launch Game starts it; its output is in the Activity panel's Darner tab. ||| 原 Nvidia - VIctory：已更名为 Darner，但运行方式不变。最适合 Nvidia。“安装”会从 git.gtahub.st 上的 Darner 发布页下载最新的 darner.exe；“启动游戏”会运行它；它的输出显示在活动面板的 Darner 标签页中。
 Opens the Activity panel on ReVIctory's output (Ctrl+J). ||| 在活动面板中打开 ReVIctory 的输出（Ctrl+J）。
 Use ||| 使用
+Add ZIP... ||| 添加 ZIP...
+Third-party mods can contain harmful code. A verified checksum confirms the downloaded file, not that it is safe. Continue only if you trust the source. ||| 第三方模组可能含有有害代码。校验和只能确认下载的文件一致，不能证明文件安全。仅在信任来源时继续。
+Third-party mods can contain harmful code. SimpLoaderVI does not verify that imported files are safe. Continue only if you trust the source. ||| 第三方模组可能含有有害代码。SimpLoaderVI 不验证导入文件是否安全。仅在信任来源时继续。
+No mods found. Try another search or filter. ||| 未找到模组。请尝试其他搜索词或筛选条件。
+In-app install: choose the runners to install or update. ||| 应用内安装：选择要安装或更新模组的运行器。
+In-app install target: ||| 安装目标：
+Select Darner or VIctory above for in-app install. For other variants, follow the publisher instructions. ||| 在上方选择 Darner 或 VIctory 以在应用内安装。其他版本请按照发布方说明操作。
+Retired: no download or installation. ||| 已下架：无法下载或安装。
+Publisher instructions: setup depends on the exact runner and build. ||| 发布方说明：配置方式取决于具体运行器及版本。
+Add mods to: ||| 将模组添加到：
+Copies local files only. Originals are not moved and nothing is launched. ||| 只复制本地文件。不移动原始文件，也不启动任何内容。
+Existing files are kept. The ZIP layout is checked, not the safety of its contents. Mods may run the next time you start the runner. ||| 会保留现有文件。只检查 ZIP 的结构，不验证内容安全。下次启动运行器时，模组可能会运行。
+Search mods ||| 搜索模组
+Filter mods ||| 筛选模组
+All mods ||| 所有模组
+In-app install ||| 应用内安装
+Publisher instructions ||| 发布方说明
+Retired ||| 已下架
 Preview preset ||| 预览预设
 Review the changes before applying this preset ||| 应用此预设前查看更改
 Undo preset ||| 撤销预设

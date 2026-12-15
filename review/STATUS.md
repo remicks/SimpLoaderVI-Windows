@@ -1,3 +1,11 @@
+# Unreleased - Discover mods
+
+The curated catalog can be searched by project and its documented guidance. Filters separate managed installation, publisher directions and retired listings. Kerosene displays its actual managed target or explains the Darner/VIctory requirement. World Smith retains its built-in target picker and lists each destination. No new downloads, third-party execution, or compatibility rules were added. The retired Vice Mods VI listing cannot navigate or install.
+
+Local file, folder and drop imports preview the selected runner, target and source names before copying; existing conflict review and path checks are retained. Results appear in the Mods folder card and Activity. External installer or host-executable instructions are not redirected into generic loose-file import. Local ZIP imports accept flat DLL/ASI files at the root or under mods/, with bounded temporary staging and no overwrites. Packages with scripts, installers, proxy DLLs or unknown layouts remain manual. Import preview defaults to Close and warns about harmful third-party code; archive and digest checks are not safety claims.
+
+---
+
 # Unreleased - reviewed presets and native evidence
 
 Tracked local runner diagnostics distinguish a fresh GPU relay timeout, an explicit DXGI device reset, and stack/dump-only context. Old, replaced and unreadable logs do not establish a new failure. Diagnostic inspection changes no runner settings or caches.

@@ -41,7 +41,7 @@ public partial class MainWindow
     }
 
     /// <summary>Local review first. Only explicitly copied text leaves via the clipboard, after redaction.</summary>
-    private string? ShowTextPreview(string title, string text, bool editable, string? action = null)
+    private string? ShowTextPreview(string title, string text, bool editable, string? action = null, bool cancelDefault = false, bool allowCopy = true)
     {
         var win = NewDialog(title, 740, 620);
         var preview = new TextBox { Text = text, IsReadOnly = !editable, AcceptsReturn = true,
@@ -56,8 +56,9 @@ public partial class MainWindow
         {
             CopyWithFeedback(copy, preview.Text);
         };
-        var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), IsCancel = true };
-        var buttons = new List<Button> { copy };
+        var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), IsCancel = true, IsDefault = cancelDefault };
+        var buttons = new List<Button>();
+        if (allowCopy) buttons.Add(copy);
         // A read-only report asks for no action: "Close" as the action used to add a second Close button.
         if (action != null && action != "Close")
         {
@@ -67,6 +68,7 @@ public partial class MainWindow
         }
         buttons.Add(close);
         win.Content = DialogLayout([preview], buttons.ToArray());
+        if (cancelDefault) win.Loaded += (_, _) => close.Focus();
         win.ShowDialog();
         return result;
     }
