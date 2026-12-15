@@ -111,6 +111,21 @@ internal static class SaveActionLayoutChecks
             }
             var page = (FrameworkElement)root.FindName(scenario.View);
             var viewBounds = page.TransformToAncestor(root).TransformBounds(new Rect(page.RenderSize));
+            if (scenario.View == "SettingsView")
+            {
+                var preview = (Button)root.FindName("UsePresetButton");
+                var undo = (Button)root.FindName("UndoPresetButton");
+                check(preview.Content?.ToString() == "Preview preset" && preview.Focusable && undo.Content?.ToString() == "Undo preset" && !undo.IsEnabled,
+                    "The actual WPF settings surface has a keyboard-focusable Preview and initially disabled Undo.");
+            }
+            if (scenario.View == "ModsView")
+            {
+                var selected = (ModCatalog.Mod)((ComboBox)root.FindName("ModCatalogBox")).SelectedItem;
+                var project = (Button)root.FindName("CatalogProjectButton");
+                var downloads = (Button)root.FindName("CatalogDownloadsButton");
+                check(project.Focusable && downloads.Focusable && (selected.Id != "vice-mods" || selected.Project.Length == 0 && selected.Downloads.Length == 0),
+                    "The actual WPF catalog has link controls and the retired listing exposes no link targets.");
+            }
             if (scenario.View == "HomeView")
             {
                 var main = (FrameworkElement)root.FindName("HomeMainColumn");

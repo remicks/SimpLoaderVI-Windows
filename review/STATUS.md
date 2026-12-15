@@ -1,3 +1,11 @@
+# Unreleased - reviewed presets and native evidence
+
+Tracked local runner diagnostics distinguish a fresh GPU relay timeout, an explicit DXGI device reset, and stack/dump-only context. Old, replaced and unreadable logs do not establish a new failure. Diagnostic inspection changes no runner settings or caches.
+
+Vice Mods VI remains an inert retired catalog listing with no project, download or install actions. Existing files are untouched. Settings > Launch options previews the actual per-runner argument and environment changes before Apply, skips unsupported entries, and offers session-only Undo. Standalone setup previews also reject settings files changed after review. No preset automatically launches or downloads anything. Disposable fixtures cover diagnostics, scoped apply/Undo and stale preview refusal; no real game, installer or interactive UI was run.
+
+---
+
 # Unreleased - runner insights
 
 Home/Library > Runner insights offers opt-in local summaries, a read-only monitor and HDR advisory, and installed/pinned/publisher version metadata with a plain-text changelog. The session file is bounded to 40 and is separate from settings transfer and backups. No frame-time number is displayed without trusted capture; process duration is reported separately. Monitor identities are stored only as local hashes. A missing target falls back to runner defaults. Windows HDR or Advanced Color never establishes runner support, and no display configuration is changed.

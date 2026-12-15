@@ -73,10 +73,21 @@ public static class StandaloneSetups
         foreach (var field in Fields(runner)) { var parts = field.Split('/'); setup.Values[field] = Value(source[parts[0]], parts[1]); }
         Validate(setup); return setup;
     }
-    public static List<string> Preview(StandaloneSetup setup, IReadOnlyDictionary<string, string> paths)
+    public static List<string> Preview(StandaloneSetup setup, IReadOnlyDictionary<string, string> paths) =>
+        Preview(setup, paths, out _);
+
+    public static List<string> Preview(StandaloneSetup setup, IReadOnlyDictionary<string, string> paths, out Dictionary<string, string> fingerprints)
     {
-        Validate(setup); var current = Capture(setup.Runner, paths);
-        return setup.Values.Where(x => current.Values[x.Key] != x.Value).Select(x => x.Key + ": " + (current.Values[x.Key] ?? "(runner default)") + " → " + (x.Value ?? "(runner default)")).ToList();
+        Validate(setup); CheckTargets(setup.Runner, paths);
+        var files = paths.ToDictionary(x => x.Key, x => Read(x.Value));
+        fingerprints = files.ToDictionary(x => x.Key, x => Hash(x.Value));
+        var text = files.ToDictionary(x => x.Key, x => Text(x.Value));
+        var current = setup.Values.Keys.ToDictionary(key => key, key =>
+        {
+            var parts = key.Split('/');
+            return Value(text[parts[0]], parts[1]);
+        });
+        return setup.Values.Where(x => current[x.Key] != x.Value).Select(x => x.Key + ": " + (current[x.Key] ?? "(runner default)") + " → " + (x.Value ?? "(runner default)")).ToList();
     }
     private static byte[] Rewrite(byte[]? original, Dictionary<string, string?> wanted)
     {
@@ -122,7 +133,7 @@ public static class StandaloneSetups
     {
         if (ReadJournal(runner, paths, root) is { Committed: false }) Undo(runner, paths, root);
     }
-    public static int Apply(StandaloneSetup setup, IReadOnlyDictionary<string, string> paths, string root, Action<int>? beforeWrite = null)
+    public static int Apply(StandaloneSetup setup, IReadOnlyDictionary<string, string> paths, string root, Action<int>? beforeWrite = null, IReadOnlyDictionary<string, string>? expected = null)
     {
         Validate(setup); CheckTargets(setup.Runner, paths);
         root = SafeStorage.Normalize(root);
@@ -132,8 +143,12 @@ public static class StandaloneSetups
         foreach (var file in paths)
         {
             var wanted = setup.Values.Where(x => x.Key.StartsWith(file.Key + "/", StringComparison.Ordinal)).ToDictionary(x => x.Key[(file.Key.Length + 1)..], x => x.Value);
+            if (wanted.Count == 0 && expected == null) continue;
+            var before = Read(file.Value);
+            if (expected != null && (!expected.TryGetValue(file.Key, out var fingerprint) || fingerprint != Hash(before)))
+                throw new IOException("Runner settings changed after preview. Review again before applying.");
             if (wanted.Count == 0) continue;
-            var before = Read(file.Value); var text = Text(before);
+            var text = Text(before);
             wanted = wanted.Where(x => Value(text, x.Key) != x.Value).ToDictionary(x => x.Key, x => x.Value);
             if (wanted.Count == 0) continue;
             var after = Rewrite(before, wanted);

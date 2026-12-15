@@ -86,7 +86,11 @@ public sealed class LaunchOptionsStore
     /// </summary>
     public string? Save() => Save(FilePath);
 
-    public string? Save(string path)
+    public string? Save(string path) => Save(path, null, null);
+
+    internal static string Fingerprint(RunnerLaunchOptions? options) => JsonSerializer.Serialize(options ?? new());
+
+    internal string? Save(string path, string? expectedRunner, string? expectedFingerprint)
     {
         var root = Path.GetDirectoryName(Path.GetFullPath(path))!;
         using var lease = SettingsTransaction.TryEnter(root);
@@ -100,6 +104,7 @@ public sealed class LaunchOptionsStore
             case ReadResult.CannotOpen:
                 return error;   // try again on the next change
             case ReadResult.Damaged:
+                if (expectedRunner != null) return "Launch options changed or are damaged. Nothing was written.";
                 // Damaged since startup: keep it aside and write everything this window knows.
                 _notice = SetAside(path, out var aside)
                     ? $"The launch options file was damaged; it was kept as {aside} and rewritten."
@@ -108,6 +113,8 @@ public sealed class LaunchOptionsStore
                 merged = new Dictionary<string, RunnerLaunchOptions>(_runners, StringComparer.OrdinalIgnoreCase);
                 break;
             default:
+                if (expectedRunner != null && Fingerprint(onDisk.GetValueOrDefault(expectedRunner)) != expectedFingerprint)
+                    return "Runner options changed after review. Reload settings and review again.";
                 merged = onDisk;
                 foreach (var id in _changed)
                 {

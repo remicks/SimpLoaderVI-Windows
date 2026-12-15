@@ -7,10 +7,11 @@ namespace SimpLoaderVI;
 
 /// <summary>
 /// Launch presets (Settings > Launch options): named copies of a runner's extra arguments and environment variables.
-/// Use puts a preset back into the boxes, where it is saved like any edit; only the boxes are used at launch.
+/// Review changes before writing saved active settings; Undo applies only to the reviewed runner.
 /// </summary>
 public partial class MainWindow
 {
+    private readonly Dictionary<string, (RunnerLaunchOptions Before, string After)> _presetUndo = new(StringComparer.OrdinalIgnoreCase);
     private void FillLaunchPresets(RunnerLaunchOptions? options)
     {
         var selected = (LaunchPresetBox.SelectedItem as LaunchPreset)?.Name;
@@ -28,21 +29,73 @@ public partial class MainWindow
         LaunchPresetBox.IsEnabled = hasRunner && LaunchPresetBox.Items.Count > 0;
         UsePresetButton.IsEnabled = DeletePresetButton.IsEnabled = hasRunner && hasPreset;
         SavePresetButton.IsEnabled = hasRunner;
+        if (UndoPresetButton != null) UndoPresetButton.IsEnabled = _launchOptionsRunner is { } profile && _presetUndo.ContainsKey(profile.Id);
     }
 
     private void LaunchPresetBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e) => UpdateLaunchPresetButtons();
 
     private void UsePreset_Click(object sender, RoutedEventArgs e)
     {
-        if (_launchOptionsRunner == null || LaunchPresetBox.SelectedItem is not LaunchPreset preset) return;
-        _loadingLaunchOptions = true;
-        ClearEnvRows();
-        foreach (var (name, value) in preset.Env) AddEnvRow(name, value);
-        LaunchOptionsArgsBox.Text = preset.ExtraArgs;
-        _loadingLaunchOptions = false;
-        UpdateEnvRowsEmptyText();
-        if (!SaveLaunchOptions()) return;
-        SetLaunchOptionsStatus(string.Format(Localizer.T("Using the preset {0}."), preset.Name) + " " + LaunchOptionsStatusText.Text, "SuccessBrush");
+        if (_launchOptionsRunner is not { } profile || LaunchPresetBox.SelectedItem is not LaunchPreset preset ||
+            RefuseWhileStorageWorkActive("Applying launch preset")) return;
+        var current = _launchStore.Get(profile.Id) ?? new RunnerLaunchOptions();
+        if (!PresetEditorMatches(current)) return;
+        var (next, changes, unsupported) = ReviewedLaunchPreset.Plan(current, preset);
+        var report = preset.Name + "\n\n" + string.Join("\n", changes.Concat(unsupported));
+        if (changes.Count == 0)
+        {
+            ShowTextPreview("Preview launch preset", report + "\n\nNo supported changes to apply.", false, "Close");
+            return;
+        }
+        if (ShowTextPreview("Preview launch preset", report + "\n\nOnly this runner's saved launch options change. The game is not launched. Undo is available until the app closes.", false, "Apply preset") == null) return;
+        if (_launchOptionsRunner?.Id != profile.Id || !PresetEditorMatches(current) || RefuseWhileStorageWorkActive("Applying launch preset")) return;
+        if (!CommitReviewedPreset(profile, current, next)) return;
+        _presetUndo[profile.Id] = (current, LaunchOptionsStore.Fingerprint(next));
+        UpdateLaunchPresetButtons();
+        SetLaunchOptionsStatus("Preset applied. Use Undo preset to restore the previous values.", "SuccessBrush");
+    }
+
+    private bool PresetEditorMatches(RunnerLaunchOptions saved)
+    {
+        if (_launchOptionsSaveTimer?.IsEnabled != true && LaunchOptionsArgsBox.Text.Trim() == saved.ExtraArgs)
+        {
+            var rows = _envRows.Where(r => r.Name.Trim().Length > 0 || r.Value.Trim().Length > 0).ToArray();
+            if (rows.Length == saved.Env.Count && rows.Select(r => r.Name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() == rows.Length &&
+                rows.All(r => saved.Env.TryGetValue(r.Name.Trim(), out var value) && value == r.Value)) return true;
+        }
+        SetLaunchOptionsStatus("Save or revert pending launch-option edits before using a preset.", "WarningBrush");
+        return false;
+    }
+
+    private bool CommitReviewedPreset(RunnerProfile profile, RunnerLaunchOptions expected, RunnerLaunchOptions next)
+    {
+        if (!_launchStore.CanSave) return false;
+        var store = new LaunchOptionsStore();
+        store.Set(profile.Id, next);
+        if (store.Save(LaunchOptionsStore.FilePath, profile.Id, LaunchOptionsStore.Fingerprint(expected)) is { } error)
+        {
+            SetLaunchOptionsStatus("Not saved: " + error, "DangerBrush");
+            return false;
+        }
+        _launchStore = store;
+        ShowLaunchOptions(profile);
+        return true;
+    }
+
+    private void UndoPreset_Click(object sender, RoutedEventArgs e)
+    {
+        if (_launchOptionsRunner is not { } profile || !_presetUndo.TryGetValue(profile.Id, out var undo) ||
+            RefuseWhileStorageWorkActive("Undoing launch preset")) return;
+        var current = _launchStore.Get(profile.Id) ?? new RunnerLaunchOptions();
+        if (LaunchOptionsStore.Fingerprint(current) != undo.After)
+        {
+            SetLaunchOptionsStatus("Launch options changed since the preset was applied; Undo will not overwrite them.", "WarningBrush");
+            return;
+        }
+        if (!PresetEditorMatches(current) || !CommitReviewedPreset(profile, current, undo.Before)) return;
+        _presetUndo.Remove(profile.Id);
+        UpdateLaunchPresetButtons();
+        SetLaunchOptionsStatus("Previous launch options restored.", "SuccessBrush");
     }
 
     private void SavePreset_Click(object sender, RoutedEventArgs e)

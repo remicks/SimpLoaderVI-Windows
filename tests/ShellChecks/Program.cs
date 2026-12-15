@@ -50,11 +50,12 @@ internal static class Program
             TranslationScheduleChecks.Run(Check);
             TranslationCoverageChecks.Run(Check);
             TerminalTextChecks.Run(Check);
-            foreach (var id in new[] { "mfg-unlocker", "vice-mods" })
+            foreach (var id in new[] { "mfg-unlocker" })
             {
                 var mod = ModCatalog.Entries.Single(x => x.Id == id);
                 Check(mod.InstallKind == "manual" && new Uri(mod.Project).Scheme == "https" && new Uri(mod.Downloads).Scheme == "https", "New external mod guidance must expose HTTPS links and no managed installer.");
             }
+            Check(ModCatalog.Entries.Single(x => x.Id == "vice-mods") is { Project: "", Downloads: "", InstallKind: "manual" }, "Retired listing cannot navigate or install.");
             Check(ModCatalog.Entries.First().Id == "worldsmith", "New guidance must retain the existing catalog's default selection.");
             BrandingChecks.Run(Check);
             InstalledLibraryChecks.Run(Check);
@@ -211,7 +212,7 @@ internal static class Program
             // Real WPF fixture windows, without MainWindow/config/registry/game initialization.
             foreach (var (requested, preference) in new[] { (true, false), (false, true), (true, true) })
             {
-                var fixture = new Window { Width = 200, Height = 120, ShowInTaskbar = false };
+                var fixture = new Window { Width = 200, Height = 120, Opacity = 0, Left = -10000, Top = -10000, ShowActivated = false, ShowInTaskbar = false };
                 var nativeCreated = false; var prepared = false;
                 fixture.SourceInitialized += (_, _) => nativeCreated = true;
                 var hidden = TrayStartup.Open(fixture, requested, preference, () => true, () => { prepared = true; fixture.WindowState = WindowState.Maximized; });
@@ -224,7 +225,7 @@ internal static class Program
             }
             foreach (var trayAvailable in new[] { false, true })
             {
-                var fallback = new Window { Width = 200, Height = 120, ShowInTaskbar = false };
+                var fallback = new Window { Width = 200, Height = 120, Opacity = 0, Left = -10000, Top = -10000, ShowActivated = false, ShowInTaskbar = false };
                 var prepared = false; var trayAttempted = false;
                 var hidden = TrayStartup.Open(fallback, requested: !trayAvailable, preference: false,
                     () => { trayAttempted = true; return trayAvailable; }, () => prepared = true);
