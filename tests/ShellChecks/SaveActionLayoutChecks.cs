@@ -127,6 +127,14 @@ internal static class SaveActionLayoutChecks
                 check(new FrameworkElement[] { project, downloads, worldSmith, install, safety }.All(el => el.Visibility == Visibility.Collapsed),
                     "Empty results hide every result action and the unrelated safety note.");
                 SimpLoaderVI.MainWindow.ApplyCatalogActions(mod, project, downloads, worldSmith, install, safety);
+                var menyooCheck = (Button)root.FindName("CatalogMenyooCheckButton");
+                var menyooStatus = (TextBlock)root.FindName("CatalogMenyooStatus");
+                var menyoo = ModCatalog.Entries.Single(x => x.Id == "menyoo");
+                check(menyooCheck.Focusable, "The Menyoo publisher check is keyboard accessible.");
+                SimpLoaderVI.MainWindow.ApplyMenyooAction(menyoo, menyooCheck, menyooStatus, true, "Fixture only");
+                check(menyooCheck.Visibility == Visibility.Visible && !menyooCheck.IsEnabled && menyooStatus.Text == "Fixture only", "Menyoo check disables repeat requests while busy.");
+                SimpLoaderVI.MainWindow.ApplyMenyooAction(mod, menyooCheck, menyooStatus, false, "Fixture only");
+                check(menyooCheck.Visibility == Visibility.Collapsed && menyooStatus.Visibility == Visibility.Collapsed && menyooStatus.Text == "", "Another selected mod never displays a returning Menyoo result.");
                 check(drawer ? project.Visibility == Visibility.Collapsed && downloads.Visibility == Visibility.Collapsed && safety.Visibility == Visibility.Collapsed
                     : project.Visibility == Visibility.Visible && downloads.Visibility == Visibility.Visible && safety.Visibility == Visibility.Visible,
                     "The production action renderer keeps retired entries inert and warns before active publisher links.");

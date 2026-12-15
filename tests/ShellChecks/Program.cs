@@ -80,6 +80,33 @@ internal static class Program
                 ModCatalog.Search("vice mods", ModCatalog.Route.Instructions).Count == 0, "Retired listing is discoverable without active links.");
             Check(ModCatalog.Search("not present anywhere").Count == 0, "Search returns an honest empty list.");
             Check(ModCatalog.Entries.First().Id == "worldsmith", "New guidance must retain the existing catalog's default selection.");
+            var menyoo = ModCatalog.Entries.Single(x => x.Id == "menyoo");
+            Check(ModCatalog.RouteFor(menyoo) == ModCatalog.Route.Instructions && menyoo.InstallKind == "manual",
+                "Menyoo remains a manual publisher route; the release lookup does not grant ownership.");
+            var file = "Menyoo-DX12-v4.3.1-Windows-x64.zip";
+            var url = $"https://github.com/joeplenty/menyoo-dx12/releases/download/v4.3.1/{file}";
+            var sha = new string('a', 64);
+            var official = new { name = file, digest = "sha256:" + sha, browser_download_url = url, state = "uploaded" };
+            var coOp = official with { name = "Menyoo-Online-v4.3.1-Windows-x64.zip" };
+            string Release(bool draft, bool prerelease, string tag, params object[] assets) =>
+                System.Text.Json.JsonSerializer.Serialize(new { tag_name = tag, draft, prerelease, assets });
+            Check(MenyooRelease.ReadTrainer(Release(false, false, "v4.3.1", coOp, official)) is { Tag: "v4.3.1" } trainer &&
+                trainer.Asset == file && trainer.Sha256 == sha, "Official Trainer metadata is isolated from Co-Op.");
+            foreach (var rejected in new[]
+            {
+                Release(true, false, "v4.3.1", official), Release(false, true, "v4.3.1", official),
+                Release(false, false, "v4.3.1-rc1", official), Release(false, false, "v4.3.1", coOp),
+                Release(false, false, "v4.3.1", official, official),
+                Release(false, false, "v4.3.1", official with { digest = "" }),
+                Release(false, false, "v4.3.1", official with { browser_download_url = "https://example.com/" + file }),
+                Release(false, false, "v4.3.1", official with { state = "new" })
+            })
+            {
+                bool declined = false;
+                try { MenyooRelease.ReadTrainer(rejected); }
+                catch (System.IO.InvalidDataException) { declined = true; }
+                Check(declined, "Menyoo declines ambiguous or unsupported release data.");
+            }
             BrandingChecks.Run(Check);
             InstalledLibraryChecks.Run(Check);
             Version4Checks.Run(Check);

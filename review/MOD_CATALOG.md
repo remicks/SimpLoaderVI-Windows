@@ -21,3 +21,7 @@ Other catalog/feed entries were excluded when they were developer/platform tools
 - Vice Mods VI: retired in SimpLoaderVI v4.1.6. The inert entry remains searchable but has no publisher link, download, or installer action. Existing files are untouched.
 
 Only original short metadata was added. No source, artwork or mod binary was copied. New descriptions use English fallback pending human translation review.
+
+### Menyoo-DX12 release lookup
+
+Discover mods can explicitly check the official stable solo Trainer release. It does not read or inspect a game directory, identify an installed version, download a package, run a script, or change the installation. The official [v4.3.1 release](https://github.com/joeplenty/menyoo-dx12/releases/tag/v4.3.1) and [installer guide](https://github.com/joeplenty/menyoo-dx12/blob/v4.3.1/docs/INSTALL.md) document separate Trainer/Online distributions and host-dependent DLL layouts. A catalog runner/Mods folder does not establish the owning host executable, mode, or provenance of any installed proxy. A native updater would need an explicitly registered supported host and install mode, checksum-pinned package inventory and byte-level ownership of prior exact files, plus a tested migration path that preserves settings/plugins and never changes loader or firewall behavior.
