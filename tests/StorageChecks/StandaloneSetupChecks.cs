@@ -26,7 +26,13 @@ internal static class StandaloneSetupChecks
         check(!setup.Values.Keys.Any(x => x.EndsWith("/exe") || x.EndsWith("/save_profile") || x.EndsWith("/unknown")), "Standalone capture must exclude save selection, executable selection and unknown keys.");
         check(StandaloneSetups.Apply(setup, paths, recovery) == 0 && File.ReadAllBytes(launcher).SequenceEqual(beforeLauncher) && !Directory.Exists(recovery), "An already matching setup must not rewrite files or create recovery data.");
         setup.Values[launchKey] = "new"; setup.Values[overlayKey] = "new";
-        check(StandaloneSetups.Preview(setup, paths).Count == 2, "Standalone preview must identify exactly the requested key changes.");
+        check(StandaloneSetups.Preview(setup, paths, out var previewed).Count == 2, "Standalone preview must identify exactly the requested key changes.");
+        File.AppendAllText(overlay, "external_edit=keep\n");
+        var stale = false;
+        try { StandaloneSetups.Apply(setup, paths, recovery, expected: previewed); } catch (IOException) { stale = true; }
+        check(stale && File.ReadAllBytes(launcher).SequenceEqual(beforeLauncher) && File.ReadAllText(overlay).Contains("external_edit=keep") && !Directory.Exists(recovery),
+            "A stale standalone preview is refused before any settings or recovery files are written.");
+        File.WriteAllBytes(overlay, beforeOverlay);
         check(StandaloneSetups.Apply(setup, paths, recovery) == 2 && File.ReadAllText(launcher).Contains("unknown=private value") && File.ReadAllText(launcher).Contains("exe=keep-game.exe") && File.ReadAllText(launcher).Contains("save_profile=keep-profile"), "Applying a setup must preserve unknown keys, game selection and saves.");
         var undoFile = Path.Combine(recovery, "settings-undo.json"); var validRecord = File.ReadAllText(undoFile);
         var corrupted = JsonSerializer.Deserialize<StandaloneSetups.Journal>(validRecord)!;

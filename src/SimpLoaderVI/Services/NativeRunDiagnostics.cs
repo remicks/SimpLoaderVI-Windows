@@ -85,7 +85,7 @@ public static class NativeRunDiagnostics
         }
         public string Finish(CancellationToken ct = default)
         {
-            var findings = new HashSet<string>(StringComparer.Ordinal); var incomplete = false;
+            var findings = new HashSet<string>(StringComparer.Ordinal); var incomplete = false; var dumps = false;
             foreach (var before in _files)
             {
                 ct.ThrowIfCancellationRequested();
@@ -116,13 +116,19 @@ public static class NativeRunDiagnostics
                     foreach (var line in lines.Take(2000))
                     {
                         ct.ThrowIfCancellationRequested();
-                        if (line.Length <= 8192) Classify(line, findings); else incomplete = true;
+                        if (line.Length <= 8192)
+                        {
+                            if (Regex.IsMatch(line, @"(?:thread\s+dump|stack\s+(?:trace|dump)|^\s*(?:frame\b|#\d+))", RegexOptions.IgnoreCase)) dumps = true;
+                            Classify(line, findings);
+                        }
+                        else incomplete = true;
                     }
                 }
                 catch (Exception ex) when (Expected(ex)) { incomplete = true; }
             }
             var detail = findings.Count == 0 ? "No new recognized native failure evidence was found. This does not confirm that a detached game started or remained running."
-                : "New native log evidence: " + string.Join(" ", findings.Take(4)) + " These are advisory clues, not a confirmed root cause.";
+                : "New native log evidence: " + string.Join(" ", findings.OrderByDescending(x => x.Contains("relay wait timeout") || x.Contains("device reset")).Take(4)) + " These are advisory clues, not a confirmed root cause.";
+            if (dumps) detail += " A thread or stack dump shows where execution was sampled, not what caused the failure.";
             if (incomplete) detail += " Some log evidence was unavailable, replaced, shortened or beyond the inspection limit; it was not treated as a complete session.";
             return detail;
         }
@@ -138,10 +144,14 @@ public static class NativeRunDiagnostics
     {
         bool Has(string value) => line.Contains(value, StringComparison.OrdinalIgnoreCase);
         if (Has("E_OUTOFMEMORY") || Has("out of memory") || Has("not enough memory resources")) found.Add("The runtime reported memory pressure; review RAM/page-file and GPU memory use before changing settings.");
-        if (Has("amdxc64.dll") && (Has("exception") || Has("crash") || Regex.IsMatch(line, @"amdxc64\.dll\s*\+\s*(?:0x)?[0-9a-f]+", RegexOptions.IgnoreCase)))
+        if (Has("amdxc64.dll") && (Has("unhandled exception") || Has("faulting module")))
             found.Add("The log names AMD's shader compiler in a failure. Check the AMD driver and this runner's AMD release requirements; no driver or cache changes were made.");
         if (Has("WaterTarget: no host copy")) found.Add("The runtime could not keep its water render target. Review the selected graphics adapter and memory budget.");
         if (Has("host device: unsupported GPU")) found.Add("The runtime reported an unsupported GPU. Review its documented graphics requirements; bypass switches are not applied.");
+        if (Has("host GPU failure: card wait for the relay exceeded LARP_CARD_WAIT_BOUND_S"))
+            found.Add("The runner reported a host GPU relay wait timeout. This is not evidence of a graphics-device reset.");
+        if (Has("DXGI_ERROR_DEVICE_RESET") || Regex.IsMatch(line, @"\b0x887A0007\b", RegexOptions.IgnoreCase))
+            found.Add("The log reports a DXGI graphics-device reset (0x887A0007). This does not identify why the device reset.");
         if (Has("DXGI_ERROR_DEVICE_REMOVED") || Has("DXGI_ERROR_DEVICE_HUNG")) found.Add("The log reports a lost or hung graphics device. Review the preceding runtime/driver evidence.");
         // These offsets are documented for this specific title image, not arbitrary DLLs/builds.
         var match = Regex.Match(line, @"larp-image-b99f876b74d4a77f\.dll\+0x0*([0-9a-f]{1,16})\b", RegexOptions.IgnoreCase);

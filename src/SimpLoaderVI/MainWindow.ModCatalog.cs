@@ -21,6 +21,8 @@ public partial class MainWindow
         ModCatalogDescription.Text = mod.Description;
         ModCatalogCompatibility.Text = mod.Compatibility;
         ModCatalogRequirements.Text = mod.Requirements;
+        CatalogProjectButton.Visibility = mod.Project.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        CatalogDownloadsButton.Visibility = mod.Downloads.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         CatalogWorldSmithPanel.Visibility = mod.InstallKind == "worldsmith" ? Visibility.Visible : Visibility.Collapsed;
         CatalogInstallButton.Visibility = mod.InstallKind == "kerosene" ? Visibility.Visible : Visibility.Collapsed;
         CatalogInstallButton.IsEnabled = !_modsImportBusy && _modsRunner is AutoSaveDarner or AutoSaveVictory;
@@ -28,8 +30,8 @@ public partial class MainWindow
         CatalogInstallButton.ToolTip = "Choose Darner or VIctory in the Mods folder runner selector below. Other variants use the official instructions.";
         CatalogRestoreButton.IsEnabled = !_modsImportBusy && ModsFolderFor(_modsRunner).Length > 0;
     }
-    private void ModCatalogProject_Click(object sender, RoutedEventArgs e) { if (CatalogSelection is { } mod) OpenSite(mod.Project); }
-    private void ModCatalogDownloads_Click(object sender, RoutedEventArgs e) { if (CatalogSelection is { } mod) OpenSite(mod.Downloads); }
+    private void ModCatalogProject_Click(object sender, RoutedEventArgs e) { if (CatalogSelection is { Project.Length: > 0 } mod) OpenSite(mod.Project); }
+    private void ModCatalogDownloads_Click(object sender, RoutedEventArgs e) { if (CatalogSelection is { Downloads.Length: > 0 } mod) OpenSite(mod.Downloads); }
     private static string ModsBackupRoot(string mods) => Path.Combine(Paths.Root, "mod-backups", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(SafeStorage.Normalize(mods).ToUpperInvariant())))[..24]);
 
     private async void CatalogInstall_Click(object sender, RoutedEventArgs e)

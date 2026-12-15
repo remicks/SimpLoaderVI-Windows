@@ -31,7 +31,12 @@ public partial class MainWindow
             StandaloneSetups.Validate(setup);
             if (setup.Runner == "revictory" && !RecoverReviSettingsSave()) return false;
             var paths = SetupPaths(setup.Runner);
-            var changes = await Task.Run(() => StandaloneSetups.Preview(setup, paths));
+            var (changes, fingerprints) = await Task.Run(() =>
+            {
+                var diff = StandaloneSetups.Preview(setup, paths, out var expected);
+                return (diff, expected);
+            });
+            if (changes.Count == 0) { GameLibraryStatus.Text = "This setup matches the saved runner settings."; return false; }
             if (ShowTextPreview("Runner setups", profile.Name + "\n\n" + string.Join("\n", paths.Select(x => x.Key + ": " + x.Value)) + "\n\n" + string.Join("\n", changes) +
                 "\n\nOnly the listed runner settings change. Unknown settings, saves and mods are kept. The runner is not launched. Missing keys restore the runner's default behavior. Undo keeps the previous file contents locally.", false, "Apply settings") == null) return false;
             if (RefuseWhileStorageWorkActive("Applying a runner setup") || !ConfirmSetupDraft(setup.Runner)) return false;
@@ -39,7 +44,7 @@ public partial class MainWindow
             // Recheck the active file mapping after the preview, including an inherited Darner override.
             if (paths.Any(x => !string.Equals(SetupPaths(setup.Runner)[x.Key], x.Value, StringComparison.OrdinalIgnoreCase))) throw new IOException("Settings targets changed. Review this setup again.");
             _storageBusy = true;
-            try { await Task.Run(() => StandaloneSetups.Apply(setup, paths, SetupRoot(setup.Runner))); }
+            try { await Task.Run(() => StandaloneSetups.Apply(setup, paths, SetupRoot(setup.Runner), expected: fingerprints)); }
             finally { _storageBusy = false; }
             RefreshSetupEditor(setup.Runner);
             GameLibraryStatus.Text = "Runner setup applied. Start the runner manually to use it; saves and mods were kept.";

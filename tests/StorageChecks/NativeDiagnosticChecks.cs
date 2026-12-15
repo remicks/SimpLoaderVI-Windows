@@ -43,7 +43,15 @@ internal static class NativeDiagnosticChecks
         check(!old.Finish().Contains("texture-database"), "Historical crashes are not reused as current-session evidence.");
         File.AppendAllText(crash, "frame amdxc64.dll+0x1234\n");
         var amd = old.Finish();
-        check(amd.Contains("AMD's shader compiler") && !amd.Contains("texture-database"), "Only the appended AMD failure frame is interpreted.");
+        check(amd.Contains("sampled") && !amd.Contains("AMD's shader compiler") && !amd.Contains("texture-database"), "A fresh AMD stack frame alone does not identify a faulting module.");
+        var wait = NativeRunDiagnostics.Capture(target);
+        File.AppendAllText(crash, "thread dump\nframe amdxc64.dll+0x01\nhost GPU failure: card wait for the relay exceeded LARP_CARD_WAIT_BOUND_S after 30 s; no debug layer messages\nexit 0x887A0005\n");
+        var timeout = wait.Finish();
+        check(timeout.Contains("runner reported a host GPU relay wait timeout") && timeout.Contains("sampled") &&
+              !timeout.Contains("reports a DXGI graphics-device reset") && !timeout.Contains("AMD's shader compiler"), "Timeout, exit code and sampled frames are not misreported as a reset or AMD fault.");
+        var reset = NativeRunDiagnostics.Capture(target);
+        File.AppendAllText(crash, "0x887A0007\n");
+        check(reset.Finish().Contains("reports a DXGI graphics-device reset") && !reset.Finish().Contains("relay wait timeout"), "A fresh bare reset code is distinct from prior timeout evidence.");
         var fresh = NativeRunDiagnostics.Capture(target); File.AppendAllText(crash, texture);
         check(fresh.Finish().Contains("texture-database"), "A new crash in the documented title image receives targeted advice.");
         var other = NativeRunDiagnostics.Capture(target); File.AppendAllText(crash, texture.Replace("b99f876b74d4a77f", "0000000000000000"));

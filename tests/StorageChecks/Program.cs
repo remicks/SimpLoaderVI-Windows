@@ -70,6 +70,14 @@ internal static class Program
         Directory.CreateDirectory(root);
         try
         {
+            if (args.FirstOrDefault() == "--reviewed-presets")
+            {
+                StandaloneSetupChecks.Run(root, Check);
+                ReviewedPresetChecks.Run(root, Check);
+                Console.WriteLine($"Passed {_checks} reviewed-preset and native diagnostic checks.");
+                return 0;
+            }
+            ReviewedPresetChecks.Run(root, Check);
             RunnerDataProtectionChecks.Run(Path.Combine(root, "data-protection"), Check);
             RunnerRegistryChecks.Run(Path.Combine(root, "runner-registry"), Check);
             RegisteredSaveInstallChecks.Run(Path.Combine(root, "registered-save-installs"), Check);
