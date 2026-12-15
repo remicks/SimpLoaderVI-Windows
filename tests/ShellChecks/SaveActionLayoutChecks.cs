@@ -21,6 +21,18 @@ internal static class SaveActionLayoutChecks
         var output = Path.Combine(dir.FullName, "build/save-action-review"); Directory.CreateDirectory(output);
         XNamespace p = "http://schemas.microsoft.com/winfx/2006/xaml/presentation", x = "http://schemas.microsoft.com/winfx/2006/xaml";
         var source = XDocument.Load(Path.Combine(dir.FullName, "src/SimpLoaderVI/MainWindow.xaml")).Root!;
+        foreach (var name in new[] { "NvidiaView", "ReVIctoryView" })
+        {
+            var page = source.Descendants().Single(e => (string?)e.Attribute(x + "Name") == name);
+            check(!page.Descendants(p + "Button").Any(b => (string?)b.Attribute("Content") == "Choose icon"),
+                name + " must not duplicate the Library sidebar's Choose icon command.");
+        }
+        var libraryRouting = File.ReadAllText(Path.Combine(dir.FullName, "src/SimpLoaderVI/MainWindow.InstalledLibrary.cs"));
+        check(libraryRouting.Contains("(NvidiaNavButton, InstalledRunnerLibrary.DarnerKey)") &&
+              libraryRouting.Contains("(ReVIctoryNavButton, InstalledRunnerLibrary.ReVIctoryKey)") &&
+              libraryRouting.Contains("button.ContextMenu ??= IconMenu(key,") &&
+              libraryRouting.Contains("ChooseRunnerIcon(key, name)"),
+            "Both built-in sidebar context menus must still route Choose icon to the stored runner key.");
         // Strip code-behind events only. Production controls/styles/bindings are retained; no real MainWindow starts.
         var eventNames = new HashSet<string>(new[] { typeof(UIElement), typeof(FrameworkElement), typeof(Window), typeof(Button), typeof(Expander), typeof(ScrollViewer), typeof(System.Windows.Controls.Primitives.Selector), typeof(System.Windows.Controls.Primitives.ToggleButton), typeof(System.Windows.Controls.Primitives.TextBoxBase), typeof(System.Windows.Documents.Hyperlink), typeof(System.Windows.Controls.Primitives.Thumb) }.SelectMany(type => type.GetEvents()).Select(e => e.Name));
         foreach (var a in source.DescendantsAndSelf().Attributes().Where(a => eventNames.Contains(a.Name.LocalName)).ToArray()) a.Remove();

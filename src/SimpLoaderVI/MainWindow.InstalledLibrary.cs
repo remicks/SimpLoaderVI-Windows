@@ -201,10 +201,6 @@ public partial class MainWindow
     {
         if (_librarySelection is { } entry) ChooseRunnerIcon(RunnerRegistry.Key(entry), entry.Name);
     }
-    private void BuiltinIcon_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button { Tag: string key }) ChooseRunnerIcon(key, key == "runner:nvidia" ? "Darner" : "ReVIctory");
-    }
     private void ChooseRunnerIcon(string key, string name)
     {
         var win = NewDialog("Choose icon", 520, 430);

@@ -573,7 +573,6 @@
                     </Grid.RowDefinitions>
                     <ScrollViewer x:Name="NvidiaPageScroller" Grid.Row="0" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-<Button Content="Choose icon" Tag="runner:nvidia" Click="BuiltinIcon_Click" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Margin="0,0,0,8" />
                         <TextBlock VerticalAlignment="Center">
                             <Run Text="Darner" FontSize="22" FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
                             <Run Text="  by TrustNo1-Coder" FontSize="11.5" FontWeight="Normal" Foreground="{DynamicResource MutedBrush}" />
@@ -1113,7 +1112,6 @@
                     </Grid.RowDefinitions>
                     <ScrollViewer x:Name="ReviPageScroller" Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel>
-<Button Content="Choose icon" Tag="tool:revictory" Click="BuiltinIcon_Click" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Margin="0,0,0,8" />
                         <TextBlock VerticalAlignment="Center">
                             <Run Text="ReVIctory" FontSize="22" FontFamily="{DynamicResource HeadingFontFamily}" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
                             <Run Text="  by ReTerryDavis" FontSize="11.5" FontWeight="Normal" Foreground="{DynamicResource MutedBrush}" />
