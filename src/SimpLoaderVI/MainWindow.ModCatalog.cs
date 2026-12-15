@@ -11,13 +11,53 @@ public partial class MainWindow
     private ModCatalog.Mod? CatalogSelection => ModCatalogBox.SelectedItem as ModCatalog.Mod;
     private void RefreshModCatalog()
     {
-        if (ModCatalogBox.ItemsSource == null) { ModCatalogBox.ItemsSource = ModCatalog.Entries; ModCatalogBox.SelectedIndex = 0; }
+        if (ModCatalogBox.ItemsSource == null) FilterModCatalog();
         ShowCatalogSelection();
     }
-    private void ModCatalog_SelectionChanged(object sender, SelectionChangedEventArgs e) => ShowCatalogSelection();
+    private void ModCatalogFilter_Changed(object sender, TextChangedEventArgs e) => FilterModCatalog();
+
+    private void ModCatalog_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ReferenceEquals(sender, ModCatalogFilterBox)) FilterModCatalog();
+        else ShowCatalogSelection();
+    }
+    private void FilterModCatalog()
+    {
+        if (ModCatalogBox == null || ModCatalogFilterBox == null || ModCatalogSearchBox == null) return;
+        var previous = CatalogSelection;
+        var route = ModCatalogFilterBox.SelectedIndex switch
+        {
+            1 => ModCatalog.Route.Managed,
+            2 => ModCatalog.Route.Instructions,
+            3 => ModCatalog.Route.Retired,
+            _ => (ModCatalog.Route?)null
+        };
+        var matches = ModCatalog.Search(ModCatalogSearchBox.Text, route);
+        ModCatalogBox.ItemsSource = matches;
+        ModCatalogBox.SelectedItem = previous != null && matches.Contains(previous) ? previous : matches.FirstOrDefault();
+        ModCatalogBox.IsEnabled = matches.Count > 0;
+        ShowCatalogSelection();
+    }
     private void ShowCatalogSelection()
     {
-        if (CatalogSelection is not { } mod || CatalogWorldSmithPanel == null) return;
+        if (CatalogWorldSmithPanel == null) return;
+        if (CatalogSelection is not { } mod)
+        {
+            ModCatalogRouteText.Text = Localizer.T("No mods found. Try another search or filter.");
+            ModCatalogDescription.Text = ModCatalogCompatibility.Text = ModCatalogRequirements.Text = "";
+            CatalogProjectButton.Visibility = CatalogDownloadsButton.Visibility = CatalogInstallButton.Visibility =
+                CatalogWorldSmithPanel.Visibility = Visibility.Collapsed;
+            return;
+        }
+        var targetReady = _modsRunner is AutoSaveDarner or AutoSaveVictory && ModsFolderFor(_modsRunner).Length > 0;
+        ModCatalogRouteText.Text = mod.InstallKind switch
+        {
+            "worldsmith" => Localizer.T("In-app install: choose the runners to install or update."),
+            "kerosene" when targetReady => Localizer.T("In-app install target:") + " " + SaveRunnerName(_modsRunner) + " — " + ModsFolderFor(_modsRunner),
+            "kerosene" => Localizer.T("Select Darner or VIctory above for in-app install. For other variants, follow the publisher instructions."),
+            _ when ModCatalog.RouteFor(mod) == ModCatalog.Route.Retired => Localizer.T("Retired: no download or installation."),
+            _ => Localizer.T("Publisher instructions: setup depends on the exact runner and build.")
+        };
         ModCatalogDescription.Text = mod.Description;
         ModCatalogCompatibility.Text = mod.Compatibility;
         ModCatalogRequirements.Text = mod.Requirements;
@@ -25,7 +65,7 @@ public partial class MainWindow
         CatalogDownloadsButton.Visibility = mod.Downloads.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         CatalogWorldSmithPanel.Visibility = mod.InstallKind == "worldsmith" ? Visibility.Visible : Visibility.Collapsed;
         CatalogInstallButton.Visibility = mod.InstallKind == "kerosene" ? Visibility.Visible : Visibility.Collapsed;
-        CatalogInstallButton.IsEnabled = !_modsImportBusy && _modsRunner is AutoSaveDarner or AutoSaveVictory;
+        CatalogInstallButton.IsEnabled = !_modsImportBusy && targetReady;
         CatalogInstallButton.Content = "Install for " + SaveRunnerName(_modsRunner);
         CatalogInstallButton.ToolTip = "Choose Darner or VIctory in the Mods folder runner selector below. Other variants use the official instructions.";
         CatalogRestoreButton.IsEnabled = !_modsImportBusy && ModsFolderFor(_modsRunner).Length > 0;

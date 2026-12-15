@@ -1153,6 +1153,15 @@ Full release history on GitHub ||| GitHub 上的完整发布历史
 Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Launch Game starts it; its output is in the Activity panel's Darner tab. ||| 原 Nvidia - VIctory：已更名为 Darner，但运行方式不变。最适合 Nvidia。“安装”会从 git.gtahub.st 上的 Darner 发布页下载最新的 darner.exe；“启动游戏”会运行它；它的输出显示在活动面板的 Darner 标签页中。
 Opens the Activity panel on ReVIctory's output (Ctrl+J). ||| 在活动面板中打开 ReVIctory 的输出（Ctrl+J）。
 Use ||| 使用
+Add ZIP... ||| 添加 ZIP...
+Third-party mods can contain harmful code. A verified checksum confirms the downloaded file, not that it is safe. Continue only if you trust the source. ||| 第三方模组可能含有有害代码。校验和只能确认下载的文件一致，不能证明文件安全。仅在信任来源时继续。
+Third-party mods can contain harmful code. SimpLoaderVI does not verify that imported files are safe. Continue only if you trust the source. ||| 第三方模组可能含有有害代码。SimpLoaderVI 不验证导入文件是否安全。仅在信任来源时继续。
+Search mods ||| 搜索模组
+Filter mods ||| 筛选模组
+All mods ||| 所有模组
+In-app install ||| 应用内安装
+Publisher instructions ||| 发布方说明
+Retired ||| 已下架
 Preview preset ||| 预览预设
 Review the changes before applying this preset ||| 应用此预设前查看更改
 Undo preset ||| 撤销预设

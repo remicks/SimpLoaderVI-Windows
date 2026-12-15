@@ -1120,6 +1120,15 @@ Full release history on GitHub ||| Pełna historia wydań na GitHubie
 Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Launch Game starts it; its output is in the Activity panel's Darner tab. ||| Dawniej Nvidia - VIctory: teraz nazywa się Darner, ale działa tak samo. Najlepszy z Nvidią. Instaluj pobiera najnowszy darner.exe z wydań Darnera na git.gtahub.st; Uruchom grę go uruchamia; jego wyjście jest na karcie Darner w panelu Aktywność.
 Opens the Activity panel on ReVIctory's output (Ctrl+J). ||| Otwiera panel Aktywność z wyjściem ReVIctory (Ctrl+J).
 Use ||| Użyj
+Add ZIP... ||| Dodaj ZIP...
+Third-party mods can contain harmful code. A verified checksum confirms the downloaded file, not that it is safe. Continue only if you trust the source. ||| Mody innych autorów mogą zawierać szkodliwy kod. Suma kontrolna potwierdza pobrany plik, nie jego bezpieczeństwo. Kontynuuj tylko, jeśli ufasz źródłu.
+Third-party mods can contain harmful code. SimpLoaderVI does not verify that imported files are safe. Continue only if you trust the source. ||| Mody innych autorów mogą zawierać szkodliwy kod. SimpLoaderVI nie weryfikuje bezpieczeństwa importowanych plików. Kontynuuj tylko, jeśli ufasz źródłu.
+Search mods ||| Szukaj modów
+Filter mods ||| Filtruj mody
+All mods ||| Wszystkie mody
+In-app install ||| Instalacja w aplikacji
+Publisher instructions ||| Instrukcje wydawcy
+Retired ||| Wycofane
 Preview preset ||| Podgląd presetu
 Review the changes before applying this preset ||| Sprawdź zmiany przed zastosowaniem presetu
 Undo preset ||| Cofnij preset

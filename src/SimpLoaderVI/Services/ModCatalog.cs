@@ -19,6 +19,19 @@ public static class ModCatalog
         new("vice-mods", "Vice Mods VI (retired)", "This download listing is retired.", "SimpLoaderVI no longer links to or installs Vice Mods VI.", "Existing files and settings are untouched.", "", "")
     ];
 
+    public enum Route { Managed, Instructions, Retired }
+
+    public static Route RouteFor(Mod mod) => mod.InstallKind is "worldsmith" or "kerosene" ? Route.Managed :
+        mod.Project.Length == 0 && mod.Downloads.Length == 0 ? Route.Retired : Route.Instructions;
+
+    public static IReadOnlyList<Mod> Search(string query, Route? route = null)
+    {
+        var words = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return Entries.Where(mod => (route == null || RouteFor(mod) == route) &&
+            words.All(word => (mod.Name + " " + mod.Description + " " + mod.Compatibility + " " + mod.Requirements)
+                .Contains(word, StringComparison.OrdinalIgnoreCase))).ToArray();
+    }
+
     public sealed record Package(string Tag, string Url, string Sha256);
     public static Package ReadKeroseneRelease(string json)
     {

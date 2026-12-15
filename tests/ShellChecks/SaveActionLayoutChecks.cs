@@ -121,6 +121,14 @@ internal static class SaveActionLayoutChecks
             if (scenario.View == "ModsView")
             {
                 var selected = (ModCatalog.Mod)((ComboBox)root.FindName("ModCatalogBox")).SelectedItem;
+                var search = (TextBox)root.FindName("ModCatalogSearchBox");
+                var filter = (ComboBox)root.FindName("ModCatalogFilterBox");
+                check(search.Focusable && search.Visibility == Visibility.Visible && search.ActualWidth > 30 && filter.Items.Count == 4, "The actual WPF Mods screen has a keyboard-accessible search and four filters.");
+                var zip = (Button)root.FindName("ModsAddZipButton");
+                var manualWarning = (TextBlock)root.FindName("ModImportSafetyText");
+                var catalogWarning = (TextBlock)root.FindName("ModCatalogSafetyText");
+                check(zip.Focusable && manualWarning.Text.Contains("harmful code") && catalogWarning.Text.Contains("checksum"),
+                    "The actual WPF Mods screen exposes ZIP import and distinct import and publisher safety warnings.");
                 var project = (Button)root.FindName("CatalogProjectButton");
                 var downloads = (Button)root.FindName("CatalogDownloadsButton");
                 check(project.Focusable && downloads.Focusable && (selected.Id != "vice-mods" || selected.Project.Length == 0 && selected.Downloads.Length == 0),

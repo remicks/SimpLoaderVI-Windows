@@ -1110,6 +1110,15 @@ Full release history on GitHub ||| GitHub'da tüm sürüm geçmişi
 Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on git.gtahub.st; Launch Game starts it; its output is in the Activity panel's Darner tab. ||| Eski adıyla Nvidia - VIctory: adı Darner oldu ama aynı şekilde çalışır. En iyisi Nvidia ile. Yükle, git.gtahub.st üzerindeki Darner sürümlerinden en yeni darner.exe'yi indirir; Oyunu Başlat onu başlatır; çıktısı Etkinlik panelinin Darner sekmesindedir.
 Opens the Activity panel on ReVIctory's output (Ctrl+J). ||| Etkinlik panelini ReVIctory çıktısında açar (Ctrl+J).
 Use ||| Kullan
+Add ZIP... ||| ZIP ekle...
+Third-party mods can contain harmful code. A verified checksum confirms the downloaded file, not that it is safe. Continue only if you trust the source. ||| Üçüncü taraf modlar zararlı kod içerebilir. Sağlama toplamı indirilen dosyayı doğrular, güvenli olduğunu değil. Yalnızca kaynağa güveniyorsanız devam edin.
+Third-party mods can contain harmful code. SimpLoaderVI does not verify that imported files are safe. Continue only if you trust the source. ||| Üçüncü taraf modlar zararlı kod içerebilir. SimpLoaderVI içe aktarılan dosyaların güvenliğini doğrulamaz. Yalnızca kaynağa güveniyorsanız devam edin.
+Search mods ||| Mod ara
+Filter mods ||| Modları filtrele
+All mods ||| Tüm modlar
+In-app install ||| Uygulama içinden kurulum
+Publisher instructions ||| Yayıncı talimatları
+Retired ||| Kaldırıldı
 Preview preset ||| Ön ayarı önizle
 Review the changes before applying this preset ||| Bu ön ayarı uygulamadan önce değişiklikleri inceleyin
 Undo preset ||| Ön ayarı geri al

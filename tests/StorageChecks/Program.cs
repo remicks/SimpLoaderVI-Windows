@@ -78,6 +78,7 @@ internal static class Program
                 return 0;
             }
             ReviewedPresetChecks.Run(root, Check);
+            LooseModZipChecks.Run(root, Check);
             RunnerDataProtectionChecks.Run(Path.Combine(root, "data-protection"), Check);
             RunnerRegistryChecks.Run(Path.Combine(root, "runner-registry"), Check);
             RegisteredSaveInstallChecks.Run(Path.Combine(root, "registered-save-installs"), Check);
