@@ -89,6 +89,8 @@ internal static class Program
             RunnerPageChecks.Run(Check);
             GraphicsReportChecks.Run(Check);
             SaveActionLayoutChecks.Run(Check);
+            HerbalAppearanceChecks.Run(Check);
+            ThemeService.Apply(new AppConfig());
             foreach (var mode in new[] { "Dark", "Light" })
             foreach (var preset in ThemeCatalog.Presets)
             {
