@@ -1132,6 +1132,9 @@ Publisher instructions: setup depends on the exact runner and build. ||| Instru�
 Add mods to: ||| Adicionar mods a:
 Copies local files only. Originals are not moved and nothing is launched. ||| Somente arquivos locais são copiados. Os originais não são movidos e nada é executado.
 Existing files are kept. The ZIP layout is checked, not the safety of its contents. Mods may run the next time you start the runner. ||| Os arquivos existentes são mantidos. A estrutura do ZIP é verificada, não a segurança do conteúdo. Os mods podem rodar na próxima inicialização do executor.
+Mods for ||| Mods para
+No mods folder is configured for this runner. ||| Nenhuma pasta de mods foi configurada para este executor.
+No runner is available. ||| Nenhum executor disponível.
 Search mods ||| Pesquisar mods
 Filter mods ||| Filtrar mods
 All mods ||| Todos os mods

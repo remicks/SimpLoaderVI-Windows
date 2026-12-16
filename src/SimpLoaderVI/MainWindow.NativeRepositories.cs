@@ -16,6 +16,8 @@ public partial class MainWindow
         if (RefuseWhileStorageWorkActive("Installing a native runtime") || RefusePinned(profile.Id)) return;
         try
         {
+            var reviewedDefinition = RunnerDefinition(profile);
+            var reviewedTarget = NativePackages.DirectoryFor(profile);
             Log("Checking complete Windows runtime releases for " + profile.Name + "...");
             List<NativePackages.Asset> assets;
             try { assets = await NativePackages.ReleasesAsync(profile, CancellationToken.None, Log); }
@@ -28,17 +30,19 @@ public partial class MainWindow
             var source = new Button { Content = "Build from source", Style = (Style)FindResource("FooterButton") };
             var cancel = new Button { Content = "Cancel", IsCancel = true, Style = (Style)FindResource("FooterButton") };
             NativePackages.Asset? selected = null; var build = false;
-            list.SelectionChanged += (_, _) => { selected = list.SelectedItem as NativePackages.Asset; install.IsEnabled = selected != null; details.Text = selected == null ? "" : selected + "\nSHA-256: " + selected.Sha256; };
+            list.SelectionChanged += (_, _) => { selected = list.SelectedItem as NativePackages.Asset; install.IsEnabled = selected != null; details.Text = selected == null ? "" : NativeInstallReview(profile, selected); };
             install.Click += (_, _) => win.DialogResult = true;
             source.Click += (_, _) => { build = true; win.DialogResult = true; };
             cancel.Click += (_, _) => win.Close();
-            var help = new TextBlock { Text = assets.Count == 0 ? "No verified complete Windows ZIP was found. Source builds must include all runtime companions before they can be installed." : "Choose the release for your GPU. AMD builds may be marked preview; nothing is selected automatically. UPDATE, Linux and source archives are excluded. A complete release package needs no Rust/C++ build.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) }; help.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+            var help = new TextBlock { Text = assets.Count == 0 ? "No complete Windows ZIP with a published checksum was found. Source builds must include all runtime companions before they can be installed." : "Choose the release for your GPU. AMD builds may be marked preview; nothing is selected automatically. UPDATE, Linux and source archives are excluded. A complete release package needs no Rust/C++ build.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) }; help.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
             win.Content = DialogLayout([help, list, details], source, install, cancel);
             if (win.ShowDialog() != true) return;
             if (build) { await BuildNativeRepositoryAsync(profile); return; }
             if (selected == null || RefuseWhileStorageWorkActive("Installing a native runtime")) return;
             if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl)) return;
             if (NativePackages.Read(profile) != null && LocBox.Show(this, "Close this runner and all of its launcher windows before updating. Existing settings, saves, mods and cache are kept. Continue?", "Update runtime", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            if (RunnerDefinition(profile) != reviewedDefinition || !string.Equals(NativePackages.DirectoryFor(profile), reviewedTarget, StringComparison.OrdinalIgnoreCase))
+                throw new IOException("Runtime destination or settings changed. Review the package again.");
             var asset = selected;
             await QueueOperationAsync("runner:" + profile.Id, "Install runtime: " + profile.Name, () => RunnerDefinition(profile), async ct =>
             {
@@ -53,6 +57,8 @@ public partial class MainWindow
                     Log("Downloading complete package: " + asset.Name);
                     await DownloadAsync(asset.Url, archive, 1L << 30, Log, asset.Sha256);
                     ct.ThrowIfCancellationRequested();
+                    if (RunnerDefinition(profile) != reviewedDefinition || !string.Equals(NativePackages.DirectoryFor(profile), reviewedTarget, StringComparison.OrdinalIgnoreCase))
+                        throw new IOException("Runtime destination or settings changed. The downloaded package was not installed.");
                     await Task.Run(() => NativePackages.InstallArchive(profile, archive, asset, ct), ct);
                     _config.InstalledVersions[profile.Id] = asset.Tag;
                     if (!_configService.Save(_config)) Log("[!] Runtime installed, but version preferences could not be saved: " + _configService.LastSaveError);
@@ -67,6 +73,8 @@ public partial class MainWindow
     }
     private async Task BuildNativeRepositoryAsync(RunnerProfile profile)
     {
+        if (RefuseWhileStorageWorkActive("Building a native runtime") || RefusePinned(profile.Id)) return;
+        if (!ConfirmSourceOperation(profile, build: true)) return;
         if (RefuseWhileStorageWorkActive("Building a native runtime") || RefusePinned(profile.Id)) return;
         if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl)) return;
         await QueueOperationAsync("runner:" + profile.Id, "Build native source: " + profile.Name, () => RunnerDefinition(profile), async ct =>
@@ -127,6 +135,6 @@ public partial class MainWindow
         var loader = new LocalLoader { Id = NativePackages.LoaderId(page.Profile), Name = page.Profile.Name + " setup", FilePath = file, ShowConsole = true };
         await StartLocalRunnerAsync(loader, text => page.Status.Text = text,
             () => { if (!_profiles.Contains(page.Profile) || JsonSerializer.Serialize(page.Profile.NativeLaunch) != definition) throw new IOException("Runner settings changed during validation."); },
-            ct => NativePackages.ValidateLaunch(page.Profile, loader, ct));
+            ct => NativePackages.ValidateLaunch(page.Profile, loader, ct), reviewPlay: false);
     }
 }

@@ -1122,6 +1122,9 @@ Publisher instructions: setup depends on the exact runner and build. ||| Yayınc
 Add mods to: ||| Modların ekleneceği yer:
 Copies local files only. Originals are not moved and nothing is launched. ||| Yalnızca yerel dosyalar kopyalanır. Orijinaller taşınmaz ve hiçbir şey başlatılmaz.
 Existing files are kept. The ZIP layout is checked, not the safety of its contents. Mods may run the next time you start the runner. ||| Mevcut dosyalar korunur. ZIP düzeni denetlenir, içeriğin güvenliği denetlenmez. Modlar çalıştırıcının sonraki açılışında devreye girebilir.
+Mods for ||| Mod hedefi
+No mods folder is configured for this runner. ||| Bu çalıştırıcı için mod klasörü yapılandırılmamış.
+No runner is available. ||| Kullanılabilir çalıştırıcı yok.
 Search mods ||| Mod ara
 Filter mods ||| Modları filtrele
 All mods ||| Tüm modlar

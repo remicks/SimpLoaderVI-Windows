@@ -8,6 +8,9 @@ namespace SimpLoaderVI;
 
 public partial class MainWindow
 {
+    private bool _menyooCheckBusy;
+    private string _menyooCheckStatus = "";
+    private string _menyooFolderStatus = "";
     private ModCatalog.Mod? CatalogSelection => ModCatalogBox.SelectedItem as ModCatalog.Mod;
     private void RefreshModCatalog()
     {
@@ -56,10 +59,30 @@ public partial class MainWindow
         safety.Visibility = mod != null && ModCatalog.RouteFor(mod) != ModCatalog.Route.Retired ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    internal static void ApplyMenyooAction(ModCatalog.Mod? mod, FrameworkElement check, TextBlock status, bool busy, string message,
+        FrameworkElement? open = null, TextBlock? folderStatus = null, string folderMessage = "")
+    {
+        bool menyoo = mod?.Id == "menyoo";
+        check.Visibility = menyoo ? Visibility.Visible : Visibility.Collapsed;
+        status.Visibility = menyoo && message.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        check.IsEnabled = menyoo && !busy;
+        status.Text = menyoo ? message : "";
+        if (open is not null) open.Visibility = menyoo ? Visibility.Visible : Visibility.Collapsed;
+        if (folderStatus is not null)
+        {
+            folderStatus.Text = menyoo ? folderMessage : "";
+            folderStatus.Visibility = menyoo && folderMessage.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
     private void ShowCatalogSelection()
     {
         if (CatalogWorldSmithPanel == null || CatalogRestoreButton == null) return;
         CatalogRestoreButton.IsEnabled = !_modsImportBusy && ModsFolderFor(_modsRunner).Length > 0;
+        if (CatalogMenyooCheckButton == null || CatalogMenyooStatus == null ||
+            CatalogMenyooFolderButton == null || CatalogMenyooFolderStatus == null) return;
+        ApplyMenyooAction(CatalogSelection, CatalogMenyooCheckButton, CatalogMenyooStatus, _menyooCheckBusy, _menyooCheckStatus,
+            CatalogMenyooFolderButton, CatalogMenyooFolderStatus, _menyooFolderStatus);
         ModCatalogStatus.Visibility = CatalogSelection?.InstallKind == "kerosene" ? Visibility.Visible : Visibility.Collapsed;
         var selection = CatalogSelection;
         ApplyCatalogActions(selection, CatalogProjectButton, CatalogDownloadsButton, CatalogWorldSmithPanel, CatalogInstallButton, ModCatalogSafetyText);
@@ -89,6 +112,58 @@ public partial class MainWindow
     }
     private void ModCatalogProject_Click(object sender, RoutedEventArgs e) { if (CatalogSelection is { Project.Length: > 0 } mod) OpenSite(mod.Project); }
     private void ModCatalogDownloads_Click(object sender, RoutedEventArgs e) { if (CatalogSelection is { Downloads.Length: > 0 } mod) OpenSite(mod.Downloads); }
+    private async void CatalogMenyooCheck_Click(object sender, RoutedEventArgs e)
+    {
+        if (CatalogSelection?.Id != "menyoo" || _menyooCheckBusy) return;
+        _menyooCheckBusy = true;
+        _menyooCheckStatus = "Checking the publisher’s stable Trainer release…";
+        ShowCatalogSelection();
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            var json = await DownloadService.GetApiTextAsync(MenyooRelease.Api, timeout.Token, refresh: true);
+            var release = MenyooRelease.ReadTrainer(json);
+            _menyooCheckStatus = $"Latest listed Trainer: {release.Tag}. GitHub lists a SHA-256 for the package. " +
+                "Installed version and compatibility are unknown. Nothing was downloaded or changed. " +
+                MenyooRelease.RecipeReview(release) + " Use Project and instructions for your exact runner and install mode.";
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or System.Text.Json.JsonException or System.Net.Http.HttpRequestException or OperationCanceledException)
+        {
+            _menyooCheckStatus = "Could not confirm the publisher’s stable Trainer release. Nothing was changed. " +
+                "Try again or open Official downloads.";
+        }
+        finally
+        {
+            _menyooCheckBusy = false;
+            ShowCatalogSelection();
+        }
+    }
+
+    private void CatalogMenyooFolder_Click(object sender, RoutedEventArgs e)
+    {
+        if (CatalogSelection?.Id != "menyoo") return;
+        var picker = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = Localizer.T("Choose Update-Menyoo.cmd; the script will not run"),
+            Filter = "Update-Menyoo.cmd|Update-Menyoo.cmd",
+            CheckFileExists = true, CheckPathExists = true, DereferenceLinks = false, Multiselect = false
+        };
+        if (picker.ShowDialog(this) != true || CatalogSelection?.Id != "menyoo") return;
+
+        try
+        {
+            var explorer = MenyooUpdaterFolder.PrepareExplorer(picker.FileName);
+            using var opened = System.Diagnostics.Process.Start(explorer);
+            if (opened is null) throw new InvalidOperationException("Windows did not open File Explorer.");
+            _menyooFolderStatus = Localizer.T("Opened folder only; the updater was not run:") + " " + explorer.ArgumentList[0];
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or NotSupportedException or System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            _menyooFolderStatus = Localizer.T("Could not open a folder. Choose the exact local Update-Menyoo.cmd from the publisher; no script was run.");
+        }
+        ShowCatalogSelection();
+    }
+
     private static string ModsBackupRoot(string mods) => Path.Combine(Paths.Root, "mod-backups", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(SafeStorage.Normalize(mods).ToUpperInvariant())))[..24]);
 
     private async void CatalogInstall_Click(object sender, RoutedEventArgs e)

@@ -138,6 +138,11 @@ public partial class MainWindow
 
     private void UpdateOneClickState()
     {
+        if (QuickPlayLaunchDetailsText != null && _quickPlayReviewedKey != null && _quickPlayReviewedKey != OneClickProfile?.Id)
+        {
+            QuickPlayLaunchDetailsText.Visibility = Visibility.Collapsed;
+            _quickPlayReviewedKey = null;
+        }
         if (OneClickInfoText == null) return;
         var p = OneClickProfile;
         var has = p != null;

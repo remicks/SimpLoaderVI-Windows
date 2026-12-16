@@ -13,7 +13,8 @@ public sealed class AppConfig
     public Dictionary<string, RunnerDataPaths> RunnerDataLocations { get; set; } = new();
     public Dictionary<string, string> PinnedRunnerVersions { get; set; } = new();
     public string ThemeMode { get; set; } = "Dark";
-    public string AccentName { get; set; } = "Vice Nights";   // ThemeCatalog.DefaultPreset (kept literal: the loader checks compile this file alone)
+    public const string DefaultAccentName = "Kush After Dark";
+    public string AccentName { get; set; } = DefaultAccentName;
     public string CustomAccent { get; set; } = "#F07DBB";
     public string UiFont { get; set; } = "Segoe UI";
     /// <summary>Font for page titles and the brand lettering: a bundled display font or "Interface font".</summary>

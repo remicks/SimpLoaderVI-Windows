@@ -69,24 +69,34 @@ public partial class MainWindow
 
     private string _saveRunner = AutoSaveDarner;
     private string _modsRunner = AutoSaveDarner;
+    private long _modsRefreshGeneration;
     private bool _fillingRunnerBox;
 
     /// <summary>Fills a runner picker (names in the current language) and selects <paramref name="selected"/>.</summary>
-    private void FillRunnerBox(ComboBox box, IEnumerable<string> labels, string selected)
+    private string? FillRunnerBox(ComboBox box, IEnumerable<string> labels, string selected)
     {
         _fillingRunnerBox = true;
         try
         {
             var names = _profiles.ToDictionary(p => RunnerRegistry.SourceKey(p.Id), p => p.Name, StringComparer.OrdinalIgnoreCase);
             foreach (var loader in _config.LocalLoaders) names[RunnerRegistry.LoaderKey(loader.Id)] = loader.Name;
-            var rows = labels.Select(l => new ChoiceRow(IsRegisteredRunner(l) ? names.GetValueOrDefault(l, "Unavailable runner") : SaveRunnerName(l), l)).ToList();
-            box.ItemsSource = rows;
-            box.SelectedItem = rows.FirstOrDefault(r => (string)r.Value == selected) ?? rows.FirstOrDefault();
+            var rows = labels.Select(l => (Name: IsRegisteredRunner(l) ? names.GetValueOrDefault(l, "Unavailable runner") : SaveRunnerName(l), Key: l));
+            return SetRunnerChoices(box, rows, selected);
         }
         finally { _fillingRunnerBox = false; }
     }
 
-    private static string? PickedRunner(ComboBox box) => box.SelectedItem is ChoiceRow { Value: string label } ? label : null;
+    internal static string? SetRunnerChoices(ComboBox box, IEnumerable<(string Name, string Key)> choices, string selected)
+    {
+        var rows = choices.Select(x => new ChoiceRow(x.Name, x.Key)).ToList();
+        if (box.ItemsSource is not IEnumerable<ChoiceRow> current || !rows.SequenceEqual(current)) box.ItemsSource = rows;
+        else rows = current.ToList(); // retain existing selection objects and the open drop-down when the options have not changed
+        box.SelectedItem = rows.FirstOrDefault(r => (string)r.Value == selected) ?? rows.FirstOrDefault();
+        box.IsEnabled = rows.Count > 0;
+        return PickedRunner(box);
+    }
+
+    internal static string? PickedRunner(ComboBox box) => box.SelectedItem is ChoiceRow { Value: string label } ? label : null;
 
     // ---- Saves card ----
 
@@ -296,21 +306,32 @@ public partial class MainWindow
     private async Task RefreshModsPageAsync()
     {
         if (ModsPathBox == null) return;
+        var generation = ++_modsRefreshGeneration;
+        var key = FillRunnerBox(ModsRunnerBox, RunnerHomes, _modsRunner) ?? "";
+        _modsRunner = key; // The shown selection and every operation must use the same fallback after a runner is removed.
         RefreshWorldSmithPanel();
         RefreshModCatalog();
-        var key = _modsRunner;
-        FillRunnerBox(ModsRunnerBox, RunnerHomes, key);
         ModsFolderHint.Text = Localizer.T(key switch
         {
             WorldSmithKeyDarner => @"%LOCALAPPDATA%\darner\mods. The launcher creates it if it is missing. The runner loads every .dll in it at the next start. The folder cannot be changed here.",
             WorldSmithKeyReVIctory => @"%LOCALAPPDATA%\revictory\mods. The launcher creates it if it is missing. The folder cannot be changed here.",
+            _ when IsRegisteredRunner(key) || key.Length == 0 => "",
             _ => @"%LOCALAPPDATA%\victory\mods. The launcher creates it if it is missing. The folder cannot be changed here."
         });
-        var folder = ModsFolderFor(key);
+        var folder = key.Length == 0 ? "" : ModsFolderFor(key);
+        var targetProblem = folder.Length == 0 ? Localizer.T("No mods folder is configured for this runner.") : SafeStorage.ProblemWithModFolder(folder);
+        ModsTargetStatus.Text = key.Length == 0 ? Localizer.T("No runner is available.") : targetProblem ?? "";
+        ModsTargetStatus.Visibility = targetProblem == null ? Visibility.Collapsed : Visibility.Visible;
+        ModsCard.IsEnabled = targetProblem == null;
+        if (!string.Equals(folder, _modsFolder, StringComparison.OrdinalIgnoreCase))
+        {
+            ModsListBox.Items.Clear();
+            ModsRestoreStatusText.Text = ModsImportResultText.Text = "";
+        }
         _modsFolder = folder;
         ModsPathBox.Text = folder;
-        if (SafeStorage.ProblemWithModFolder(folder) is { } overlap)
-        { ModsOpenButton.IsEnabled = false; ModsInfoText.Text = overlap; ModsListBox.Items.Clear(); return; }
+        if (targetProblem != null)
+        { ModsOpenButton.IsEnabled = false; ModsInfoText.Text = targetProblem; ModsListBox.Items.Clear(); return; }
         // Looking at the page never creates the folder: a runner that isn't installed must not get a data folder from it.
         // Installing or importing a mod, or turning one on, creates it when needed.
         if (!Directory.Exists(folder) && !Directory.Exists(DisabledModsFolder(folder)))
@@ -323,7 +344,7 @@ public partial class MainWindow
         ModsOpenButton.IsEnabled = Directory.Exists(folder);
         ModsInfoText.Text = Localizer.T("Loading...");
         var mods = await Task.Run(() => ListMods(folder));
-        if (!string.Equals(folder, _modsFolder, StringComparison.OrdinalIgnoreCase)) return;   // another runner was picked meanwhile
+        if (generation != _modsRefreshGeneration) return; // a newer target or refresh already owns the list
         ModsListBox.Items.Clear();
         foreach (var mod in mods.Take(MaxListedFiles))
         {

@@ -1132,6 +1132,9 @@ Publisher instructions: setup depends on the exact runner and build. ||| Инс�
 Add mods to: ||| Добавить моды в:
 Copies local files only. Originals are not moved and nothing is launched. ||| Копируются только локальные файлы. Оригиналы не перемещаются, ничего не запускается.
 Existing files are kept. The ZIP layout is checked, not the safety of its contents. Mods may run the next time you start the runner. ||| Существующие файлы сохраняются. Проверяется структура ZIP, а не безопасность содержимого. Моды могут запуститься при следующем запуске загрузчика.
+Mods for ||| Моды для
+No mods folder is configured for this runner. ||| Для этого загрузчика не настроена папка модов.
+No runner is available. ||| Нет доступных загрузчиков.
 Search mods ||| Поиск модов
 Filter mods ||| Фильтр модов
 All mods ||| Все моды

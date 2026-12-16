@@ -21,3 +21,24 @@ Other catalog/feed entries were excluded when they were developer/platform tools
 - Vice Mods VI: retired in SimpLoaderVI v4.1.6. The inert entry remains searchable but has no publisher link, download, or installer action. Existing files are untouched.
 
 Only original short metadata was added. No source, artwork or mod binary was copied. New descriptions use English fallback pending human translation review.
+
+### Menyoo-DX12 release lookup
+
+Discover mods can explicitly check the official stable solo Trainer release. It does not read or inspect a game directory, identify an installed version, download a package, run a script, or change the installation. The official [v4.3.1 release](https://github.com/joeplenty/menyoo-dx12/releases/tag/v4.3.1) and [installer guide](https://github.com/joeplenty/menyoo-dx12/blob/v4.3.1/docs/INSTALL.md) document separate Trainer/Online distributions and host-dependent DLL layouts. A catalog runner/Mods folder does not establish the owning host executable, mode, or provenance of any installed proxy. A native updater would need an explicitly registered supported host and install mode, checksum-pinned package inventory and byte-level ownership of prior exact files, plus a tested migration path that preserves settings/plugins and never changes loader or firewall behavior.
+
+#### Native recipe review: v4.3.1 (blocked)
+
+The exact official x64 Trainer ZIP was checked against GitHub SHA-256 `b10c54a61245d25622aab6ddca90e62f3e88004e08f414527b92a77dfb0a797e` (92,133,489 bytes). ZIP directory inspection found 924 entries spanning 155,040,200 declared expanded bytes, all under the versioned package prefix. No payload was extracted or executed.
+
+| ZIP path below the versioned prefix | Why it is not eligible for an in-app solo recipe |
+|---|---|
+| `bins/trainer/dxgi.dll` and root `dxgi.dll` | System-proxy layout is outside the approved app-managed scope. |
+| `bins/both/MenyooDX12.dll` | This is the only supplied non-proxy runner plugin. The publisher's installer can fall back to it for Trainer mode; it is not a dedicated solo binary. |
+| `bins/both/version.dll`, `bins/online/dxgi.dll`, `relay/menyoo-relay.exe`, `addons/menyoo_chaos_pack.dll` | Other modes, proxy entry points or optional code. Never stage for this recipe. |
+| `menyooStuff/`, `config/`, root and script installers/updaters | Mixed resources/templates and publisher tools. A blanket extraction could copy unwanted files or interfere with independently managed installs. |
+
+The guide describes generic mods-folder routing, but no reviewed tagged README, guide or installer source names a supported SimpLoader runner/build for the non-proxy solo layout. The guide also mentions renaming a DXGI proxy, which is not equivalent to the separate, single-role plugin documented by the release notes. Native installation remains blocked until an approved non-proxy solo recipe establishes a compatible host/build, required resources, and how solo mode is preserved without running or emulating the publisher's setup script. A separately shipped solo plugin would remove the combined binary ambiguity. Existing Menyoo installs and their updater are untouched.
+
+#### Existing publisher updater
+
+Discover mods offers **Choose updater and open folder**. Select the exact local `Update-Menyoo.cmd` from the publisher package; the app opens its directory in Windows File Explorer only. Choose it each time: the app does not search registered mods folders, infer install ownership, retain the path, inspect or authenticate the script, launch it, or change files. For a missing or uncertain copy, use the official releases and installation instructions instead.

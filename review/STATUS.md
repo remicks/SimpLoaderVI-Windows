@@ -1,3 +1,17 @@
+# Unreleased - review runner launches and installs
+
+Quick Play and individual runner pages offer optional launch details showing the launcher target, folder, profile and supported overrides without displaying raw command arguments or environment values. Script children and built-in runner internals are advisory. When a reviewed snapshot changes, Play pauses once instead of starting unexpected settings; normal Play still has no new routine prompt.
+
+Native ZIP and prebuilt runner selections show the chosen build, package name, channel and GPU metadata, size, checksum availability and destination before download. Unreported values remain unknown. Source operations are separately labeled and retain the existing trust and reviewed-build controls. No integrity success is promised before the downloaded file is checked.
+
+---
+
+# Unreleased - pinned Mods target
+
+Mods has one fixed, keyboard-accessible runner selector above the scrolling catalog and folder controls. The displayed key is the same key used by operations, including when a removed runner falls back to the first available choice. An unavailable folder is called out in the header without changing any files; World Smith still has its own explicit target picker. The previous Mods scroll offset remains usable. Offscreen production layout tests check pinning, disabled and fallback states, long names, and narrow light/dark layouts with Activity open.
+
+---
+
 # Unreleased - Discover mods
 
 The curated catalog can be searched by project and its documented guidance. Filters separate managed installation, publisher directions and retired listings. Kerosene displays its actual managed target or explains the Darner/VIctory requirement. World Smith retains its built-in target picker and lists each destination. No new downloads, third-party execution, or compatibility rules were added. The retired Vice Mods VI listing cannot navigate or install.
@@ -16,7 +30,7 @@ Vice Mods VI remains an inert retired catalog listing with no project, download 
 
 # Unreleased - runner insights
 
-Home/Library > Runner insights offers opt-in local summaries, a read-only monitor and HDR advisory, and installed/pinned/publisher version metadata with a plain-text changelog. The session file is bounded to 40 and is separate from settings transfer and backups. No frame-time number is displayed without trusted capture; process duration is reported separately. Monitor identities are stored only as local hashes. A missing target falls back to runner defaults. Windows HDR or Advanced Color never establishes runner support, and no display configuration is changed.
+Home/Library > Runner insights offers opt-in local summaries, a read-only monitor and HDR advisory, and installed/pinned/publisher version metadata with a plain-text changelog. The session file is bounded to 40 and is separate from settings transfer and backups. Optional A/B comparison uses two explicitly selected local PresentMon console CSVs. Inert fixtures cover known interval metrics, unsupported headers, mixed streams, sample warnings, and off-screen comparison controls. No capture hooks, frame polling, persistence, or upload. Process duration is reported separately. Monitor identities are stored only as local hashes. A missing target falls back to runner defaults. Windows HDR or Advanced Color never establishes runner support, and no display configuration is changed.
 
 Publisher reads are explicit, bounded and do not download executable assets. A reported commit signature and an advertised file digest are separate from installed package verification. No updater or runner behavior is changed. Live launches, detached child lifetime, physical HDR behavior and the native picker/dialog are not exercised by the headless fixture.
 

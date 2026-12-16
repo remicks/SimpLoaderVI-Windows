@@ -35,14 +35,14 @@ public static class SettingsTransaction
         mutex.Dispose(); return null;
     }
 
-    public static void AtomicWrite(string path, byte[] bytes)
+    public static void AtomicWrite(string path, byte[] bytes, bool overwrite = true)
     {
         var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
             using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             { stream.Write(bytes); stream.Flush(true); }
-            File.Move(temp, path, true);
+            File.Move(temp, path, overwrite);
         }
         finally { if (File.Exists(temp)) File.Delete(temp); }
     }

@@ -18,6 +18,9 @@ public sealed class RunnerPage : UserControl
     public Action<string>? Requested { get; set; }
     public ScrollViewer Scroller { get; } = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
     public Expander SettingsSection { get; private set; } = null!;
+    public TextBlock ProtectedBuildStatus { get; } = new() { TextWrapping = TextWrapping.Wrap };
+    public Button? ProtectBuildButton { get; private set; }
+    public Button? RestoreProtectedButton { get; private set; }
     public Expander DataSection { get; private set; } = null!;
     public Button SaveButton { get; private set; } = null!;
     public Button RevertButton { get; private set; } = null!;
@@ -27,6 +30,7 @@ public sealed class RunnerPage : UserControl
     public Button SourceButton { get; private set; } = null!;
     public TextBlock Status { get; } = Text("");
     public TextBlock Version { get; } = Text("");
+    public TextBlock LaunchDetails { get; } = Text("");
     public TextBlock Badge { get; } = Text("No unsaved changes");
     private readonly TextBlock _title = Text("");
     private readonly TextBlock _icon = Text("");
@@ -67,7 +71,19 @@ public sealed class RunnerPage : UserControl
         else { Action(tools, "Check for runner updates", "updates"); Action(tools, "Releases page", "release"); }
         if (HasLocalSettings) Action(tools, "Inspect native logs", "native-diagnostics");
         Action(tools, "Check readiness", "readiness"); Action(tools, "Choose icon", "icon"); Action(tools, "Create shortcut", "shortcut");
-        runner.Children.Add(tools); runner.Children.Add(Version); body.Children.Add(Card(runner));
+        Action(tools, "Launch details", "launch-details");
+        if (IsLocal) Action(tools, "Relink moved runner", "relink-local");
+        if (!HasLocalSettings)
+        {
+            ProtectBuildButton = Action(tools, "Protect known-good build", "protect-build");
+            RestoreProtectedButton = Action(tools, "Restore protected build", "restore-protected");
+            ProtectedBuildStatus.SetResourceReference(StyleProperty, "RunnerOptionalText");
+        }
+        LaunchDetails.Tag = "UserContent";
+        LaunchDetails.Visibility = Visibility.Collapsed;
+        runner.Children.Add(tools); runner.Children.Add(LaunchDetails);
+        if (!HasLocalSettings) runner.Children.Add(ProtectedBuildStatus);
+        runner.Children.Add(Version); body.Children.Add(Card(runner));
         var settings = new StackPanel();
         if (HasLocalSettings)
         {

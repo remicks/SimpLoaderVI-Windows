@@ -12,18 +12,23 @@ public sealed class LaunchService
     /// user's own launch options (which win over the recommended ones).
     /// <paramref name="onExited"/> is called (possibly from a background thread) when the game process exits.
     /// </summary>
+    internal static (string Exe, string WorkFolder) SourceTarget(RunnerProfile profile)
+    {
+        var exe = RunnerService.ExePath(profile);
+        return (exe, Path.GetDirectoryName(exe)!);
+    }
+
     public async Task<Process> Launch(
         RunnerProfile p, string gameFolder, string gameExe, Action<string> log,
         Action<int>? onExited = null, CancellationToken ct = default,
         RunnerLaunchOptions? options = null, string consoleMode = "x", string gpu = "amd", bool useRecommended = true)
     {
         if (p.IsNativeRepository) throw new InvalidOperationException("This CNF / Larp repository needs a complete native runtime. Select Set up native runtime in Add runners, then launch its saved local runner.");
-        var exe = RunnerService.ExePath(p);
+        var (exe, workDir) = SourceTarget(p);
         if (!File.Exists(exe)) throw new FileNotFoundException($"{p.Name} is not installed yet.", exe);
         if (!Directory.Exists(gameFolder)) throw new DirectoryNotFoundException("Game folder not found: " + gameFolder);
         if (!File.Exists(gameExe)) throw new FileNotFoundException("Game exe not found.", gameExe);
 
-        var workDir = Path.GetDirectoryName(exe)!;
 
         // Windows 10: the runner needs the D3D12 Agility SDK (AgilityService).
         if (AgilityService.Needed)

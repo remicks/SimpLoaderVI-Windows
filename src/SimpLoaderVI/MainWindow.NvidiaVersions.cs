@@ -51,7 +51,7 @@ public partial class MainWindow
         _nvidiaBusy = true;
         UpdateNvidiaState();
         NvidiaStatusText.Text = "Loading releases...";
-        List<(string Tag, string Url)> releases;
+        List<RunnerBinaryOffer> releases;
         string? warning;
         try
         {
@@ -75,10 +75,11 @@ public partial class MainWindow
 
         var win = NewDialog("Install an older version", 520, 560);
         var list = new StackPanel();
-        foreach (var (tag, url) in releases)
+        foreach (var release in releases)
         {
+            var tag = release.Tag;
             var installed = string.Equals(tag, _config.NvidiaTag, StringComparison.OrdinalIgnoreCase);
-            var label = tag.Contains("test", StringComparison.OrdinalIgnoreCase) ? tag + "  (experimental)" : tag;
+            var label = release.Preview == true ? tag + "  (preview)" : tag;
             var button = new Button
             {
                 Content = installed ? $"{label}  (installed)" : label,
@@ -91,7 +92,7 @@ public partial class MainWindow
             button.Click += async (_, _) =>
             {
                 win.Close();
-                await NvidiaInstallAsync(tag, url);
+                await NvidiaInstallAsync(release);
             };
             list.Children.Add(button);
         }

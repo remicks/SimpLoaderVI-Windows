@@ -41,6 +41,19 @@ internal static class UpdateChecks
         var unsigned = LauncherUpdateService.ParseRelease(Release("v2.3.0", all[0], all[1], all[2]), current, UpdateInstallKind.Portable, Repo);
         check(unsigned.IsUpdateAvailable && unsigned.DownloadUrl == null && unsigned.Message.Contains("isn't signed"), "A release without SHA256SUMS.txt.sig must not be installable in-app.");
 
+        var priorStable = new Version(4, 1, 7);
+        var editionAssets = new[] { "SimpLoaderVI-v4.2.0-Setup-win-x64.exe", "SimpLoaderVI-v4.2.0-Portable-win-x64.zip", "SHA256SUMS.txt", "SHA256SUMS.txt.sig" };
+        var brandedStable = Release("v4.2.0", editionAssets).Replace("\"body\":\"notes\"", "\"name\":\"SimpLoaderVI v4.2.0-THC\",\"body\":\"notes\"");
+        foreach (var kind in Enum.GetValues<UpdateInstallKind>())
+        {
+            var edition = LauncherUpdateService.ParseRelease(brandedStable, priorStable, kind, Repo);
+            check(edition.IsUpdateAvailable && edition.DownloadUrl != null && edition.SignatureUrl != null &&
+                  edition.AssetName == LauncherUpdateService.PackageName(new Version(4, 2, 0), kind),
+                "A 4.1.7 client can select the signed numeric 4.2.0 offer whether installed or portable; the title is not a version.");
+            var suffixed = LauncherUpdateService.ParseRelease(Release("v4.2.0-THC", editionAssets), priorStable, kind, Repo);
+            check(!suffixed.IsUpdateAvailable && suffixed.DownloadUrl == null, "A literal display suffix is not installable through the stable updater.");
+        }
+
         // ---- Signed checksums (throwaway keys; the real private key never appears in tests) ----
         using (var key = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256))
         {
@@ -48,6 +61,9 @@ internal static class UpdateChecks
             var list = System.Text.Encoding.ASCII.GetBytes(Sha + "  SimpLoaderVI-v2.3.0-Setup-win-x64.exe\n");
             string Sign(string repo, string tag, byte[] data) => Convert.ToBase64String(key.SignData(UpdateSignature.Payload(repo, tag, data),
                 System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.DSASignatureFormat.IeeeP1363FixedFieldConcatenation));
+            var stableEditionSig = Sign(Repo, "v4.2.0", list);
+            check(UpdateSignature.Verify(Repo, "v4.2.0", list, stableEditionSig, pub) && !UpdateSignature.Verify(Repo, "v4.2.0-THC", list, stableEditionSig, pub),
+                "Release verification binds the real stable tag, not a cosmetic label.");
             var signedList = Sign(Repo, "v2.3.0", list);
             check(UpdateSignature.Verify(Repo, "v2.3.0", list, signedList, pub), "A checksum list signed with the release key must verify.");
             var changed = (byte[])list.Clone(); changed[0] = (byte)'f';
@@ -161,6 +177,13 @@ internal static class UpdateChecks
             "Restore must bring every replaced file back and remove the added ones.");
         check(PortableUpdate.ReadJournal(app) == null, "A used backup must not be offered again.");
         throws(() => PortableUpdate.RestorePrevious(app), typeof(InvalidOperationException), "Restore without a backup must be refused.");
+
+        PortableUpdate.Apply(extracted, app, "4.1.7", "4.2.0");
+        check(PortableUpdate.ReadJournal(app) is { FromVersion: "4.1.7", ToVersion: "4.2.0", Completed: true } &&
+              Read(app, "SimpLoaderVI.exe") == "new-exe" && Read(app, "my-loader.bat") == "user file",
+            "The edition update uses the numeric portable journal and preserves user files.");
+        check(PortableUpdate.RestorePrevious(app) == "4.1.7" && Read(app, "SimpLoaderVI.exe") == "old-exe",
+            "The edition update rollback restores the previous stable install.");
 
         // A copy that fails half way (a target path is a folder) puts everything back.
         Directory.CreateDirectory(Path.Combine(app, "new-file.txt"));

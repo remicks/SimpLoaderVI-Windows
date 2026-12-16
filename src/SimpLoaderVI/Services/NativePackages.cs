@@ -14,6 +14,15 @@ public static class NativePackages
 {
     public sealed record Asset(string Tag, bool Preview, string Name, string Url, long Bytes, string Sha256)
     { public override string ToString() => Tag + (Preview ? " (preview)" : "") + " — " + Name; }
+    internal static string GpuLabel(string name)
+    {
+        var channel = Channel(name);
+        if (channel == "amd") return "AMD";
+        if (channel == "intel") return "Intel";
+        var words = System.Text.RegularExpressions.Regex.Split(name.ToLowerInvariant(), "[^a-z0-9]+");
+        return words.Any(w => w is "nvidia" or "geforce") ? "NVIDIA" : "Not specified by the filename";
+    }
+
     public sealed record Layout(string RuntimeExe, List<string> Launchers, List<string> ConfigureScripts);
     public sealed record Manifest(int Format, string Repository, string Version, string Asset, Layout Layout, List<FolderSnapshots.Entry> Files);
     private const string Metadata = ".simploader-native.json";

@@ -25,6 +25,19 @@ internal static class Program
         string ColorOf(string key) => ((SolidColorBrush)ThemeService.Brush(key)).Color.ToString()[3..].Insert(0, "#");
         try
         {
+            if (args is ["--runner-protection-only"])
+            {
+                RunnerProtectionChecks.Run(Check);
+                Console.WriteLine($"PASS: {checks} protected-build and relink fixtures.");
+                return;
+            }
+            RunnerProtectionChecks.Run(Check);
+            if (args is ["--herbal-appearance-only"])
+            {
+                HerbalAppearanceChecks.Run(Check);
+                Console.WriteLine($"PASS: {checks} appearance checks; detached rendering only.");
+                return;
+            }
             if (args is ["--shared-fonts-only"])
             {
                 CheckSharedFonts(Check);
@@ -45,6 +58,10 @@ internal static class Program
                 Console.WriteLine($"PASS: {checks} runner-insights checks; no windows constructed, no network, and no runner launched.");
                 return;
             }
+            Check(ProductInfo.EditionLabel("4.2.0") == "v4.2.0-THC" && ProductInfo.EditionLabel("4.2.1") == null &&
+                  Version.TryParse(LauncherUpdateService.CurrentVersionString, out _),
+                "Only About uses the THC display label; the compiled updater version remains numeric.");
+            LaunchInstallReviewChecks.Run(Check);
             RunnerInsightsChecks.Run(Check);
             OptReliabilityChecks.Run(Check);
             TranslationScheduleChecks.Run(Check);
@@ -63,6 +80,80 @@ internal static class Program
                 ModCatalog.Search("vice mods", ModCatalog.Route.Instructions).Count == 0, "Retired listing is discoverable without active links.");
             Check(ModCatalog.Search("not present anywhere").Count == 0, "Search returns an honest empty list.");
             Check(ModCatalog.Entries.First().Id == "worldsmith", "New guidance must retain the existing catalog's default selection.");
+            var menuFixture = Path.Combine(Path.GetTempPath(), "SimpLoaderVI-Menyoo-folder-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(menuFixture);
+            var chosenUpdater = Path.Combine(menuFixture, "Update-Menyoo.cmd");
+            try
+            {
+                File.WriteAllText(chosenUpdater, "inert fixture; never run");
+                var explorer = MenyooUpdaterFolder.PrepareExplorer(chosenUpdater);
+                var alias = Path.Combine(menuFixture, "linked-folder");
+                try
+                {
+                    Directory.CreateSymbolicLink(alias, menuFixture);
+                    Throws<System.IO.InvalidDataException>(() => MenyooUpdaterFolder.PrepareExplorer(Path.Combine(alias, "Update-Menyoo.cmd")),
+                        "An existing updater reached through a symbolic link must not open Explorer.");
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    Console.WriteLine("SKIP: host could not create an isolated symbolic link fixture.");
+                }
+                finally { if (Directory.Exists(alias)) Directory.Delete(alias); }
+                Check(Path.GetFileName(explorer.FileName).Equals("explorer.exe", StringComparison.OrdinalIgnoreCase) &&
+                    Path.IsPathFullyQualified(explorer.FileName) && !explorer.UseShellExecute &&
+                    explorer.ArgumentList.SequenceEqual(new[] { menuFixture }) && File.ReadAllText(chosenUpdater) == "inert fixture; never run",
+                    "The actual folder entrypoint creates only a Windows Explorer command with the selected directory as its single argument.");
+                foreach (var invalidPath in new[] { "Update-Menyoo.cmd", Path.Combine(menuFixture, "Other.cmd"),
+                    Path.Combine(menuFixture, "Update-Menyoo.cmd:stream"), @"\\server\share\Update-Menyoo.cmd",
+                    @"\\?\C:\Update-Menyoo.cmd", Path.Combine(Path.GetPathRoot(menuFixture)!, "Update-Menyoo.cmd"),
+                    @"C:\PROGRA~1\Menyoo\Update-Menyoo.cmd",
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Update-Menyoo.cmd") })
+                    Throws<System.IO.InvalidDataException>(() => MenyooUpdaterFolder.PrepareExplorer(invalidPath), "Reject non-updater, network, device or protected paths.");
+                Throws<System.IO.DirectoryNotFoundException>(() => MenyooUpdaterFolder.PrepareExplorer(Path.Combine(menuFixture, "missing", "Update-Menyoo.cmd")),
+                    "Missing selected directory cannot open Explorer.");
+                File.Delete(chosenUpdater);
+                Directory.CreateDirectory(chosenUpdater);
+                Throws<System.IO.InvalidDataException>(() => MenyooUpdaterFolder.PrepareExplorer(chosenUpdater), "An updater-named directory is not an updater file.");
+                Directory.Delete(chosenUpdater);
+            }
+            finally
+            {
+                if (File.Exists(chosenUpdater)) File.Delete(chosenUpdater);
+                if (Directory.Exists(chosenUpdater)) Directory.Delete(chosenUpdater);
+                Directory.Delete(menuFixture);
+            }
+            var menyoo = ModCatalog.Entries.Single(x => x.Id == "menyoo");
+            Check(ModCatalog.RouteFor(menyoo) == ModCatalog.Route.Instructions && menyoo.InstallKind == "manual",
+                "Menyoo remains a manual publisher route; the release lookup does not grant ownership.");
+            var file = "Menyoo-DX12-v4.3.1-Windows-x64.zip";
+            var url = $"https://github.com/joeplenty/menyoo-dx12/releases/download/v4.3.1/{file}";
+            var sha = new string('a', 64);
+            var official = new { name = file, digest = "sha256:" + sha, browser_download_url = url, state = "uploaded" };
+            var coOp = official with { name = "Menyoo-Online-v4.3.1-Windows-x64.zip" };
+            string Release(bool draft, bool prerelease, string tag, params object[] assets) =>
+                System.Text.Json.JsonSerializer.Serialize(new { tag_name = tag, draft, prerelease, assets });
+            Check(MenyooRelease.ReadTrainer(Release(false, false, "v4.3.1", coOp, official)) is { Tag: "v4.3.1" } trainer &&
+                trainer.Asset == file && trainer.Sha256 == sha, "Official Trainer metadata is isolated from Co-Op.");
+            var reviewedTrainer = new MenyooRelease.Trainer("v4.3.1", file, "b10c54a61245d25622aab6ddca90e62f3e88004e08f414527b92a77dfb0a797e");
+            Check(MenyooRelease.RecipeReview(reviewedTrainer).Contains("combined Trainer/Co-Op") &&
+                MenyooRelease.RecipeReview(reviewedTrainer with { Sha256 = sha }).Contains("has not been reviewed") &&
+                MenyooRelease.RecipeReview(reviewedTrainer with { Tag = "v4.3.2" }).Contains("has not been reviewed"),
+                "Recipe findings apply only to the exact audited ZIP; no other payload inherits that conclusion.");
+            foreach (var rejected in new[]
+            {
+                Release(true, false, "v4.3.1", official), Release(false, true, "v4.3.1", official),
+                Release(false, false, "v4.3.1-rc1", official), Release(false, false, "v4.3.1", coOp),
+                Release(false, false, "v4.3.1", official, official),
+                Release(false, false, "v4.3.1", official with { digest = "" }),
+                Release(false, false, "v4.3.1", official with { browser_download_url = "https://example.com/" + file }),
+                Release(false, false, "v4.3.1", official with { state = "new" })
+            })
+            {
+                bool declined = false;
+                try { MenyooRelease.ReadTrainer(rejected); }
+                catch (System.IO.InvalidDataException) { declined = true; }
+                Check(declined, "Menyoo declines ambiguous or unsupported release data.");
+            }
             BrandingChecks.Run(Check);
             InstalledLibraryChecks.Run(Check);
             Version4Checks.Run(Check);
@@ -72,6 +163,8 @@ internal static class Program
             RunnerPageChecks.Run(Check);
             GraphicsReportChecks.Run(Check);
             SaveActionLayoutChecks.Run(Check);
+            HerbalAppearanceChecks.Run(Check);
+            ThemeService.Apply(new AppConfig());
             foreach (var mode in new[] { "Dark", "Light" })
             foreach (var preset in ThemeCatalog.Presets)
             {
@@ -275,10 +368,10 @@ internal static class Program
                 Check(signalled && shown.Wait(TimeSpan.FromSeconds(5)), "A second copy must make the first one show its window.");
             }
             using (var again = new SingleInstance(TimeSpan.Zero, instanceName)) Check(again.IsOwner, "After the first copy exits, a new copy must own the instance.");
-            Check(new AppConfig().AccentName == ThemeCatalog.DefaultPreset && ThemeCatalog.Presets[0].Name == ThemeCatalog.DefaultPreset, "Vice Nights must be the default look.");
+            Check(new AppConfig().AccentName == ThemeCatalog.DefaultPreset && ThemeCatalog.Presets[0].Name == ThemeCatalog.DefaultPreset, "Kush After Dark must be the default look.");
             foreach (var mode in new[] { "Dark", "Light" })
             {
-                ThemeService.Apply(new AppConfig { ThemeMode = mode });
+                ThemeService.Apply(new AppConfig { ThemeMode = mode, AccentName = ThemeCatalog.ViceNightsPreset });
                 Check(app.Resources["StripeBrush"] is LinearGradientBrush && app.Resources["BrandBrush"] is LinearGradientBrush, "Vice Nights decor brushes missing: " + mode);
                 var brand = (LinearGradientBrush)app.Resources["BrandBrush"];
                 string StopHex(int i) { var c = brand.GradientStops[i].Color; return $"#{c.R:X2}{c.G:X2}{c.B:X2}"; }

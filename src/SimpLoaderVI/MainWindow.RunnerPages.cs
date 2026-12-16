@@ -44,7 +44,7 @@ public partial class MainWindow
         }
         page.RefreshIdentity(profile, RunnerIcons.Resolve(_config, key).Glyph);
         if (InstalledRunnerView.Children.Count != 1 || !ReferenceEquals(InstalledRunnerView.Children[0], page)) { InstalledRunnerView.Children.Clear(); InstalledRunnerView.Children.Add(page); }
-        UpdateDedicatedFolders(page); RefreshDedicatedRunnerState();
+        UpdateDedicatedFolders(page); RefreshDedicatedRunnerState(); RefreshProtectedBuild(page);
         if (!profile.IsLocalLoader && !profile.IsNativeRepository)
         {
             void Bind(DependencyObject target, DependencyProperty property, object source, string name) => BindingOperations.SetBinding(target, property, new Binding(name) { Source = source, Mode = BindingMode.OneWay });
@@ -93,6 +93,8 @@ public partial class MainWindow
             if (action is "choose-saves" or "choose-mods") { ChooseRunnerDataFolder(page.Profile, action == "choose-saves"); UpdateDedicatedFolders(page); return; }
             if (action == "saves") { _saveRunner = page.Key; SaveNavButton.IsChecked = true; return; }
             if (action == "mods") { _modsRunner = page.Key; ModsNavButton.IsChecked = true; return; }
+            if (action == "launch-details") { await UpdateRunnerLaunchDetailsAsync(page); return; }
+            if (action is "protect-build" or "restore-protected" or "relink-local") { await RunnerProtectionActionAsync(page, action); return; }
             if (action == "native-diagnostics") { await InspectNativeLogsAsync(page); return; }
             if (action == "library-remove") { RemoveFromLibrary(page.Key, page.Profile.Name); return; }
             if (action == "repository") { OpenRunnerRepository(page.Profile); return; }

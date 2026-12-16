@@ -25,6 +25,13 @@ test('RMPCS-style compact layout uses this app and exactly its three downloads',
   assert.ok(!/RMPCS|RUNTIMES|Offline setup|Rusty/.test(prepared.body));
   assert.ok(prepared.body.endsWith(`[Full release notes and all downloads](${base}/releases/tag/v3.1.0)`));
 });
+test('a cosmetic THC title leaves the stable tag and download names numeric', () => {
+  const stable = { ...release('v4.2.0'), name: 'SimpLoaderVI v4.2.0-THC' };
+  const published = prepareRelease(stable, 'v4.2.0');
+  assert.equal(published.name, 'SimpLoaderVI v4.2.0');
+  assert.match(published.body, /SimpLoaderVI-v4\.2\.0-Setup-win-x64\.exe/);
+  assert.throws(() => prepareRelease(stable, 'v4.2.0-THC'));
+});
 test('future versions use matching names rather than stale downloads', () => {
   const value = release('v3.1.1'); assert.match(prepareRelease(value, 'v3.1.1').body, /SimpLoaderVI-v3.1.1-Setup-win-x64.exe/);
   value.assets[0].name = 'SimpLoaderVI-v3.1.0-Setup-win-x64.exe'; assert.throws(() => prepareRelease(value, 'v3.1.1'));

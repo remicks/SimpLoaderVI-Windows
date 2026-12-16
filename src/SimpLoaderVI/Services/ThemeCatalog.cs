@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 using System.Globalization;
+using SimpLoaderVI.Models;
 namespace SimpLoaderVI.Services;
 
 public sealed record AccentPreset(string Name, string Hex);
@@ -23,7 +24,7 @@ public static class ThemeCatalog
     /// Heading font choices. The display fonts are bundled from Google Fonts (SIL Open Font License 1.1, see
     /// assets/fonts/OFL-*.txt) as WPF resources; "Interface font" uses the chosen interface font.
     /// </summary>
-    public static readonly string[] HeadingFonts = [DefaultHeadingFont, "Rubik Mono One", "Bungee", SameAsInterfaceFont];
+    public static readonly string[] HeadingFonts = [DefaultHeadingFont, "Rubik Mono One", "Bungee", "Chicle", "Shrikhand", SameAsInterfaceFont];
     public static string NormalizeHeadingFont(string? name) => HeadingFonts.Contains(name) ? name! : DefaultHeadingFont;
 
     public const string NoBackground = "None";
@@ -41,15 +42,16 @@ public static class ThemeCatalog
     public static string? BackgroundFile(string? name) => Backgrounds.FirstOrDefault(b => b.Name == name).File;
     /// <summary>How much of the window colour covers a background picture: enough that body text keeps 4.5:1 everywhere.</summary>
     public static double BackgroundScrim(bool dark) => dark ? 0.88 : 0.92;
-    /// <summary>The default look: an 80s Miami night, hot pink and neon cyan over deep violet, with a sunset stripe.</summary>
-    public const string DefaultPreset = "Vice Nights";
+    public const string DefaultPreset = AppConfig.DefaultAccentName;
+    public const string ViceNightsPreset = "Vice Nights";
     public static IReadOnlyList<AccentPreset> Presets { get; } = Array.AsReadOnly(new[] {
-        new AccentPreset(DefaultPreset, "#D6127A"), new("Pink & Blue", "#F07DBB"), new("Midnight Purple", "#D58AFF"), new("Electric Blue", "#629BFF"), new("Neon Cyan", "#45DDEB"), new("Emerald Green", "#64E6BA"),
+        new AccentPreset(DefaultPreset, "#B3E369"), new(ViceNightsPreset, "#D6127A"), new("Pink & Blue", "#F07DBB"), new("Midnight Purple", "#D58AFF"), new("Electric Blue", "#629BFF"), new("Neon Cyan", "#45DDEB"), new("Emerald Green", "#64E6BA"),
         new("Crimson Red", "#BE2B4E"), new("Sunset Orange", "#FFB66B"), new("Gold", "#EAC75F"),
         new("Ocean Slate", "#4EA5C7"), new("Nordic Frost", "#88A9D8"), new("Forest Mist", "#57A68A"),
         new("Warm Sand", "#B58B50"), new("Rose Quartz", "#C982A2"), new("Graphite", "#8E99A8"),
         // v0.13.13 minimal palettes: low-saturation neutrals with one restrained accent.
         new("Mono", "#71717A"), new("Ink & Paper", "#3F6FA8"), new("Sage", "#6E9179"), new("Clay", "#B07560"), new("Lilac Haze", "#8A80C0"),
+        new("Grandaddy Purple", "#C185F5"), new("Sour Diesel", "#C8D65D"), new("Northern Lights Out", "#58D6B4"),
         // Last, so the list reads as presets first; it uses the colour typed below the list.
         new("Custom", "#F07DBB") });
 
@@ -58,8 +60,8 @@ public static class ThemeCatalog
         name == "Hot Pink" ? "Pink & Blue" : Presets.Any(p => p.Name == name) ? name! : DefaultPreset;
     public static ThemePalette Surfaces(string name, bool dark) => (name, dark) switch
     {
-        (DefaultPreset, true) => new("#120822", "#1B0F2E", "#261643", "#FFF1FA", "#C9A7DC", "#7B4C99", "#321C55", "#3D1F5E", "#33204D", "#5C4478"),
-        (DefaultPreset, false) => new("#FFF1E8", "#FFFAF6", "#FCE4EE", "#2A1035", "#6B3F7A", "#B07FA6", "#FBE0EC", "#F7CFE3", "#F0D3E1", "#7A5583"),
+        (ViceNightsPreset, true) => new("#120822", "#1B0F2E", "#261643", "#FFF1FA", "#C9A7DC", "#7B4C99", "#321C55", "#3D1F5E", "#33204D", "#5C4478"),
+        (ViceNightsPreset, false) => new("#FFF1E8", "#FFFAF6", "#FCE4EE", "#2A1035", "#6B3F7A", "#B07FA6", "#FBE0EC", "#F7CFE3", "#F0D3E1", "#7A5583"),
         ("Ocean Slate", true) => new("#101B24", "#15232C", "#20323F", "#F2F9FC", "#A9BBC5", "#647986", "#2C4655", "#294556", "#2D4654", "#405766"),
         ("Ocean Slate", false) => new("#F1F6F8", "#F9FCFD", "#E8F0F4", "#1C2F3B", "#526174", "#718395", "#E1EBF0", "#DFEAF4", "#D3E0E8", "#536B7C"),
         ("Nordic Frost", true) => new("#141B28", "#1B2535", "#263346", "#EFF5FC", "#B7C8DF", "#71839C", "#34475D", "#324963", "#35465E", "#4F627C"),
@@ -82,6 +84,14 @@ public static class ThemeCatalog
         ("Clay", false) => new("#F8F5F3", "#FFFFFF", "#F1ECE9", "#2E2421", "#5F504B", "#95867F", "#EBE4E0", "#E7DED9", "#E3DAD5", "#76655F"),
         ("Lilac Haze", true) => new("#141319", "#1B1A22", "#25232E", "#F2F0F8", "#B2ADC4", "#716C85", "#2E2B39", "#322E40", "#2F2C39", "#5C5770"),
         ("Lilac Haze", false) => new("#F7F6FA", "#FFFFFF", "#F0EEF6", "#26233A", "#575270", "#8F8AA5", "#E9E6F2", "#E4E0F0", "#E1DEEB", "#6C6785"),
+        ("Grandaddy Purple", true) => new("#190F26", "#231435", "#301B48", "#FAF1FF", "#D2B8EA", "#8766AC", "#3F2659", "#482669", "#3B2A51", "#695080"),
+        ("Grandaddy Purple", false) => new("#F6EFFC", "#FFFCFF", "#EEE2F9", "#311742", "#654574", "#9374A8", "#EBDCF8", "#E7D1F7", "#E2D0EC", "#79548D"),
+        ("Kush After Dark", true) => new("#101A10", "#172518", "#203322", "#F2F9DE", "#BCD295", "#769358", "#2C4327", "#354F29", "#31442A", "#5D763D"),
+        ("Kush After Dark", false) => new("#F2F6E7", "#FCFFF6", "#E9F0DB", "#263320", "#546941", "#81976A", "#E3ECD3", "#DBE8C6", "#D6E1C8", "#607449"),
+        ("Sour Diesel", true) => new("#171917", "#202320", "#2B302B", "#F7F8DF", "#CAD0A1", "#7F8A54", "#353D2E", "#443C26", "#3C432F", "#6D7144"),
+        ("Sour Diesel", false) => new("#F7F6EB", "#FFFDF6", "#F1ECD9", "#353522", "#605C40", "#908761", "#F0E9D3", "#EAE2C0", "#E4DDC7", "#746D4D"),
+        ("Northern Lights Out", true) => new("#091B20", "#0E2529", "#173338", "#E9FBF6", "#A4CEC6", "#578C85", "#21474A", "#245052", "#2B4849", "#497470"),
+        ("Northern Lights Out", false) => new("#EEF8F5", "#F8FFFC", "#E2F2ED", "#173C3B", "#486864", "#719390", "#DAEFE9", "#D0EAE3", "#D2E6E1", "#547873"),
         (_, true) => new("#111019", "#171522", "#211E2D", "#F4F0FF", "#AEA6BD", "#655871", "#393047", "#352844", "#393141", "#51495F"),
         _ => new("#F5F7FA", "#FFFFFF", "#EDF1F6", "#202938", "#526174", "#8492A6", "#E7ECF3", "#E5EAF3", "#DCE2EB", "#637083")
     };

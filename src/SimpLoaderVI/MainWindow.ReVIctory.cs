@@ -59,16 +59,6 @@ public partial class MainWindow
         return doc.RootElement.Clone();
     }
 
-    /// <summary>The victory.exe asset of a release: its https address and the SHA-256 GitHub publishes ("" when none).</summary>
-    private static (string Url, string? Sha256) ReVIctoryAsset(System.Text.Json.JsonElement release)
-    {
-        if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != System.Text.Json.JsonValueKind.Array) return ("", null);
-        foreach (var asset in assets.EnumerateArray())
-            if (string.Equals(JsonText(asset, "name"), ReVIctoryExeName, StringComparison.OrdinalIgnoreCase))
-                return (JsonText(asset, "browser_download_url"), GitHubSha256(asset));
-        return ("", null);
-    }
-
     /// <summary>The asset's "digest" ("sha256:&lt;hex&gt;") as lower-case hex, or null when GitHub gives none.</summary>
     private static string? GitHubSha256(System.Text.Json.JsonElement asset)
     {
@@ -76,19 +66,14 @@ public partial class MainWindow
         return digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) && digest.Length == 71 ? digest[7..].ToLowerInvariant() : null;
     }
 
-    private static async Task<List<(string Tag, string Url, string? Sha256, bool Prerelease)>> ReVIctoryReleasesAsync()
+    private static async Task<List<RunnerBinaryOffer>> ReVIctoryReleasesAsync()
     {
         var releases = await GetReVIctoryApiAsync("releases?per_page=30");
-        var list = new List<(string Tag, string Url, string? Sha256, bool Prerelease)>();
+        var list = new List<RunnerBinaryOffer>();
         if (releases.ValueKind != System.Text.Json.JsonValueKind.Array) return list;
         foreach (var release in releases.EnumerateArray())
         {
-            if (release.TryGetProperty("draft", out var draft) && draft.ValueKind == System.Text.Json.JsonValueKind.True) continue;
-            var tag = JsonText(release, "tag_name");
-            var (url, sha) = ReVIctoryAsset(release);
-            if (tag.Length == 0 || url.Length == 0) continue;
-            var pre = release.TryGetProperty("prerelease", out var p) && p.ValueKind == System.Text.Json.JsonValueKind.True;
-            list.Add((tag, url, sha, pre));
+            if (RunnerBinaryOffer.Read(release, ReVIctoryExeName) is { } offer) list.Add(offer);
         }
         return list;
     }
@@ -109,7 +94,7 @@ public partial class MainWindow
         _reviBusy = true;
         _reviNote = Localizer.T("Loading releases...");
         UpdateReVIctoryState();
-        List<(string Tag, string Url, string? Sha256, bool Prerelease)> releases;
+        List<RunnerBinaryOffer> releases;
         try { releases = await ReVIctoryReleasesAsync(); }
         catch (Exception ex)
         {
@@ -135,7 +120,7 @@ public partial class MainWindow
         foreach (var release in releases)
         {
             var installed = string.Equals(release.Tag, _config.ReVIctoryTag, StringComparison.OrdinalIgnoreCase);
-            var label = release.Tag + (release.Prerelease ? "  " + Localizer.T("(experimental)") : "") + (installed ? "  " + Localizer.T("(installed)") : "");
+            var label = release.Tag + (release.Preview == true ? "  " + Localizer.T("(experimental)") : "") + (installed ? "  " + Localizer.T("(installed)") : "");
             var button = new Button
             {
                 Content = label,
@@ -148,7 +133,7 @@ public partial class MainWindow
             button.Click += async (_, _) =>
             {
                 win.Close();
-                await ReVIctoryInstallAsync((release.Tag, release.Url, release.Sha256));
+                await ReVIctoryInstallAsync(release);
             };
             list.Children.Add(button);
         }
@@ -159,13 +144,13 @@ public partial class MainWindow
     }
 
     /// <summary>Downloads victory.exe into the Game Folder (set in Settings), next to the game files.</summary>
-    private Task ReVIctoryInstallAsync((string Tag, string Url, string? Sha256)? picked) => QueueOperationAsync("runner:revictory", "Install ReVIctory", () => _config.GameFolder + "|" + _config.ReVIctoryFolder, async ct => {
+    private Task ReVIctoryInstallAsync(RunnerBinaryOffer? picked) => QueueOperationAsync("runner:revictory", "Install ReVIctory", () => _config.GameFolder + "|" + _config.ReVIctoryFolder, async ct => {
         if (RefusePinned("revictory")) return;
         ct.ThrowIfCancellationRequested();
         await ReVIctoryInstallAsyncCore(picked);
     });
 
-    private async Task ReVIctoryInstallAsyncCore((string Tag, string Url, string? Sha256)? picked)
+    private async Task ReVIctoryInstallAsyncCore(RunnerBinaryOffer? picked)
     {
         if (_reviBusy || _reviRunning) return;
         if (RefuseWhileStorageWorkActive("Installing ReVIctory")) return;
@@ -173,8 +158,6 @@ public partial class MainWindow
         UpdateReVIctoryState();
         try
         {
-            if (!ConfirmTrust(TrustReVIctory, "ReVIctory", "https://github.com/" + ReVIctoryRepo)) return;
-            if (ReVIctoryInstalled && !await BackupSavesBeforeUpdateAsync(AutoSaveReVIctory, "ReVIctory", ReVIctoryLog)) return;
             if (string.IsNullOrWhiteSpace(_config.GameFolder) || !Directory.Exists(_config.GameFolder))
             {
                 LocBox.Show("Set the Game Folder in Settings first. victory.exe is downloaded into it.", "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -183,20 +166,22 @@ public partial class MainWindow
             var folder = Path.GetFullPath(_config.GameFolder);
             var target = Path.Combine(folder, ReVIctoryExeName);
             _reviBusy = true;
-            _reviNote = Localizer.T("Downloading victory.exe...");
+            _reviNote = Localizer.T("Checking for updates...");
             UpdateReVIctoryState();
             try
             {
-                string tag, url;
-                string? sha256;
-                if (picked is { } p) (tag, url, sha256) = p;
-                else
-                {
-                    var release = await GetReVIctoryApiAsync("releases/latest");
-                    tag = JsonText(release, "tag_name");
-                    (url, sha256) = ReVIctoryAsset(release);
-                    if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException(Localizer.T("The newest release has no victory.exe."));
-                }
+                var offer = picked ?? RunnerBinaryOffer.Read(await GetReVIctoryApiAsync("releases/latest"), ReVIctoryExeName);
+                if (offer == null || picked == null && offer.Preview != false)
+                    throw new InvalidOperationException("No unambiguous stable ReVIctory executable was reported. Choose a release explicitly under Other versions.");
+                var (tag, url, _, _, _, sha256) = offer;
+                if (!ConfirmBinaryOffer("ReVIctory", offer, "No separate GPU variant listed", target,
+                    sha256 != null ? "Published SHA-256; checked after download." : "No published SHA-256. Only download and size limits apply.") ||
+                    !ConfirmTrust(TrustReVIctory, "ReVIctory", "https://github.com/" + ReVIctoryRepo) || RefusePinned("revictory")) return;
+                if (!string.Equals(folder, Path.GetFullPath(_config.GameFolder), StringComparison.OrdinalIgnoreCase))
+                    throw new IOException("The destination changed. Review the installation again.");
+                if (ReVIctoryInstalled && !await BackupSavesBeforeUpdateAsync(AutoSaveReVIctory, "ReVIctory", ReVIctoryLog)) return;
+                _reviNote = Localizer.T("Downloading victory.exe...");
+                UpdateReVIctoryState();
                 if (sha256 == null) ReVIctoryLog($"Release {tag} publishes no SHA-256 for victory.exe: the download is size-checked only.");
                 await DownloadPrebuiltAsync("revictory", _config.ReVIctoryTag, url, target, ReVIctoryMaxBytes, s => ReVIctoryStatusText.Text = Localizer.T("Downloading victory.exe...") + " " + s, sha256);
 
@@ -283,6 +268,8 @@ public partial class MainWindow
             }
             arguments = ["run", gameExe, "--execute"];
         }
+        if (!AcceptReviewedLaunch(withArguments ? "revictory:args" : "revictory", () => ReviLaunchReview(exe, withArguments, withArguments ? arguments[1] : ""),
+            note => ReVIctoryStatusText.Text = note)) return;
         var cts = new CancellationTokenSource();
         _reviCts = cts;
         _reviRunning = true;

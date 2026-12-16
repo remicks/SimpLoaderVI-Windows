@@ -127,6 +127,18 @@ internal static class SaveActionLayoutChecks
                 check(new FrameworkElement[] { project, downloads, worldSmith, install, safety }.All(el => el.Visibility == Visibility.Collapsed),
                     "Empty results hide every result action and the unrelated safety note.");
                 SimpLoaderVI.MainWindow.ApplyCatalogActions(mod, project, downloads, worldSmith, install, safety);
+                var menyooCheck = (Button)root.FindName("CatalogMenyooCheckButton");
+                var menyooStatus = (TextBlock)root.FindName("CatalogMenyooStatus");
+                var openMenyoo = (Button)root.FindName("CatalogMenyooFolderButton");
+                var folderStatus = (TextBlock)root.FindName("CatalogMenyooFolderStatus");
+                var menyoo = ModCatalog.Entries.Single(x => x.Id == "menyoo");
+                check(menyooCheck.Focusable, "The Menyoo publisher check is keyboard accessible.");
+                SimpLoaderVI.MainWindow.ApplyMenyooAction(menyoo, menyooCheck, menyooStatus, true, "Fixture only", openMenyoo, folderStatus, "Folder only");
+                check(menyooCheck.Visibility == Visibility.Visible && !menyooCheck.IsEnabled && menyooStatus.Text == "Fixture only", "Menyoo check disables repeat requests while busy.");
+                check(openMenyoo.Focusable && openMenyoo.Visibility == Visibility.Visible && folderStatus.Text == "Folder only", "Menyoo folder action is accessible and clearly separate from release status.");
+                SimpLoaderVI.MainWindow.ApplyMenyooAction(mod, menyooCheck, menyooStatus, false, "Fixture only", openMenyoo, folderStatus, "Folder only");
+                check(openMenyoo.Visibility == Visibility.Collapsed && folderStatus.Text.Length == 0, "Other mods never show Menyoo folder state.");
+                check(menyooCheck.Visibility == Visibility.Collapsed && menyooStatus.Visibility == Visibility.Collapsed && menyooStatus.Text == "", "Another selected mod never displays a returning Menyoo result.");
                 check(drawer ? project.Visibility == Visibility.Collapsed && downloads.Visibility == Visibility.Collapsed && safety.Visibility == Visibility.Collapsed
                     : project.Visibility == Visibility.Visible && downloads.Visibility == Visibility.Visible && safety.Visibility == Visibility.Visible,
                     "The production action renderer keeps retired entries inert and warns before active publisher links.");
@@ -144,6 +156,33 @@ internal static class SaveActionLayoutChecks
             if (scenario.View == "ModsView")
             {
                 var selected = (ModCatalog.Mod)((ComboBox)root.FindName("ModCatalogBox")).SelectedItem;
+                var modsSelector = (ComboBox)root.FindName("ModsRunnerBox");
+                var modsHeader = (Border)root.FindName("ModsTargetHeader");
+                var modsScroll = (ScrollViewer)root.FindName("ModsViewScroller");
+                var targets = new[] { (Name: "Darner", Key: "darner"), (Name: "Same long custom runner name " + new string('W', 150), Key: "loader:one"),
+                    (Name: "Same long custom runner name " + new string('W', 150), Key: "loader:two") };
+                check(SimpLoaderVI.MainWindow.SetRunnerChoices(modsSelector, [], "missing") == null && !modsSelector.IsEnabled &&
+                      SimpLoaderVI.MainWindow.PickedRunner(modsSelector) == null, "An empty target list does not silently pick a mods folder.");
+                check(SimpLoaderVI.MainWindow.SetRunnerChoices(modsSelector, targets, "removed") == "darner" &&
+                      SimpLoaderVI.MainWindow.PickedRunner(modsSelector) == "darner", "The fallback key exactly matches the displayed target.");
+                check(SimpLoaderVI.MainWindow.SetRunnerChoices(modsSelector, targets, "loader:two") == "loader:two" && modsSelector.SelectedIndex == 2,
+                    "Targets with the same displayed name must retain their distinct runner keys.");
+                modsSelector.SelectedIndex = 1;
+                check(SimpLoaderVI.MainWindow.PickedRunner(modsSelector) == "loader:one" && modsSelector.Focusable &&
+                      modsSelector.IsTabStop && modsSelector.IsEnabled, "The pinned selector remains keyboard reachable and reports the actively selected runner.");
+                Layout();
+                var scrollStart = modsScroll.VerticalOffset;
+                var location = modsHeader.TransformToAncestor(root).TransformBounds(new Rect(modsHeader.RenderSize));
+                var selectorBounds = modsSelector.TransformToAncestor(root).TransformBounds(new Rect(modsSelector.RenderSize));
+                check(modsSelector.ActualHeight <= 44 && selectorBounds.Width > 30 && selectorBounds.Left >= viewBounds.Left && selectorBounds.Right <= viewBounds.Right + 1 &&
+                      location.Bottom <= modsScroll.TranslatePoint(new Point(), root).Y + 1,
+                    "The pinned target fits without overlapping the scroll area or open Activity drawer, even with a long runner name.");
+                modsScroll.ScrollToEnd(); Layout();
+                check(modsScroll.VerticalOffset > scrollStart &&
+                      modsHeader.TransformToAncestor(root).TransformBounds(new Rect(modsHeader.RenderSize)) == location &&
+                      SimpLoaderVI.MainWindow.PickedRunner(modsSelector) == "loader:one",
+                    "Scrolling the Mods body must not move the active runner selector or change its key.");
+                modsScroll.ScrollToTop(); Layout();
                 var search = (TextBox)root.FindName("ModCatalogSearchBox");
                 var filter = (ComboBox)root.FindName("ModCatalogFilterBox");
                 var reset = (Button)root.FindName("ModCatalogResetButton");
@@ -184,6 +223,14 @@ internal static class SaveActionLayoutChecks
                 var downloads = (Button)root.FindName("CatalogDownloadsButton");
                 check(project.Focusable && downloads.Focusable && (selected.Id != "vice-mods" || selected.Project.Length == 0 && selected.Downloads.Length == 0),
                     "The actual WPF catalog has link controls and the retired listing exposes no link targets.");
+            }
+            if (scenario.View is "HomeView" or "NvidiaView" or "ReVIctoryView")
+            {
+                var name = scenario.View == "HomeView" ? "QuickPlayLaunchDetailsText" :
+                    scenario.View == "NvidiaView" ? "DarnerLaunchDetailsText" : "ReviLaunchDetailsText";
+                var optional = (TextBlock)root.FindName(name);
+                check(optional.Visibility == Visibility.Collapsed && optional.TextWrapping == TextWrapping.Wrap,
+                    "Launch details are optional and designed to wrap in the production runner page.");
             }
             if (scenario.View == "HomeView")
             {
