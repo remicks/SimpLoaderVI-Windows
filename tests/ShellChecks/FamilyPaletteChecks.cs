@@ -13,7 +13,7 @@ internal static class FamilyPaletteChecks
         check(FamilyPalette.Parse(bytes) == "#1B2C3D", "Parse the shared cross-app palette fixture.");
         check(FamilyPalette.Encode(ThemeCatalog.EffectiveAccent("Custom", "#1b2c3d")).SequenceEqual(bytes), "Export the exact shared JSON schema and uppercase accent.");
         check(FamilyPalette.Parse(Encoding.UTF8.GetBytes("""{ "version": 1, "accent": "#1b2c3d", "format": "family-palette" }""")) == "#1B2C3D", "Accept reordered, spaced fields and case-insensitive ASCII hex.");
-        check(ThemeCatalog.EffectiveAccent(ThemeCatalog.DefaultPreset, "#5AB8F1") == "#D6127A", "A named preset exports the shown accent, not a stale custom value.");
+        check(ThemeCatalog.EffectiveAccent(ThemeCatalog.ViceNightsPreset, "#5AB8F1") == "#D6127A" && ThemeCatalog.EffectiveAccent(ThemeCatalog.DefaultPreset, "#5AB8F1") == "#B3E369", "A named preset exports the shown accent, not a stale custom value.");
         var max = Enumerable.Repeat((byte)' ', FamilyPalette.MaxBytes).ToArray();
         bytes.CopyTo(max, 0);
         check(FamilyPalette.Parse(max) == "#1B2C3D", "Accept the inclusive byte limit.");
