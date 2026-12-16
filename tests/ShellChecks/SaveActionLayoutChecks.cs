@@ -144,6 +144,23 @@ internal static class SaveActionLayoutChecks
                     "The production action renderer keeps retired entries inert and warns before active publisher links.");
                 Layout();
             }
+            if (scenario.View == "PortStatusView")
+            {
+                var ranked = PortStatusService.Parse("""
+                    {"builds":{"blocked":{"status":"testing","repo":"ByBogdy/victory-bogdy","withEvidence":10,"lab":{"score":81}},
+                    "moved":{"status":"testing","repo":"git.larpcity.xyz/larpcity/larp","withEvidence":10,"lab":{"score":80}}}}
+                    """).Race;
+                var list = (ItemsControl)root.FindName("PortRaceList"); list.ItemsSource = ranked; Layout();
+                var actions = Descendants(list).OfType<Button>().ToArray();
+                var add = actions.Where(button => button.Tag is RaceEntry).ToArray();
+                var reports = actions.Where(button => button.Tag is string address && address.StartsWith(PortStatusService.ReportUrlPrefix)).ToArray();
+                var repos = actions.Where(button => Equals(button.Content, "Open repository")).ToArray();
+                check(add.Length == 2 && !add[0].IsEnabled && add[1].IsEnabled &&
+                      reports.Length == 2 && reports.All(button => button.IsEnabled) &&
+                      repos.Length == 2 && !repos[0].IsEnabled && repos[1].IsEnabled &&
+                      Equals(repos[1].Tag, PortStatusService.LarpCityRepositoryUrl),
+                    "Rendered Port Status rows keep reports clickable and enable repository actions only for the reviewed destination.");
+            }
             var page = (FrameworkElement)root.FindName(scenario.View);
             var viewBounds = page.TransformToAncestor(root).TransformBounds(new Rect(page.RenderSize));
             if (scenario.View == "SettingsView")

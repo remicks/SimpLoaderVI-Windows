@@ -11,6 +11,7 @@ internal static class ServiceCoverageChecks
         Directory.CreateDirectory(root);
         Agility(root, check);
         PortStatus(check);
+        PortRouteChecks.Run(check);
         Tools(root, check);
         LeftoverCleanup(root, check);
     }

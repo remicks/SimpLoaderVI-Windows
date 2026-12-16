@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 using System.Net.Http;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace SimpLoaderVI.Services;
 
@@ -56,6 +57,44 @@ public sealed class PortStatusService
         "DexNom/VIctory"
     };
 
+    // Confirmed unavailable on GitHub. Keep their performance reports, but never offer an unreviewed mirror.
+    private static readonly HashSet<string> UnavailableRepos = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "ByBogdy/victory-bogdy", "iceboerg00/larp-amd", "DekompileDisDih/larp-xmem"
+    };
+    public const string LarpCityRepositoryUrl = "https://git.larpcity.xyz/larpcity/larp";
+    private static readonly Regex FeedRepository = new(
+        @"\A(?:(?:https://)?(?<host>github\.com|git\.larpcity\.xyz)/)?(?<owner>[A-Za-z0-9_.-]{1,100})/(?<name>[A-Za-z0-9_.-]{1,104})/?\z",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+    private static (string Host, string Path)? RepositoryIdentity(string value)
+    {
+        if (value.Length > 260) return null;
+        var match = FeedRepository.Match(value.Trim());
+        if (!match.Success) return null;
+        var host = match.Groups["host"].Success ? match.Groups["host"].Value.ToLowerInvariant() : "github.com";
+        var owner = match.Groups["owner"].Value;
+        var name = match.Groups["name"].Value;
+        if (name.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) name = name[..^4];
+        if (owner is "." or ".." || name is "" or "." or ".." || name.Length > 100) return null;
+        return (host, owner + "/" + name);
+    }
+
+    public static bool IsLarpCityRepository(string? url)
+    {
+        if (url == null || RepositoryIdentity(url) is not { } id) return false;
+        return id.Path.Equals("larpcity/larp", StringComparison.OrdinalIgnoreCase) ||
+            id.Host == "github.com" && id.Path.Equals("gamingwithhomie/larp", StringComparison.OrdinalIgnoreCase);
+    }
+
+    // Local deterministic routing: the page never probes arbitrary hosts on render.
+    private static (string Url, string Note) Route(string repo)
+    {
+        if (IsLarpCityRepository(repo)) return (LarpCityRepositoryUrl, "");
+        if (RepositoryIdentity(repo) is not { Host: "github.com" } id || UnavailableRepos.Contains(id.Path) || RetiredRepos.Contains(id.Path))
+            return ("", string.IsNullOrWhiteSpace(repo) ? "No repository listed" : "Repository unavailable");
+        return ("https://github.com/" + id.Path, "");
+    }
+
     private const int MinEvidence = 10;
 
     private sealed record Ranked(JsonElement Build, string Name, string Repo, double Score, int Testers, int Evidence,
@@ -94,7 +133,7 @@ public sealed class PortStatusService
                 if (!b.TryGetProperty("lab", out var lab) || lab.ValueKind != JsonValueKind.Object) continue;
                 if (!lab.TryGetProperty("score", out var sc) || !sc.TryGetDouble(out var score)) continue;
                 var repo = Str(b, "repo", "");
-                if (repo.Length > 0 && RetiredRepos.Contains(repo)) continue;
+                if (RepositoryIdentity(repo) is { Host: "github.com" } retired && RetiredRepos.Contains(retired.Path)) continue;
                 var evidence = Int(b, "withEvidence");
                 if (evidence < MinEvidence) continue;
                 ranked.Add(new Ranked(b, Str(b, "name", prop.Name), repo, score, Int(b, "testers"), evidence,
@@ -140,14 +179,13 @@ public sealed class PortStatusService
                          v.Name.Equals("AMD", StringComparison.OrdinalIgnoreCase) ? "AMD" : v.Name);
         var gpuText = gpus.Count == 0 ? "-" : string.Join(" / ", gpus);
 
-        var repo = r.Repo;
-        var hasRepo = repo.Contains('/');
+        var (url, note) = Route(r.Repo);
         var testers = Int(b, "testers");
         return new RaceEntry(
-            rank, r.Name, hasRepo, hasRepo ? "https://github.com/" + repo : "",
+            rank, r.Name, url.Length > 0, url,
             $"{r.Score:0.0}%", r.Score, ReachedLabel(r.Reached),
             fpsText, renderText, memText, rtText,
-            $"{testers} testers · {r.Evidence} with evidence", gpuText, "",
+            $"{testers} testers · {r.Evidence} with evidence", gpuText, note,
             ReportUrlPrefix + Uri.EscapeDataString(r.Key));
     }
 

@@ -89,9 +89,34 @@ jobs:
             build/release-${{ github.ref_name }}/SHA256SUMS.txt
             build/release-${{ github.ref_name }}/notes.md
 
+  setup-upgrade:
+    needs: build-windows
+    if: needs.build-windows.outputs.version == '4.2.1'
+    runs-on: windows-latest
+    steps:
+      - name: Checkout upgrade fixture
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Download exact candidate
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release
+          path: upgrade-candidate
+      - name: Verify signed 4.2.0 to 4.2.1 in-place Setup upgrade
+        shell: pwsh
+        run: |
+          $setup = 'upgrade-candidate/SimpLoaderVI-v4.2.1-Setup-win-x64.exe'
+          ./scripts/Test-420-SetupUpgrade.ps1 -CandidateSetup $setup
+
+
   publish:
     name: Publish GitHub Release
-    needs: build-windows
+    needs: [build-windows, setup-upgrade]
+    if: |
+      !cancelled() && needs.build-windows.result == 'success' &&
+      (needs.setup-upgrade.result == 'success' ||
+        (needs.build-windows.outputs.version != '4.2.1' && needs.setup-upgrade.result == 'skipped'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -111,7 +136,7 @@ jobs:
         id: draft
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          name: ${{ github.ref_name == 'v4.2.0' && 'SimpLoaderVI v4.2.0-THC' || format('SimpLoaderVI {0}', github.ref_name) }}
+          name: ${{ (github.ref_name == 'v4.2.0' || github.ref_name == 'v4.2.1') && format('SimpLoaderVI {0}-THC', github.ref_name) || format('SimpLoaderVI {0}', github.ref_name) }}
           body_path: release/notes.md
           files: |
             release/SimpLoaderVI-${{ github.ref_name }}-Setup-win-x64.exe

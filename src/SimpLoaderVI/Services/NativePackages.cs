@@ -99,22 +99,14 @@ public static class NativePackages
     /// <summary>LarpCity's own page of known errors and their fixes.</summary>
     public const string LarpCityErrorGuide = "https://larpcity.xyz/wiki/errors.html";
 
-    /// <summary>True for a LarpCity repository: on git.larpcity.xyz, or its GitHub names (larpcity/larp, gamingwithhomie/larp).</summary>
-    public static bool IsLarpCity(string? gitUrl)
-    {
-        if (string.IsNullOrWhiteSpace(gitUrl) || !Uri.TryCreate(gitUrl.Trim(), UriKind.Absolute, out var uri)) return false;
-        if (uri.Host.Equals("git.larpcity.xyz", StringComparison.OrdinalIgnoreCase)) return true;
-        if (!uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase)) return false;
-        var path = uri.AbsolutePath.Trim('/');
-        if (path.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) path = path[..^4];
-        return path.Equals("larpcity/larp", StringComparison.OrdinalIgnoreCase) || path.Equals("gamingwithhomie/larp", StringComparison.OrdinalIgnoreCase);
-    }
+    /// <summary>True only for the reviewed LarpCity forge repository or one of its exact historical GitHub names.</summary>
+    public static bool IsLarpCity(string? gitUrl) => PortStatusService.IsLarpCityRepository(gitUrl);
 
     /// <summary>Projects known to have moved their releases off GitHub: old owner/name → new repository page.</summary>
     public static readonly IReadOnlyDictionary<string, string> KnownHomes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
-        ["larpcity/larp"] = "https://git.larpcity.xyz/larpcity/larp",
-        ["gamingwithhomie/larp"] = "https://git.larpcity.xyz/larpcity/larp",
+        ["larpcity/larp"] = PortStatusService.LarpCityRepositoryUrl,
+        ["gamingwithhomie/larp"] = PortStatusService.LarpCityRepositoryUrl,
     };
 
     public sealed record ReleaseSource(string Host, string Repository)
