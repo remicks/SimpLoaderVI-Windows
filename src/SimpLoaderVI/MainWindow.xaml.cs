@@ -53,6 +53,11 @@ public partial class MainWindow : Window
         Title = ProductInfo.Name;
         TitleBarText.Text = Title;
         SidebarVersionText.Text = $"v{version}";
+        if (ProductInfo.EditionLabel(version) is { } edition)
+        {
+            AboutEditionText.Text = edition;
+            AboutEditionText.Visibility = Visibility.Visible;
+        }
         LauncherUpdateStatusText.Text = Localizer.T("Ready to check for app updates.");
 
         _config = _configService.Load();

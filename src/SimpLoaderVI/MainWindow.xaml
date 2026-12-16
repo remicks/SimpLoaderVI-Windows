@@ -970,6 +970,7 @@
                     <ScrollViewer x:Name="HelpScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel x:Name="HelpTopicsPanel" Margin="0,0,8,0">
                             <TextBlock FontFamily="{DynamicResource HeadingFontFamily}" Text="Help &amp; About" FontSize="22" FontWeight="{DynamicResource HeadingFontWeight}" Foreground="{DynamicResource TextBrush}" />
+                            <TextBlock x:Name="AboutEditionText" Tag="UserContent" Visibility="Collapsed" Foreground="{DynamicResource AccentTextBrush}" FontWeight="SemiBold" Margin="0,3,0,3" />
                             <TextBlock Text="How SimpLoaderVI works, from your first runner to fixing problems. Click a topic to open it." FontSize="13" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
                             <Grid Margin="0,0,0,12" MaxWidth="520" HorizontalAlignment="Stretch">
                                 <TextBox x:Name="HelpSearchBox" Style="{StaticResource ModernTextBox}" TextChanged="HelpSearch_Changed" PreviewKeyDown="HelpSearch_KeyDown" AutomationProperties.Name="Search help" />
