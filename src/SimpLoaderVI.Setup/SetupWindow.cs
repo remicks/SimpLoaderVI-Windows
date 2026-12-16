@@ -26,9 +26,9 @@ internal sealed class SetupWindow : Window
     private Page page = Page.Welcome;
     private readonly Grid host = new();
     private readonly Dictionary<Page, FrameworkElement> pages = [];
-    private readonly TextBlock heading = new() { FontSize = 26, Margin = new(0, 0, 0, 6), TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock heading = new() { FontSize = 26, FontWeight = FontWeights.SemiBold, Margin = new(0, 0, 0, 6), TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock intro = new() { TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 18) };
-    private readonly Button back = new() { Content = "Back", MinWidth = 90, Margin = new(0, 0, 8, 0) }, next = new() { Content = "Next", MinWidth = 110 }, cancel = new() { Content = "Cancel", MinWidth = 90 };
+    private readonly Button back = new() { Content = "Back", Width = 110, HorizontalContentAlignment = HorizontalAlignment.Center, Margin = new(0, 0, 8, 0) }, next = new() { Content = "Next", Width = 110, HorizontalContentAlignment = HorizontalAlignment.Center }, cancel = new() { Content = "Cancel", MinWidth = 90 };
     // Options
     private readonly TextBox folder = new() { Padding = new(8, 6, 8, 6) };
     private readonly CheckBox startMenu = new() { Content = "Start menu shortcut", IsChecked = true }, desktop = new() { Content = "Desktop shortcut" },
@@ -41,7 +41,7 @@ internal sealed class SetupWindow : Window
     private CancellationTokenSource? work;
     private string installedFolder = "";
     private volatile bool installed;
-    private bool silentTest;
+    private bool silentTest, capturedFreshPages;
 
     /// <summary>The folder being installed into, once known: the app's crash handler starts SimpLoaderVI from it after a failed silent update.</summary>
     internal volatile string? RelaunchFolder;
@@ -68,11 +68,15 @@ internal sealed class SetupWindow : Window
         if (testing) PrepareUiTest();
         existing = install.ExistingFolder();
 
-        Title = "SimpLoaderVI " + VersionText + " setup"; Width = 760; Height = 600; MinWidth = 640; MinHeight = 540; ResizeMode = ResizeMode.CanMinimize;
+        var workArea = SystemParameters.WorkArea;
+        Title = "SimpLoaderVI " + VersionText + " setup";
+        Width = Math.Min(760, workArea.Width); Height = Math.Min(600, workArea.Height);
+        MinWidth = Math.Min(640, workArea.Width); MinHeight = Math.Min(480, workArea.Height);
+        ResizeMode = ResizeMode.CanResize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen; FontSize = 14;
         Icon = new BitmapImage(new Uri("pack://application:,,,/assets/simp-loader-vi.ico"));
         DialogChrome.Apply(this);
-        heading.SetResourceReference(TextBlock.FontFamilyProperty, "HeadingFontFamily"); heading.SetResourceReference(TextBlock.FontWeightProperty, "HeadingFontWeight");
+        heading.FontFamily = new FontFamily("Segoe UI");
         intro.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
         folder.Text = options.Folder ?? existing ?? (testing ? Path.Combine(uiTestFolder!, "Programs", Installation.ProductName) : Installation.DefaultFolder);
         // Updating keeps the shortcuts and startup choice the user already has.
@@ -83,6 +87,7 @@ internal sealed class SetupWindow : Window
 
         var stripe = new Border { Height = 3 }; stripe.SetResourceReference(Border.BackgroundProperty, "StripeBrush");
         next.Style = (Style)Application.Current.Resources["PrimaryButton"];
+        cancel.Background = Brushes.Transparent; cancel.BorderThickness = new Thickness(0);
         var buttons = new DockPanel { Margin = new(0, 16, 0, 0), LastChildFill = false };
         DockPanel.SetDock(cancel, Dock.Left); DockPanel.SetDock(next, Dock.Right); DockPanel.SetDock(back, Dock.Right);
         buttons.Children.Add(cancel); buttons.Children.Add(next); buttons.Children.Add(back);
@@ -90,7 +95,7 @@ internal sealed class SetupWindow : Window
         var content = new DockPanel { Margin = new(30, 26, 30, 22) };
         var top = new StackPanel(); top.Children.Add(heading); top.Children.Add(intro);
         DockPanel.SetDock(top, Dock.Top); DockPanel.SetDock(buttons, Dock.Bottom);
-        content.Children.Add(top); content.Children.Add(buttons); content.Children.Add(host);
+        content.Children.Add(top); content.Children.Add(buttons); content.Children.Add(new ScrollViewer { Content = host, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false });
         // The app's low sunset glow behind the page, as on its own pages.
         var pageArea = new Border { Child = content }; pageArea.SetResourceReference(Border.BackgroundProperty, "BackdropBrush");
         var body = new DockPanel(); var brand = Brand(); DockPanel.SetDock(brand, Dock.Left); body.Children.Add(brand); body.Children.Add(pageArea);
@@ -98,7 +103,6 @@ internal sealed class SetupWindow : Window
         Content = root;
         Closing += (_, e) => { if (page == Page.Installing && work != null) { e.Cancel = true; work.Cancel(); } };
         Go(Page.Welcome);
-        if (testing) Loaded += async (_, _) => await RunUiTestAsync();
     }
 
     private const string TestKeys = @"Software\SimpLoaderVI-Tests\setup-ui";
@@ -319,7 +323,7 @@ internal sealed class SetupWindow : Window
             }
             bar.Value = 100;
             Log("SimpLoaderVI " + VersionText + " is installed" + (warnings.Count > 0 ? ", with warnings." : "."));
-            if (uiTestFolder != null) { await Task.Delay(100); Snap("3-installing"); }
+            if (uiTestFolder != null && !capturedFreshPages) { await Task.Delay(100); Snap("3-installing"); }
             ExitCode = Installation.ExitSuccess;
             doneText.Text = "SimpLoaderVI " + VersionText + " is installed in " + target + "." +
                 (warnings.Count > 0 ? "\n\nSome finishing steps did not work. Run setup again to finish them:\n• " + string.Join("\n• ", warnings) : "") +
@@ -436,18 +440,39 @@ internal sealed class SetupWindow : Window
     private void Snap(string name)
     {
         if (Content is not FrameworkElement root || uiTestFolder == null) return;
-        UpdateLayout();
-        var (w, h) = ((int)Math.Ceiling(root.ActualWidth), (int)Math.Ceiling(root.ActualHeight));
-        if (w <= 0 || h <= 0) return;
-        var visual = new DrawingVisual();
-        using (var dc = visual.RenderOpen())
+        var folderText = folder.Text;
+        var done = doneText.Text;
+        var activity = log.Text;
+        var phase = status.Text;
+        var width = root.Width; var height = root.Height;
+        const string publicPath = @"C:\Apps\SimpLoaderVI";
+        try
         {
-            dc.DrawRectangle(Background, null, new Rect(0, 0, w, h));
-            dc.DrawRectangle(new VisualBrush(root), null, new Rect(0, 0, w, h));
+            root.Width = 760; root.Height = 600;
+            folder.Text = publicPath;
+            if (!string.IsNullOrEmpty(installedFolder))
+            {
+                doneText.Text = done.Replace(installedFolder, publicPath, StringComparison.OrdinalIgnoreCase);
+                log.Text = activity.Replace(installedFolder, publicPath, StringComparison.OrdinalIgnoreCase);
+                status.Text = phase.Replace(installedFolder, publicPath, StringComparison.OrdinalIgnoreCase);
+            }
+            // Render the production layout directly without creating or showing a native window.
+            root.Measure(new Size(760, 600));
+            root.Arrange(new Rect(0, 0, 760, 600));
+            root.UpdateLayout();
+            var (w, h) = ((int)Math.Ceiling(root.ActualWidth), (int)Math.Ceiling(root.ActualHeight));
+            if (w <= 0 || h <= 0) return;
+            var visual = new DrawingVisual();
+            using (var dc = visual.RenderOpen())
+            {
+                dc.DrawRectangle(Background, null, new Rect(0, 0, w, h));
+                dc.DrawRectangle(new VisualBrush(root), null, new Rect(0, 0, w, h));
+            }
+            var bitmap = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32); bitmap.Render(visual);
+            var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            using var file = File.Create(Path.Combine(uiTestFolder, "setup-" + name + ".png")); encoder.Save(file);
         }
-        var bitmap = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32); bitmap.Render(visual);
-        var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap));
-        using var file = File.Create(Path.Combine(uiTestFolder, "setup-" + name + ".png")); encoder.Save(file);
+        finally { root.Width = width; root.Height = height; folder.Text = folderText; doneText.Text = done; log.Text = activity; status.Text = phase; }
     }
 
     /// <summary>
@@ -455,7 +480,7 @@ internal sealed class SetupWindow : Window
     /// redirected registry keys and shortcut folders, saves a PNG per page, uninstalls, runs the quiet in-app update with the old
     /// installer's switches, and writes setup-ui-result.txt (PASS or FAIL).
     /// </summary>
-    private async Task RunUiTestAsync()
+    internal async Task RunUiTestAsync()
     {
         var result = Path.Combine(uiTestFolder!, "setup-ui-result.txt");
         var passed = false;
@@ -464,11 +489,25 @@ internal sealed class SetupWindow : Window
             void Expect(bool ok, string what) { if (!ok) throw new InvalidOperationException(what + "\n\nLog:\n" + log.Text); }
             await Task.Delay(400);
             Expect(existing != null && heading.Text.StartsWith("Update", StringComparison.Ordinal), "The fake Inno install was not detected");
-            Snap("1-welcome");
+            // Exercise a real fresh install into an isolated fixture folder for the review images.
+            var fresh = Path.Combine(uiTestFolder!, "Fresh", Installation.ProductName);
+            existing = null; folder.Text = fresh;
+            startMenu.IsChecked = true; desktop.IsChecked = startup.IsChecked = false;
+            Go(Page.Welcome); Snap("1-welcome");
+            await NextAsync(); Snap("2-options");
+            Expect((string)next.Content == "Install", "Fresh Options does not offer Install");
+            await NextAsync(); Snap("4-done"); capturedFreshPages = true;
+            Expect(ExitCode == Installation.ExitSuccess && Installation.SameFolder(installedFolder, fresh), "Fresh fixture install did not complete");
+            install.Uninstall(fresh, Path.Combine(uiTestFolder!, "trash"));
+            // The fresh install replaced the alternate Installed Apps entry; restore the original fixture.
+            existing = CreateFakeInnoInstall();
+            folder.Text = existing;
+            installed = false; installedFolder = ""; ExitCode = Installation.ExitCancelled;
+            Go(Page.Welcome);
             await NextAsync(); Expect(startMenu.IsChecked == true && desktop.IsChecked == false, "Existing shortcuts were not detected");
-            startup.IsChecked = true; await Task.Delay(150); Snap("2-options");
+            startup.IsChecked = true;
             Expect(page == Page.Options && back.Visibility == Visibility.Visible && (string)next.Content == "Update", "Options page buttons are wrong");
-            await NextAsync(); await Task.Delay(150); Snap("4-done");
+            await NextAsync();
             var folderPath = installedFolder;
             var exe = Path.Combine(folderPath, Installation.ExeName);
             Expect(page == Page.Done && installed && ExitCode == Installation.ExitSuccess, "Install did not complete");
