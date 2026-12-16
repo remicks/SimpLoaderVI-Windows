@@ -45,6 +45,12 @@ jobs:
         shell: pwsh
         run: ./scripts/Build-Release.ps1 -OutputDirectory build/ci
 
+      - name: Upgrade signed 4.2.0 to the exact Setup candidate
+        shell: pwsh
+        run: |
+          $setup = 'build/ci/SimpLoaderVI-v4.2.1-Setup-win-x64.exe'
+          if (Test-Path -LiteralPath $setup) { ./scripts/Test-420-SetupUpgrade.ps1 -CandidateSetup $setup }
+
       - name: Upload artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
