@@ -76,14 +76,14 @@ function ShortcutState {
 }
 
 $earlier = Install $old '4.2.0' -First
-New-Item -ItemType Directory -Path $data | Out-Null
+New-Item -ItemType Directory -Path $data -Force | Out-Null
 $config = Join-Path $data 'config.json'
 $stamp = Join-Path $data 'kush-edition-4.2.0.seen'
 $options = Join-Path $data 'launch-options.json'
 $userFile = Join-Path $target 'user-owned-fixture.txt'
 '{"AccentName":"Custom","CustomAccent":"#18A6BC","ThemeMode":"Light","HeadingFont":"Shrikhand","RunnerDataLocations":{"loader:fixture":{"Saves":"disposable-saves","Mods":"disposable-mods"}},"LocalLoaders":[{"Id":"fixture","Name":"Fixture only"}]}' | Set-Content -LiteralPath $config -Encoding utf8NoBOM
-'SimpLoaderVI v4.2.0 edition seen' | Set-Content -LiteralPath $stamp -Encoding utf8NoBOM
-'{"runners":{"fixture":{"env":{},"extraArgs":""}}}' | Set-Content -LiteralPath $options -Encoding utf8NoBOM
+[IO.File]::WriteAllText($stamp, "SimpLoaderVI v4.2.0 edition seen" + [char]10)
+'{"runners":{"local:fixture":{"env":{"SIMPLDR_TEST":"disposable"},"extraArgs":""}}}' | Set-Content -LiteralPath $options -Encoding utf8NoBOM
 'User file must survive' | Set-Content -LiteralPath $userFile -Encoding utf8NoBOM
 $paths = @($config,$stamp,$options,$userFile)
 $before = (Get-FileHash -LiteralPath $paths -Algorithm SHA256).Hash -join ';'

@@ -12,6 +12,8 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       # Actions are pinned to commits (the tag they had when pinned is in the comment).
       - name: Checkout
@@ -45,11 +47,15 @@ jobs:
         shell: pwsh
         run: ./scripts/Build-Release.ps1 -OutputDirectory build/ci
 
-      - name: Upgrade signed 4.2.0 to the exact Setup candidate
+      - name: Read packaged version
+        id: version
         shell: pwsh
         run: |
-          $setup = 'build/ci/SimpLoaderVI-v4.2.1-Setup-win-x64.exe'
-          if (Test-Path -LiteralPath $setup) { ./scripts/Test-420-SetupUpgrade.ps1 -CandidateSetup $setup }
+          $setup = @(Get-ChildItem build/ci/SimpLoaderVI-v*-Setup-win-x64.exe)
+          if ($setup.Count -ne 1 -or $setup[0].Name -notmatch '^SimpLoaderVI-v([0-9]+\.[0-9]+\.[0-9]+)-Setup-win-x64\.exe$') {
+            throw 'Expected one numeric Windows Setup.'
+          }
+          "version=$($Matches[1])" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Upload artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -70,3 +76,23 @@ jobs:
           path: |
             build/ci/setup-ui-test/*.png
             build/ci/setup-ui-test/setup-ui-result.txt
+
+  setup-upgrade:
+    needs: build
+    if: needs.build.outputs.version == '4.2.1'
+    runs-on: windows-latest
+    steps:
+      - name: Checkout upgrade fixture
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Download exact candidate
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: SimpLoaderVI-win-x64
+          path: upgrade-candidate
+      - name: Verify signed 4.2.0 to 4.2.1 in-place Setup upgrade
+        shell: pwsh
+        run: |
+          $setup = 'upgrade-candidate/SimpLoaderVI-v4.2.1-Setup-win-x64.exe'
+          ./scripts/Test-420-SetupUpgrade.ps1 -CandidateSetup $setup

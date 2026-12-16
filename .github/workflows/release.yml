@@ -78,11 +78,6 @@ jobs:
           "@
           ($notes.TrimEnd() + "`n" + $footer) | Out-File "build/release-$tag/notes.md" -Encoding utf8
 
-      - name: Verify the signed 4.2.0 to 4.2.1 Setup upgrade
-        if: steps.ver.outputs.version == '4.2.1'
-        shell: pwsh
-        run: ./scripts/Test-420-SetupUpgrade.ps1 -CandidateSetup build/release-v4.2.1/SimpLoaderVI-v4.2.1-Setup-win-x64.exe
-
       - name: Upload release files
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -94,9 +89,34 @@ jobs:
             build/release-${{ github.ref_name }}/SHA256SUMS.txt
             build/release-${{ github.ref_name }}/notes.md
 
+  setup-upgrade:
+    needs: build-windows
+    if: needs.build-windows.outputs.version == '4.2.1'
+    runs-on: windows-latest
+    steps:
+      - name: Checkout upgrade fixture
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Download exact candidate
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release
+          path: upgrade-candidate
+      - name: Verify signed 4.2.0 to 4.2.1 in-place Setup upgrade
+        shell: pwsh
+        run: |
+          $setup = 'upgrade-candidate/SimpLoaderVI-v4.2.1-Setup-win-x64.exe'
+          ./scripts/Test-420-SetupUpgrade.ps1 -CandidateSetup $setup
+
+
   publish:
     name: Publish GitHub Release
-    needs: build-windows
+    needs: [build-windows, setup-upgrade]
+    if: |
+      !cancelled() && needs.build-windows.result == 'success' &&
+      (needs.setup-upgrade.result == 'success' ||
+        (needs.build-windows.outputs.version != '4.2.1' && needs.setup-upgrade.result == 'skipped'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
