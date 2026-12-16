@@ -26,9 +26,9 @@ internal sealed class SetupWindow : Window
     private Page page = Page.Welcome;
     private readonly Grid host = new();
     private readonly Dictionary<Page, FrameworkElement> pages = [];
-    private readonly TextBlock heading = new() { FontSize = 26, Margin = new(0, 0, 0, 6), TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock heading = new() { FontSize = 26, FontWeight = FontWeights.SemiBold, Margin = new(0, 0, 0, 6), TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock intro = new() { TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 18) };
-    private readonly Button back = new() { Content = "Back", MinWidth = 90, Margin = new(0, 0, 8, 0) }, next = new() { Content = "Next", MinWidth = 110 }, cancel = new() { Content = "Cancel", MinWidth = 90 };
+    private readonly Button back = new() { Content = "Back", Width = 110, HorizontalContentAlignment = HorizontalAlignment.Center, Margin = new(0, 0, 8, 0) }, next = new() { Content = "Next", Width = 110, HorizontalContentAlignment = HorizontalAlignment.Center }, cancel = new() { Content = "Cancel", MinWidth = 90 };
     // Options
     private readonly TextBox folder = new() { Padding = new(8, 6, 8, 6) };
     private readonly CheckBox startMenu = new() { Content = "Start menu shortcut", IsChecked = true }, desktop = new() { Content = "Desktop shortcut" },
@@ -68,11 +68,15 @@ internal sealed class SetupWindow : Window
         if (testing) PrepareUiTest();
         existing = install.ExistingFolder();
 
-        Title = "SimpLoaderVI " + VersionText + " setup"; Width = 760; Height = 600; MinWidth = 640; MinHeight = 540; ResizeMode = ResizeMode.CanMinimize;
+        var workArea = SystemParameters.WorkArea;
+        Title = "SimpLoaderVI " + VersionText + " setup";
+        Width = Math.Min(760, workArea.Width); Height = Math.Min(600, workArea.Height);
+        MinWidth = Math.Min(640, workArea.Width); MinHeight = Math.Min(480, workArea.Height);
+        ResizeMode = ResizeMode.CanResize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen; FontSize = 14;
         Icon = new BitmapImage(new Uri("pack://application:,,,/assets/simp-loader-vi.ico"));
         DialogChrome.Apply(this);
-        heading.SetResourceReference(TextBlock.FontFamilyProperty, "HeadingFontFamily"); heading.SetResourceReference(TextBlock.FontWeightProperty, "HeadingFontWeight");
+        heading.FontFamily = new FontFamily("Segoe UI");
         intro.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
         folder.Text = options.Folder ?? existing ?? (testing ? Path.Combine(uiTestFolder!, "Programs", Installation.ProductName) : Installation.DefaultFolder);
         // Updating keeps the shortcuts and startup choice the user already has.
@@ -90,7 +94,7 @@ internal sealed class SetupWindow : Window
         var content = new DockPanel { Margin = new(30, 26, 30, 22) };
         var top = new StackPanel(); top.Children.Add(heading); top.Children.Add(intro);
         DockPanel.SetDock(top, Dock.Top); DockPanel.SetDock(buttons, Dock.Bottom);
-        content.Children.Add(top); content.Children.Add(buttons); content.Children.Add(host);
+        content.Children.Add(top); content.Children.Add(buttons); content.Children.Add(new ScrollViewer { Content = host, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false });
         // The app's low sunset glow behind the page, as on its own pages.
         var pageArea = new Border { Child = content }; pageArea.SetResourceReference(Border.BackgroundProperty, "BackdropBrush");
         var body = new DockPanel(); var brand = Brand(); DockPanel.SetDock(brand, Dock.Left); body.Children.Add(brand); body.Children.Add(pageArea);
@@ -98,7 +102,6 @@ internal sealed class SetupWindow : Window
         Content = root;
         Closing += (_, e) => { if (page == Page.Installing && work != null) { e.Cancel = true; work.Cancel(); } };
         Go(Page.Welcome);
-        if (testing) Loaded += async (_, _) => await RunUiTestAsync();
     }
 
     private const string TestKeys = @"Software\SimpLoaderVI-Tests\setup-ui";
@@ -436,7 +439,10 @@ internal sealed class SetupWindow : Window
     private void Snap(string name)
     {
         if (Content is not FrameworkElement root || uiTestFolder == null) return;
-        UpdateLayout();
+        // Render the production layout directly without creating or showing a native window.
+        root.Measure(new Size(760, 600));
+        root.Arrange(new Rect(0, 0, 760, 600));
+        root.UpdateLayout();
         var (w, h) = ((int)Math.Ceiling(root.ActualWidth), (int)Math.Ceiling(root.ActualHeight));
         if (w <= 0 || h <= 0) return;
         var visual = new DrawingVisual();
@@ -455,7 +461,7 @@ internal sealed class SetupWindow : Window
     /// redirected registry keys and shortcut folders, saves a PNG per page, uninstalls, runs the quiet in-app update with the old
     /// installer's switches, and writes setup-ui-result.txt (PASS or FAIL).
     /// </summary>
-    private async Task RunUiTestAsync()
+    internal async Task RunUiTestAsync()
     {
         var result = Path.Combine(uiTestFolder!, "setup-ui-result.txt");
         var passed = false;

@@ -33,7 +33,7 @@ try {
     if (!$setupVersion -or ([Version]$setupVersion).ToString(3) -ne $Version) { throw "Setup version mismatch: $setupVersion" }
 
     # Walk every setup page and install, update and uninstall the embedded payload with test registry keys and folders.
-    $process = Start-Process -FilePath $setup -ArgumentList @('--ui-test', "`"$uiTest`"") -PassThru
+    $process = Start-Process -FilePath $setup -ArgumentList @('--ui-test', "`"$uiTest`"") -WindowStyle Hidden -PassThru
     if (!$process.WaitForExit(300000)) { $process.Kill(); throw 'The setup UI test did not finish within five minutes.' }
     $resultFile = Join-Path $uiTest 'setup-ui-result.txt'
     if (!(Test-Path -LiteralPath $resultFile)) { throw 'The setup UI test wrote no result.' }

@@ -36,7 +36,8 @@ public partial class SetupApp : Application
             return;
         }
         window.Closed += (_, _) => Shutdown(window.ExitCode);
-        window.Show();
+        if (options.UiTestFolder != null) await window.RunUiTestAsync();
+        else window.Show();
     }
 
     private void Fail(Exception? ex, bool terminating)
@@ -49,7 +50,7 @@ public partial class SetupApp : Application
             try { SetupWindow.RelaunchAfterFailure(window?.RelaunchFolder ?? options.Folder ?? new Installation().ExistingFolder(), window?.FilesInstalled == true); }
             catch (Exception relaunch) { WriteLog("SimpLoaderVI could not be started again: " + relaunch.Message); }
         }
-        else if (options?.Silent != true && !terminating)
+        else if (options is { Silent: false, UiTestFolder: null } && !terminating)
         {
             try
             {
