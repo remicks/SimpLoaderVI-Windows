@@ -9,7 +9,10 @@ namespace SimpLoaderVI.Services;
 public static class RuntimePackages
 {
     private const string ManifestName = ".simploader-runtime.json";
-    public sealed record Manifest(int Schema, string Exe, string Version, List<string> Files);
+    public sealed record Manifest(int Schema, string Exe, string Version, List<string> Files)
+    {
+        public List<FolderSnapshots.Entry>? Integrity { get; init; }
+    }
     public static string Root => Path.Combine(RunnerService.EffectiveRunnersRoot, "runtimes");
     public static string DirectoryFor(RunnerProfile p) => RunnerRegistry.ValidId(p.Id) ? Path.Combine(Root, p.Id) : throw new InvalidDataException("Invalid runner ID.");
     public static string History(RunnerProfile p) => Path.Combine(RunnerService.PreviousDir(p), "packages");
@@ -147,7 +150,9 @@ public static class RuntimePackages
             }
             var executable = Path.GetFileName(newExe);
             if (!File.Exists(Path.Combine(staging, executable))) throw new InvalidDataException("Runtime has no executable.");
-            File.WriteAllText(Path.Combine(staging, ManifestName), JsonSerializer.Serialize(new Manifest(1, executable, version, managed)));
+            var owned = managed.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var integrity = files.Where(f => owned.Contains(f.Path)).ToList();
+            File.WriteAllText(Path.Combine(staging, ManifestName), JsonSerializer.Serialize(new Manifest(1, executable, version, managed) { Integrity = integrity }));
             ct.ThrowIfCancellationRequested();
             SafeStorage.SwapDirectory(staging, destination);
         }

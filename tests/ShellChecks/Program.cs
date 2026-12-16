@@ -25,6 +25,13 @@ internal static class Program
         string ColorOf(string key) => ((SolidColorBrush)ThemeService.Brush(key)).Color.ToString()[3..].Insert(0, "#");
         try
         {
+            if (args is ["--runner-protection-only"])
+            {
+                RunnerProtectionChecks.Run(Check);
+                Console.WriteLine($"PASS: {checks} protected-build and relink fixtures.");
+                return;
+            }
+            RunnerProtectionChecks.Run(Check);
             if (args is ["--shared-fonts-only"])
             {
                 CheckSharedFonts(Check);
