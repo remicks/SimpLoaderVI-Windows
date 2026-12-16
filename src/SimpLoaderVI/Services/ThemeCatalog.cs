@@ -28,6 +28,15 @@ public static class ThemeCatalog
     public static string NormalizeHeadingFont(string? name) => HeadingFonts.Contains(name) ? name! : DefaultHeadingFont;
 
     public const string NoBackground = "None";
+    public const string ThemeDefaultBackground = AppConfig.ThemeDefaultBackground;
+    private static string? BuiltInThemeBackground(string? preset) => preset switch
+    {
+        "Grandaddy Purple" => "theme-grandaddy-purple.jpg",
+        "Kush After Dark" => "theme-kush-after-dark.jpg",
+        "Sour Diesel" => "theme-sour-diesel.jpg",
+        "Northern Lights Out" => "theme-northern-lights-out.jpg",
+        _ => null
+    };
     /// <summary>
     /// Window background pictures (assets/backgrounds, 1920x1080 JPEG resources). They sit under a scrim in the window
     /// colour, so the pages stay readable in every palette; see THIRD-PARTY-NOTICES.md for where each one comes from.
@@ -37,9 +46,14 @@ public static class ThemeCatalog
         ("Wireframe Mountains", "12-wireframe-mountains.jpg"), ("Neon Highway", "01-neon-grid-sunset.jpg"), ("Pink Clouds", "02-retro-cloudy-sunset.jpg"),
         ("Island Dusk", "03-retro-sunrise-lake.jpg"), ("Low Sun", "04-sunset-3.jpg"), ("Night Drive", "05-retro-car-sunset.jpg"),
         ("Tropical Beach", "06-tropical-beach.jpg"), ("Palm Silhouettes", "07-palms-purple.jpg"), ("Boulevard Palms", "08-evening-palms.jpg") });
-    public static IEnumerable<string> BackgroundNames => Backgrounds.Select(b => b.Name).Prepend(NoBackground);
-    public static string NormalizeBackground(string? name) => Backgrounds.Any(b => b.Name == name) ? name! : NoBackground;
-    public static string? BackgroundFile(string? name) => Backgrounds.FirstOrDefault(b => b.Name == name).File;
+    public static IEnumerable<string> BackgroundNames => Backgrounds.Select(b => b.Name).Prepend(NoBackground).Prepend(ThemeDefaultBackground);
+    public static string NormalizeBackground(string? name) => name == ThemeDefaultBackground || Backgrounds.Any(b => b.Name == name) ? name! : NoBackground;
+    public static string? BackgroundFile(string? name, string? preset = null) => NormalizeBackground(name) switch
+    {
+        ThemeDefaultBackground => BuiltInThemeBackground(preset),
+        NoBackground => null,
+        var named => Backgrounds.FirstOrDefault(b => b.Name == named).File
+    };
     /// <summary>How much of the window colour covers a background picture: enough that body text keeps 4.5:1 everywhere.</summary>
     public static double BackgroundScrim(bool dark) => dark ? 0.88 : 0.92;
     public const string DefaultPreset = AppConfig.DefaultAccentName;

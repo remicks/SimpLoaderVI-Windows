@@ -35,6 +35,10 @@ Chicle and Shrikhand were obtained from Google Fonts commit `99c71a05dd6b9e1224b
 - `Shrikhand-Regular.ttf`: `8ba32f6d6a96fb8dbc92fc1acfbc4d2123d5348063d89b2c3dd784e7afcb81af`
 - `OFL-Shrikhand.txt`: `325e890b8b26fe0a683c3ba24c506d902bdd7034d9c47bd7fa2bb72b5433b9c9`
 
+## Theme artwork
+
+The optional built-in botanical images for Grandaddy Purple, Kush After Dark, Sour Diesel, and Northern Lights Out are original generated artwork for SimpLoaderVI. They are stored locally as optimized 1920×1080 JPEG resources and are not fetched when the app runs.
+
 ## Background pictures
 
 The window backgrounds (Settings > Appearance > Background) are in `src/SimpLoaderVI/assets/backgrounds`. Each was cropped and resized to 1920x1080; the four marked "graded" were also recoloured with a violet-to-pink gradient map to match the Vice Nights palette.
