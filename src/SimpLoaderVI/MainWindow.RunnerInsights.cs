@@ -208,11 +208,13 @@ public partial class MainWindow
         }
         refreshDisplay.Click += async (_, _) => await ReadDisplays(true);
         win.Loaded += async (_, _) => await ReadDisplays(false);
+        var frameTimes = new Button { Content = "Compare frame-time captures", Style = (Style)FindResource("SecondaryButton") };
+        frameTimes.Click += (_, _) => OpenFrameComparison(win);
         var versionGrid = new UniformGrid { Columns = 3, Margin = new Thickness(0, 0, 0, 8) };
         versionGrid.Children.Add(installed); versionGrid.Children.Add(pinned); versionGrid.Children.Add(available);
         win.Content = DialogLayout([Txt("Read-only runner versions and display readiness. This does not install or launch anything."),
             runners, versionGrid, checkUpdates, meta, notes, Txt("Monitor and HDR readiness"),
-            displays, hdr, refreshDisplay, displayStatus, Txt("Local session summaries"), tracking, history, clear, status],
+            displays, hdr, refreshDisplay, displayStatus, Txt("Local session summaries"), tracking, history, clear, status, frameTimes],
             new Button { Content = "Close", IsCancel = true });
         UpdateChoice();
         win.ShowDialog();

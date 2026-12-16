@@ -7,6 +7,7 @@ internal static class RunnerInsightsChecks
 {
     internal static void Run(Action<bool, string> check)
     {
+        FrameTimeChecks.Run(check);
         check(!new AppConfig().RecordRunnerSessions, "Session collection is off by default.");
         check(SettingsTransfer.MachineOnly.Contains(nameof(AppConfig.RecordRunnerSessions)) &&
             SettingsTransfer.MachineOnly.Contains(nameof(AppConfig.RunnerDisplayPreferences)), "Sessions and display preferences are not transferred.");
