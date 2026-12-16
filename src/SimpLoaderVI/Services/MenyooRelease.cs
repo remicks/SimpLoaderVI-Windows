@@ -14,6 +14,13 @@ public static partial class MenyooRelease
 
     public sealed record Trainer(string Tag, string Asset, string Sha256);
 
+    // Proof applies to exactly the archive whose contents were reviewed, never to a later ZIP or a reupload.
+    public static string RecipeReview(Trainer release) =>
+        release is { Tag: "v4.3.1", Asset: "Menyoo-DX12-v4.3.1-Windows-x64.zip",
+            Sha256: "b10c54a61245d25622aab6ddca90e62f3e88004e08f414527b92a77dfb0a797e" }
+        ? "Native solo install unavailable: the reviewed archive has a solo system proxy, but its only non-proxy DLL is in the combined Trainer/Co-Op variant. No supported runner is confirmed for that layout."
+        : "Native solo install unavailable: this exact package has not been reviewed for a supported non-proxy solo recipe.";
+
     public static Trainer ReadTrainer(string json)
     {
         using var document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 32 });

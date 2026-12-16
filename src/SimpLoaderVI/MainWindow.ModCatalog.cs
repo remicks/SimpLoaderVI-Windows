@@ -115,7 +115,7 @@ public partial class MainWindow
             var release = MenyooRelease.ReadTrainer(json);
             _menyooCheckStatus = $"Latest listed Trainer: {release.Tag}. GitHub lists a SHA-256 for the package. " +
                 "Installed version and compatibility are unknown. Nothing was downloaded or changed. " +
-                "Use Project and instructions for your exact runner and install mode.";
+                MenyooRelease.RecipeReview(release) + " Use Project and instructions for your exact runner and install mode.";
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or System.Text.Json.JsonException or System.Net.Http.HttpRequestException or OperationCanceledException)
         {

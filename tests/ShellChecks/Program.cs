@@ -92,6 +92,11 @@ internal static class Program
                 System.Text.Json.JsonSerializer.Serialize(new { tag_name = tag, draft, prerelease, assets });
             Check(MenyooRelease.ReadTrainer(Release(false, false, "v4.3.1", coOp, official)) is { Tag: "v4.3.1" } trainer &&
                 trainer.Asset == file && trainer.Sha256 == sha, "Official Trainer metadata is isolated from Co-Op.");
+            var reviewedTrainer = new MenyooRelease.Trainer("v4.3.1", file, "b10c54a61245d25622aab6ddca90e62f3e88004e08f414527b92a77dfb0a797e");
+            Check(MenyooRelease.RecipeReview(reviewedTrainer).Contains("combined Trainer/Co-Op") &&
+                MenyooRelease.RecipeReview(reviewedTrainer with { Sha256 = sha }).Contains("has not been reviewed") &&
+                MenyooRelease.RecipeReview(reviewedTrainer with { Tag = "v4.3.2" }).Contains("has not been reviewed"),
+                "Recipe findings apply only to the exact audited ZIP; no other payload inherits that conclusion.");
             foreach (var rejected in new[]
             {
                 Release(true, false, "v4.3.1", official), Release(false, true, "v4.3.1", official),
