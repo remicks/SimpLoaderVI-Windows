@@ -612,7 +612,7 @@ Accent palette ||| Palette d'accent
 Custom accent ||| Accent personnalisé
 Interface font ||| Police de l'interface
 Heading font ||| Police des titres
-Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback. ||| Choisissez Personnalisé dans Palette d'accent pour utiliser votre couleur hex. Les polices utilisent celles installées dans Windows, avec Segoe UI en secours.
+Choose Custom in Accent palette to use your hex color. Bundled fonts work offline. Windows font choices fall back to Segoe UI. ||| Choisissez Personnalisé dans Palette d'accent pour utiliser votre couleur hex. Les polices intégrées fonctionnent hors ligne. Les polices Windows utilisent Segoe UI en secours.
 Update automatically ||| Mettre à jour automatiquement
 What each runner's project recommends (pick your GPU on the Runners page) and your own extra arguments and variables for it. Yours win over the recommended ones. ||| Ce que recommande le projet de chaque runner (choisissez votre GPU sur la page Runners) et vos propres arguments et variables. Les vôtres l'emportent sur les recommandés.
 Use the recommended settings ||| Utiliser les réglages recommandés

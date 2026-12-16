@@ -612,7 +612,7 @@ Accent palette ||| Палитра акцента
 Custom accent ||| Свой акцент
 Interface font ||| Шрифт интерфейса
 Heading font ||| Шрифт заголовков
-Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback. ||| Выберите «Свой» в палитре акцента, чтобы использовать свой hex-цвет. Шрифты берутся из установленных в Windows, запасной — Segoe UI.
+Choose Custom in Accent palette to use your hex color. Bundled fonts work offline. Windows font choices fall back to Segoe UI. ||| Выберите «Свой» в палитре акцента, чтобы использовать свой hex-цвет. Встроенные шрифты работают без интернета. Запасной шрифт для шрифтов Windows — Segoe UI.
 Update automatically ||| Обновлять автоматически
 What each runner's project recommends (pick your GPU on the Runners page) and your own extra arguments and variables for it. Yours win over the recommended ones. ||| Что рекомендует проект каждого раннера (выберите GPU на странице «Раннеры»), и ваши собственные аргументы и переменные. Ваши важнее рекомендуемых.
 Use the recommended settings ||| Использовать рекомендуемые настройки

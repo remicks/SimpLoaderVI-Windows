@@ -602,7 +602,7 @@ Accent palette ||| Vurgu paleti
 Custom accent ||| Özel vurgu
 Interface font ||| Arayüz yazı tipi
 Heading font ||| Başlık yazı tipi
-Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback. ||| Hex renginizi kullanmak için Vurgu paletinde Özel'i seçin. Yazı tipleri Windows'ta yüklü olanlardan gelir, yedek olarak Segoe UI kullanılır.
+Choose Custom in Accent palette to use your hex color. Bundled fonts work offline. Windows font choices fall back to Segoe UI. ||| Hex renginizi kullanmak için Vurgu paletinde Özel'i seçin. Birlikte gelen yazı tipleri çevrimdışı çalışır. Windows yazı tiplerinde yedek olarak Segoe UI kullanılır.
 Update automatically ||| Otomatik güncelle
 What each runner's project recommends (pick your GPU on the Runners page) and your own extra arguments and variables for it. Yours win over the recommended ones. ||| Her runner'ın projesinin önerdikleri (GPU'nuzu Runner'lar sayfasında seçin) ve kendi ek bağımsız değişkenleriniz ve değişkenleriniz. Sizinkiler önerilenlerin önüne geçer.
 Use the recommended settings ||| Önerilen ayarları kullan

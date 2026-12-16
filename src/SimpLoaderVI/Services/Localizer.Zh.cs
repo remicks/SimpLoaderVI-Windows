@@ -646,7 +646,7 @@ Accent palette ||| 强调色方案
 Custom accent ||| 自定义强调色
 Interface font ||| 界面字体
 Heading font ||| 标题字体
-Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback. ||| 在“强调色方案”中选择“自定义”即可使用你的十六进制颜色。字体使用 Windows 已安装的字体，后备为 Segoe UI。
+Choose Custom in Accent palette to use your hex color. Bundled fonts work offline. Windows font choices fall back to Segoe UI. ||| 在“强调色方案”中选择“自定义”即可使用你的十六进制颜色。 内置字体可离线使用。Windows 字体使用 Segoe UI 作为后备。
 Update automatically ||| 自动更新
 What each runner's project recommends (pick your GPU on the Runners page) and your own extra arguments and variables for it. Yours win over the recommended ones. ||| 每个运行器项目推荐的设置(在“运行器”页面选择你的 GPU)以及你自己额外的参数和变量。你的设置优先于推荐设置。
 Use the recommended settings ||| 使用推荐设置
