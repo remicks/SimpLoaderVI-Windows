@@ -32,6 +32,12 @@ internal static class Program
                 return;
             }
             RunnerProtectionChecks.Run(Check);
+            if (args is ["--herbal-appearance-only"])
+            {
+                HerbalAppearanceChecks.Run(Check);
+                Console.WriteLine($"PASS: {checks} appearance checks; detached rendering only.");
+                return;
+            }
             if (args is ["--shared-fonts-only"])
             {
                 CheckSharedFonts(Check);

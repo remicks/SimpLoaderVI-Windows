@@ -23,7 +23,7 @@ public static class ThemeCatalog
     /// Heading font choices. The display fonts are bundled from Google Fonts (SIL Open Font License 1.1, see
     /// assets/fonts/OFL-*.txt) as WPF resources; "Interface font" uses the chosen interface font.
     /// </summary>
-    public static readonly string[] HeadingFonts = [DefaultHeadingFont, "Rubik Mono One", "Bungee", SameAsInterfaceFont];
+    public static readonly string[] HeadingFonts = [DefaultHeadingFont, "Rubik Mono One", "Bungee", "Chicle", "Shrikhand", SameAsInterfaceFont];
     public static string NormalizeHeadingFont(string? name) => HeadingFonts.Contains(name) ? name! : DefaultHeadingFont;
 
     public const string NoBackground = "None";
@@ -50,6 +50,7 @@ public static class ThemeCatalog
         new("Warm Sand", "#B58B50"), new("Rose Quartz", "#C982A2"), new("Graphite", "#8E99A8"),
         // v0.13.13 minimal palettes: low-saturation neutrals with one restrained accent.
         new("Mono", "#71717A"), new("Ink & Paper", "#3F6FA8"), new("Sage", "#6E9179"), new("Clay", "#B07560"), new("Lilac Haze", "#8A80C0"),
+        new("Grandaddy Purple", "#C185F5"), new("Kush After Dark", "#B3E369"), new("Sour Diesel", "#C8D65D"), new("Northern Lights Out", "#58D6B4"),
         // Last, so the list reads as presets first; it uses the colour typed below the list.
         new("Custom", "#F07DBB") });
 
@@ -82,6 +83,14 @@ public static class ThemeCatalog
         ("Clay", false) => new("#F8F5F3", "#FFFFFF", "#F1ECE9", "#2E2421", "#5F504B", "#95867F", "#EBE4E0", "#E7DED9", "#E3DAD5", "#76655F"),
         ("Lilac Haze", true) => new("#141319", "#1B1A22", "#25232E", "#F2F0F8", "#B2ADC4", "#716C85", "#2E2B39", "#322E40", "#2F2C39", "#5C5770"),
         ("Lilac Haze", false) => new("#F7F6FA", "#FFFFFF", "#F0EEF6", "#26233A", "#575270", "#8F8AA5", "#E9E6F2", "#E4E0F0", "#E1DEEB", "#6C6785"),
+        ("Grandaddy Purple", true) => new("#190F26", "#231435", "#301B48", "#FAF1FF", "#D2B8EA", "#8766AC", "#3F2659", "#482669", "#3B2A51", "#695080"),
+        ("Grandaddy Purple", false) => new("#F6EFFC", "#FFFCFF", "#EEE2F9", "#311742", "#654574", "#9374A8", "#EBDCF8", "#E7D1F7", "#E2D0EC", "#79548D"),
+        ("Kush After Dark", true) => new("#101A10", "#172518", "#203322", "#F2F9DE", "#BCD295", "#769358", "#2C4327", "#354F29", "#31442A", "#5D763D"),
+        ("Kush After Dark", false) => new("#F2F6E7", "#FCFFF6", "#E9F0DB", "#263320", "#546941", "#81976A", "#E3ECD3", "#DBE8C6", "#D6E1C8", "#607449"),
+        ("Sour Diesel", true) => new("#171917", "#202320", "#2B302B", "#F7F8DF", "#CAD0A1", "#7F8A54", "#353D2E", "#443C26", "#3C432F", "#6D7144"),
+        ("Sour Diesel", false) => new("#F7F6EB", "#FFFDF6", "#F1ECD9", "#353522", "#605C40", "#908761", "#F0E9D3", "#EAE2C0", "#E4DDC7", "#746D4D"),
+        ("Northern Lights Out", true) => new("#091B20", "#0E2529", "#173338", "#E9FBF6", "#A4CEC6", "#578C85", "#21474A", "#245052", "#2B4849", "#497470"),
+        ("Northern Lights Out", false) => new("#EEF8F5", "#F8FFFC", "#E2F2ED", "#173C3B", "#486864", "#719390", "#DAEFE9", "#D0EAE3", "#D2E6E1", "#547873"),
         (_, true) => new("#111019", "#171522", "#211E2D", "#F4F0FF", "#AEA6BD", "#655871", "#393047", "#352844", "#393141", "#51495F"),
         _ => new("#F5F7FA", "#FFFFFF", "#EDF1F6", "#202938", "#526174", "#8492A6", "#E7ECF3", "#E5EAF3", "#DCE2EB", "#637083")
     };

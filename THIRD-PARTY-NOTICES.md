@@ -25,6 +25,15 @@ The heading fonts are bundled unmodified from the [Google Fonts repository](http
 | Bowlby One | Copyright (c) 2011 by vernon adams; Reserved Font Names "Bowlby", "Bowlby One" and "Bowlby One SC" | `OFL-BowlbyOne.txt` |
 | Rubik Mono One | Copyright 2015 The Rubik Project Authors | `OFL-RubikMonoOne.txt` |
 | Bungee | Copyright 2023 The Bungee Project Authors | `OFL-Bungee.txt` |
+| Chicle | Angel Koziupa and Alejandro Paul; Reserved Font Name "Chicle" | [OFL-Chicle.txt](https://github.com/google/fonts/blob/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/chicle/OFL.txt) |
+| Shrikhand | Copyright (c) 2015 Jonny Pinhorn | [OFL-Shrikhand.txt](https://github.com/google/fonts/blob/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/shrikhand/OFL.txt) |
+
+Chicle and Shrikhand were obtained from Google Fonts commit `99c71a05dd6b9e1224bd42d3ecef52ad91f72f65`. SHA-256 for the exact bundled files:
+
+- `Chicle-Regular.ttf`: `2c82494b86d3f03821284d60f2209a33218adde0dad7133ce3eb063b4363372b`
+- `OFL-Chicle.txt`: `f27cbf1055db7b9dd80bce5cd12b462f2d9ed7313d84dd8bfef1ddd2b61bdfc5`
+- `Shrikhand-Regular.ttf`: `8ba32f6d6a96fb8dbc92fc1acfbc4d2123d5348063d89b2c3dd784e7afcb81af`
+- `OFL-Shrikhand.txt`: `325e890b8b26fe0a683c3ba24c506d902bdd7034d9c47bd7fa2bb72b5433b9c9`
 
 ## Background pictures
 
