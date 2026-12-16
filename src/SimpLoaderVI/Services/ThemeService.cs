@@ -68,7 +68,9 @@ public static class ThemeService
         Set("SuccessSurfaceBrush", IsDark ? "#2664E6BA" : "#1A146C43"); Set("WarningSurfaceBrush", IsDark ? "#26FFD080" : "#1A865000");
         Set("DangerSurfaceBrush", IsDark ? "#2EFF8D9C" : "#1AB4233A");
         ApplyDecor(app, config.AccentName, palette, accent);
-        ApplyBackground(app, config.Background, palette);
+        var (photo, backgroundScrim) = BackgroundLayers(config.Background, config.AccentName, palette, IsDark, SystemParameters.HighContrast);
+        app.Resources["BackgroundImageBrush"] = photo;
+        app.Resources["BackgroundScrimBrush"] = backgroundScrim;
         var font = InterfaceFont(config.UiFont);
         app.Resources["UiFontFamily"] = font;
         var display = BundledHeadingFamily(ThemeCatalog.NormalizeHeadingFont(config.HeadingFont), font);
@@ -206,9 +208,9 @@ public static class ThemeService
     private static readonly Dictionary<string, ImageSource> BackgroundCache = new();
 
     /// <summary>The picture for a background name, decoded once (null for None or when it cannot be loaded).</summary>
-    public static ImageSource? BackgroundImage(string? name)
+    public static ImageSource? BackgroundImage(string? name, string? preset = null)
     {
-        if (ThemeCatalog.BackgroundFile(ThemeCatalog.NormalizeBackground(name)) is not { } file) return null;
+        if (ThemeCatalog.BackgroundFile(name, preset) is not { } file) return null;
         if (BackgroundCache.TryGetValue(file, out var cached)) return cached;
         BackgroundCache.Clear();   // only the picture in use stays decoded (each is several MB); switching back decodes it again
         try
@@ -226,18 +228,14 @@ public static class ThemeService
 
     // The picture fills the page area (anchored to the bottom, where the horizon sits); over it a scrim in the window
     // colour keeps text on the page as readable as on the plain window.
-    private static void ApplyBackground(Application app, string? name, ThemePalette palette)
+    internal static (Brush Photo, Brush Scrim) BackgroundLayers(string? name, string? preset, ThemePalette palette, bool dark, bool highContrast)
     {
-        if (BackgroundImage(name) is not { } image)
-        {
-            app.Resources["BackgroundImageBrush"] = Brushes.Transparent;
-            app.Resources["BackgroundScrimBrush"] = Brushes.Transparent;
-            return;
-        }
-        app.Resources["BackgroundImageBrush"] = Frozen(new ImageBrush(image) { Stretch = Stretch.UniformToFill, AlignmentY = AlignmentY.Bottom });
+        if (highContrast || BackgroundImage(name, preset) is not { } image)
+            return (Brushes.Transparent, Brushes.Transparent);
+        var photo = Frozen(new ImageBrush(image) { Stretch = Stretch.UniformToFill, AlignmentY = AlignmentY.Bottom });
         var scrim = C(palette.Window);
-        scrim.A = (byte)Math.Round(255 * ThemeCatalog.BackgroundScrim(IsDark));
-        app.Resources["BackgroundScrimBrush"] = Frozen(new SolidColorBrush(scrim));
+        scrim.A = (byte)Math.Round(255 * ThemeCatalog.BackgroundScrim(dark));
+        return (photo, Frozen(new SolidColorBrush(scrim)));
     }
 
     private static void SystemChanged(object? sender, PropertyChangedEventArgs e)

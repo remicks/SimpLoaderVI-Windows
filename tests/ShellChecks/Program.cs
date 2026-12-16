@@ -32,6 +32,12 @@ internal static class Program
                 return;
             }
             RunnerProtectionChecks.Run(Check);
+            if (args is ["--herbal-backgrounds-only"])
+            {
+                HerbalBackgroundChecks.Run(Check);
+                Console.WriteLine($"PASS: {checks} herbal background checks; no windows constructed.");
+                return;
+            }
             if (args is ["--herbal-appearance-only"])
             {
                 HerbalAppearanceChecks.Run(Check);
@@ -427,8 +433,9 @@ internal static class Program
                 }
                 Check(worst >= 4.5, $"Text over the {name} background drops to {worst:0.00}:1.");
             }
-            ThemeService.Apply(new AppConfig());
-            Check(app.Resources["BackgroundImageBrush"] == Brushes.Transparent, "No background must be the default.");
+            HerbalBackgroundChecks.Run(Check);
+            ThemeService.Apply(new AppConfig { Background = ThemeCatalog.NoBackground });
+            Check(app.Resources["BackgroundImageBrush"] == Brushes.Transparent, "Explicit None keeps the background plain.");
 
             // Custom runner addresses reach git as data: only plain https repository addresses are accepted.
             foreach (var good in new[] { "https://github.com/owner/repo", "https://github.com/owner/repo.git", "https://git.example.org/group/sub/repo/" })

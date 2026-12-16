@@ -662,6 +662,8 @@ Remove the ?query or #part from the URL. ||| Remova a parte ?consulta ou #fragme
 The URL needs a web host name, such as github.com. ||| A URL precisa de um nome de host web, como github.com.
 The URL needs the owner and the repository, for example https://github.com/owner/repository. ||| A URL precisa do dono e do repositório, por exemplo https://github.com/owner/repository.
 Background ||| Plano de fundo
+Theme default uses matching artwork when available. Choose None to turn it off, or pick another bundled image. ||| O fundo padrão do tema exibe uma imagem que combina com ele, quando disponível. Você pode desativá-la ou escolher outra imagem incluída.
+Preview shows colors, fonts, and background. Select Save appearance to keep them. ||| A prévia mostra as cores, as fontes e o fundo. Salve a aparência para manter as alterações.
 A picture behind the pages. It is dimmed so text stays readable. ||| Uma imagem atrás das páginas. Ela é escurecida para o texto continuar legível.
 # ---- ported from AmericasLauncher 2.2.4
 Check manually added exe ||| Verificar exe adicionado manualmente

@@ -19,8 +19,9 @@ public sealed class AppConfig
     public string UiFont { get; set; } = "Segoe UI";
     /// <summary>Font for page titles and the brand lettering: a bundled display font or "Interface font".</summary>
     public string HeadingFont { get; set; } = "Bowlby One";   // ThemeCatalog.DefaultHeadingFont
-    /// <summary>Window background picture by name (ThemeCatalog.Backgrounds), or "None".</summary>
-    public string Background { get; set; } = "None";
+    public const string ThemeDefaultBackground = "Theme default";
+    /// <summary>Theme artwork, a named picture, or explicit "None". Existing saved names are preserved.</summary>
+    public string Background { get; set; } = ThemeDefaultBackground;
     public bool SidebarCollapsed { get; set; }
     public bool ActivityVisible { get; set; }
     /// <summary>The Activity panel's width (dragged at its left edge), and whether it is in a window of its own.</summary>

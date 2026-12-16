@@ -662,6 +662,8 @@ Remove the ?query or #part from the URL. ||| Уберите из адреса ч
 The URL needs a web host name, such as github.com. ||| В адресе нужно имя веб-узла, например github.com.
 The URL needs the owner and the repository, for example https://github.com/owner/repository. ||| В адресе нужны владелец и репозиторий, например https://github.com/owner/repository.
 Background ||| Фон
+Theme default uses matching artwork when available. Choose None to turn it off, or pick another bundled image. ||| Фон темы по умолчанию показывает подходящее изображение, если оно доступно. Его можно отключить или выбрать другое встроенное изображение.
+Preview shows colors, fonts, and background. Select Save appearance to keep them. ||| Предпросмотр показывает цвета, шрифты и фон. Сохраните оформление, чтобы применить изменения.
 A picture behind the pages. It is dimmed so text stays readable. ||| Картинка за страницами. Она затемнена, чтобы текст оставался читаемым.
 # ---- ported from AmericasLauncher 2.2.4
 Check manually added exe ||| Проверить вручную добавленный exe

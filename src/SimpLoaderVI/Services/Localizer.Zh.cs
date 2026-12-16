@@ -696,6 +696,8 @@ Remove the ?query or #part from the URL. ||| 请从 URL 中删除 ?查询 或 #�
 The URL needs a web host name, such as github.com. ||| URL 需要包含网站主机名，例如 github.com。
 The URL needs the owner and the repository, for example https://github.com/owner/repository. ||| URL 需要包含所有者和仓库，例如 https://github.com/owner/repository。
 Background ||| 背景
+Theme default uses matching artwork when available. Choose None to turn it off, or pick another bundled image. ||| 主题默认背景会在有配套图片时显示该图片。您可以关闭背景图片，或选择另一张内置图片。
+Preview shows colors, fonts, and background. Select Save appearance to keep them. ||| 预览会显示颜色、字体和背景。请保存外观以保留更改。
 A picture behind the pages. It is dimmed so text stays readable. ||| 页面后面的图片。会被调暗，让文字保持清晰可读。
 # ---- ported from AmericasLauncher 2.2.4
 Check manually added exe ||| 检查手动添加的 exe

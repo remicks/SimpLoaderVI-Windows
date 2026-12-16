@@ -652,6 +652,8 @@ Remove the ?query or #part from the URL. ||| URL'den ?sorgu veya #parça kısmı
 The URL needs a web host name, such as github.com. ||| URL'de github.com gibi bir web ana bilgisayar adı olmalı.
 The URL needs the owner and the repository, for example https://github.com/owner/repository. ||| URL'de sahip ve depo olmalı, örneğin https://github.com/owner/repository.
 Background ||| Arka plan
+Theme default uses matching artwork when available. Choose None to turn it off, or pick another bundled image. ||| Temanın varsayılan arka planı, varsa temaya uygun bir görsel gösterir. Bu görseli kapatabilir veya başka bir hazır görsel seçebilirsiniz.
+Preview shows colors, fonts, and background. Select Save appearance to keep them. ||| Önizleme renkleri, yazı tiplerini ve arka planı gösterir. Değişiklikleri korumak için görünümü kaydedin.
 A picture behind the pages. It is dimmed so text stays readable. ||| Sayfaların arkasında bir resim. Metin okunaklı kalsın diye soluklaştırılır.
 # ---- ported from AmericasLauncher 2.2.4
 Check manually added exe ||| Elle eklenen exe'yi denetle

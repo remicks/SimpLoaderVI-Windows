@@ -16,7 +16,7 @@ public partial class MainWindow
 {
     private void InitializeAppearancePreview()
     {
-        foreach (var combo in new[] { AppearanceModeBox, AppearanceAccentBox, AppearanceFontBox, AppearanceHeadingFontBox })
+        foreach (var combo in new[] { AppearanceModeBox, AppearanceAccentBox, AppearanceFontBox, AppearanceHeadingFontBox, AppearanceBackgroundBox })
             combo.SelectionChanged += (_, _) => RefreshAppearancePreview();
         AppearanceHexBox.TextChanged += (_, _) => RefreshAppearancePreview();
         foreach (var combo in new[] { AppearanceModeBox, AppearanceAccentBox, AppearanceFontBox, AppearanceHeadingFontBox, AppearanceBackgroundBox })
@@ -39,10 +39,14 @@ public partial class MainWindow
         var preset = AppearanceAccentBox.SelectedItem as string ?? ThemeCatalog.DefaultPreset;
         var hex = ThemeCatalog.ValidHex(AppearanceHexBox.Text) ? ThemeCatalog.NormalizeHex(AppearanceHexBox.Text) : null;
         var surfaceName = preset is "Pink & Blue" or "Custom" ? "Graphite" : preset;
-        var surface = ThemeCatalog.Surfaces(surfaceName, ThemeService.ResolveDark(AppearanceModeBox.SelectedItem as string ?? "Dark"));
+        var dark = ThemeService.ResolveDark(AppearanceModeBox.SelectedItem as string ?? "Dark");
+        var surface = ThemeCatalog.Surfaces(surfaceName, dark);
         var accent = ThemeCatalog.EffectiveAccent(preset, hex);
         var highContrast = SystemParameters.HighContrast;
-        AppearancePreviewSample.Background = highContrast ? SystemColors.WindowBrush : ColorBrush(surface.Surface);
+        AppearancePreviewSample.Background = highContrast ? SystemColors.WindowBrush : ColorBrush(surface.Window);
+        var (photo, scrim) = ThemeService.BackgroundLayers(AppearanceBackgroundBox.SelectedItem as string, preset, surface, dark, highContrast);
+        AppearancePreviewPhoto.Background = photo;
+        AppearancePreviewScrim.Background = scrim;
         AppearancePreviewHeading.Foreground = AppearancePreviewBody.Foreground = highContrast ? SystemColors.WindowTextBrush : ColorBrush(surface.Text);
         AppearancePreviewAccent.Background = highContrast ? SystemColors.HighlightBrush : ColorBrush(accent);
         AppearancePreviewAction.Foreground = highContrast ? SystemColors.HighlightTextBrush : ColorBrush(ThemeCatalog.OnAccent(accent));
@@ -53,7 +57,7 @@ public partial class MainWindow
             ? Localizer.T("Windows high contrast colors take priority.")
             : preset == "Custom" && hex is null
                 ? Localizer.T("Enter a color in #RRGGBB format. The preview shows a fallback until then.")
-                : Localizer.T("Preview shows colors and fonts. The background changes after you save.");
+                : Localizer.T("Preview shows colors, fonts, and background. Select Save appearance to keep them.");
     }
 
     private void ResetAppearanceDraft_Click(object sender, RoutedEventArgs e)

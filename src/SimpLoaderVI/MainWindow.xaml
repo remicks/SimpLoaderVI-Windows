@@ -1412,18 +1412,22 @@
                                     </StackPanel>
                                     <StackPanel Width="190" Margin="0,0,0,12">
                                         <Label Content="Background" Target="{Binding ElementName=AppearanceBackgroundBox}" />
-                                        <ComboBox x:Name="AppearanceBackgroundBox" ToolTip="A picture behind the pages. It is dimmed so text stays readable." AutomationProperties.Name="Background" />
+                                        <ComboBox x:Name="AppearanceBackgroundBox" ToolTip="Theme default uses matching artwork when available. Choose None to turn it off, or pick another bundled image." AutomationProperties.Name="Background" />
                                     </StackPanel>
                                 </WrapPanel>
                                 <TextBlock x:Name="HeadingFontHint" Text="" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,8" Visibility="Collapsed" />
                                 <TextBlock Text="Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,12" />
                                 <TextBlock Text="Appearance is a draft until you select Save appearance." TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource MutedBrush}" />
-                                <Border x:Name="AppearancePreviewSample" Padding="12" Margin="0,0,0,8" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource SubtleBorderBrush}" AutomationProperties.Name="Appearance preview">
-                                    <StackPanel>
-                                        <TextBlock x:Name="AppearancePreviewHeading" Text="Appearance preview" FontSize="16" TextWrapping="Wrap" />
-                                        <TextBlock x:Name="AppearancePreviewBody" Text="Sample interface text and accent" TextWrapping="Wrap" />
-                                        <Border x:Name="AppearancePreviewAccent" HorizontalAlignment="Left" CornerRadius="4" Padding="8,4" Margin="0,6,0,0"><TextBlock x:Name="AppearancePreviewAction" Text="Sample action" TextWrapping="Wrap" /></Border>
-                                    </StackPanel>
+                                <Border x:Name="AppearancePreviewSample" Margin="0,0,0,8" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource SubtleBorderBrush}" AutomationProperties.Name="Appearance preview">
+                                    <Grid>
+                                        <Border x:Name="AppearancePreviewPhoto" CornerRadius="7" IsHitTestVisible="False" />
+                                        <Border x:Name="AppearancePreviewScrim" CornerRadius="7" IsHitTestVisible="False" />
+                                        <StackPanel Margin="12">
+                                            <TextBlock x:Name="AppearancePreviewHeading" Text="Appearance preview" FontSize="16" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="AppearancePreviewBody" Text="Sample interface text and accent" TextWrapping="Wrap" />
+                                            <Border x:Name="AppearancePreviewAccent" HorizontalAlignment="Left" CornerRadius="4" Padding="8,4" Margin="0,6,0,0"><TextBlock x:Name="AppearancePreviewAction" Text="Sample action" TextWrapping="Wrap" /></Border>
+                                        </StackPanel>
+                                    </Grid>
                                 </Border>
                                 <TextBlock x:Name="AppearancePreviewStatus" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,8" />
                                 <WrapPanel>
