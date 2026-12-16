@@ -8,7 +8,7 @@
  <SolidColorBrush x:Key="AccentTextBrush" Color="#BE2B4E" /><SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
  <SolidColorBrush x:Key="SubtleBorderBrush" Color="#DCE2EB" />
  <!-- Decorative brushes; ThemeService replaces them per preset (Vice Nights adds the neon sunset look). -->
- <SolidColorBrush x:Key="BrandBrush" Color="#202938" /><SolidColorBrush x:Key="NavMarkerBrush" Color="#BE2B4E" />
+ <SolidColorBrush x:Key="TitleBrandBrush" Color="#202938" /><SolidColorBrush x:Key="BrandBrush" Color="#202938" /><SolidColorBrush x:Key="NavMarkerBrush" Color="#BE2B4E" />
  <SolidColorBrush x:Key="StripeBrush" Color="#BE2B4E" /><FontStyle x:Key="BrandFontStyle">Italic</FontStyle><FontWeight x:Key="HeadingFontWeight">Bold</FontWeight><SolidColorBrush x:Key="BackdropBrush" Color="Transparent" /><SolidColorBrush x:Key="BackgroundImageBrush" Color="Transparent" /><SolidColorBrush x:Key="BackgroundScrimBrush" Color="Transparent" />
  <FontFamily x:Key="UiFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily><FontFamily x:Key="HeadingFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
  <!-- Clickable brand header, with theme-aware hover and keyboard focus. -->

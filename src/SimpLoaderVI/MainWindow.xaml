@@ -284,7 +284,7 @@
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0"><Button Content="" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Style="{StaticResource CaptionButtonStyle}" Click="ToggleSidebar_Click" ToolTip="Toggle navigation (Ctrl+B)" AutomationProperties.Name="Toggle navigation" WindowChrome.IsHitTestVisibleInChrome="True" Margin="0,0,8,0" />
                     <Button x:Name="TitleRepositoryButton" Style="{StaticResource BrandLinkButton}" Click="OpenMainRepository_Click" ToolTip="Open SimpLoaderVI on GitHub" AutomationProperties.Name="Open SimpLoaderVI GitHub repository" WindowChrome.IsHitTestVisibleInChrome="True"><StackPanel Orientation="Horizontal">
                     <Image Source="/assets/simp-loader-vi-tray.png" Width="18" Height="18" Stretch="Uniform" Margin="0,0,10,0" />
-                    <TextBlock x:Name="TitleBarText" Text="SimpLoaderVI" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TitleBarText" Text="SimpLoaderVI" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TitleBrandBrush}" VerticalAlignment="Center" />
                     </StackPanel></Button>
                     <TextBlock x:Name="TitleUpdateText" Text="- New update available" Visibility="Collapsed" Margin="8,0,0,0" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
                 </StackPanel>

@@ -67,7 +67,7 @@ public static class ThemeService
         // Tinted backgrounds for tips, banners and badges: the state colour over the surface, so text in the state colour stays readable.
         Set("SuccessSurfaceBrush", IsDark ? "#2664E6BA" : "#1A146C43"); Set("WarningSurfaceBrush", IsDark ? "#26FFD080" : "#1A865000");
         Set("DangerSurfaceBrush", IsDark ? "#2EFF8D9C" : "#1AB4233A");
-        ApplyDecor(app, config.AccentName == ThemeCatalog.DefaultPreset, palette, accent);
+        ApplyDecor(app, config.AccentName, palette, accent);
         ApplyBackground(app, config.Background, palette);
         var font = InterfaceFont(config.UiFont);
         app.Resources["UiFontFamily"] = font;
@@ -83,6 +83,7 @@ public static class ThemeService
             foreach (var key in new[] { "AccentBrush", "SecondaryAccentBrush", "HoverBrush", "SelectionBrush", "SwitchOffBrush" }) app.Resources[key] = SystemColors.HighlightBrush;
             foreach (var key in new[] { "OnAccentBrush", "SelectedTextBrush", "SwitchThumbBrush" }) app.Resources[key] = SystemColors.HighlightTextBrush;
             app.Resources["BrandBrush"] = SystemColors.WindowTextBrush;
+            app.Resources["TitleBrandBrush"] = SystemColors.WindowTextBrush;
             app.Resources["NavMarkerBrush"] = SystemColors.HighlightBrush;
             app.Resources["StripeBrush"] = SystemColors.HighlightBrush;
             app.Resources["BackdropBrush"] = Brushes.Transparent;
@@ -148,16 +149,35 @@ public static class ThemeService
     /// <summary>
     /// Decorative resources: the stripe under the title bar, the brand lettering, a horizon glow behind the pages,
     /// the navigation marker and the primary-button glow. Vice Nights gets the neon sunset treatment; every other
-    /// preset keeps the plain look. None of these carry text, so they never affect readability.
+    /// standard preset keeps the plain look; the optional herbal presets get only a static stripe and readable wordmarks.
     /// </summary>
-    private static void ApplyDecor(Application app, bool vice, ThemePalette palette, string accent)
+    private static void ApplyDecor(Application app, string name, ThemePalette palette, string accent)
     {
         var across = (new Point(0, 0), new Point(1, 0));
         var down = (new Point(0, 0), new Point(0, 1));
-        if (!vice)
+        app.Resources["TitleBrandBrush"] = app.Resources["TextBrush"];
+        if (name != ThemeCatalog.DefaultPreset)
         {
             app.Resources["StripeBrush"] = Frozen(Gradient(across.Item1, across.Item2, ("#F07DBB", 0), ("#B993EF", 0.5), ("#62B9FF", 1)));
             app.Resources["BrandBrush"] = Frozen(new SolidColorBrush(C(palette.Text)));
+            var signature = name switch
+            {
+                "Grandaddy Purple" => (Ink: IsDark ? "#DEB8FF" : "#663489", Start: "#37164C", Mid: "#B987DF", End: "#CA9D53"),
+                "Kush After Dark" => (Ink: IsDark ? "#C2ED82" : "#39591F", Start: "#101D13", Mid: "#436738", End: "#AFE35F"),
+                "Sour Diesel" => (Ink: IsDark ? "#DFE880" : "#565516", Start: "#232721", Mid: "#C8DE35", End: "#E3A438"),
+                "Northern Lights Out" => (Ink: IsDark ? "#84E8CD" : "#1E6560", Start: "#63C98D", Mid: "#278C80", End: "#164A59"),
+                _ => default
+            };
+            if (signature.Ink is { } ink)
+            {
+                // This is text in two different chrome surfaces; keep the stripe decorative and the wordmark solid.
+                if (ThemeCatalog.Contrast(ink, palette.Window) < 4.5 || ThemeCatalog.Contrast(ink, palette.Surface) < 4.5)
+                    ink = palette.Text;
+                var brand = Frozen(new SolidColorBrush(C(ink)));
+                app.Resources["BrandBrush"] = brand;
+                app.Resources["TitleBrandBrush"] = brand;
+                app.Resources["StripeBrush"] = Frozen(Gradient(across.Item1, across.Item2, (signature.Start!, 0), (signature.Mid!, .68), (signature.End!, 1)));
+            }
             app.Resources["NavMarkerBrush"] = Frozen(new SolidColorBrush(C(accent)));
             app.Resources["BackdropBrush"] = Brushes.Transparent;
             app.Resources.Remove("PrimaryGlowEffect");
