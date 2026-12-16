@@ -18,7 +18,7 @@ internal static class HerbalAppearanceChecks
         check(themes.All(n => ThemeCatalog.NormalizePreset(n) == n) && ThemeCatalog.Presets.Select(p => p.Name).Distinct().Count() == ThemeCatalog.Presets.Count,
             "All four optional themes have unique saved names.");
         check(fonts.All(n => ThemeCatalog.HeadingFonts.Contains(n) && ThemeService.BundledFontFamilies().Contains(n) &&
-            !ThemeCatalog.SharedUiFonts.Contains(n)), "New display fonts resolve from bundled WPF resources without changing the family interface font list.");
+            ThemeCatalog.SharedUiFonts.Contains(n)), "Display fonts resolve as both heading and shared interface choices.");
         foreach (var theme in themes)
         foreach (var mode in new[] { "Dark", "Light" })
         {

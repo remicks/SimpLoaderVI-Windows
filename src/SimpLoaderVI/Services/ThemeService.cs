@@ -43,14 +43,19 @@ public static class ThemeService
         catch { return false; }
     }
 
+    internal static (bool Dark, ThemePalette Palette, string Accent) ResolveDraft(string? mode, string preset, string? customAccent)
+    {
+        var dark = ResolveDark(mode);
+        return (dark, ThemeCatalog.Surfaces(preset, dark),
+            ThemeCatalog.EffectiveAccent(preset, customAccent));
+    }
+
     public static void Apply(AppConfig config)
     {
         _current = config;
         config.AccentName = ThemeCatalog.NormalizePreset(config.AccentName);
         var app = Application.Current;
-        IsDark = ResolveDark(config.ThemeMode);
-        var palette = ThemeCatalog.Surfaces(config.AccentName is "Pink & Blue" or "Custom" ? "Graphite" : config.AccentName, IsDark);
-        var accent = ThemeCatalog.EffectiveAccent(config.AccentName, config.CustomAccent);
+        var (dark, palette, accent) = ResolveDraft(config.ThemeMode, config.AccentName, config.CustomAccent); IsDark = dark;
         void Set(string key, string hex)
         {
             var color = (Color)ColorConverter.ConvertFromString(hex);
@@ -125,6 +130,7 @@ public static class ThemeService
         var name = ThemeCatalog.NormalizeUiFont(selection);
         if (ThemeCatalog.SharedUiFonts.Contains(name) && BundledFontFamilies().Contains(name))
             return new FontFamily(FontBase, "./assets/fonts/#" + name + ", Segoe UI");
+        if (name == "Windows system") return SystemFonts.MessageFontFamily;
         if (ThemeCatalog.WindowsUiFonts.Contains(name))
             return new FontFamily(name == "Segoe UI" ? name : name + ", Segoe UI");
         return new FontFamily("Segoe UI");

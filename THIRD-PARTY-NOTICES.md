@@ -59,3 +59,5 @@ The window backgrounds (Settings > Appearance > Background) are in `src/SimpLoad
 ## Release announcement automation
 
 The reusable Discord workflow and announcement preflight/layout were adapted from [remicks/RMPCS-Windows](https://github.com/remicks/RMPCS-Windows), licensed under GNU GPL v3. Source blob references and setup instructions are in `.github/ANNOUNCEMENTS.md`. The pinned GitHub-to-Discord action runs only in GitHub Actions; no webhook URL or notification dependency is bundled with the desktop app.
+
+Inter (static regular and bold) is bundled from [Inter 4.1](https://github.com/rsms/inter/releases/tag/v4.1), under the SIL Open Font License 1.1. See `assets/fonts/OFL-Inter.txt`.

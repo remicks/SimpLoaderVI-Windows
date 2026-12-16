@@ -36,12 +36,9 @@ public partial class MainWindow
     private void RefreshAppearancePreview()
     {
         static SolidColorBrush ColorBrush(string hex) => new((Color)ColorConverter.ConvertFromString(hex));
-        var preset = AppearanceAccentBox.SelectedItem as string ?? ThemeCatalog.DefaultPreset;
+        var preset = ThemeCatalog.PickerPreset(AppearanceAccentBox.SelectedItem as string);
         var hex = ThemeCatalog.ValidHex(AppearanceHexBox.Text) ? ThemeCatalog.NormalizeHex(AppearanceHexBox.Text) : null;
-        var surfaceName = preset is "Pink & Blue" or "Custom" ? "Graphite" : preset;
-        var dark = ThemeService.ResolveDark(AppearanceModeBox.SelectedItem as string ?? "Dark");
-        var surface = ThemeCatalog.Surfaces(surfaceName, dark);
-        var accent = ThemeCatalog.EffectiveAccent(preset, hex);
+        var (dark, surface, accent) = ThemeService.ResolveDraft(AppearanceModeBox.SelectedItem as string ?? "Dark", preset, hex);
         var highContrast = SystemParameters.HighContrast;
         AppearancePreviewSample.Background = highContrast ? SystemColors.WindowBrush : ColorBrush(surface.Window);
         var (photo, scrim) = ThemeService.BackgroundLayers(AppearanceBackgroundBox.SelectedItem as string, preset, surface, dark, highContrast);
@@ -52,7 +49,9 @@ public partial class MainWindow
         AppearancePreviewAction.Foreground = highContrast ? SystemColors.HighlightTextBrush : ColorBrush(ThemeCatalog.OnAccent(accent));
         var ui = ThemeService.InterfaceFont(AppearanceFontBox.SelectedItem as string);
         AppearancePreviewBody.FontFamily = AppearancePreviewAction.FontFamily = ui;
-        AppearancePreviewHeading.FontFamily = ThemeService.BundledHeadingFamily(ThemeCatalog.NormalizeHeadingFont(AppearanceHeadingFontBox.SelectedItem as string), ui) ?? ui;
+        var heading = ThemeService.BundledHeadingFamily(ThemeCatalog.NormalizeHeadingFont(AppearanceHeadingFontBox.SelectedItem as string), ui);
+        AppearancePreviewHeading.FontFamily = heading ?? ui;
+        AppearancePreviewHeading.FontWeight = heading != null ? FontWeights.Normal : FontWeights.Bold;
         AppearancePreviewStatus.Text = highContrast
             ? Localizer.T("Windows high contrast colors take priority.")
             : preset == "Custom" && hex is null
@@ -108,7 +107,7 @@ public partial class MainWindow
     private void ExportFamilyPalette_Click(object sender, RoutedEventArgs e)
     {
         if (_paletteBusy) return;
-        var preset = AppearanceAccentBox.SelectedItem as string ?? ThemeCatalog.DefaultPreset;
+        var preset = ThemeCatalog.PickerPreset(AppearanceAccentBox.SelectedItem as string);
         if (preset == "Custom" && !ThemeCatalog.ValidHex(AppearanceHexBox.Text))
         {
             SetPaletteStatus("Enter a color in #RRGGBB format.");

@@ -25,7 +25,7 @@ public partial class MainWindow
         AppearanceModeBox.ItemsSource = ThemeCatalog.Modes;
         AppearanceModeBox.SelectedItem = ThemeCatalog.Modes.Contains(_config.ThemeMode) ? _config.ThemeMode : "Dark";
         AppearanceAccentBox.ItemsSource = ThemeCatalog.Presets.Select(p => p.Name).ToArray();
-        AppearanceAccentBox.SelectedItem = ThemeCatalog.NormalizePreset(_config.AccentName);
+        AppearanceAccentBox.SelectedItem = ThemeCatalog.DisplayPreset(_config.AccentName);
         AppearanceHexBox.Text = _config.CustomAccent;
         // Typing a colour means "use my colour": the preset switches to Custom so Save applies it.
         AppearanceHexBox.TextChanged += (_, _) =>
@@ -254,7 +254,7 @@ public partial class MainWindow
         try
         {
             _config.ThemeMode = AppearanceModeBox.SelectedItem as string ?? "Dark";
-            _config.AccentName = AppearanceAccentBox.SelectedItem as string ?? ThemeCatalog.DefaultPreset;
+            _config.AccentName = ThemeCatalog.PickerPreset(AppearanceAccentBox.SelectedItem as string);
             if (ThemeCatalog.ValidHex(AppearanceHexBox.Text)) _config.CustomAccent = ThemeCatalog.NormalizeHex(AppearanceHexBox.Text);
             _config.UiFont = AppearanceFontBox.SelectedItem as string ?? "Segoe UI";
             _config.HeadingFont = ThemeCatalog.NormalizeHeadingFont(AppearanceHeadingFontBox.SelectedItem as string);
