@@ -2041,7 +2041,9 @@ public partial class MainWindow : Window
     {
         if (RunnerService.ProblemWithGitUrl(repoUrl) != null) return null;
         var wanted = RunnerService.NormalizeGitUrl(repoUrl);
-        return _profiles.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p.GitUrl) && RunnerService.NormalizeGitUrl(p.GitUrl) == wanted);
+        return _profiles.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p.GitUrl) && RunnerService.NormalizeGitUrl(p.GitUrl) == wanted)
+            ?? (PortStatusService.IsLarpCityRepository(repoUrl)
+                ? _profiles.FirstOrDefault(p => PortStatusService.IsLarpCityRepository(p.GitUrl)) : null);
     }
 
     /// <summary>Marks Port Status cards whose project is already a runner, from the library's last health check. Read-only:
@@ -2051,7 +2053,8 @@ public partial class MainWindow : Window
         if (_portRace.Count == 0) return;
         PortRaceList.ItemsSource = _portRace.Select(entry =>
         {
-            if (!entry.HasRepo || LibraryRunnerFor(entry.RepoUrl) is not { } runner || !runner.IsCustom && !InLibrary(InstalledRunnerLibrary.KeyOf(runner)))
+            if (!entry.HasRepo) return entry with { Status = Localizer.T(entry.Status), AddButtonText = Localizer.T("Add runner"), AddButtonTip = Localizer.T(entry.Status) };
+            if (LibraryRunnerFor(entry.RepoUrl) is not { } runner || !runner.IsCustom && !InLibrary(InstalledRunnerLibrary.KeyOf(runner)))
                 return entry with { AddButtonText = Localizer.T("Add runner"), AddButtonTip = Localizer.T("Add this project to your runners. You check the details before anything is saved.") };
             var state = runner.HealthState switch
             {

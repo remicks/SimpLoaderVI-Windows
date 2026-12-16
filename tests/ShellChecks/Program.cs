@@ -58,7 +58,7 @@ internal static class Program
                 Console.WriteLine($"PASS: {checks} runner-insights checks; no windows constructed, no network, and no runner launched.");
                 return;
             }
-            Check(ProductInfo.EditionLabel("4.2.0") == "v4.2.0-THC" && ProductInfo.EditionLabel("4.2.1") == null &&
+            Check(ProductInfo.EditionLabel("4.2.0") == "v4.2.0-THC" && ProductInfo.EditionLabel("4.2.1") == "v4.2.1-THC" && ProductInfo.EditionLabel("4.2.2") == null &&
                   Version.TryParse(LauncherUpdateService.CurrentVersionString, out _),
                 "Only About uses the THC display label; the compiled updater version remains numeric.");
             LaunchInstallReviewChecks.Run(Check);
