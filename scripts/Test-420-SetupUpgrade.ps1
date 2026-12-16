@@ -11,13 +11,17 @@ $publicKey = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEF3SNJotmdEhYzfYCpCxuphySBrGPbL
 $fixture = Join-Path $env:RUNNER_TEMP ('SimpLoaderVI-upgrade-' + [Guid]::NewGuid().ToString('N'))
 $target = Join-Path $fixture 'installed'
 $registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SimpLoaderVI'
-$runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+function StartupValue {
+    $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\Microsoft\Windows\CurrentVersion\Run')
+    if ($null -eq $key) { return $null }
+    try { return $key.GetValue('SimpLoaderVI', $null) } finally { $key.Dispose() }
+}
 $data = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'SimpLoaderVI'
 $links = @(([Environment]::GetFolderPath('Programs')), ([Environment]::GetFolderPath('DesktopDirectory'))) |
     ForEach-Object { Join-Path $_ 'SimpLoaderVI.lnk' }
 if ((Test-Path -LiteralPath $registry) -or (Test-Path -LiteralPath $data) -or
     ($links | Where-Object { Test-Path -LiteralPath $_ }) -or
-    (Get-ItemPropertyValue -LiteralPath $runKey -Name SimpLoaderVI -ErrorAction SilentlyContinue)) {
+    (StartupValue)) {
     throw 'The hosted Windows user is not fresh; refusing to touch an existing installation or settings.'
 }
 $candidate = (Resolve-Path -LiteralPath $CandidateSetup).Path
@@ -88,12 +92,12 @@ $userFile = Join-Path $target 'user-owned-fixture.txt'
 $paths = @($config,$stamp,$options,$userFile)
 $before = (Get-FileHash -LiteralPath $paths -Algorithm SHA256).Hash -join ';'
 $oldLinks = ShortcutState
-$oldRun = Get-ItemPropertyValue -LiteralPath $runKey -Name SimpLoaderVI -ErrorAction SilentlyContinue
+$oldRun = StartupValue
 if ($oldRun) { throw 'Fresh silent setup unexpectedly enabled Windows startup.' }
 $later = Install $candidate '4.2.1'
 if ($earlier.Path -ne $later.Path -or $earlier.Uninstall -ne $later.Uninstall -or
     ((Get-FileHash -LiteralPath $paths -Algorithm SHA256).Hash -join ';') -ne $before -or
-    (ShortcutState) -ne $oldLinks -or (Get-ItemPropertyValue -LiteralPath $runKey -Name SimpLoaderVI -ErrorAction SilentlyContinue)) {
+    (ShortcutState) -ne $oldLinks -or (StartupValue)) {
     throw 'In-place upgrade changed the target, uninstall command, settings, marker, shortcuts, autostart, or a user-owned file.'
 }
 if (Get-Process -Name SimpLoaderVI -ErrorAction SilentlyContinue) { throw 'The real application was unexpectedly started.' }
