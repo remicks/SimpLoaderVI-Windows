@@ -12,7 +12,7 @@
     <Product>SimpLoaderVI Setup</Product>
     <Description>Installs SimpLoaderVI for the current Windows user</Description>
     <!-- Keep in step with SimpLoaderVI.csproj; Build-Release.ps1 passes the same -p:Version to both. -->
-    <Version>4.2.1</Version>
+    <Version>4.2.2</Version>
     <ApplicationIcon>..\SimpLoaderVI\assets\simp-loader-vi.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
