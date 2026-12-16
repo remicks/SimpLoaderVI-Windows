@@ -44,6 +44,15 @@ internal static class Program
                 Console.WriteLine($"PASS: {checks} appearance checks; detached rendering only.");
                 return;
             }
+            if (args is ["--suite-appearance-only"])
+            {
+                SuiteAppearanceChecks.Run(Check);
+                CheckSharedFonts(Check);
+                HerbalBackgroundChecks.Run(Check);
+                Console.WriteLine($"PASS: {checks} suite appearance checks; no windows constructed.");
+                return;
+            }
+            SuiteAppearanceChecks.Run(Check);
             if (args is ["--shared-fonts-only"])
             {
                 CheckSharedFonts(Check);
@@ -174,7 +183,7 @@ internal static class Program
             foreach (var mode in new[] { "Dark", "Light" })
             foreach (var preset in ThemeCatalog.Presets)
             {
-                ThemeService.Apply(new AppConfig { ThemeMode = mode, AccentName = preset.Name, CustomAccent = "#E883BF" });
+                ThemeService.Apply(new AppConfig { ThemeMode = mode, AccentName = ThemeCatalog.PickerPreset(preset.Name), CustomAccent = "#E883BF" });
                 Check(ThemeCatalog.Contrast(ColorOf("TextBrush"), ColorOf("SurfaceBrush")) >= 4.5, "Unreadable body text: " + preset.Name + "/" + mode);
                 Check(ThemeCatalog.Contrast(ColorOf("MutedBrush"), ColorOf("SurfaceBrush")) >= 4.5, "Unreadable secondary text: " + preset.Name + "/" + mode);
                 Check(ThemeCatalog.Contrast(ColorOf("AccentBrush"), ColorOf("OnAccentBrush")) >= 4.5, "Unreadable primary button: " + preset.Name + "/" + mode);
@@ -400,7 +409,7 @@ internal static class Program
             ThemeService.Apply(new AppConfig { AccentName = "Graphite" });
             Check(app.Resources["BackdropBrush"] == Brushes.Transparent && !app.Resources.Contains("PrimaryGlowEffect"), "Other presets must keep the plain look.");
             Check(!ThemeCatalog.ValidHex("#123") && ThemeCatalog.ValidHex("#FF88CC"), "Custom accent validation failed.");
-            Check(ThemeCatalog.NormalizePreset("Hot Pink") == "Pink & Blue" && ThemeCatalog.NormalizePreset("Nope") == ThemeCatalog.DefaultPreset, "Retired or unknown presets must map to a current one.");
+            Check(ThemeCatalog.NormalizePreset("Hot Pink") == "Pink & Blue" && ThemeCatalog.Surfaces("Hot Pink", true) == ThemeCatalog.Surfaces("Pink & Blue", true) && ThemeCatalog.NormalizePreset("Nope") == ThemeCatalog.DefaultPreset, "Retired or unknown presets must map to a current one.");
 
             // Background pictures: each loads, and page text over the dimmed picture stays readable in every palette and mode.
             Check(ThemeCatalog.Backgrounds.Count == 13 && ThemeCatalog.NormalizeBackground("Nope") == ThemeCatalog.NoBackground, "Background list or fallback is wrong.");
@@ -416,7 +425,7 @@ internal static class Program
                 foreach (var mode in new[] { "Dark", "Light" })
                 foreach (var preset in ThemeCatalog.Presets)
                 {
-                    ThemeService.Apply(new AppConfig { ThemeMode = mode, AccentName = preset.Name, CustomAccent = "#E883BF", Background = name });
+                    ThemeService.Apply(new AppConfig { ThemeMode = mode, AccentName = ThemeCatalog.PickerPreset(preset.Name), CustomAccent = "#E883BF", Background = name });
                     var scrim = ((SolidColorBrush)app.Resources["BackgroundScrimBrush"]).Color;
                     if (scrim.A == 0) worst = 0;
                     double a = scrim.A / 255.0;
@@ -547,7 +556,7 @@ internal static class Program
     private static void CheckSharedFonts(Action<bool, string> Check)
     {
         var sharedFontNames = new[] { "Barlow", "Rajdhani", "Atkinson Hyperlegible", "Lato", "Poppins", "Hind",
-            "PT Sans", "Oxygen", "Outfit", "Sora", "IBM Plex Sans", "Source Sans 3", "Montserrat", "Space Grotesk" };
+            "PT Sans", "Oxygen", "Outfit", "Sora", "IBM Plex Sans", "Source Sans 3", "Montserrat", "Space Grotesk", "Inter", "Bowlby One", "Rubik Mono One", "Bungee", "Chicle", "Shrikhand" };
         Check(ThemeCatalog.SharedUiFonts.SequenceEqual(sharedFontNames), "The canonical interface font order must match the app family.");
         foreach (var name in sharedFontNames)
         {

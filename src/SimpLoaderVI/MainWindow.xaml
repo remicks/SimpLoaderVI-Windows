@@ -1416,7 +1416,7 @@
                                     </StackPanel>
                                 </WrapPanel>
                                 <TextBlock x:Name="HeadingFontHint" Text="" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,8" Visibility="Collapsed" />
-                                <TextBlock Text="Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,12" />
+                                <TextBlock Text="Choose Custom in Accent palette to use your hex color. Bundled fonts work offline. Windows font choices fall back to Segoe UI." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,12" />
                                 <TextBlock Text="Appearance is a draft until you select Save appearance." TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource MutedBrush}" />
                                 <Border x:Name="AppearancePreviewSample" Margin="0,0,0,8" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource SubtleBorderBrush}" AutomationProperties.Name="Appearance preview">
                                     <Grid>

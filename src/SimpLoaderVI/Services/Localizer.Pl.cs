@@ -612,7 +612,7 @@ Accent palette ||| Paleta akcentów
 Custom accent ||| Własny akcent
 Interface font ||| Czcionka interfejsu
 Heading font ||| Czcionka nagłówków
-Choose Custom in Accent palette to use your hex color. Font choices use installed Windows fonts with a Segoe UI fallback. ||| Wybierz Własny w Palecie akcentów, aby użyć swojego koloru hex. Czcionki pochodzą z zainstalowanych w Windows, z Segoe UI jako zapasową.
+Choose Custom in Accent palette to use your hex color. Bundled fonts work offline. Windows font choices fall back to Segoe UI. ||| Wybierz Własny w Palecie akcentów, aby użyć swojego koloru hex. Dołączone czcionki działają offline. Czcionki Windows korzystają z zapasowej czcionki Segoe UI.
 Update automatically ||| Aktualizuj automatycznie
 What each runner's project recommends (pick your GPU on the Runners page) and your own extra arguments and variables for it. Yours win over the recommended ones. ||| Co zaleca projekt każdego runnera (wybierz GPU na stronie Runnery) oraz Twoje własne argumenty i zmienne. Twoje mają pierwszeństwo przed zalecanymi.
 Use the recommended settings ||| Używaj zalecanych ustawień

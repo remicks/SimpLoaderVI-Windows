@@ -14,5 +14,4 @@
 *.zip binary
 
 # Preserve the exact bytes and reserved-name notices from the publisher.
-src/SimpLoaderVI/assets/fonts/OFL-Chicle.txt -text -whitespace
-src/SimpLoaderVI/assets/fonts/OFL-Shrikhand.txt -text -whitespace
+src/SimpLoaderVI/assets/fonts/OFL-*.txt -text -whitespace
