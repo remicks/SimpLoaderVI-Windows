@@ -59,7 +59,7 @@ function Install([string]$Package, [string]$Version, [switch]$First) {
     if ($process.ExitCode -ne 0 -or !(Test-Path -LiteralPath $log)) { throw "$Version Setup failed ($($process.ExitCode))." }
     $logText = Get-Content -LiteralPath $log -Raw
     if ($logText -match '(?im)Warning:|Setup failed:' -or $logText -notmatch [regex]::Escape("SimpLoaderVI $Version is installed.")) { throw "$Version Setup produced warnings or did not complete: $logText" }
-    if (!$First -and $logText -notmatch [regex]::Escape("Updating the program files in $target.")) { throw 'Setup did not detect the existing registered install.' }
+    if (!$First -and $logText -notmatch [regex]::Escape(("Updating the program files in $target" + [char]0x2026))) { throw "Setup did not detect the existing registered install: $logText" }
     $exe = Join-Path $target 'SimpLoaderVI.exe'
     $dll = Join-Path $target 'SimpLoaderVI.dll'
     if (([Version](Get-Item -LiteralPath $exe).VersionInfo.FileVersion).ToString(4) -ne "$Version.0" -or
