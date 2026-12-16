@@ -185,6 +185,14 @@ internal static class SaveActionLayoutChecks
                 check(project.Focusable && downloads.Focusable && (selected.Id != "vice-mods" || selected.Project.Length == 0 && selected.Downloads.Length == 0),
                     "The actual WPF catalog has link controls and the retired listing exposes no link targets.");
             }
+            if (scenario.View is "HomeView" or "NvidiaView" or "ReVIctoryView")
+            {
+                var name = scenario.View == "HomeView" ? "QuickPlayLaunchDetailsText" :
+                    scenario.View == "NvidiaView" ? "DarnerLaunchDetailsText" : "ReviLaunchDetailsText";
+                var optional = (TextBlock)root.FindName(name);
+                check(optional.Visibility == Visibility.Collapsed && optional.TextWrapping == TextWrapping.Wrap,
+                    "Launch details are optional and designed to wrap in the production runner page.");
+            }
             if (scenario.View == "HomeView")
             {
                 var main = (FrameworkElement)root.FindName("HomeMainColumn");

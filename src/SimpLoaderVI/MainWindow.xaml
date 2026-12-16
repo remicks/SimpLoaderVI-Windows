@@ -515,8 +515,10 @@
                                                     <Button x:Name="OneClickCheckButton" Style="{StaticResource PrimaryActionButton}" Content="Check for runner updates" Margin="0,0,10,8" Click="OneClickCheck_Click" />
                                                     <Button x:Name="OneClickBuildButton" Style="{StaticResource SecondaryButton}" Content="Build" Margin="0,0,10,8" Click="OneClickBuild_Click" />
                                                     <Button x:Name="OneClickPlayButton" Style="{StaticResource AccentActionButton}" Content="Launch game" Margin="0,0,10,8" Click="OneClickPlay_Click" />
+                                                    <Button Content="Launch details" Style="{StaticResource SecondaryButton}" Click="QuickPlayLaunchDetails_Click" Margin="0,0,10,8" />
                                                     <Button x:Name="ReadinessButton" Style="{StaticResource SecondaryButton}" Content="Check readiness" Margin="0,0,10,8" Click="CheckReadiness_Click" />
                                                 </WrapPanel>
+                                                <TextBlock x:Name="QuickPlayLaunchDetailsText" Tag="UserContent" Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Margin="0,0,0,8" />
                                                 <TextBlock x:Name="OneClickStatusText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
                                             </StackPanel>
                                             <Button x:Name="OneClickGearButton" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource SecondaryButton}" Padding="10,4" ToolTip="Quick Play settings" AutomationProperties.Name="Quick Play settings" Click="OneClickGear_Click">
@@ -593,10 +595,12 @@
                                     <Button Style="{StaticResource SecondaryButton}" Content="Releases page" Margin="0,0,10,0" Click="NvidiaReleases_Click" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Create shortcut" Margin="0,0,10,0" Click="DarnerShortcut_Click" ToolTip="A desktop shortcut that starts Darner through SimpLoaderVI. Add it to Steam as a non-Steam game to play from there." />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Show log" Margin="0,0,10,0" ToolTip="Opens the Activity panel on Darner's output (Ctrl+J)." Click="ShowDarnerLog_Click" />
+                                    <Button Content="Launch details" Style="{StaticResource SecondaryButton}" Click="DarnerLaunchDetails_Click" Margin="0,0,10,6" />
                                     <Button Content="Check readiness" Style="{StaticResource SecondaryButton}" Tag="darner" Click="RunnerReadiness_Click" />
                                     <Button Content="Runner setups" Style="{StaticResource SecondaryButton}" Tag="darner" Click="StandaloneSetups_Click" Margin="0,0,10,0" />
                                     <Button Content="Remove from Library" Style="{StaticResource SecondaryButton}" Tag="runner:nvidia" Click="RemoveBuiltinFromLibrary_Click" ToolTip="Takes this runner out of your Library. Nothing is deleted." />
                                 </WrapPanel>
+                                <TextBlock x:Name="DarnerLaunchDetailsText" Tag="UserContent" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,6,0,0" />
                             </StackPanel>
                             </Grid>
                         </Border>
@@ -1132,10 +1136,12 @@
                                     <Button Style="{StaticResource SecondaryButton}" Content="Releases page" Margin="0,0,10,0" Click="ReVIctoryReleases_Click" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Create shortcut" Margin="0,0,10,0" Click="ReVIctoryShortcut_Click" ToolTip="A desktop shortcut that starts ReVIctory through SimpLoaderVI. Add it to Steam as a non-Steam game to play from there." />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Show log" Margin="0,0,10,0" ToolTip="Opens the Activity panel on ReVIctory's output (Ctrl+J)." Click="ShowReVIctoryLog_Click" />
+                                    <Button Content="Launch details" Style="{StaticResource SecondaryButton}" Click="ReviLaunchDetails_Click" Margin="0,0,10,6" />
                                     <Button Content="Check readiness" Style="{StaticResource SecondaryButton}" Tag="revictory" Click="RunnerReadiness_Click" />
                                     <Button Content="Runner setups" Style="{StaticResource SecondaryButton}" Tag="revictory" Click="StandaloneSetups_Click" Margin="0,0,10,0" />
                                     <Button Content="Remove from Library" Style="{StaticResource SecondaryButton}" Tag="tool:revictory" Click="RemoveBuiltinFromLibrary_Click" ToolTip="Takes this runner out of your Library. Nothing is deleted." />
                                 </WrapPanel>
+                                <TextBlock x:Name="ReviLaunchDetailsText" Tag="UserContent" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,6,0,0" />
                             </StackPanel>
                             </Grid>
                         </Border>

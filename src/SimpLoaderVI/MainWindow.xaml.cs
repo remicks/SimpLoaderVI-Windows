@@ -707,40 +707,21 @@ public partial class MainWindow : Window
         return doc.RootElement.Clone();
     }
 
-    /// <summary>The download link of a release's darner.exe ("" when the release has none).</summary>
-    private static string DarnerAssetUrl(System.Text.Json.JsonElement release)
-    {
-        if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != System.Text.Json.JsonValueKind.Array) return "";
-        var fallback = "";
-        foreach (var asset in assets.EnumerateArray())
-        {
-            var name = JsonText(asset, "name");
-            var url = JsonText(asset, "browser_download_url");
-            if (string.Equals(name, "darner.exe", StringComparison.OrdinalIgnoreCase)) return url;
-            if (fallback.Length == 0 && name.StartsWith("darner", StringComparison.OrdinalIgnoreCase)
-                && name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) fallback = url;
-        }
-        return fallback;
-    }
-
-    /// <summary>Install last / Check for updates: the newest release on the release host and its darner.exe.</summary>
-    private static async Task<(string Tag, string Url)> GetLatestNvidiaAsync()
+    /// <summary>Latest chooses only the host's stable entry, never a preview or a different source.</summary>
+    private static async Task<RunnerBinaryOffer> GetLatestNvidiaAsync()
     {
         var release = await GetNvidiaApiAsync("releases/latest");
-        var tag = JsonText(release, "tag_name");
-        var url = DarnerAssetUrl(release);
-        if (tag.Length == 0 || url.Length == 0)
-            throw new InvalidOperationException("the latest release has no darner.exe.");
-        return (tag, url);
+        var offer = RunnerBinaryOffer.Read(release, "darner.exe", allowUniqueAlternateDarner: true);
+        return offer is { Preview: false } ? offer : throw new InvalidOperationException("No unambiguous stable Darner executable was reported. Choose a release explicitly under Other versions.");
     }
 
     /// <summary>
     /// Install old: every release with a darner.exe on the release host, newest first. (Fixed links to attachment hosts
     /// are not kept here: they expire.) If the release host cannot be read, the list is empty and the reason is in Warning.
     /// </summary>
-    private static async Task<(List<(string Tag, string Url)> Versions, string? Warning)> GetNvidiaLinksAsync()
+    private static async Task<(List<RunnerBinaryOffer> Versions, string? Warning)> GetNvidiaLinksAsync()
     {
-        var list = new List<(string Tag, string Url)>();
+        var list = new List<RunnerBinaryOffer>();
         string? warning = null;
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         try
@@ -749,10 +730,9 @@ public partial class MainWindow : Window
             if (releases.ValueKind == System.Text.Json.JsonValueKind.Array)
                 foreach (var release in releases.EnumerateArray())
                 {
-                    var tag = JsonText(release, "tag_name");
-                    var url = DarnerAssetUrl(release);
-                    if (tag.Length == 0 || url.Length == 0 || !seen.Add(tag)) continue;
-                    list.Add((tag, url));
+                    var offer = RunnerBinaryOffer.Read(release, "darner.exe", allowUniqueAlternateDarner: true);
+                    if (offer == null || !seen.Add(offer.Tag)) continue;
+                    list.Add(offer);
                 }
         }
         catch (Exception ex)
@@ -802,7 +782,7 @@ public partial class MainWindow : Window
     {
         NvidiaInstallMenu.IsOpen = false;
         if (!ConfirmGamePathsBeforeInstall("Darner")) return;
-        await NvidiaInstallAsync(null, null);
+        await NvidiaInstallAsync(null);
     }
 
     private async void NvidiaInstallOld_Click(object sender, RoutedEventArgs e)
@@ -841,13 +821,13 @@ public partial class MainWindow : Window
         UpdateNvidiaState();
     }
 
-    private Task NvidiaInstallAsync(string? releaseTag, string? downloadUrl) => QueueOperationAsync("runner:darner", "Install Darner", () => _config.NvidiaFolder, async ct => {
+    private Task NvidiaInstallAsync(RunnerBinaryOffer? picked) => QueueOperationAsync("runner:darner", "Install Darner", () => _config.NvidiaFolder, async ct => {
         if (RefusePinned("darner")) return;
         ct.ThrowIfCancellationRequested();
-        await NvidiaInstallAsyncCore(releaseTag, downloadUrl);
+        await NvidiaInstallAsyncCore(picked);
     });
 
-    private async Task NvidiaInstallAsyncCore(string? releaseTag, string? downloadUrl)
+    private async Task NvidiaInstallAsyncCore(RunnerBinaryOffer? picked)
     {
         if (_nvidiaBusy || _nvidiaRunning) return;
         if (RefuseWhileStorageWorkActive("Installing Darner")) return;
@@ -855,8 +835,6 @@ public partial class MainWindow : Window
         UpdateNvidiaState();
         try
         {
-            if (!ConfirmTrust(TrustDarner, "Darner", $"{NvidiaSite}/{NvidiaRepo}")) return;
-            if (NvidiaInstalled && !await BackupSavesBeforeUpdateAsync(AutoSaveDarner, "Darner", NvidiaLog)) return;
 
             // Asked only the first time: later installs and updates reuse the folder darner.exe was saved in
             // (Gear > Change folder picks another one).
@@ -869,35 +847,30 @@ public partial class MainWindow : Window
                     "darner.exe must be downloaded into the folder where your game files and the game's exe are " +
                     "(the folder that contains game_scarlett_master.exe).\n\nNext, choose that folder.",
                     "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
-                if (PickDarnerFolder() is not { } picked) return;
-                folder = picked;
+                if (PickDarnerFolder() is not { } chosenFolder) return;
+                folder = chosenFolder;
             }
             var target = Path.Combine(folder, "darner.exe");
             var part = target + ".part";
             _nvidiaBusy = true;
             UpdateNvidiaState();
             ShowActivity(1);
-            NvidiaStatusText.Text = "Downloading darner.exe...";
-            NvidiaLog(releaseTag == null
-                ? $"Downloading the newest darner.exe from {NvidiaSite}/{NvidiaRepo}/releases ..."
-                : $"Downloading darner.exe of release {releaseTag} from {NvidiaSite}/{NvidiaRepo}/releases ...");
+            NvidiaStatusText.Text = Localizer.T("Checking for updates...");
             try
             {
-                var tag = releaseTag ?? "";
-                string exeUrl;
-                if (releaseTag == null)
-                {
-                    // Install last: the newest release on the release host and its darner.exe.
-                    var latest = await GetLatestNvidiaAsync();
-                    tag = latest.Tag;
-                    exeUrl = latest.Url;
-                }
-                else
-                {
-                    // Install old: only the darner.exe file of the chosen release (never a zip).
-                    exeUrl = downloadUrl ?? $"{NvidiaSite}/{NvidiaRepo}/releases/download/{tag}/darner.exe";
-                }
-                var expected = KnownDownloadSha(KnownDarner, tag);
+                var offer = picked ?? await GetLatestNvidiaAsync();
+                var tag = offer.Tag;
+                var exeUrl = offer.Url;
+                var known = KnownDownloadSha(KnownDarner, tag);
+                if (known != null && offer.Sha256 != null && !string.Equals(known, offer.Sha256, StringComparison.OrdinalIgnoreCase))
+                    throw ChangedReleaseError("darner.exe", tag);
+                var expected = known ?? offer.Sha256;
+                var checksum = known != null ? "Previously accepted SHA-256; checked after download." :
+                    offer.Sha256 != null ? "Published SHA-256; checked after download." : "No SHA-256 published. You will review the staged file's computed checksum before replacement.";
+                if (!ConfirmBinaryOffer("Darner", offer, "NVIDIA runner", target, checksum) ||
+                    !ConfirmTrust(TrustDarner, "Darner", $"{NvidiaSite}/{NvidiaRepo}") || RefusePinned("darner")) return;
+                if (NvidiaInstalled && !await BackupSavesBeforeUpdateAsync(AutoSaveDarner, "Darner", NvidiaLog)) return;
+                NvidiaLog($"Downloading {offer.Name} ({tag}) from {NvidiaSite}/{NvidiaRepo}/releases ...");
                 try
                 {
                     await DownloadPrebuiltAsync("darner", _config.NvidiaTag, exeUrl, target, 1L << 30, s => NvidiaStatusText.Text = Localizer.T("Downloading darner.exe...") + " " + s, expected,
@@ -905,7 +878,7 @@ public partial class MainWindow : Window
                 }
                 catch (InvalidDataException ex) when (expected != null && ex.Message.Contains("SHA-256", StringComparison.Ordinal)) { throw ChangedReleaseError("darner.exe", tag); }
                 var sha = await RememberDownloadAsync(KnownDarner, tag, target);
-                NvidiaLog($"SHA-256: {sha}" + (expected != null ? " (the same file as the earlier download of this release)" : tag.Length > 0 ? " (remembered for this release)" : ""));
+                NvidiaLog($"SHA-256: {sha}" + (known != null ? " (the same file as the earlier download of this release)" : tag.Length > 0 ? " (remembered for this release)" : ""));
 
                 _config.NvidiaFolder = folder;
                 _config.NvidiaTag = tag;
@@ -967,6 +940,7 @@ public partial class MainWindow : Window
         if (RefuseWhileFileWorkActive("Starting Darner")) return;
         // "Preload shaders" is for this start only.
         var preload = NvPreloadCheck.IsChecked == true;
+        if (!AcceptReviewedLaunch("darner", () => DarnerLaunchReview(preload), note => { NvidiaStatusText.Text = note; OneClickStatusText.Text = note; })) return;
         if (preload)
         {
             NvPreloadCheck.IsChecked = false;
@@ -2942,7 +2916,7 @@ public partial class MainWindow : Window
     private async void UpdateSource_Click(object sender, RoutedEventArgs e)
     {
         if (Selected is not { } profile || RefusePinned(profile.Id)) return;
-        if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl)) return;
+        if (!ConfirmSourceOperation(profile, build: false) || !ConfirmTrust(profile.Id, profile.Name, profile.GitUrl)) return;
         await QueueOperationAsync("runner:" + profile.Id, "Update source: " + profile.Name, () => RunnerDefinition(profile), async ct => {
             if (RefusePinned(profile.Id)) return;
             SetBusy(true);
@@ -2959,7 +2933,7 @@ public partial class MainWindow : Window
         if (Selected is not { } profile || RefusePinned(profile.Id)) return;
         if (!ConfirmGamePathsBeforeInstall(profile.Name)) return;
         if (profile.IsNativeRepository) { await InstallNativeRepositoryAsync(profile); return; }
-        if (!ConfirmTrust(profile.Id, profile.Name, profile.GitUrl)) return;
+        if (!ConfirmSourceOperation(profile, build: true) || !ConfirmTrust(profile.Id, profile.Name, profile.GitUrl)) return;
         await QueueOperationAsync("runner:" + profile.Id, "Install / build: " + profile.Name, () => RunnerDefinition(profile), async ct => {
             if (RefusePinned(profile.Id)) return;
             SetBusy(true);
@@ -3055,6 +3029,7 @@ public partial class MainWindow : Window
             "they do in Settings.",
             "Before you launch", MessageBoxButton.OKCancel, MessageBoxImage.Information);
         if (notice != MessageBoxResult.OK) return;
+        if (!AcceptReviewedLaunch("source:" + profile.Id, () => SourceLaunchReview(profile), note => { OneClickStatusText.Text = note; if (ActiveRunnerPage is { } active) active.Status.Text = note; Log(note); })) return;
 
         var cts = new CancellationTokenSource();
         _launchCts = cts;

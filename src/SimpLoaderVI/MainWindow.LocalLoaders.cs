@@ -237,7 +237,7 @@ public partial class MainWindow
         if (_activeRunnerPageKey != page.Key || System.Text.Json.JsonSerializer.Serialize(page.ReadLocal()) != definition) return;
         ShowTextPreview("Native log evidence", report[0].Detail, false, "Close");
     }
-    private async Task StartLocalRunnerAsync(LocalLoader loader, Action<string> status, Action? verifyCurrent = null, Action<CancellationToken>? extraValidation = null)
+    private async Task StartLocalRunnerAsync(LocalLoader loader, Action<string> status, Action? verifyCurrent = null, Action<CancellationToken>? extraValidation = null, bool reviewPlay = true)
     {
         if (_localLoaderProcess != null || RefuseWhileStorageWorkActive("Starting the loader")) return;
         Process? process = null;
@@ -258,6 +258,7 @@ public partial class MainWindow
             });
             if (RefuseWhileStorageWorkActive("Starting the loader")) return;
             if (verifyCurrent == null) EnsureLocalDefinitionCurrent(loader.Id, expected); else verifyCurrent();
+            if (reviewPlay && !AcceptReviewedLaunch("local:" + loader.Id, () => LaunchReview.Local(loader, start), status)) return;
             if (loader.LarpRuntime) { Directory.CreateDirectory(loader.DataDirectory); Directory.CreateDirectory(loader.CacheDirectory); }
             process = new Process { StartInfo = start };
             if (!process.Start()) throw new InvalidOperationException("The loader could not be started.");

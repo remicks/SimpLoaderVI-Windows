@@ -1,3 +1,11 @@
+# Unreleased - review runner launches and installs
+
+Quick Play and individual runner pages offer optional launch details showing the launcher target, folder, profile and supported overrides without displaying raw command arguments or environment values. Script children and built-in runner internals are advisory. When a reviewed snapshot changes, Play pauses once instead of starting unexpected settings; normal Play still has no new routine prompt.
+
+Native ZIP and prebuilt runner selections show the chosen build, package name, channel and GPU metadata, size, checksum availability and destination before download. Unreported values remain unknown. Source operations are separately labeled and retain the existing trust and reviewed-build controls. No integrity success is promised before the downloaded file is checked.
+
+---
+
 # Unreleased - Discover mods
 
 The curated catalog can be searched by project and its documented guidance. Filters separate managed installation, publisher directions and retired listings. Kerosene displays its actual managed target or explains the Darner/VIctory requirement. World Smith retains its built-in target picker and lists each destination. No new downloads, third-party execution, or compatibility rules were added. The retired Vice Mods VI listing cannot navigate or install.

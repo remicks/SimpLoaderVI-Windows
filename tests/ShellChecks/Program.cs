@@ -45,6 +45,7 @@ internal static class Program
                 Console.WriteLine($"PASS: {checks} runner-insights checks; no windows constructed, no network, and no runner launched.");
                 return;
             }
+            LaunchInstallReviewChecks.Run(Check);
             RunnerInsightsChecks.Run(Check);
             OptReliabilityChecks.Run(Check);
             TranslationScheduleChecks.Run(Check);
