@@ -80,6 +80,48 @@ internal static class Program
                 ModCatalog.Search("vice mods", ModCatalog.Route.Instructions).Count == 0, "Retired listing is discoverable without active links.");
             Check(ModCatalog.Search("not present anywhere").Count == 0, "Search returns an honest empty list.");
             Check(ModCatalog.Entries.First().Id == "worldsmith", "New guidance must retain the existing catalog's default selection.");
+            var menuFixture = Path.Combine(Path.GetTempPath(), "SimpLoaderVI-Menyoo-folder-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(menuFixture);
+            var chosenUpdater = Path.Combine(menuFixture, "Update-Menyoo.cmd");
+            try
+            {
+                File.WriteAllText(chosenUpdater, "inert fixture; never run");
+                var explorer = MenyooUpdaterFolder.PrepareExplorer(chosenUpdater);
+                var alias = Path.Combine(menuFixture, "linked-folder");
+                try
+                {
+                    Directory.CreateSymbolicLink(alias, menuFixture);
+                    Throws<System.IO.InvalidDataException>(() => MenyooUpdaterFolder.PrepareExplorer(Path.Combine(alias, "Update-Menyoo.cmd")),
+                        "An existing updater reached through a symbolic link must not open Explorer.");
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    Console.WriteLine("SKIP: host could not create an isolated symbolic link fixture.");
+                }
+                finally { if (Directory.Exists(alias)) Directory.Delete(alias); }
+                Check(Path.GetFileName(explorer.FileName).Equals("explorer.exe", StringComparison.OrdinalIgnoreCase) &&
+                    Path.IsPathFullyQualified(explorer.FileName) && !explorer.UseShellExecute &&
+                    explorer.ArgumentList.SequenceEqual(new[] { menuFixture }) && File.ReadAllText(chosenUpdater) == "inert fixture; never run",
+                    "The actual folder entrypoint creates only a Windows Explorer command with the selected directory as its single argument.");
+                foreach (var invalidPath in new[] { "Update-Menyoo.cmd", Path.Combine(menuFixture, "Other.cmd"),
+                    Path.Combine(menuFixture, "Update-Menyoo.cmd:stream"), @"\\server\share\Update-Menyoo.cmd",
+                    @"\\?\C:\Update-Menyoo.cmd", Path.Combine(Path.GetPathRoot(menuFixture)!, "Update-Menyoo.cmd"),
+                    @"C:\PROGRA~1\Menyoo\Update-Menyoo.cmd",
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Update-Menyoo.cmd") })
+                    Throws<System.IO.InvalidDataException>(() => MenyooUpdaterFolder.PrepareExplorer(invalidPath), "Reject non-updater, network, device or protected paths.");
+                Throws<System.IO.DirectoryNotFoundException>(() => MenyooUpdaterFolder.PrepareExplorer(Path.Combine(menuFixture, "missing", "Update-Menyoo.cmd")),
+                    "Missing selected directory cannot open Explorer.");
+                File.Delete(chosenUpdater);
+                Directory.CreateDirectory(chosenUpdater);
+                Throws<System.IO.InvalidDataException>(() => MenyooUpdaterFolder.PrepareExplorer(chosenUpdater), "An updater-named directory is not an updater file.");
+                Directory.Delete(chosenUpdater);
+            }
+            finally
+            {
+                if (File.Exists(chosenUpdater)) File.Delete(chosenUpdater);
+                if (Directory.Exists(chosenUpdater)) Directory.Delete(chosenUpdater);
+                Directory.Delete(menuFixture);
+            }
             var menyoo = ModCatalog.Entries.Single(x => x.Id == "menyoo");
             Check(ModCatalog.RouteFor(menyoo) == ModCatalog.Route.Instructions && menyoo.InstallKind == "manual",
                 "Menyoo remains a manual publisher route; the release lookup does not grant ownership.");

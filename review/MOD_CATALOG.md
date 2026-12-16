@@ -38,3 +38,7 @@ The exact official x64 Trainer ZIP was checked against GitHub SHA-256 `b10c54a61
 | `menyooStuff/`, `config/`, root and script installers/updaters | Mixed resources/templates and publisher tools. A blanket extraction could copy unwanted files or interfere with independently managed installs. |
 
 The guide describes generic mods-folder routing, but no reviewed tagged README, guide or installer source names a supported SimpLoader runner/build for the non-proxy solo layout. The guide also mentions renaming a DXGI proxy, which is not equivalent to the separate, single-role plugin documented by the release notes. Native installation remains blocked until an approved non-proxy solo recipe establishes a compatible host/build, required resources, and how solo mode is preserved without running or emulating the publisher's setup script. A separately shipped solo plugin would remove the combined binary ambiguity. Existing Menyoo installs and their updater are untouched.
+
+#### Existing publisher updater
+
+Discover mods offers **Choose updater and open folder**. Select the exact local `Update-Menyoo.cmd` from the publisher package; the app opens its directory in Windows File Explorer only. Choose it each time: the app does not search registered mods folders, infer install ownership, retain the path, inspect or authenticate the script, launch it, or change files. For a missing or uncertain copy, use the official releases and installation instructions instead.

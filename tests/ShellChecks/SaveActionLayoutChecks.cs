@@ -129,11 +129,15 @@ internal static class SaveActionLayoutChecks
                 SimpLoaderVI.MainWindow.ApplyCatalogActions(mod, project, downloads, worldSmith, install, safety);
                 var menyooCheck = (Button)root.FindName("CatalogMenyooCheckButton");
                 var menyooStatus = (TextBlock)root.FindName("CatalogMenyooStatus");
+                var openMenyoo = (Button)root.FindName("CatalogMenyooFolderButton");
+                var folderStatus = (TextBlock)root.FindName("CatalogMenyooFolderStatus");
                 var menyoo = ModCatalog.Entries.Single(x => x.Id == "menyoo");
                 check(menyooCheck.Focusable, "The Menyoo publisher check is keyboard accessible.");
-                SimpLoaderVI.MainWindow.ApplyMenyooAction(menyoo, menyooCheck, menyooStatus, true, "Fixture only");
+                SimpLoaderVI.MainWindow.ApplyMenyooAction(menyoo, menyooCheck, menyooStatus, true, "Fixture only", openMenyoo, folderStatus, "Folder only");
                 check(menyooCheck.Visibility == Visibility.Visible && !menyooCheck.IsEnabled && menyooStatus.Text == "Fixture only", "Menyoo check disables repeat requests while busy.");
-                SimpLoaderVI.MainWindow.ApplyMenyooAction(mod, menyooCheck, menyooStatus, false, "Fixture only");
+                check(openMenyoo.Focusable && openMenyoo.Visibility == Visibility.Visible && folderStatus.Text == "Folder only", "Menyoo folder action is accessible and clearly separate from release status.");
+                SimpLoaderVI.MainWindow.ApplyMenyooAction(mod, menyooCheck, menyooStatus, false, "Fixture only", openMenyoo, folderStatus, "Folder only");
+                check(openMenyoo.Visibility == Visibility.Collapsed && folderStatus.Text.Length == 0, "Other mods never show Menyoo folder state.");
                 check(menyooCheck.Visibility == Visibility.Collapsed && menyooStatus.Visibility == Visibility.Collapsed && menyooStatus.Text == "", "Another selected mod never displays a returning Menyoo result.");
                 check(drawer ? project.Visibility == Visibility.Collapsed && downloads.Visibility == Visibility.Collapsed && safety.Visibility == Visibility.Collapsed
                     : project.Visibility == Visibility.Visible && downloads.Visibility == Visibility.Visible && safety.Visibility == Visibility.Visible,

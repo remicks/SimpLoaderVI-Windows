@@ -176,6 +176,7 @@ public static partial class Localizer
         // ---- mods and catalog
         ["Discover mods"] = ["Найти моды", "Descubrir mods", "Découvrir des mods", "Mod keşfet", "Odkryj mody", "Descobrir mods", "发现模组", "Scopri mod"],
         ["Mod catalog"] = ["Каталог модов", "Catálogo de mods", "Catalogue de mods", "Mod kataloğu", "Katalog modów", "Catálogo de mods", "模组目录", "Catalogo mod"],
+        ["Choose updater and open folder"] = ["Выбрать программу обновления и открыть папку", "Elegir el actualizador y abrir la carpeta", "Choisir le programme de mise à jour et ouvrir le dossier", "Güncelleyiciyi seç ve klasörü aç", "Wybierz aktualizator i otwórz folder", "Escolher o atualizador e abrir a pasta", "选择更新程序并打开文件夹", "Scegli il programma di aggiornamento e apri la cartella"],
         ["Check official Trainer release"] = ["Проверить официальный выпуск трейнера", "Consultar la versión oficial del Trainer", "Vérifier la version officielle du Trainer", "Resmî Trainer sürümünü kontrol et", "Sprawdź oficjalne wydanie Trainera", "Consultar a versão oficial do Trainer", "检查官方 Trainer 版本", "Controlla la versione ufficiale del Trainer"],
         ["Official downloads"] = ["Официальные загрузки", "Descargas oficiales", "Téléchargements officiels", "Resmi indirmeler", "Oficjalne pobrania", "Downloads oficiais", "官方下载", "Download ufficiali"],
         ["Project and instructions"] = ["Проект и инструкции", "Proyecto e instrucciones", "Projet et instructions", "Proje ve talimatlar", "Projekt i instrukcje", "Projeto e instruções", "项目和说明", "Progetto e istruzioni"],
