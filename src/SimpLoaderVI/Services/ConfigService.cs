@@ -188,6 +188,36 @@ public sealed class ConfigService
         return config;
     }
 
+    /// <summary>One celebration in 4.2.0, not a migration that rewrites a user's theme on every start.</summary>
+    internal bool ApplyKushEditionOnce(AppConfig config)
+    {
+        lock (_writeLock)
+        {
+            if (!CanSave || LoadProblem != null) return false; // Do not write over recovery state.
+            var root = Path.GetDirectoryName(_file)!;
+            var marker = Path.Combine(root, "kush-edition-4.2.0.seen");
+            try
+            {
+                using var lease = SettingsTransaction.TryEnter(root);
+                if (lease == null || SettingsTransaction.HasPending(root) || SafeStorage.HasReparsePoint(root) ||
+                    SafeStorage.HasReparsePoint(_file) || File.Exists(marker) || Directory.Exists(marker) ||
+                    SafeStorage.HasReparsePoint(marker)) return false;
+                Directory.CreateDirectory(root);
+                // The durable stamp is outside config/import/backup. If the theme save is blocked, keeping the
+                // stamp prevents a delayed surprise override on a later restart while leaving the old theme intact.
+                SettingsTransaction.AtomicWrite(marker, "SimpLoaderVI v4.2.0 edition seen\n"u8.ToArray(), overwrite: false);
+                if (config.AccentName == AppConfig.DefaultAccentName) return true;
+                var previous = config.AccentName;
+                config.AccentName = AppConfig.DefaultAccentName;
+                var saved = false;
+                try { return saved = Save(config); }
+                finally { if (!saved) config.AccentName = previous; }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or System.Security.SecurityException)
+            { return false; }
+        }
+    }
+
     /// <summary>Why the last save failed, or null when it worked.</summary>
     public string? LastSaveError { get => _lastSaveError; private set => _lastSaveError = value; }
     private volatile string? _lastSaveError;

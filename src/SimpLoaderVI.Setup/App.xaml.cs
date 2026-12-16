@@ -6,7 +6,7 @@ using SimpLoaderVI.Services;
 
 namespace SimpLoaderVI.Setup;
 
-/// <summary>SimpLoaderVI's default look (Vice Nights, dark, Bowlby One); the user's own theme lives in the app and is not read here.</summary>
+/// <summary>SimpLoaderVI's installer look (Vice Nights, dark, Bowlby One); the user's own theme lives in the app and is not read here.</summary>
 public partial class SetupApp : Application
 {
     private SetupOptions? options;
@@ -26,7 +26,7 @@ public partial class SetupApp : Application
     {
         base.OnStartup(e);
         options = SetupOptions.Parse(e.Args);
-        ThemeService.Apply(new AppConfig());
+        ThemeService.Apply(new AppConfig { AccentName = ThemeCatalog.ViceNightsPreset });
         window = new SetupWindow(options);
         MainWindow = window;
         if (options.Silent && options.UiTestFolder == null)

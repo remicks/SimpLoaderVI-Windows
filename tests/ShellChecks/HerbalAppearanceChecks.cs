@@ -14,7 +14,7 @@ internal static class HerbalAppearanceChecks
         string[] fonts = ["Chicle", "Shrikhand"];
         var defaults = new AppConfig();
         check(defaults.AccentName == ThemeCatalog.DefaultPreset && defaults.HeadingFont == ThemeCatalog.DefaultHeadingFont,
-            "New appearance options do not change the default theme or heading font.");
+            "Kush is the edition default without changing the heading font.");
         check(themes.All(n => ThemeCatalog.NormalizePreset(n) == n) && ThemeCatalog.Presets.Select(p => p.Name).Distinct().Count() == ThemeCatalog.Presets.Count,
             "All four optional themes have unique saved names.");
         check(fonts.All(n => ThemeCatalog.HeadingFonts.Contains(n) && ThemeService.BundledFontFamilies().Contains(n) &&

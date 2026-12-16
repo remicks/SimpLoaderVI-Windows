@@ -156,7 +156,7 @@ public static class ThemeService
         var across = (new Point(0, 0), new Point(1, 0));
         var down = (new Point(0, 0), new Point(0, 1));
         app.Resources["TitleBrandBrush"] = app.Resources["TextBrush"];
-        if (name != ThemeCatalog.DefaultPreset)
+        if (name != ThemeCatalog.ViceNightsPreset)
         {
             app.Resources["StripeBrush"] = Frozen(Gradient(across.Item1, across.Item2, ("#F07DBB", 0), ("#B993EF", 0.5), ("#62B9FF", 1)));
             app.Resources["BrandBrush"] = Frozen(new SolidColorBrush(C(palette.Text)));

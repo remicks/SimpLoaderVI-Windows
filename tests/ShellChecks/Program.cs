@@ -368,10 +368,10 @@ internal static class Program
                 Check(signalled && shown.Wait(TimeSpan.FromSeconds(5)), "A second copy must make the first one show its window.");
             }
             using (var again = new SingleInstance(TimeSpan.Zero, instanceName)) Check(again.IsOwner, "After the first copy exits, a new copy must own the instance.");
-            Check(new AppConfig().AccentName == ThemeCatalog.DefaultPreset && ThemeCatalog.Presets[0].Name == ThemeCatalog.DefaultPreset, "Vice Nights must be the default look.");
+            Check(new AppConfig().AccentName == ThemeCatalog.DefaultPreset && ThemeCatalog.Presets[0].Name == ThemeCatalog.DefaultPreset, "Kush After Dark must be the default look.");
             foreach (var mode in new[] { "Dark", "Light" })
             {
-                ThemeService.Apply(new AppConfig { ThemeMode = mode });
+                ThemeService.Apply(new AppConfig { ThemeMode = mode, AccentName = ThemeCatalog.ViceNightsPreset });
                 Check(app.Resources["StripeBrush"] is LinearGradientBrush && app.Resources["BrandBrush"] is LinearGradientBrush, "Vice Nights decor brushes missing: " + mode);
                 var brand = (LinearGradientBrush)app.Resources["BrandBrush"];
                 string StopHex(int i) { var c = brand.GradientStops[i].Color; return $"#{c.R:X2}{c.G:X2}{c.B:X2}"; }

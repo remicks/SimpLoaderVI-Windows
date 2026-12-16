@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 using System.Globalization;
+using SimpLoaderVI.Models;
 namespace SimpLoaderVI.Services;
 
 public sealed record AccentPreset(string Name, string Hex);
@@ -41,16 +42,16 @@ public static class ThemeCatalog
     public static string? BackgroundFile(string? name) => Backgrounds.FirstOrDefault(b => b.Name == name).File;
     /// <summary>How much of the window colour covers a background picture: enough that body text keeps 4.5:1 everywhere.</summary>
     public static double BackgroundScrim(bool dark) => dark ? 0.88 : 0.92;
-    /// <summary>The default look: an 80s Miami night, hot pink and neon cyan over deep violet, with a sunset stripe.</summary>
-    public const string DefaultPreset = "Vice Nights";
+    public const string DefaultPreset = AppConfig.DefaultAccentName;
+    public const string ViceNightsPreset = "Vice Nights";
     public static IReadOnlyList<AccentPreset> Presets { get; } = Array.AsReadOnly(new[] {
-        new AccentPreset(DefaultPreset, "#D6127A"), new("Pink & Blue", "#F07DBB"), new("Midnight Purple", "#D58AFF"), new("Electric Blue", "#629BFF"), new("Neon Cyan", "#45DDEB"), new("Emerald Green", "#64E6BA"),
+        new AccentPreset(DefaultPreset, "#B3E369"), new(ViceNightsPreset, "#D6127A"), new("Pink & Blue", "#F07DBB"), new("Midnight Purple", "#D58AFF"), new("Electric Blue", "#629BFF"), new("Neon Cyan", "#45DDEB"), new("Emerald Green", "#64E6BA"),
         new("Crimson Red", "#BE2B4E"), new("Sunset Orange", "#FFB66B"), new("Gold", "#EAC75F"),
         new("Ocean Slate", "#4EA5C7"), new("Nordic Frost", "#88A9D8"), new("Forest Mist", "#57A68A"),
         new("Warm Sand", "#B58B50"), new("Rose Quartz", "#C982A2"), new("Graphite", "#8E99A8"),
         // v0.13.13 minimal palettes: low-saturation neutrals with one restrained accent.
         new("Mono", "#71717A"), new("Ink & Paper", "#3F6FA8"), new("Sage", "#6E9179"), new("Clay", "#B07560"), new("Lilac Haze", "#8A80C0"),
-        new("Grandaddy Purple", "#C185F5"), new("Kush After Dark", "#B3E369"), new("Sour Diesel", "#C8D65D"), new("Northern Lights Out", "#58D6B4"),
+        new("Grandaddy Purple", "#C185F5"), new("Sour Diesel", "#C8D65D"), new("Northern Lights Out", "#58D6B4"),
         // Last, so the list reads as presets first; it uses the colour typed below the list.
         new("Custom", "#F07DBB") });
 
@@ -59,8 +60,8 @@ public static class ThemeCatalog
         name == "Hot Pink" ? "Pink & Blue" : Presets.Any(p => p.Name == name) ? name! : DefaultPreset;
     public static ThemePalette Surfaces(string name, bool dark) => (name, dark) switch
     {
-        (DefaultPreset, true) => new("#120822", "#1B0F2E", "#261643", "#FFF1FA", "#C9A7DC", "#7B4C99", "#321C55", "#3D1F5E", "#33204D", "#5C4478"),
-        (DefaultPreset, false) => new("#FFF1E8", "#FFFAF6", "#FCE4EE", "#2A1035", "#6B3F7A", "#B07FA6", "#FBE0EC", "#F7CFE3", "#F0D3E1", "#7A5583"),
+        (ViceNightsPreset, true) => new("#120822", "#1B0F2E", "#261643", "#FFF1FA", "#C9A7DC", "#7B4C99", "#321C55", "#3D1F5E", "#33204D", "#5C4478"),
+        (ViceNightsPreset, false) => new("#FFF1E8", "#FFFAF6", "#FCE4EE", "#2A1035", "#6B3F7A", "#B07FA6", "#FBE0EC", "#F7CFE3", "#F0D3E1", "#7A5583"),
         ("Ocean Slate", true) => new("#101B24", "#15232C", "#20323F", "#F2F9FC", "#A9BBC5", "#647986", "#2C4655", "#294556", "#2D4654", "#405766"),
         ("Ocean Slate", false) => new("#F1F6F8", "#F9FCFD", "#E8F0F4", "#1C2F3B", "#526174", "#718395", "#E1EBF0", "#DFEAF4", "#D3E0E8", "#536B7C"),
         ("Nordic Frost", true) => new("#141B28", "#1B2535", "#263346", "#EFF5FC", "#B7C8DF", "#71839C", "#34475D", "#324963", "#35465E", "#4F627C"),

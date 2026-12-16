@@ -63,6 +63,7 @@ public partial class MainWindow : Window
         _config = _configService.Load();
         RefreshLauncherVersionDetails();
         _configService.PreservePreV3Config();
+        if (ProductInfo.EditionLabel(version) != null) _configService.ApplyKushEditionOnce(_config);
         _configService.SaveCompleted += error => Dispatcher.BeginInvoke(() =>
         {
             PersistenceWarning.Visibility = error == null ? Visibility.Collapsed : Visibility.Visible;
