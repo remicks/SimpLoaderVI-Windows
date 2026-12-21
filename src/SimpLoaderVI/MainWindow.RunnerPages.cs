@@ -93,6 +93,7 @@ public partial class MainWindow
             if (action is "choose-saves" or "choose-mods") { ChooseRunnerDataFolder(page.Profile, action == "choose-saves"); UpdateDedicatedFolders(page); return; }
             if (action == "saves") { _saveRunner = page.Key; SaveNavButton.IsChecked = true; return; }
             if (action == "mods") { _modsRunner = page.Key; ModsNavButton.IsChecked = true; return; }
+            if (action == "release-preview") { ShowRunnerReleasePreview(page.Profile); return; }
             if (action == "launch-details") { await UpdateRunnerLaunchDetailsAsync(page); return; }
             if (action is "protect-build" or "restore-protected" or "relink-local") { await RunnerProtectionActionAsync(page, action); return; }
             if (action == "native-diagnostics") { await InspectNativeLogsAsync(page); return; }

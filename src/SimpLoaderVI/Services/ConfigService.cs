@@ -47,12 +47,21 @@ public sealed class ConfigService
     private long _sequence;
     private long _written;
     private (long Sequence, byte[] Json)? _pending;
-    private Task _writer = Task.CompletedTask;
+    private bool _workerActive;
+    private long _lastQueuedSequence;
+    private long _finishedQueuedSequence;
+    private readonly Action? _afterWriterIdle;
 
     public ConfigService() : this(Paths.ConfigFile) { }
 
     /// <summary>For checks: a settings file somewhere other than the real one.</summary>
-    public ConfigService(string file) => _file = Path.GetFullPath(file);
+    public ConfigService(string file) : this(file, null) { }
+
+    internal ConfigService(string file, Action? afterWriterIdle)
+    {
+        _file = Path.GetFullPath(file);
+        _afterWriterIdle = afterWriterIdle;
+    }
 
     /// <summary>What went wrong reading the settings, or null. Shown once at startup.</summary>
     public string? LoadProblem { get; private set; }
@@ -240,18 +249,36 @@ public sealed class ConfigService
         var json = Serialize(config);
         lock (_queueLock)
         {
-            _pending = (Interlocked.Increment(ref _sequence), json);
-            if (_writer.IsCompleted) _writer = Task.Run(DrainQueue);
+            _lastQueuedSequence = Interlocked.Increment(ref _sequence);
+            _pending = (_lastQueuedSequence, json);
+            if (!_workerActive)
+            {
+                _workerActive = true;
+                _ = Task.Run(DrainQueue);
+            }
         }
     }
 
-    /// <summary>Waits for queued background saves to reach the disk (at exit, or before another writer takes over the file).</summary>
+    /// <summary>Waits for the background save generation queued on entry to be saved or superseded durably.</summary>
     public bool Flush(TimeSpan timeout)
     {
-        Task writer;
-        lock (_queueLock) writer = _writer;
-        try { return writer.Wait(timeout); }
-        catch (AggregateException) { return true; }   // the writer reports its own failures
+        var elapsed = System.Diagnostics.Stopwatch.StartNew();
+        lock (_queueLock)
+        {
+            var requested = _lastQueuedSequence;
+            while (_finishedQueuedSequence < requested && Interlocked.Read(ref _written) < requested)
+            {
+                if (timeout == Timeout.InfiniteTimeSpan)
+                {
+                    Monitor.Wait(_queueLock);
+                    continue;
+                }
+                var remaining = timeout - elapsed.Elapsed;
+                if (remaining <= TimeSpan.Zero) return false;
+                Monitor.Wait(_queueLock, remaining);
+            }
+            return Interlocked.Read(ref _written) >= requested;
+        }
     }
 
     private void DrainQueue()
@@ -261,11 +288,32 @@ public sealed class ConfigService
             (long Sequence, byte[] Json) next;
             lock (_queueLock)
             {
-                if (_pending is not { } item) return;
-                next = item; _pending = null;
+                if (_pending is not { } item)
+                {
+                    // Publish idle while holding the same lock used to enqueue, not when this
+                    // Task happens to complete. A concurrent enqueue must start a new worker.
+                    _workerActive = false;
+                    break;
+                }
+                next = item;
+                _pending = null;
             }
-            Write(next.Sequence, next.Json);
+            try { Write(next.Sequence, next.Json); }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                LastSaveError = "Could not finish saving settings: " + ex.Message;
+                // A fault in an observer or an unexpected path error must not strand a newer save.
+            }
+            finally
+            {
+                lock (_queueLock)
+                {
+                    _finishedQueuedSequence = next.Sequence;
+                    Monitor.PulseAll(_queueLock);
+                }
+            }
         }
+        _afterWriterIdle?.Invoke();
     }
 
     private static byte[] Serialize(AppConfig config) => JsonSerializer.SerializeToUtf8Bytes(config, Options);
@@ -276,7 +324,7 @@ public sealed class ConfigService
         {
             if (sequence <= _written) return true;   // a newer save already reached the disk
             var ok = WriteFile(json);
-            if (ok) _written = sequence;
+            if (ok) Interlocked.Exchange(ref _written, sequence);
             return ok;
         }
     }

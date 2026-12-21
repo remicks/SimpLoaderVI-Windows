@@ -285,7 +285,7 @@ public partial class MainWindow
             // Through the log relay, so exiting the launcher never breaks victory.exe's output pipe.
             var code = await LaunchService.RunRelayedAsync(
                 exe, LogRelay.JoinArguments(arguments), Path.GetDirectoryName(exe)!, LaunchService.ReVIctoryLogPath, line => { diagnosis.Observe(line); ReVIctoryLog(line); },
-                send => { _reviSend = send; },
+                send => { _reviSend = send; SetNowPlaying(cts, "ReVIctory", AutoSaveReVIctory, FolderOf(exe)); },
                 cts.Token);
             // Like Darner: the exit goes to the log; the status line keeps showing what is installed.
             outcome = ExitOutcome(code);
@@ -304,6 +304,7 @@ public partial class MainWindow
         finally
         {
             FinishSession(mark, outcome);
+            ClearNowPlaying(cts);
             _reviSend = null;
             _reviCts = null;
             cts.Dispose();

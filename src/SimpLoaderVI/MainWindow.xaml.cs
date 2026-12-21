@@ -978,7 +978,7 @@ public partial class MainWindow : Window
             // Through the log relay, so exiting the launcher never breaks darner.exe's output pipe.
             var code = await LaunchService.RunRelayedAsync(
                 exe, command ?? "", Path.GetDirectoryName(exe)!, LaunchService.DarnerLogPath, line => { diagnosis.Observe(line); NvidiaLog(line); },
-                send => { _nvidiaSend = send; },
+                send => { _nvidiaSend = send; if (command == null) SetNowPlaying(cts, "Darner", AutoSaveDarner, FolderOf(exe)); },
                 cts.Token,
                 environment);
             outcome = ExitOutcome(code);
@@ -996,6 +996,7 @@ public partial class MainWindow : Window
         finally
         {
             FinishSession(mark, outcome);
+            ClearNowPlaying(cts);
             _nvidiaSend = null;
             _nvidiaCts = null;
             cts.Dispose();
@@ -1509,7 +1510,7 @@ public partial class MainWindow : Window
         if (!AcceptInstalledNavigation(sender)) return;
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
         HomeView.Visibility = HomeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (HomeNavButton.IsChecked == true) { LoadReleaseNotes(); RefreshGameLibrary(); UpdateOneClickState(); }
+        if (HomeNavButton.IsChecked == true) { RefreshNowPlaying(); LoadReleaseNotes(); RefreshGameLibrary(); UpdateOneClickState(); }
         SaveView.Visibility = SaveNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (SaveNavButton.IsChecked == true) { RefreshSavePage(); _ = RefreshAutoSaveListAsync(); }
         ModsView.Visibility = ModsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -2161,6 +2162,14 @@ public partial class MainWindow : Window
     }
 
     private bool _launcherUpdateBusy;
+    private CancellationTokenSource? _launcherUpdateCancel;
+
+    private void CancelLauncherUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (_launcherUpdateCancel == null) return;
+        CancelLauncherUpdateButton.IsEnabled = false;
+        _launcherUpdateCancel.Cancel();
+    }
 
     private async void OpenRelease_Click(object sender, RoutedEventArgs e)
     {
@@ -2184,8 +2193,14 @@ public partial class MainWindow : Window
     /// <summary>Downloads, verifies and installs an update, then closes so the new version (or Setup) takes over.</summary>
     private async Task InstallLauncherUpdateAsync(LauncherUpdateResult update, Action<string> status)
     {
-        if (!CanDiscardLocalLoaderEdits() || !CanDiscardEditorChanges()) return;
+        if (_launcherUpdateBusy || !CanDiscardLocalLoaderEdits() || !CanDiscardEditorChanges()) return;
+        using var userCancellation = new CancellationTokenSource();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(userCancellation.Token);
+        timeout.CancelAfter(TimeSpan.FromMinutes(15));
+        _launcherUpdateCancel = userCancellation;
         _launcherUpdateBusy = true;
+        CancelLauncherUpdateButton.IsEnabled = true;
+        CancelLauncherUpdateButton.Visibility = Visibility.Visible;
         CheckLauncherUpdateButton.IsEnabled = false;
         OpenReleaseButton.IsEnabled = false;
         RestorePreviousVersionButton.IsEnabled = false;
@@ -2193,12 +2208,16 @@ public partial class MainWindow : Window
         AutoUpdateBanner.Visibility = Visibility.Visible;
         try
         {
-            using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(15));
             await _launcherUpdates.DownloadAndApplyUpdateAsync(update, msg => Dispatcher.Invoke(() =>
             {
                 status(msg);
                 AutoUpdateBannerText.Text = $"Updating to {update.LatestVersion}: {msg}";
-            }), timeout.Token);
+                RaiseLiveStatus(LauncherUpdateStatusText);
+            }), timeout.Token, () => Dispatcher.Invoke(() =>
+            {
+                _launcherUpdateCancel = null;
+                CancelLauncherUpdateButton.Visibility = Visibility.Collapsed;
+            }));
             _exitRequested = true;   // the update is in place: close without the exit questions
             Application.Current.Shutdown();
         }
@@ -2206,12 +2225,22 @@ public partial class MainWindow : Window
         {
             LauncherUpdateService.LogProblem($"update to {update.LatestVersion} failed: " + ex);
             AutoUpdateBanner.Visibility = Visibility.Collapsed;
-            LauncherUpdateStatusText.Text = "Update failed: " + (ex is OperationCanceledException ? "it took too long. Nothing was installed." : ex.Message);
+            LauncherUpdateStatusText.Text = ex is OperationCanceledException
+                ? userCancellation.IsCancellationRequested
+                    ? "Update canceled. Nothing was installed. Choose Update app now to try again."
+                    : "Update timed out. Nothing was installed. Choose Update app now to try again."
+                : "Update failed: " + ex.Message;
+            RaiseLiveStatus(LauncherUpdateStatusText);
             LauncherUpdateStatusText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "DangerBrush");
             CheckLauncherUpdateButton.IsEnabled = true;
             OpenReleaseButton.IsEnabled = true;
             RestorePreviousVersionButton.IsEnabled = true;
             _launcherUpdateBusy = false;
+        }
+        finally
+        {
+            _launcherUpdateCancel = null;
+            CancelLauncherUpdateButton.Visibility = Visibility.Collapsed;
         }
     }
 
@@ -2733,6 +2762,7 @@ public partial class MainWindow : Window
     private void EndLaunch(CancellationTokenSource cts)
     {
         if (!ReferenceEquals(_launchCts, cts)) return;   // already ended
+        ClearNowPlaying(cts);
         _launchCts = null;
         _launchProfile = null;
         var finished = _runningProcess;
@@ -3071,6 +3101,7 @@ public partial class MainWindow : Window
             }
 
             _runningProcess = process;
+            SetNowPlaying(cts, profile.Name, RunnerRegistry.Key(profile), process.StartInfo.WorkingDirectory, process);
             // The log's input box writes to the game's input.
             SetLogInputSender(text =>
             {

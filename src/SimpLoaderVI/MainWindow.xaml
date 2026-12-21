@@ -488,6 +488,18 @@
                             <TextBlock Text="Set up Quick Play once, then check for updates and play your own copy of the game. Runners, loaders, saves and mods each have their own page. SimpLoaderVI is free and always will be." FontSize="13.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,20" />
                             <controls:HomeColumns>
                                 <StackPanel x:Name="HomeMainColumn" Grid.Column="0">
+                                    <Border x:Name="NowPlayingCard" Visibility="Collapsed" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
+                                        <StackPanel>
+                                            <TextBlock Text="Now Playing" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                                            <TextBlock x:Name="NowPlayingText" Tag="UserContent" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Margin="0,4,0,8" />
+                                            <TextBlock Text="Tracked launcher session only. It does not detect detached games." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+                                            <WrapPanel Margin="0,8,0,0">
+                                                <Button x:Name="NowPlayingFolder" Content="Runner folder" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Click="NowPlayingFolder_Click" />
+                                                <Button x:Name="NowPlayingSettings" Content="Runner settings" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Click="NowPlayingSettings_Click" />
+                                                <Button x:Name="NowPlayingSaves" Content="Saves &amp; backups" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Click="NowPlayingSaves_Click" />
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
                                     <!-- Your runners: the way into Add runners, and tools that cover every runner in the Library -->
                                     <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                                         <StackPanel>
@@ -1804,7 +1816,11 @@
 
         <!-- Shown while Auto Update downloads a new version at startup -->
         <Border x:Name="AutoUpdateBanner" Grid.Row="2" Visibility="Collapsed" Panel.ZIndex="99" Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource SecondaryAccentBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,16,16" VerticalAlignment="Bottom" HorizontalAlignment="Right" MaxWidth="420">
-            <TextBlock x:Name="AutoUpdateBannerText" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" />
+            <StackPanel>
+                <TextBlock x:Name="AutoUpdateBannerText" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" />
+                <Button x:Name="CancelLauncherUpdateButton" Content="Cancel update" Style="{StaticResource SecondaryButton}"
+                        Click="CancelLauncherUpdate_Click" Visibility="Collapsed" HorizontalAlignment="Right" Margin="0,8,0,0" />
+            </StackPanel>
         </Border>
     </Grid>
 </Window>
