@@ -1,3 +1,21 @@
+# Unreleased - runner update preview and Now Playing
+
+Individual publisher-backed runner pages offer Preview runner changes. This explicitly reads bounded publisher metadata and shows installed, pinned and publisher identifiers with plain-text release/commit notes. It does not infer update eligibility, download packages, or change signature verification. Offline/invalid metadata remains retryable.
+
+Home shows Now Playing only for the current launcher-owned invocation, after process or relay start. Folder and settings links use that exact entry, and saves/backup opens the existing Saves page for its key. This does not scan processes, infer gameplay readiness, monitor detached children, or start backup/restore. A late exit cannot clear a newer tracked session. The portable .NET fixture exercises the source shared with the launcher; native WPF interaction and live game launches remain untested in Linux.
+
+---
+
+# Unreleased - app update and settings durability
+
+App update verification shows checksum fetch, signature fetch, and verification separately. Each metadata file has a 15-second budget covering redirects, headers and body. Cancel stops pre-install work without bypassing signed verification, and disappears before installer or portable handoff. Retry uses the existing Update app now action.
+
+Queued settings publish idle under the enqueue lock, and Flush checks that the captured generation or a newer one was actually written. An unsuccessful flush blocks settings import. The storage fixture holds the old worker at its idle boundary while a new save flushes, and checks failed-write reporting.
+
+The release workflow now requires a successful hosted Windows upgrade from the current signed stable to the exact built candidate, using the candidate's own build artifact and checksum. It refuses an unordered candidate and tests preservation of the registration and fixture data. There is no release key in CI. This change has not been exercised against a hosted release candidate yet.
+
+---
+
 # Unreleased - review runner launches and installs
 
 Quick Play and individual runner pages offer optional launch details showing the launcher target, folder, profile and supported overrides without displaying raw command arguments or environment values. Script children and built-in runner internals are advisory. When a reviewed snapshot changes, Play pauses once instead of starting unexpected settings; normal Play still has no new routine prompt.

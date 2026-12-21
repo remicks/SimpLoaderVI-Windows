@@ -48,6 +48,9 @@ jobs:
       - name: Check local loaders
         run: dotnet run --project tests/LocalLoaderChecks/LocalLoaderChecks.csproj -c Release
 
+      - name: Check runner previews and owned session routing
+        run: dotnet run --project tests/RunnerPreviewChecks/RunnerPreviewChecks.csproj -c Release
+
       - name: Check themes, identity, and icons
         run: dotnet run --project tests/ShellChecks/ShellChecks.csproj -c Release
 
@@ -91,7 +94,6 @@ jobs:
 
   setup-upgrade:
     needs: build-windows
-    if: needs.build-windows.outputs.version == '4.2.1'
     runs-on: windows-latest
     steps:
       - name: Checkout upgrade fixture
@@ -103,11 +105,14 @@ jobs:
         with:
           name: release
           path: upgrade-candidate
-      - name: Verify signed 4.2.0 to 4.2.1 in-place Setup upgrade
+      - name: Verify the signed stable to exact candidate Setup upgrade
         shell: pwsh
+        env:
+          CANDIDATE_VERSION: ${{ needs.build-windows.outputs.version }}
         run: |
-          $setup = 'upgrade-candidate/SimpLoaderVI-v4.2.1-Setup-win-x64.exe'
-          ./scripts/Test-420-SetupUpgrade.ps1 -CandidateSetup $setup
+          ./scripts/Test-SetupUpgrade.ps1 -CandidateVersion $env:CANDIDATE_VERSION `
+            -CandidateSetup "upgrade-candidate/SimpLoaderVI-v$env:CANDIDATE_VERSION-Setup-win-x64.exe" `
+            -CandidateSums 'upgrade-candidate/SHA256SUMS.txt'
 
 
   publish:
@@ -115,8 +120,7 @@ jobs:
     needs: [build-windows, setup-upgrade]
     if: |
       !cancelled() && needs.build-windows.result == 'success' &&
-      (needs.setup-upgrade.result == 'success' ||
-        (needs.build-windows.outputs.version != '4.2.1' && needs.setup-upgrade.result == 'skipped'))
+      needs.setup-upgrade.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write

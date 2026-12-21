@@ -216,6 +216,31 @@ internal static class Program
             Check(Path.GetFileName(Paths.Root) == ProductInfo.Name, "This app must use its own data directory.");
             Check(ProductInfo.UpdateRepository == "remicks/SimpLoaderVI-Windows", "Updates must come from this app's own release repository, never upstream.");
             Check(!LauncherUpdateService.CanSelfUpdate, "A development build (these checks run from bin\\Release) must not update itself.");
+            // Metadata cancellation must interrupt response-body waits as well as open/redirect.
+            static async Task<int> StalledMetadata(CancellationToken ct)
+            { await Task.Delay(Timeout.InfiniteTimeSpan, ct); return 0; }
+            try
+            {
+                LauncherUpdateService.WithMetadataDeadlineAsync("release signature", TimeSpan.FromMilliseconds(30),
+                    StalledMetadata, CancellationToken.None).GetAwaiter().GetResult();
+                throw new Exception("Stalled metadata ignored the deadlines.");
+            }
+            catch (TimeoutException ex)
+            {
+                Check(ex.Message.Contains("release signature"), "A metadata deadline must name the stalled stage.");
+            }
+            using (var cancel = new CancellationTokenSource())
+            {
+                cancel.Cancel();
+                try
+                {
+                    LauncherUpdateService.WithMetadataDeadlineAsync("release checksums", TimeSpan.FromSeconds(10),
+                        StalledMetadata, cancel.Token).GetAwaiter().GetResult();
+                    throw new Exception("A caller cancellation did not interrupt stalled metadata.");
+                }
+                catch (OperationCanceledException) { Check(true, "User cancellation must not be mislabeled as a timeout."); }
+            }
+
             foreach (var resource in new[] { "SimpLoaderVI.Icon", "SimpLoaderVI.TrayIcon" })
             {
                 using var iconStream = typeof(ProductInfo).Assembly.GetManifestResourceStream(resource);

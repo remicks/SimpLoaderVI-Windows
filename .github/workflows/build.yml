@@ -34,6 +34,9 @@ jobs:
         # Run before packaging so loader quoting regressions cannot silently ship.
         run: dotnet run --project tests/LocalLoaderChecks/LocalLoaderChecks.csproj -c Release
 
+      - name: Check runner previews and owned session routing
+        run: dotnet run --project tests/RunnerPreviewChecks/RunnerPreviewChecks.csproj -c Release
+
       - name: Check themes, identity, and icons
         run: dotnet run --project tests/ShellChecks/ShellChecks.csproj -c Release
 
@@ -95,4 +98,6 @@ jobs:
         shell: pwsh
         run: |
           $setup = 'upgrade-candidate/SimpLoaderVI-v4.2.1-Setup-win-x64.exe'
-          ./scripts/Test-420-SetupUpgrade.ps1 -CandidateSetup $setup
+          ./scripts/Test-SetupUpgrade.ps1 -CandidateSetup $setup -CandidateVersion '4.2.1' `
+            -CandidateSums 'upgrade-candidate/SHA256SUMS.txt' -PreviousTag 'v4.2.0' `
+            -PreviousDigest '22e0ad00a1d4ae4451f39d06847213c0aea3b3c8c24e90f84555c0ffadcd1885'

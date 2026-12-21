@@ -264,6 +264,7 @@ public partial class MainWindow
             if (!process.Start()) throw new InvalidOperationException("The loader could not be started.");
             started = true;
             _localLoaderProcess = process; _localProcessRunnerId = loader.Id;
+            SetNowPlaying(process, loader.Name, nativeProfile == null ? RunnerRegistry.LoaderKey(loader.Id) : RunnerRegistry.Key(nativeProfile), FolderOf(loader.FilePath), process);
             if (diagnostics != null)
             {
                 _nativeLogSessions[loader.Id] = (expected, diagnostics);
@@ -288,6 +289,7 @@ public partial class MainWindow
         finally
         {
             if (outcome is { } result) FinishSession(mark, result);
+            if (process != null) ClearNowPlaying(process);
             _localLoaderProcess = null; _localProcessRunnerId = null;
             process?.Dispose(); UpdateLocalLoaderControls();
         }

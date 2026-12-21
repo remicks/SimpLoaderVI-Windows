@@ -1,12 +1,30 @@
 # SPDX-License-Identifier: GPL-3.0-only
-param([Parameter(Mandatory)][string]$CandidateSetup)
+param(
+    [Parameter(Mandatory)][string]$CandidateSetup,
+    [Parameter(Mandatory)][string]$CandidateSums,
+    [Parameter(Mandatory)][ValidatePattern('^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$')]
+    [string]$CandidateVersion,
+    [ValidatePattern('^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$')]
+    [string]$PreviousTag,
+    [ValidatePattern('^[a-fA-F0-9]{64}$')][string]$PreviousDigest
+)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or -not $env:RUNNER_TEMP) {
     throw 'This real installer fixture is restricted to a disposable GitHub-hosted Windows runner.'
 }
-$repo = 'remicks/SimpLoaderVI-Windows'; $tag = 'v4.2.0'
-$oldName = 'SimpLoaderVI-v4.2.0-Setup-win-x64.exe'
-$oldDigest = '22e0ad00a1d4ae4451f39d06847213c0aea3b3c8c24e90f84555c0ffadcd1885'
+$repo = 'remicks/SimpLoaderVI-Windows'
+# The gate targets today's published stable, not a hard-coded historical upgrade. Fail closed
+# when a rerun or out-of-order tag cannot be tested as a forward upgrade.
+$oldEndpoint = if ($PreviousTag) { "tags/$PreviousTag" } else { 'latest' }
+$previous = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/$oldEndpoint" -MaximumRedirection 0 -TimeoutSec 30
+$tag = [string]$previous.tag_name
+if (($PreviousTag -and $tag -cne $PreviousTag) -or $previous.draft -or $previous.prerelease -or $tag -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' -or
+    $previous.html_url -cne "https://github.com/$repo/releases/tag/$tag" -or
+    ([Version]$tag.Substring(1)) -ge ([Version]$CandidateVersion)) {
+    throw 'Could not identify an official published stable release older than the candidate.'
+}
+$oldVersion = $tag.Substring(1)
+$oldName = "SimpLoaderVI-$tag-Setup-win-x64.exe"
 $publicKey = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEF3SNJotmdEhYzfYCpCxuphySBrGPbLuL+ORP3DPI43ntsNd5NBpn9WyaYnYxxODhpJU6EQhZHUf9c5xPsviPzA=='
 $fixture = Join-Path $env:RUNNER_TEMP ('SimpLoaderVI-upgrade-' + [Guid]::NewGuid().ToString('N'))
 $target = Join-Path $fixture 'installed'
@@ -24,11 +42,25 @@ if ((Test-Path -LiteralPath $registry) -or (Test-Path -LiteralPath $data) -or
     (StartupValue)) {
     throw 'The hosted Windows user is not fresh; refusing to touch an existing installation or settings.'
 }
-$candidate = (Resolve-Path -LiteralPath $CandidateSetup).Path
-if ([IO.Path]::GetFileName($candidate) -ne 'SimpLoaderVI-v4.2.1-Setup-win-x64.exe' -or
-    ([Version](Get-Item -LiteralPath $candidate).VersionInfo.FileVersion).ToString(3) -ne '4.2.1') {
-    throw 'Expected the exact newly built 4.2.1 Setup.'
+function AssertSetupChecksum([string]$SetUp, [string]$ExpectedName, [byte[]]$ChecksumBytes) {
+    # Parse exactly one digest for the expected filename. Reject conflicting or duplicate entries.
+    $entries = @([Text.Encoding]::ASCII.GetString($ChecksumBytes).Split([char]10) |
+        Where-Object { $_.TrimEnd() -cmatch ('^[a-fA-F0-9]{64}  ' + [regex]::Escape($ExpectedName) + '$') })
+    if ($entries.Count -ne 1 -or [IO.Path]::GetFileName($SetUp) -cne $ExpectedName -or
+        (Get-FileHash -LiteralPath $SetUp -Algorithm SHA256).Hash -ine $entries[0].Substring(0, 64)) {
+        throw "Installer did not match its exact checksum entry: $ExpectedName"
+    }
 }
+$candidate = (Resolve-Path -LiteralPath $CandidateSetup).Path
+$candidateManifest = (Resolve-Path -LiteralPath $CandidateSums).Path
+if ([IO.Path]::GetDirectoryName($candidate) -ne [IO.Path]::GetDirectoryName($candidateManifest) -or
+    [IO.Path]::GetFileName($candidateManifest) -cne 'SHA256SUMS.txt' -or
+    ([Version](Get-Item -LiteralPath $candidate).VersionInfo.FileVersion).ToString(4) -ne "$CandidateVersion.0") {
+    throw 'Expected the exact newly built candidate Setup and checksum artifact.'
+}
+# CI never has the offline signing key. The candidate must match the same build artifact the
+# draft publication consumes; only the public predecessor has an offline release signature.
+AssertSetupChecksum $candidate "SimpLoaderVI-v$CandidateVersion-Setup-win-x64.exe" ([IO.File]::ReadAllBytes($candidateManifest))
 New-Item -ItemType Directory -Path $fixture | Out-Null
 $base = "https://github.com/$repo/releases/download/$tag"
 foreach ($name in 'SHA256SUMS.txt','SHA256SUMS.txt.sig',$oldName) {
@@ -42,14 +74,16 @@ try {
     $key.ImportSubjectPublicKeyInfo([Convert]::FromBase64String($publicKey), [ref]$read)
     $payload = [byte[]]([Text.Encoding]::UTF8.GetBytes("$repo update signature v1" + [char]10 + $tag + [char]10) + $sums)
     if ($key.KeySize -ne 256 -or !$key.VerifyData($payload, $signature, 'SHA256', 'IeeeP1363FixedFieldConcatenation')) {
-        throw 'Official 4.2.0 release signature failed.'
+        throw "Official $tag release signature failed."
     }
 } finally { $key.Dispose() }
 $old = Join-Path $fixture $oldName
-$listed = [Text.Encoding]::ASCII.GetString($sums).Split([char]10) |
-    Where-Object { $_.TrimEnd() -eq "$oldDigest  $oldName" }
-if (@($listed).Count -ne 1 -or (Get-FileHash -LiteralPath $old -Algorithm SHA256).Hash -ne $oldDigest) {
-    throw 'Old installer did not match the pinned digest and signed list.'
+AssertSetupChecksum $old $oldName $sums
+if ($PreviousDigest -and (Get-FileHash -LiteralPath $old -Algorithm SHA256).Hash -ine $PreviousDigest) {
+    throw 'The historical fixture did not match its pinned predecessor digest.'
+}
+if (([Version](Get-Item -LiteralPath $old).VersionInfo.FileVersion).ToString(4) -ne "$oldVersion.0") {
+    throw "The signed predecessor installer version did not match $tag."
 }
 
 function Install([string]$Package, [string]$Version, [switch]$First) {
@@ -79,7 +113,7 @@ function ShortcutState {
     }) -join ';')
 }
 
-$earlier = Install $old '4.2.0' -First
+$earlier = Install $old $oldVersion -First
 New-Item -ItemType Directory -Path $data -Force | Out-Null
 $config = Join-Path $data 'config.json'
 $stamp = Join-Path $data 'kush-edition-4.2.0.seen'
@@ -94,11 +128,11 @@ $before = (Get-FileHash -LiteralPath $paths -Algorithm SHA256).Hash -join ';'
 $oldLinks = ShortcutState
 $oldRun = StartupValue
 if ($oldRun) { throw 'Fresh silent setup unexpectedly enabled Windows startup.' }
-$later = Install $candidate '4.2.1'
+$later = Install $candidate $CandidateVersion
 if ($earlier.Path -ne $later.Path -or $earlier.Uninstall -ne $later.Uninstall -or
     ((Get-FileHash -LiteralPath $paths -Algorithm SHA256).Hash -join ';') -ne $before -or
     (ShortcutState) -ne $oldLinks -or (StartupValue)) {
     throw 'In-place upgrade changed the target, uninstall command, settings, marker, shortcuts, autostart, or a user-owned file.'
 }
 if (Get-Process -Name SimpLoaderVI -ErrorAction SilentlyContinue) { throw 'The real application was unexpectedly started.' }
-Write-Output 'PASS: signed public 4.2.0 Setup -> exact built 4.2.1 Setup; normal silent registered-location upgrade, both binary versions, same HKCU entry, and byte-identical preferences, runner settings, edition marker and shortcuts. No app relaunch.'
+Write-Output "PASS: signed public $tag Setup to exact built v$CandidateVersion Setup; registered-location upgrade, both binary versions, same HKCU entry, and byte-identical preferences, runner settings, edition marker and shortcuts. No app relaunch."

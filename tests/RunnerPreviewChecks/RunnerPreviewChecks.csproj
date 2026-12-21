@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/SimpLoaderVI/Services/RunnerInsights.cs" Link="RunnerInsights.cs" />
+    <Compile Include="../../src/SimpLoaderVI/Models/RunnerInsights.cs" Link="Models/RunnerInsights.cs" />
+    <Compile Include="../../src/SimpLoaderVI/Services/NowPlayingTracker.cs" Link="NowPlayingTracker.cs" />
+  </ItemGroup>
+</Project>

@@ -254,6 +254,42 @@ internal static class Program
             configs.Save(loaded);
             Check(new ConfigService(configFile).Load().ThemeMode == "Light" && Directory.GetFiles(configDir, "*.tmp").Length == 0, "Settings did not round trip or left a temporary file.");
 
+            // Make the old task stay alive after it has declared itself idle. A new enqueue
+            // here used to see an incomplete Task and lose its only chance to start a worker.
+            using (var idle = new ManualResetEventSlim())
+            using (var releaseOldTask = new ManualResetEventSlim())
+            using (var oldTaskDone = new ManualResetEventSlim())
+            {
+                int idleCount = 0;
+                var queueFile = Path.Combine(configDir, "queued-race.json");
+                var queued = new ConfigService(queueFile, () =>
+                {
+                    if (Interlocked.Increment(ref idleCount) != 1) return;
+                    idle.Set();
+                    try { releaseOldTask.Wait(TimeSpan.FromSeconds(10)); }
+                    finally { oldTaskDone.Set(); }
+                });
+                queued.SaveInBackground(new() { ThemeMode = "Light" });
+                try
+                {
+                    Check(idle.Wait(TimeSpan.FromSeconds(5)), "The first writer never reached its idle boundary.");
+                    queued.SaveInBackground(new() { ThemeMode = "Dark" });
+                    Check(queued.Flush(TimeSpan.FromSeconds(5)), "A concurrent enqueue at idle did not flush its generation.");
+                    Check(new ConfigService(queueFile).Load().ThemeMode == "Dark",
+                        "Flush reported success while the last queued settings were stranded.");
+                }
+                finally
+                {
+                    releaseOldTask.Set();
+                    if (idle.IsSet) oldTaskDone.Wait(TimeSpan.FromSeconds(5));
+                }
+            }
+            var blockedQueuePath = Path.Combine(configDir, "queue-blocked");
+            Directory.CreateDirectory(blockedQueuePath);
+            var blockedQueue = new ConfigService(blockedQueuePath);
+            blockedQueue.SaveInBackground(new() { ThemeMode = "Light" });
+            Check(!blockedQueue.Flush(TimeSpan.FromSeconds(5)), "A failed queued write must not report a durable flush.");
+
             // User-confirmed game data deletes (Clear all mods, Delete everything about darner): a fixture game home only.
             var gameHome = Path.Combine(root, "fake-darner");
             var homes = new[] { gameHome };

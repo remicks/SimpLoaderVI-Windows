@@ -245,6 +245,19 @@ public sealed class LauncherUpdateService
         throw new IOException("The update download redirected too often.");
     }
 
+    // One budget for all redirects, response headers and body reads for each small asset.
+    internal static async Task<T> WithMetadataDeadlineAsync<T>(string stage, TimeSpan budget,
+        Func<CancellationToken, Task<T>> fetch, CancellationToken ct)
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        deadline.CancelAfter(budget);
+        try { return await fetch(deadline.Token); }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested && deadline.IsCancellationRequested)
+        {
+            throw new TimeoutException($"Timed out while downloading the {stage}. Nothing was installed. Try Update app now again.");
+        }
+    }
+
     /// <summary>Downloads the package into <paramref name="work"/> and verifies it. Returns its path.</summary>
     private static async Task<string> DownloadVerifiedAsync(LauncherUpdateResult release, string work, Action<string> onStatus, CancellationToken ct)
     {
@@ -254,12 +267,19 @@ public sealed class LauncherUpdateService
             throw new InvalidOperationException("This release isn't signed for in-app updates. Download it from the release page.");
         var repository = ProductInfo.UpdateRepository ?? throw new InvalidOperationException("No SimpLoaderVI release repository is configured.");
 
-        onStatus("Checking the release signature and checksums...");
-        byte[] sumBytes, signature;
-        using (var resp = await OpenAssetAsync(new Uri(release.ChecksumsUrl), ct))
-            sumBytes = await DownloadService.ReadBoundedAsync(resp.Content, UpdateSignature.MaximumSumsBytes, ct);
-        using (var resp = await OpenAssetAsync(new Uri(release.SignatureUrl), ct))
-            signature = await DownloadService.ReadBoundedAsync(resp.Content, UpdateSignature.MaximumBytes, ct);
+        onStatus("Downloading the release checksums...");
+        var sumBytes = await WithMetadataDeadlineAsync("release checksums", TimeSpan.FromSeconds(15), async token =>
+        {
+            using var response = await OpenAssetAsync(new Uri(release.ChecksumsUrl), token);
+            return await DownloadService.ReadBoundedAsync(response.Content, UpdateSignature.MaximumSumsBytes, token);
+        }, ct);
+        onStatus("Downloading the release signature...");
+        var signature = await WithMetadataDeadlineAsync("release signature", TimeSpan.FromSeconds(15), async token =>
+        {
+            using var response = await OpenAssetAsync(new Uri(release.SignatureUrl), token);
+            return await DownloadService.ReadBoundedAsync(response.Content, UpdateSignature.MaximumBytes, token);
+        }, ct);
+        onStatus("Verifying the release signature and checksums...");
         if (!UpdateSignature.Verify(repository, release.LatestVersion, sumBytes, System.Text.Encoding.ASCII.GetString(signature)))
             throw new InvalidDataException("The release checksums aren't signed with the SimpLoaderVI release key, so nothing was downloaded. Report this on GitHub.");
         var sums = System.Text.Encoding.UTF8.GetString(sumBytes);
@@ -309,7 +329,7 @@ public sealed class LauncherUpdateService
     /// Downloads and verifies the update, installs it and starts the new version. The caller shuts the launcher down
     /// when this returns. On any failure the installed version stays as it was (a portable swap is rolled back).
     /// </summary>
-    public async Task DownloadAndApplyUpdateAsync(LauncherUpdateResult release, Action<string> onStatus, CancellationToken ct = default)
+    public async Task DownloadAndApplyUpdateAsync(LauncherUpdateResult release, Action<string> onStatus, CancellationToken ct = default, Action? onCommit = null)
     {
         if (!CanSelfUpdate) throw new InvalidOperationException("This copy of SimpLoaderVI cannot update itself. Download the new version from the release page.");
         var installDir = InstallDir;
@@ -326,6 +346,8 @@ public sealed class LauncherUpdateService
             ct.ThrowIfCancellationRequested();
             if (kind == UpdateInstallKind.Installer)
             {
+                onCommit?.Invoke();
+                ct.ThrowIfCancellationRequested();
                 onStatus("Starting the installer...");
                 var info = new ProcessStartInfo(package) { UseShellExecute = false, WorkingDirectory = work };
                 foreach (var arg in SetupOptions.UpdateArguments) info.ArgumentList.Add(arg);
@@ -343,8 +365,10 @@ public sealed class LauncherUpdateService
             var extracted = Path.Combine(work, "files");
             var newRoot = await Task.Run(() => PortableUpdate.Extract(package, extracted), ct);
             ct.ThrowIfCancellationRequested();
+            onCommit?.Invoke();
+            ct.ThrowIfCancellationRequested();
             onStatus("Installing update...");
-            await Task.Run(() => PortableUpdate.Apply(newRoot, installDir, CurrentVersionString, release.LatestVersion?.TrimStart('v', 'V') ?? ""), ct);
+            await Task.Run(() => PortableUpdate.Apply(newRoot, installDir, CurrentVersionString, release.LatestVersion?.TrimStart('v', 'V') ?? ""));
 
             onStatus("Restarting launcher...");
             try

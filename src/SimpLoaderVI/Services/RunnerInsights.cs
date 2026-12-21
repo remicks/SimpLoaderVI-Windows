@@ -28,6 +28,19 @@ internal static partial class RunnerInsights
         preference != null && connected.Contains(preference, StringComparer.OrdinalIgnoreCase) ? preference : null;
 
     internal sealed record Release(string Version, string Notes, string Metadata);
+    internal static string PreviewText(string? installed, string? pinned, Release release)
+    {
+        var local = Version(installed);
+        var fixedVersion = string.IsNullOrWhiteSpace(pinned) ? "Not pinned" : Version(pinned);
+        var relation = local != "Unknown" && release.Version != "Unknown"
+            ? string.Equals(local, release.Version, StringComparison.Ordinal) ? "Same published identifier." : "Published identifier differs from installed."
+            : "Not enough information to compare identifiers.";
+        var notes = new string(release.Notes.Where(c => c is '\n' or '\r' or '\t' ||
+            !char.IsControl(c) && char.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.Format).ToArray()).Trim();
+        return $"Installed: {local}\nPinned: {fixedVersion}\nPublisher: {release.Version}\n{relation}\n\n" +
+            (notes.Length == 0 ? "No changelog provided." : notes) + "\n\n" + release.Metadata;
+    }
+
     internal static Release DescribeRelease(string json)
     {
         using var doc = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 24 });
