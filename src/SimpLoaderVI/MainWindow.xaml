@@ -354,7 +354,7 @@
                         <RadioButton x:Name="SaveNavButton" AutomationProperties.Name="Saves" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked" ToolTip="Saves"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE74E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" /><TextBlock Grid.Column="1" Text="Saves" Tag="NavLabel" Margin="8,0,0,0" VerticalAlignment="Center" /></Grid></RadioButton>
                         <RadioButton x:Name="ModsNavButton" AutomationProperties.Name="Mods" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked" ToolTip="Mods"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE74C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" /><TextBlock Grid.Column="1" Text="Mods" Tag="NavLabel" Margin="8,0,0,0" VerticalAlignment="Center" /></Grid></RadioButton>
                         <TextBlock Text="INFO" Tag="NavGroup" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" Margin="14,14,0,4" /><Border Tag="NavRule" Height="1" Margin="14,10,14,6" Background="{DynamicResource SubtleBorderBrush}" Visibility="Collapsed" />
-                        <RadioButton x:Name="PortStatusNavButton" AutomationProperties.Name="Port status" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked" ToolTip="Port status"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE9D9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" /><TextBlock Grid.Column="1" Text="Port status" Tag="NavLabel" Margin="8,0,0,0" VerticalAlignment="Center" /></Grid></RadioButton>
+                        <RadioButton x:Name="PortStatusNavButton" AutomationProperties.Name="Port status" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked" ToolTip="Port status" Visibility="Collapsed"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE9D9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" /><TextBlock Grid.Column="1" Text="Port status" Tag="NavLabel" Margin="8,0,0,0" VerticalAlignment="Center" /></Grid></RadioButton>
                         <RadioButton x:Name="HelpNavButton" AutomationProperties.Name="Help &amp; About" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked" ToolTip="Help &amp; About"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="&#xE897;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentTextBrush}" /><TextBlock Grid.Column="1" Text="Help &amp; About" Tag="NavLabel" Margin="8,0,0,0" VerticalAlignment="Center" /></Grid></RadioButton>
                     </StackPanel>
                     </ScrollViewer>
@@ -397,7 +397,7 @@
 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Height="Auto" /></Grid.RowDefinitions>
 <StackPanel Margin="0,0,0,14">
 <TextBlock Text="Add runners" FontFamily="{DynamicResource HeadingFontFamily}" FontSize="24" Foreground="{DynamicResource TextBrush}" />
-<TextBlock Text="Install a runner, add a repository or register a local loader. Installed runners appear in Library." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,12" />
+<TextBlock Text="Register a local loader. Existing runners appear in Library." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,12" />
 
 </StackPanel>
 <Grid x:Name="RunnerLibraryBody" Grid.Row="1" SizeChanged="RunnerLibraryBody_SizeChanged"><Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="0" /><RowDefinition Height="0" /></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition Width="0.9*" MinWidth="220" /><ColumnDefinition Width="14" /><ColumnDefinition Width="1.6*" MinWidth="280" /></Grid.ColumnDefinitions>
@@ -410,12 +410,12 @@
 <WrapPanel Margin="0,0,0,4"><Button Content="Darner" Click="GoDarner_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" /><Button Content="ReVIctory" Click="GoReVIctory_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" /></WrapPanel>
 <WrapPanel><Grid Width="240" Margin="0,0,10,8"><TextBox x:Name="RunnerLibrarySearch" Style="{StaticResource ModernTextBox}" AutomationProperties.Name="Search runners" ToolTip="Search runner names and notes" TextChanged="RunnerLibraryFilter_Changed" /><TextBlock Text="Search runners" IsHitTestVisible="False" VerticalAlignment="Center" Margin="12,0" Foreground="{DynamicResource MutedBrush}"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=RunnerLibrarySearch}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></Grid>
 <ComboBox x:Name="RunnerLibraryKindBox" Width="150" Style="{StaticResource ModernComboBox}" AutomationProperties.Name="Runner type" SelectedIndex="0" SelectionChanged="RunnerLibraryFilter_Changed" Margin="0,0,10,8"><ComboBoxItem Content="All entries" /><ComboBoxItem Content="Built-in runners" /><ComboBoxItem Content="Custom sources" /><ComboBoxItem Content="Local runners" /></ComboBox>
-<Button Content="Versions" Style="{StaticResource SecondaryButton}" Click="RunnerVersions_Click" Margin="0,0,8,8" /><Button Content="Runner insights" Style="{StaticResource SecondaryButton}" Click="RunnerInsights_Click" Margin="0,0,8,8" /><Button Content="Folders" Style="{StaticResource SecondaryButton}" Click="FoldersOverview_Click" Margin="0,0,8,8" ToolTip="Every runner's program, data, mods and saves folders in one place" /><Button Content="Check readiness" Style="{StaticResource SecondaryButton}" Tag="library" Click="RunnerReadiness_Click" Margin="0,0,8,8" /><Button Content="Add repository" Style="{StaticResource SecondaryButton}" Click="AddRepository_Click" Margin="0,0,10,8" />
+<Button Content="Versions" Style="{StaticResource SecondaryButton}" Click="RunnerVersions_Click" Margin="0,0,8,8" /><Button Content="Runner insights" Style="{StaticResource SecondaryButton}" Click="RunnerInsights_Click" Margin="0,0,8,8" /><Button Content="Folders" Style="{StaticResource SecondaryButton}" Click="FoldersOverview_Click" Margin="0,0,8,8" ToolTip="Every runner's program, data, mods and saves folders in one place" /><Button Content="Check readiness" Style="{StaticResource SecondaryButton}" Tag="library" Click="RunnerReadiness_Click" Margin="0,0,8,8" /><Button Content="Add repository" Visibility="Collapsed" Style="{StaticResource SecondaryButton}" Click="AddRepository_Click" Margin="0,0,10,8" />
 <Button x:Name="NewLocalLoaderButton" Content="Add local runner" Style="{StaticResource PrimaryActionButton}" Click="NewLocalLoader_Click" Margin="0,0,10,8" />
 <TextBlock x:Name="RunnerLibraryCount" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" /></WrapPanel>
 </StackPanel>
 <Button x:Name="LibraryIconButton" Content="Choose icon" Click="LibraryIcon_Click" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,0,0,10" />
-<TextBlock x:Name="RunnerLibraryEmpty" Text="Add a repository or a local loader to get started." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,10" />
+<TextBlock x:Name="RunnerLibraryEmpty" Text="Add a local loader to get started." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,10" />
 <Border x:Name="SourceRunnerDetails" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
 <StackPanel><TextBlock x:Name="RunnerColorLegendTitle" Text="Runner details" FontSize="18" FontWeight="SemiBold" /><TextBlock x:Name="RunnerColorLegendText" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,8,0,12" />
 <WrapPanel><ComboBox x:Name="GpuBox" Style="{StaticResource ModernComboBox}" FontSize="11.5" AutomationProperties.Name="Graphics card" SelectionChanged="GpuBox_SelectionChanged">
@@ -429,9 +429,9 @@
                                             <ComboBoxItem Tag="off" Content="Console: Off" />
                                             <ComboBoxItem Tag="na" Content="Console: N/A" Visibility="Collapsed" />
                                         </ComboBox></WrapPanel>
-<WrapPanel Margin="0,14,0,0"><Button x:Name="UpdateSourceButton" Style="{StaticResource PrimaryActionButton}" Content="↻  Update source" Margin="0,0,10,0" Visibility="Collapsed" ToolTip="Download or update the runner's source with git. Nothing is built or run." Click="UpdateSource_Click" /><Button x:Name="InstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install / update" Click="Install_Click" /><Button x:Name="LaunchButton" Style="{StaticResource AccentActionButton}" Content="▶  Launch game" Margin="10,0,0,0" Click="Launch_Click" /><Button x:Name="RestorePreviousButton" Style="{StaticResource SecondaryButton}" Content="Restore previous build" Margin="10,0,0,0" Visibility="Collapsed" Click="RestorePreviousBuild_Click" /></WrapPanel>
+<WrapPanel Margin="0,14,0,0"><Button x:Name="UpdateSourceButton" Style="{StaticResource PrimaryActionButton}" Content="↻  Update source" Margin="0,0,10,0" ToolTip="Download or update the runner's source with git. Nothing is built or run." Click="UpdateSource_Click"  Visibility="Collapsed" /><Button x:Name="InstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install / update" Click="Install_Click"  Visibility="Collapsed" /><Button x:Name="LaunchButton" Style="{StaticResource AccentActionButton}" Content="▶  Launch game" Margin="10,0,0,0" Click="Launch_Click" /><Button x:Name="RestorePreviousButton" Style="{StaticResource SecondaryButton}" Content="Restore previous build" Margin="10,0,0,0" Visibility="Collapsed" Click="RestorePreviousBuild_Click" /></WrapPanel>
 <TextBlock x:Name="VersionText" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,6" /><TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" />
-<WrapPanel Margin="0,14,0,0"><Button x:Name="LibraryEditRepositoryButton" Content="Edit repository" Style="{StaticResource SecondaryButton}" Click="EditRepository_Click" Margin="0,0,8,8" /><Button Content="Launch options" Style="{StaticResource SecondaryButton}" Click="LibraryLaunchOptions_Click" Margin="0,0,8,8" /><Button x:Name="LibraryRemoveRepositoryButton" Content="Remove entry" Style="{StaticResource DangerButton}" Click="RemoveRepository_Click" Margin="0,0,0,8" /></WrapPanel>
+<WrapPanel Margin="0,14,0,0"><Button x:Name="LibraryEditRepositoryButton" Visibility="Collapsed" Content="Edit repository" Style="{StaticResource SecondaryButton}" Click="EditRepository_Click" Margin="0,0,8,8" /><Button Content="Launch options" Style="{StaticResource SecondaryButton}" Click="LibraryLaunchOptions_Click" Margin="0,0,8,8" /><Button x:Name="LibraryRemoveRepositoryButton" Content="Remove entry" Style="{StaticResource DangerButton}" Click="RemoveRepository_Click" Margin="0,0,0,8" /></WrapPanel>
 </StackPanel></Border>
 <Border x:Name="LocalRunnerDetails" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18" Visibility="Collapsed"><StackPanel><StackPanel x:Name="LocalLoaderEditor">
                                     <Label Content="_Name" Target="{Binding ElementName=LocalLoaderNameBox}" Foreground="{DynamicResource MutedBrush}" />
@@ -524,8 +524,8 @@
                                                 <TextBlock x:Name="OneClickInfoText" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
                                                 <WrapPanel>
                                                     <Button x:Name="OneClickSetupButton" Style="{StaticResource PrimaryActionButton}" Content="Start setup" Margin="0,0,10,8" Click="OneClickNewSetup_Click" />
-                                                    <Button x:Name="OneClickCheckButton" Style="{StaticResource PrimaryActionButton}" Content="Check for runner updates" Margin="0,0,10,8" Click="OneClickCheck_Click" />
-                                                    <Button x:Name="OneClickBuildButton" Style="{StaticResource SecondaryButton}" Content="Build" Margin="0,0,10,8" Click="OneClickBuild_Click" />
+                                                    <Button x:Name="OneClickCheckButton" Style="{StaticResource PrimaryActionButton}" Content="Check for runner updates" Margin="0,0,10,8" Click="OneClickCheck_Click"  Visibility="Collapsed" />
+                                                    <Button x:Name="OneClickBuildButton" Style="{StaticResource SecondaryButton}" Content="Build" Margin="0,0,10,8" Click="OneClickBuild_Click"  Visibility="Collapsed" />
                                                     <Button x:Name="OneClickPlayButton" Style="{StaticResource AccentActionButton}" Content="Launch game" Margin="0,0,10,8" Click="OneClickPlay_Click" />
                                                     <Button Content="Launch details" Style="{StaticResource SecondaryButton}" Click="QuickPlayLaunchDetails_Click" Margin="0,0,10,8" />
                                                     <Button x:Name="ReadinessButton" Style="{StaticResource SecondaryButton}" Content="Check readiness" Margin="0,0,10,8" Click="CheckReadiness_Click" />
@@ -597,14 +597,14 @@
                             <Grid>
                             <Button x:Name="NvidiaGearButton" HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource SecondaryButton}" Padding="10,4" ToolTip="More options" AutomationProperties.Name="More Darner options" Click="NvidiaGear_Click" Panel.ZIndex="5">
                                 <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
-                            <Button.ContextMenu><ContextMenu x:Name="NvidiaGearMenu" Placement="Bottom"><MenuItem Header="Change folder" ToolTip="Pick the folder where darner.exe is (the folder with the game's exe). Nothing is downloaded." Click="NvidiaChangeFolder_Click" /><MenuItem Header="Check manually added exe" ToolTip="Pick a darner.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown." Click="NvidiaCheckManual_Click" /><Separator /><MenuItem Header="Delete darner.exe in folder" ToolTip="Deletes the darner.exe in the folder you chose." Click="NvidiaDeleteExe_Click" Foreground="{DynamicResource DangerBrush}" /><MenuItem Header="Delete everything about darner" ToolTip="Deletes darner.exe and Darner's home folder (settings, cache, NVIDIA files, mods and Darner saves)." Click="NvidiaDeleteAll_Click" Foreground="{DynamicResource DangerBrush}" /></ContextMenu></Button.ContextMenu></Button>
+                            <Button.ContextMenu><ContextMenu x:Name="NvidiaGearMenu" Placement="Bottom"><MenuItem Header="Change folder" ToolTip="Pick the folder where darner.exe is (the folder with the game's exe). Nothing is downloaded." Click="NvidiaChangeFolder_Click" /><MenuItem Header="Choose local runner exe" ToolTip="Choose an existing local darner.exe." Click="NvidiaCheckManual_Click" /><Separator /><MenuItem Header="Delete darner.exe in folder" ToolTip="Deletes the darner.exe in the folder you chose." Click="NvidiaDeleteExe_Click" Foreground="{DynamicResource DangerBrush}" /><MenuItem Header="Delete everything about darner" ToolTip="Deletes darner.exe and Darner's home folder (settings, cache, NVIDIA files, mods and Darner saves)." Click="NvidiaDeleteAll_Click" Foreground="{DynamicResource DangerBrush}" /></ContextMenu></Button.ContextMenu></Button>
                             <StackPanel>
                                 <TextBlock Text="1. Get the runner" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock x:Name="NvidiaStatusText" Text="" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,8" />
                                 <WrapPanel>
-                                    <Button x:Name="NvidiaInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install ▾" Margin="0,0,10,0" ToolTip="Install latest downloads the newest darner.exe. Other versions lets you pick an earlier release. Both ask where to save it." Click="NvidiaInstall_Click"><Button.ContextMenu><ContextMenu x:Name="NvidiaInstallMenu" Placement="Bottom"><MenuItem x:Name="NvidiaInstallLastButton" Header="Install latest" ToolTip="Downloads the newest darner.exe." Click="NvidiaInstallLast_Click" /><MenuItem x:Name="NvidiaInstallOldButton" Header="Other versions…" ToolTip="Pick an earlier release of darner.exe, for when the newest one is broken." Click="NvidiaInstallOld_Click" /></ContextMenu></Button.ContextMenu></Button>
-                                    <Button x:Name="NvidiaCheckButton" Style="{StaticResource SecondaryButton}" Content="Check for runner updates" Margin="0,0,10,0" ToolTip="Checks whether the runner has a newer release." Click="NvidiaCheck_Click" />
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Releases page" Margin="0,0,10,0" Click="NvidiaReleases_Click" />
+                                    <Button x:Name="NvidiaInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Choose local runner" Margin="0,0,10,0" ToolTip="Choose an existing local darner.exe." Click="NvidiaInstall_Click" />
+                                    <Button x:Name="NvidiaCheckButton" Style="{StaticResource SecondaryButton}" Content="Check for runner updates" Margin="0,0,10,0" ToolTip="Checks whether the runner has a newer release." Click="NvidiaCheck_Click"  Visibility="Collapsed" />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Releases page" Margin="0,0,10,0" Click="NvidiaReleases_Click"  Visibility="Collapsed" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Create shortcut" Margin="0,0,10,0" Click="DarnerShortcut_Click" ToolTip="A desktop shortcut that starts Darner through SimpLoaderVI. Add it to Steam as a non-Steam game to play from there." />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Show log" Margin="0,0,10,0" ToolTip="Opens the Activity panel on Darner's output (Ctrl+J)." Click="ShowDarnerLog_Click" />
                                     <Button Content="Launch details" Style="{StaticResource SecondaryButton}" Click="DarnerLaunchDetails_Click" Margin="0,0,10,6" />
@@ -804,10 +804,10 @@
                                         </Expander.Header>
                                         <StackPanel>
                                             <StackPanel x:Name="NvOtherPanel" />
-                                            <TextBlock Text="Downloads: each button runs the Darner command (darner get-dlss, or darner get-fsr). Its output and any questions appear in the Darner log, where the input box answers them." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,8" />
+                                            <TextBlock Text="Runtime files must already be present in your local runner." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,8" />
                                             <WrapPanel>
-                                                <Button x:Name="NvGetDlssButton" Style="{StaticResource SecondaryButton}" Content="Get NVIDIA DLSS files" Margin="0,0,12,8" Click="NvGetDlss_Click" />
-                                                <Button x:Name="NvGetFsrButton" Style="{StaticResource SecondaryButton}" Content="Get AMD FSR files" Margin="0,0,12,8" Click="NvGetFsr_Click" />
+                                                <Button x:Name="NvGetDlssButton" Style="{StaticResource SecondaryButton}" Content="Get NVIDIA DLSS files" Margin="0,0,12,8" Click="NvGetDlss_Click"  Visibility="Collapsed" />
+                                                <Button x:Name="NvGetFsrButton" Style="{StaticResource SecondaryButton}" Content="Get AMD FSR files" Margin="0,0,12,8" Click="NvGetFsr_Click"  Visibility="Collapsed" />
                                             </WrapPanel>
                                         </StackPanel>
                                     </Expander>
@@ -1015,25 +1015,25 @@
                             <Border Tag="HelpTopic" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
                                 <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Adding runners"><Expander.Header><TextBlock Text="Adding runners" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
                                     <StackPanel Margin="0,8,0,0">
-                                        <TextBlock Text="Add runners (on Home, in the tray menu, or Add runner on Port status) is a guided setup: Darner, ReVIctory, a built-in runner built from source, a repository, or a runner already on this PC." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
-                                        <TextBlock Text="Repositories can come from GitHub, git.larpcity.xyz or git.gtahub.st, and their type is detected for you. A runner already on this PC can be a .exe, .cmd or .bat; nothing is copied." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
-                                        <TextBlock Text="Runners built from source need Git, Visual Studio Build Tools and Rust. Install checks for them first and asks before installing anything." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Add runners on Home or in the tray menu imports a runner already on this PC." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Select a local .exe, .cmd or .bat file. Nothing is copied." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="No runner downloads or source builds are provided." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
                                     </StackPanel>
                                 </Expander>
                             </Border>
                             <Border Tag="HelpTopic" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
                                 <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="The Library and runner pages"><Expander.Header><TextBlock Text="The Library and runner pages" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
                                     <StackPanel Margin="0,8,0,0">
-                                        <TextBlock Text="The Library lists only the runners you add. Each one has its own page with Install or Update, Launch game, Stop, launch options, and its saves and mods folders." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="The Library lists only the runners you add. Each one has its own page with Launch game, Stop, launch options, and its saves and mods folders." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
                                         <TextBlock Text="Right-click a runner in the sidebar to choose its icon. Remove from Library takes a built-in runner out of the list without deleting anything; Remove entry does the same for a repository or local runner." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
-                                        <TextBlock Text="Open repository on a runner&#x27;s page opens its project in your browser." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Existing library entries and their files are kept." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
                                     </StackPanel>
                                 </Expander>
                             </Border>
                             <Border Tag="HelpTopic" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
                                 <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Darner and ReVIctory"><Expander.Header><TextBlock Text="Darner and ReVIctory" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
                                     <StackPanel Margin="0,8,0,0">
-                                        <TextBlock Text="Darner and ReVIctory download a ready-made exe, so nothing is built. Their pages have their own settings, runner setups and a Releases page button." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Darner and ReVIctory accept existing local executable files. Their pages retain their own settings." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
                                         <TextBlock Text="Darner&#x27;s Load mods switch lets it load DLL mods such as World Smith. Keep only mods you trust in that folder." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
                                     </StackPanel>
                                 </Expander>
@@ -1041,7 +1041,7 @@
                             <Border Tag="HelpTopic" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
                                 <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Quick Play and game profiles"><Expander.Header><TextBlock Text="Quick Play and game profiles" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
                                     <StackPanel Margin="0,8,0,0">
-                                        <TextBlock Text="Quick Play on Home remembers one runner. Check for runner updates looks for a newer build, and Play starts the game; if the runner isn&#x27;t installed yet, Play checks for it first." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Quick Play on Home remembers one local runner. Play starts it when the runner is present." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
                                         <TextBlock Text="Game profiles save the current game paths, save titles and a runner&#x27;s launch options, so you can switch between game setups. Using a profile never copies files." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
                                     </StackPanel>
                                 </Expander>
@@ -1057,7 +1057,7 @@
                             <Border Tag="HelpTopic" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
                                 <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Mods"><Expander.Header><TextBlock Text="Mods" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
                                     <StackPanel Margin="0,8,0,0">
-                                        <TextBlock Text="The Mods page installs mods from the catalog, imports your own files or folders, and turns mods on and off without deleting them." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="The Mods page imports your own local files or folders, and turns mods on and off without deleting them." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
                                         <TextBlock Text="Mod sets turn a group of mods on or off at once, and can be undone." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
                                     </StackPanel>
                                 </Expander>
@@ -1073,7 +1073,7 @@
                             <Border Tag="HelpTopic" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
                                 <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Activity and operations"><Expander.Header><TextBlock Text="Activity and operations" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
                                     <StackPanel Margin="0,8,0,0">
-                                        <TextBlock Text="Activity shows each runner&#x27;s log and the operations queue. Installs and builds run one at a time: you can reorder or remove waiting ones and cancel the current one." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Activity shows each runner&#x27;s log and the operations queue. Local file operations run one at a time: you can reorder or remove waiting ones and cancel the current one." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
                                         <TextBlock Text="Hide or show Activity from the title bar, or open it in its own window." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
                                     </StackPanel>
                                 </Expander>
@@ -1086,17 +1086,11 @@
                                     </StackPanel>
                                 </Expander>
                             </Border>
+
                             <Border Tag="HelpTopic" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
-                                <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="Port status"><Expander.Header><TextBlock Text="Port status" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
+                                <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="App updates"><Expander.Header><TextBlock Text="App updates" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
                                     <StackPanel Margin="0,8,0,0">
-                                        <TextBlock Text="Port status shows how the known ports are doing, from portwatch-vi.xyz. A project you already have shows its state and Open runner; the others offer Add runner." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
-                                    </StackPanel>
-                                </Expander>
-                            </Border>
-                            <Border Tag="HelpTopic" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,12" Margin="0,0,0,10">
-                                <Expander IsExpanded="False" Style="{StaticResource CardExpanderStyle}" AutomationProperties.Name="App and runner updates"><Expander.Header><TextBlock Text="App and runner updates" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
-                                    <StackPanel Margin="0,8,0,0">
-                                        <TextBlock Text="Settings &gt; App updates checks SimpLoaderVI releases. The automatic option installs app releases only. Runner updates are separate." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
+                                        <TextBlock Text="Settings &gt; App updates checks SimpLoaderVI releases. The automatic option installs app releases only. Runner and mod updates are manual local imports." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
                                         <TextBlock Text="Every release&#x27;s checksum list is signed. The updater only installs a release whose signature matches; otherwise it asks you to use the release page." FontSize="13" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,8" LineHeight="19" />
                                     </StackPanel>
                                 </Expander>
@@ -1140,14 +1134,14 @@
                             <Grid>
                             <Button x:Name="ReVIctoryGearButton" HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource SecondaryButton}" Padding="10,4" ToolTip="More options" AutomationProperties.Name="More ReVIctory options" Click="ReVIctoryGear_Click" Panel.ZIndex="5">
                                 <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
-                            <Button.ContextMenu><ContextMenu x:Name="ReVIctoryGearMenu" Placement="Bottom"><MenuItem Header="Check manually added exe" ToolTip="Pick a victory.exe you put in place yourself. Its release is found by its SHA-256; otherwise the version is shown as unknown." Click="ReVIctoryCheckManual_Click" /><Separator /><MenuItem Header="Delete victory.exe in folder" ToolTip="Deletes the victory.exe in the game folder." Click="ReVIctoryDeleteExe_Click" Foreground="{DynamicResource DangerBrush}" /><MenuItem Header="Delete everything about ReVIctory" ToolTip="Deletes victory.exe and the revictory folder in %LOCALAPPDATA% (settings, cache and saves)." Click="ReVIctoryDeleteAll_Click" Foreground="{DynamicResource DangerBrush}" /></ContextMenu></Button.ContextMenu></Button>
+                            <Button.ContextMenu><ContextMenu x:Name="ReVIctoryGearMenu" Placement="Bottom"><MenuItem Header="Choose local runner exe" ToolTip="Choose an existing local victory.exe." Click="ReVIctoryCheckManual_Click" /><Separator /><MenuItem Header="Delete victory.exe in folder" ToolTip="Deletes the victory.exe in the game folder." Click="ReVIctoryDeleteExe_Click" Foreground="{DynamicResource DangerBrush}" /><MenuItem Header="Delete everything about ReVIctory" ToolTip="Deletes victory.exe and the revictory folder in %LOCALAPPDATA% (settings, cache and saves)." Click="ReVIctoryDeleteAll_Click" Foreground="{DynamicResource DangerBrush}" /></ContextMenu></Button.ContextMenu></Button>
                             <StackPanel>
                                 <TextBlock Text="1. Get ReVIctory" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock x:Name="ReVIctoryStatusText" Text="" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,8" />
                                 <WrapPanel>
-                                    <Button x:Name="ReVIctoryInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install ▾" Margin="0,0,10,0" ToolTip="Install latest downloads the newest victory.exe. Other versions lets you pick any release." Click="ReVIctoryInstall_Click"><Button.ContextMenu><ContextMenu x:Name="ReVIctoryInstallMenu" Placement="Bottom"><MenuItem Header="Install latest" ToolTip="Downloads the newest victory.exe into the game exe's folder." Click="ReVIctoryInstallLast_Click" /><MenuItem Header="Other versions…" ToolTip="Pick any ReVIctory release." Click="ReVIctoryInstallOld_Click" /></ContextMenu></Button.ContextMenu></Button>
-                                    <Button x:Name="ReVIctoryCheckButton" Style="{StaticResource SecondaryButton}" Content="Check for runner updates" Margin="0,0,10,0" Click="ReVIctoryCheck_Click" />
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Releases page" Margin="0,0,10,0" Click="ReVIctoryReleases_Click" />
+                                    <Button x:Name="ReVIctoryInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Choose local runner" Margin="0,0,10,0" ToolTip="Choose an existing local victory.exe." Click="ReVIctoryInstall_Click" />
+                                    <Button x:Name="ReVIctoryCheckButton" Style="{StaticResource SecondaryButton}" Content="Check for runner updates" Margin="0,0,10,0" Click="ReVIctoryCheck_Click"  Visibility="Collapsed" />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Releases page" Margin="0,0,10,0" Click="ReVIctoryReleases_Click"  Visibility="Collapsed" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Create shortcut" Margin="0,0,10,0" Click="ReVIctoryShortcut_Click" ToolTip="A desktop shortcut that starts ReVIctory through SimpLoaderVI. Add it to Steam as a non-Steam game to play from there." />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Show log" Margin="0,0,10,0" ToolTip="Opens the Activity panel on ReVIctory's output (Ctrl+J)." Click="ShowReVIctoryLog_Click" />
                                     <Button Content="Launch details" Style="{StaticResource SecondaryButton}" Click="ReviLaunchDetails_Click" Margin="0,0,10,6" />
@@ -1231,8 +1225,8 @@
                                 </Grid>
                                   <TextBlock x:Name="SaveToolsHeading" Text="SAVE GARAGE (EXPERIMENTAL)" Style="{StaticResource SettingLabel}" Margin="0,4,0,0" />
                                 <WrapPanel x:Name="BuiltinSaveGarageTools" Margin="0,6,0,8">
-                                    <Button x:Name="SaveGarageEditButton" Style="{StaticResource SecondaryButton}" Content="Edit in Save Garage" Margin="0,0,10,0" Click="SaveGarageEdit_Click" ToolTip="Experimental. Hands these saves to Save Garage, lets you choose one, and opens it in the editor in your browser. Your saves are not changed." />
-                                    <Button x:Name="SaveGarageLoadButton" Style="{StaticResource SecondaryButton}" Content="Load edited save" Click="SaveGarageLoad_Click" ToolTip="Experimental. Takes the save you edited and saved in Save Garage back into this runner. Your current saves are backed up first." />
+                                    <Button x:Name="SaveGarageEditButton" Style="{StaticResource SecondaryButton}" Content="Edit in Save Garage" Margin="0,0,10,0" Click="SaveGarageEdit_Click" ToolTip="Experimental. Hands these saves to Save Garage, lets you choose one, and opens it in the editor in your browser. Your saves are not changed."  Visibility="Collapsed" />
+                                    <Button x:Name="SaveGarageLoadButton" Style="{StaticResource SecondaryButton}" Content="Load edited save" Click="SaveGarageLoad_Click" ToolTip="Experimental. Takes the save you edited and saved in Save Garage back into this runner. Your current saves are backed up first."  Visibility="Collapsed" />
                                 </WrapPanel><WrapPanel x:Name="RegisteredSaveTools" Visibility="Collapsed" Margin="0,10,0,10"><Button Content="Load kept save" Click="LoadRegisteredKeptSave_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" /><Button Content="Back up saves" Tag="backup" Click="RegisteredSaveAction_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" /><Button Content="Restore backup" Tag="restore" Click="RegisteredSaveAction_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" /><Button Content="Import ZIP" Tag="import" Click="RegisteredSaveAction_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" /><Button Content="Export ZIP" Tag="export" Click="RegisteredSaveAction_Click" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" /></WrapPanel>
                                 <TextBlock x:Name="SaveInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
                             </StackPanel>
@@ -1241,16 +1235,16 @@
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Top">
                                     <TextBlock Text="Auto Save" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-                                    <TextBlock Text="Ready-made saves from the saves folder of github.com/isaac-btw/AmericasLauncher. Install selected save lets you choose built-in or registered runners with an existing saves folder. ReVIctory uses a save profile of its own. Registered destinations require compatible save formats; no conversion or separate storage-folder transfer is performed. Your current saves are backed up before every install (the newest 5 are kept), so you can choose one to restore. Installed saves are kept, so the Saves card can load one again as a runner's default save." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                                    <TextBlock Text="Use local save archives and backups. No remote saves are downloaded." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
                                     <WrapPanel Margin="0,0,0,8">
-                                        <Button x:Name="AutoSaveInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install selected save" Margin="0,0,10,0" Click="AutoSaveInstall_Click" />
+                                        <Button x:Name="AutoSaveInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install selected save" Margin="0,0,10,0" Click="AutoSaveInstall_Click"  Visibility="Collapsed" />
                                         <Button x:Name="AutoSaveReSaveButton" Style="{StaticResource SecondaryButton}" Content="Restore previous saves" IsEnabled="False" ToolTip="Choose a backup of your saves to bring back." Click="AutoSaveReSave_Click" />
                                         <Button Style="{StaticResource SecondaryButton}" Content="Browse backups" Margin="10,0,0,0" Click="BrowseBackups_Click" />
                                         <Button Style="{StaticResource SecondaryButton}" Content="Backup limits" Margin="10,0,0,0" Click="BackupLimits_Click" />
                                     </WrapPanel>
                                     <TextBlock x:Name="AutoSaveInfoText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,8" />
                                 </StackPanel>
-                                <ListBox x:Name="AutoSaveListBox" Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" Foreground="{DynamicResource TextBrush}" FontSize="12.5" MinHeight="160" MaxHeight="360">
+                                <ListBox x:Name="AutoSaveListBox" Background="{DynamicResource WindowBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" Foreground="{DynamicResource TextBrush}" FontSize="12.5" MinHeight="160" MaxHeight="360" Visibility="Collapsed">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" Margin="2,3">
@@ -1262,16 +1256,16 @@
                                 </ListBox>
                             </DockPanel>
                         </Border>
-                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16" Visibility="Collapsed">
                             <StackPanel>
                                 <TextBlock Text="Save Garage (experimental)" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                                 <TextBlock Text="Save Garage by NotHGM edits GTA VI story saves: money, ammo, guns, the garage, the 100% checklist and more. It is a separate program: Install downloads its official Windows package (about 30 MB) and checks it against the release's signed checksums first. Use Edit in Save Garage on a saves card above to open that runner's saves in it. Its support for PC saves is experimental and not tested yet, so keep your backups." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
                                 <WrapPanel Margin="0,0,0,8">
-                                    <Button x:Name="SaveGarageInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install" Margin="0,0,10,0" Click="SaveGarageInstall_Click" ToolTip="Downloads the newest Save Garage for Windows and checks its signature and checksum before it is unpacked." />
-                                    <Button x:Name="SaveGarageOpenButton" Style="{StaticResource SecondaryButton}" Content="Open Save Garage" Margin="0,0,10,0" IsEnabled="False" Click="SaveGarageOpen_Click" ToolTip="Starts Save Garage on this computer only and opens it in your browser." />
-                                    <Button x:Name="SaveGarageStopButton" Style="{StaticResource SecondaryButton}" Content="Stop" Margin="0,0,10,0" IsEnabled="False" Click="SaveGarageStop_Click" ToolTip="Stops the Save Garage this app started. It also stops when SimpLoaderVI closes." />
-                                    <Button x:Name="SaveGarageUninstallButton" Style="{StaticResource DangerButton}" Content="Uninstall" Margin="0,0,10,0" IsEnabled="False" Click="SaveGarageUninstall_Click" ToolTip="Removes Save Garage's program folder. Its own saves and backups in %LOCALAPPDATA%\SaveGarage are kept." />
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Project page" Click="SaveGarageProject_Click" ToolTip="github.com/NotHGM/save-garage" />
+                                    <Button x:Name="SaveGarageInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install" Margin="0,0,10,0" Click="SaveGarageInstall_Click" ToolTip="Downloads the newest Save Garage for Windows and checks its signature and checksum before it is unpacked."  Visibility="Collapsed" />
+                                    <Button x:Name="SaveGarageOpenButton" Style="{StaticResource SecondaryButton}" Content="Open Save Garage" Margin="0,0,10,0" IsEnabled="False" Click="SaveGarageOpen_Click" ToolTip="Starts Save Garage on this computer only and opens it in your browser."  Visibility="Collapsed" />
+                                    <Button x:Name="SaveGarageStopButton" Style="{StaticResource SecondaryButton}" Content="Stop" Margin="0,0,10,0" IsEnabled="False" Click="SaveGarageStop_Click" ToolTip="Stops the Save Garage this app started. It also stops when SimpLoaderVI closes."  Visibility="Collapsed" />
+                                    <Button x:Name="SaveGarageUninstallButton" Style="{StaticResource DangerButton}" Content="Uninstall" Margin="0,0,10,0" IsEnabled="False" Click="SaveGarageUninstall_Click" ToolTip="Removes Save Garage's program folder. Its own saves and backups in %LOCALAPPDATA%\SaveGarage are kept."  Visibility="Collapsed" />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Project page" Click="SaveGarageProject_Click" ToolTip="github.com/NotHGM/save-garage"  Visibility="Collapsed" />
                                 </WrapPanel>
                                 <TextBlock x:Name="SaveGarageStatusText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
                             </StackPanel>
@@ -1309,43 +1303,7 @@
                     <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" MaxWidth="820" HorizontalAlignment="Stretch">
-                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16"><StackPanel>
-<TextBlock Text="Discover mods" FontSize="16" FontWeight="SemiBold" /><TextBlock Text="Compatibility below comes from each project. Check your exact game and runner build before installing." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,12" />
-<WrapPanel Margin="0,0,0,8">
-    <Label Target="{Binding ElementName=ModCatalogSearchBox}" Content="Search mods" Padding="0" Margin="0,0,8,6" VerticalAlignment="Center" />
-    <TextBox x:Name="ModCatalogSearchBox" Style="{StaticResource ModernTextBox}" AutomationProperties.Name="Search mods" Width="210" MaxLength="120" Margin="0,0,8,6" TextChanged="ModCatalogFilter_Changed" />
-    <ComboBox x:Name="ModCatalogFilterBox" Style="{StaticResource ModernComboBox}" AutomationProperties.Name="Filter mods" Margin="0,0,0,6" SelectionChanged="ModCatalog_SelectionChanged" SelectedIndex="0">
-        <ComboBoxItem Content="All mods" />
-        <ComboBoxItem Content="In-app install" />
-        <ComboBoxItem Content="Publisher instructions" />
-        <ComboBoxItem Content="Retired" />
-    </ComboBox>
-    <Button x:Name="ModCatalogResetButton" Content="Reset" Style="{StaticResource SecondaryButton}" Click="ModCatalogReset_Click" Margin="8,0,0,6" IsEnabled="False" />
-</WrapPanel>
-<ComboBox x:Name="ModCatalogBox" Tag="UserContent" DisplayMemberPath="Name" Style="{StaticResource ModernComboBox}" SelectionChanged="ModCatalog_SelectionChanged" AutomationProperties.Name="Mod catalog" />
-<TextBlock x:Name="ModCatalogRouteText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Margin="0,8,0,0" />
-<TextBlock x:Name="ModCatalogDescription" TextWrapping="Wrap" Margin="0,12,0,6" /><TextBlock x:Name="ModCatalogCompatibility" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,6" /><TextBlock x:Name="ModCatalogRequirements" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
-<TextBlock x:Name="ModCatalogSafetyText" Text="Third-party mods can contain harmful code. A verified checksum confirms the downloaded file, not that it is safe. Continue only if you trust the source." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,10,0,2" />
-<WrapPanel Margin="0,10,0,0"><Button x:Name="CatalogProjectButton" Content="Project and instructions" Style="{StaticResource SecondaryButton}" Click="ModCatalogProject_Click" Margin="0,0,8,8" /><Button x:Name="CatalogDownloadsButton" Content="Official downloads" Style="{StaticResource SecondaryButton}" Click="ModCatalogDownloads_Click" Margin="0,0,8,8" /><Button x:Name="CatalogInstallButton" Content="Install for selected runner" Style="{StaticResource PrimaryActionButton}" Click="CatalogInstall_Click" Visibility="Collapsed" Margin="0,0,8,8" /></WrapPanel>
-<Button x:Name="CatalogMenyooCheckButton" Content="Check official Trainer release" Style="{StaticResource SecondaryButton}" Click="CatalogMenyooCheck_Click" HorizontalAlignment="Left" Visibility="Collapsed" Margin="0,0,0,8" />
-<Button x:Name="CatalogMenyooFolderButton" Content="Choose updater and open folder" Style="{StaticResource SecondaryButton}" Click="CatalogMenyooFolder_Click" HorizontalAlignment="Left" Visibility="Collapsed" Margin="0,0,0,8" />
-<TextBlock x:Name="CatalogMenyooFolderStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Foreground="{DynamicResource MutedBrush}" Visibility="Collapsed" />
-<TextBlock x:Name="CatalogMenyooStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Foreground="{DynamicResource MutedBrush}" Visibility="Collapsed" />
-<TextBlock x:Name="ModCatalogStatus" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
-<StackPanel x:Name="CatalogWorldSmithPanel" Margin="0,12,0,0">                                <TextBlock Text="World Smith Trainer VI" Style="{StaticResource SettingGroupTitle}" />
-                                <TextBlock Text="For Darner, the Victory-based runners and ReVIctory. Install and Update put worldsmith.dll into the mods folders you choose; other mods are not touched." FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,10" />
-                                <WrapPanel>
-                                    <Button x:Name="WorldSmithInstallButton" Style="{StaticResource PrimaryActionButton}" Content="Install" Margin="0,0,10,8" Click="WorldSmithInstall_Click" ToolTip="Asks which runners to install it for. Run it again to add another runner or update." />
-                                    <Button x:Name="WorldSmithCheckButton" Style="{StaticResource SecondaryButton}" Content="Check for mod updates" Margin="0,0,10,8" Click="WorldSmithCheck_Click" />
-                                    <Button Style="{StaticResource SecondaryButton}" Content="Open project page" Margin="0,0,10,8" Click="WorldSmithGitHub_Click" ToolTip="https://git.gtahub.st/WorldSmith/WorldSmithTrainerVI" />
-                                    <Button x:Name="WorldSmithDeleteButton" Style="{StaticResource DangerButton}" Content="Delete" Margin="0,0,10,8" Click="WorldSmithDelete_Click" />
-                                </WrapPanel>
-                                <TextBlock x:Name="WorldSmithRunnersText" FontSize="12" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,2,0,0" Text="Not installed for any runner." />
-                                <TextBlock x:Name="WorldSmithStatusText" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
-</StackPanel>
-
-</StackPanel></Border>
-                        <Border x:Name="ModsCard" AllowDrop="True" PreviewDragEnter="ModsCard_PreviewDragEnter" PreviewDragOver="ModsCard_PreviewDragOver" PreviewDragLeave="ModsCard_PreviewDragLeave" PreviewDrop="ModsCard_PreviewDrop" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
+<Border x:Name="ModsCard" AllowDrop="True" PreviewDragEnter="ModsCard_PreviewDragEnter" PreviewDragOver="ModsCard_PreviewDragOver" PreviewDragLeave="ModsCard_PreviewDragLeave" PreviewDrop="ModsCard_PreviewDrop" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,0,0,16">
                             <StackPanel>
                                 <Grid Margin="0,0,0,4">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="240" /></Grid.ColumnDefinitions>
@@ -1394,7 +1352,7 @@
                             <Button Content="Launch options" Tag="LaunchOptionsCard" Style="{StaticResource SecondaryButton}" Padding="12,4" Margin="0,0,8,8" Click="SettingsJump_Click" />
                             <Button Content="Move your settings" Tag="SettingsTransferCard" Style="{StaticResource SecondaryButton}" Padding="12,4" Margin="0,0,8,8" Click="SettingsJump_Click" />
                             <Button Content="Storage &amp; cache" Tag="SettingsStorageCard" Style="{StaticResource SecondaryButton}" Padding="12,4" Margin="0,0,8,8" Click="SettingsJump_Click" />
-                            <Button Content="Builds" Tag="SettingsBuildsCard" Style="{StaticResource SecondaryButton}" Padding="12,4" Margin="0,0,8,8" Click="SettingsJump_Click" />
+                            <Button Content="Builds" Tag="SettingsBuildsCard" Visibility="Collapsed" Style="{StaticResource SecondaryButton}" Padding="12,4" Margin="0,0,8,8" Click="SettingsJump_Click" />
                         </WrapPanel>
 
                         <!-- Appearance draft and palette preview -->
@@ -1484,7 +1442,7 @@
                         <Border x:Name="SettingsUpdatesCard" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16">
                             <StackPanel>
                                 <TextBlock Text="App updates" Style="{StaticResource SettingsSectionHeading}" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8" />
-                                <TextBlock Text="Updates here apply only to SimpLoaderVI. Check for runner updates on the runner page or in Quick Play." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                                <TextBlock Text="Settings &gt; App updates checks SimpLoaderVI releases. The automatic option installs app releases only. Runner and mod updates are manual local imports." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,8" />
                                 <TextBlock x:Name="LauncherVersionDetails" TextWrapping="Wrap" Margin="0,0,0,6" />
                                 <TextBlock x:Name="LauncherUpdateStatusText" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Margin="0,0,0,10" />
                                 <WrapPanel>
@@ -1738,10 +1696,10 @@
 
 
                         <!-- Runner Builds: optional review step between downloading and building a runner -->
-                        <Border x:Name="SettingsBuildsCard" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16">
+                        <Border x:Name="SettingsBuildsCard" Visibility="Collapsed" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16">
                             <StackPanel>
                                 <TextBlock Text="Builds" Style="{StaticResource SettingsSectionHeading}" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8" />
-                                <CheckBox x:Name="ReviewBeforeBuildToggle" Style="{StaticResource SettingSwitch}" Content="Review before build" IsChecked="False" Checked="ReviewBeforeBuild_Changed" Unchecked="ReviewBeforeBuild_Changed" />
+                                <CheckBox x:Name="ReviewBeforeBuildToggle" Style="{StaticResource SettingSwitch}" Content="Review before build" IsChecked="False" Checked="ReviewBeforeBuild_Changed" Unchecked="ReviewBeforeBuild_Changed"  Visibility="Collapsed" />
                                 <TextBlock Margin="0,6,0,0" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Text="Splits Install / Update into Update Source (downloads the runner with git, builds and runs nothing) and Build (builds the downloaded source without updating it), so a runner's new code can be checked before it is built." />
                                 <CheckBox x:Name="BackupSavesBeforeUpdateCheck" Margin="0,14,0,0" Style="{StaticResource SettingSwitch}" Content="Back up saves before updates" IsChecked="False" Checked="BackupSavesBeforeUpdate_Changed" Unchecked="BackupSavesBeforeUpdate_Changed" />
                                 <TextBlock Margin="0,6,0,0" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Text="Before a runner is updated, its saves are copied to a backup and the copy is checked. If the backup fails, the update stops." />

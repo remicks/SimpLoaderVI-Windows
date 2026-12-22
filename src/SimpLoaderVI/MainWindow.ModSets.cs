@@ -12,7 +12,7 @@ public partial class MainWindow
     private void ModSets_Click(object sender, RoutedEventArgs e)
     {
         var key = _modsRunner; var mods = ModsFolderFor(key);
-        if (mods.Length == 0) { ModCatalogStatus.Text = "Register a mods folder for this entry first."; return; }
+        if (mods.Length == 0) { ModsInfoText.Text = "Register a mods folder for this entry first."; return; }
         var homes = RegisteredModsHomes(key); var root = Path.Combine(ModsBackupRoot(mods), "sets");
         var win = NewDialog("Mod sets", 760, 570); win.MinWidth = 420; win.MinHeight = 360; var working = false; CancellationTokenSource? cancellation = null;
         var list = new ListBox { MinHeight = 110, MaxHeight = 230, Tag = "UserContent" };

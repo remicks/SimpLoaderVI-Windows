@@ -24,9 +24,11 @@ public static class GitRecovery
         return null;
     }
 
-    public static Task<int> RunAsync(IEnumerable<string> arguments, string? directory, Action<string> log, CancellationToken ct = default) =>
-        RunWithRecoveryAsync(arguments.ToArray(), directory, log,
-            (args, observe, token) => ProcessRunner.RunAsync("git", args, directory, observe, token), ct);
+    public static Task<int> RunAsync(IEnumerable<string> arguments, string? directory, Action<string> log, CancellationToken ct = default)
+    {
+        log(DownloadService.ImportOnlyMessage);
+        return Task.FromResult(1);
+    }
 
     public static async Task<int> RunWithRecoveryAsync(IReadOnlyList<string> arguments, string? directory, Action<string> log,
         Func<IReadOnlyList<string>, Action<string>, CancellationToken, Task<int>> run, CancellationToken ct = default)

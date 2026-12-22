@@ -239,7 +239,7 @@ public partial class MainWindow
     {
         if (_modsImportBusy) return;
         var mods = ModsFolderFor(runnerKey);
-        var runner = WorldSmithRunnerName(runnerKey);
+        var runner = SaveRunnerName(runnerKey);
         if (SafeStorage.ProblemWithGameDataDelete(mods, RegisteredModsHomes(runnerKey)) is { } problem)
         {
             LocBox.Show(Localizer.T("Mods cannot be added to this folder:") + " " + problem, "Mods", MessageBoxButton.OK, MessageBoxImage.Warning);

@@ -29,16 +29,8 @@ public partial class MainWindow
 
     private static RunnerSessionOutcome ExitOutcome(int code) => code == 0 ? RunnerSessionOutcome.Exited : RunnerSessionOutcome.NonZeroExit;
 
-    private sealed record InsightRunner(string Key, string Name, string? Installed, string? ReleaseApi, bool Present = true)
+    private sealed record InsightRunner(string Key, string Name, string? Installed, bool Present = true)
     { public override string ToString() => Name; }
-
-    private static string? InsightEndpoint(RunnerProfile profile)
-    {
-        if (NativePackages.SourceOf(profile.GitUrl) is not { } source) return null;
-        if (source.IsGitHub && !profile.IsNativeRepository && !RunnerService.UsesTags(profile))
-            return source.Api + "/commits/" + Uri.EscapeDataString(RunnerService.BranchOf(profile) ?? "HEAD");
-        return source.Api + "/releases/latest";
-    }
 
     private void RunnerInsights_Click(object sender, RoutedEventArgs e)
     {
@@ -46,10 +38,10 @@ public partial class MainWindow
             .Select(p => (Profile: p, Present: RunnerInstalled(p)))
             .Where(row => row.Present || _config.PinnedRunnerVersions.ContainsKey(row.Profile.Id))
             .Select(row => new InsightRunner(row.Profile.Id, row.Profile.Name, BuiltVersion(row.Profile),
-                InsightEndpoint(row.Profile), row.Present)).ToList();
-        if (NvidiaInstalled || _config.PinnedRunnerVersions.ContainsKey("darner")) choices.Add(new("darner", "Darner", _config.NvidiaTag, $"{NvidiaSite}/api/v1/repos/{NvidiaRepo}/releases/latest", NvidiaInstalled));
-        if (ReVIctoryInstalled || _config.PinnedRunnerVersions.ContainsKey("revictory")) choices.Add(new("revictory", "ReVIctory", _config.ReVIctoryTag, $"https://api.github.com/repos/{ReVIctoryRepo}/releases/latest", ReVIctoryInstalled));
-        choices.AddRange(_config.LocalLoaders.Select(l => new InsightRunner(RunnerRegistry.LoaderKey(l.Id), l.Name, null, null)));
+                row.Present)).ToList();
+        if (NvidiaInstalled || _config.PinnedRunnerVersions.ContainsKey("darner")) choices.Add(new("darner", "Darner", _config.NvidiaTag, NvidiaInstalled));
+        if (ReVIctoryInstalled || _config.PinnedRunnerVersions.ContainsKey("revictory")) choices.Add(new("revictory", "ReVIctory", _config.ReVIctoryTag, ReVIctoryInstalled));
+        choices.AddRange(_config.LocalLoaders.Select(l => new InsightRunner(RunnerRegistry.LoaderKey(l.Id), l.Name, null)));
 
         var win = NewDialog("Runner insights", 780, 670);
         using var lifetime = new CancellationTokenSource();
@@ -58,12 +50,6 @@ public partial class MainWindow
         System.Windows.Automation.AutomationProperties.SetName(runners, "Runner for insights");
         var installed = Txt("");
         var pinned = Txt("");
-        var available = Txt("");
-        var meta = Txt("");
-        var notes = new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 150,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Tag = "UserContent" };
-        System.Windows.Automation.AutomationProperties.SetName(notes, "Publisher changelog");
-        var checkUpdates = new Button { Content = "Read available version and changelog", Style = (Style)FindResource("SecondaryButton") };
         var displays = new ComboBox { Margin = new Thickness(0, 0, 0, 8), Style = (Style)FindResource("ModernComboBox") };
         System.Windows.Automation.AutomationProperties.SetName(displays, "Monitor for readiness");
         var hdr = new CheckBox { Content = "Check Windows HDR and Advanced Color for this runner" };
@@ -77,7 +63,6 @@ public partial class MainWindow
         var loading = false;
         var status = Txt("");
         var monitorRows = Array.Empty<DisplayReadiness.Display>();
-        var queryGeneration = 0;
         var readingDisplays = false;
         InsightRunner? Choice() => runners.SelectedItem as InsightRunner;
         void ReadDisplayPreference()
@@ -109,13 +94,8 @@ public partial class MainWindow
         void UpdateChoice()
         {
             var item = Choice();
-            queryGeneration++;
             installed.Text = "Installed: " + (item is { Present: false } ? "Not installed" : RunnerInsights.Version(item?.Installed));
             pinned.Text = "Pinned: " + (item == null || !_config.PinnedRunnerVersions.TryGetValue(item.Key, out var tag) ? "Not pinned" : RunnerInsights.Version(tag));
-            available.Text = "Available: Not checked";
-            notes.Clear();
-            meta.Text = "Verification: no package checked.";
-            checkUpdates.IsEnabled = item?.ReleaseApi != null;
             displays.IsEnabled = hdr.IsEnabled = item != null;
             refreshDisplay.IsEnabled = item != null && !readingDisplays;
             ReadDisplayPreference();
@@ -151,31 +131,6 @@ public partial class MainWindow
             status.Text = "Local runner session summaries cleared.";
             UpdateHistory();
         };
-        checkUpdates.Click += async (_, _) =>
-        {
-            var item = Choice();
-            if (item?.ReleaseApi == null) return;
-            var generation = ++queryGeneration;
-            checkUpdates.IsEnabled = false;
-            notes.Clear();
-            meta.Text = "Verification: no package checked.";
-            available.Text = "Available: Checking publisher metadata…";
-            try
-            {
-                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
-                timeout.CancelAfter(TimeSpan.FromSeconds(12));
-                var release = RunnerInsights.DescribeRelease(await DownloadService.GetApiTextAsync(item.ReleaseApi, timeout.Token));
-                if (lifetime.IsCancellationRequested || queryGeneration != generation) return;
-                available.Text = "Available: " + release.Version + (item.ReleaseApi.Contains("/commits/", StringComparison.Ordinal) ? " (source)" : " (published release)");
-                notes.Text = release.Notes.Length == 0 ? "No changelog provided." : release.Notes;
-                meta.Text = release.Metadata;
-            }
-            catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or System.IO.IOException or System.Text.Json.JsonException or OperationCanceledException or InvalidOperationException)
-            {
-                if (!lifetime.IsCancellationRequested && queryGeneration == generation) available.Text = "Available: Publisher metadata unavailable";
-            }
-            finally { if (!lifetime.IsCancellationRequested && queryGeneration == generation) checkUpdates.IsEnabled = true; }
-        };
         async Task ReadDisplays(bool report)
         {
             var item = Choice();
@@ -210,10 +165,10 @@ public partial class MainWindow
         win.Loaded += async (_, _) => await ReadDisplays(false);
         var frameTimes = new Button { Content = "Compare frame-time captures", Style = (Style)FindResource("SecondaryButton") };
         frameTimes.Click += (_, _) => OpenFrameComparison(win);
-        var versionGrid = new UniformGrid { Columns = 3, Margin = new Thickness(0, 0, 0, 8) };
-        versionGrid.Children.Add(installed); versionGrid.Children.Add(pinned); versionGrid.Children.Add(available);
+        var versionGrid = new UniformGrid { Columns = 2, Margin = new Thickness(0, 0, 0, 8) };
+        versionGrid.Children.Add(installed); versionGrid.Children.Add(pinned);
         win.Content = DialogLayout([Txt("Read-only runner versions and display readiness. This does not install or launch anything."),
-            runners, versionGrid, checkUpdates, meta, notes, Txt("Monitor and HDR readiness"),
+            runners, versionGrid, Txt("Monitor and HDR readiness"),
             displays, hdr, refreshDisplay, displayStatus, Txt("Local session summaries"), tracking, history, clear, status, frameTimes],
             new Button { Content = "Close", IsCancel = true });
         UpdateChoice();

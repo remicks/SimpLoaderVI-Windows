@@ -48,6 +48,9 @@ jobs:
       - name: Check local loaders
         run: dotnet run --project tests/LocalLoaderChecks/LocalLoaderChecks.csproj -c Release
 
+      - name: Verify local-import-only acquisition boundary
+        run: dotnet run --project tests/ImportOnlyChecks/ImportOnlyChecks.csproj -c Release
+
       - name: Check runner previews and owned session routing
         run: dotnet run --project tests/RunnerPreviewChecks/RunnerPreviewChecks.csproj -c Release
 

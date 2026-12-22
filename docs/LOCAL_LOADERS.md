@@ -1,6 +1,6 @@
 # Local Loaders
 
-Open **Add runners** beneath Home. Choose **Add local runner** to register an existing `.bat`, `.cmd`, or `.exe` file. Registered files appear under **Library** while present on disk. Custom repositories have no fixed slot limit and stay in Add runners even before they are installed.
+Open **Add runners** beneath Home. Choose **Add local runner** to register an existing `.bat`, `.cmd`, or `.exe` file. Registered files appear under **Library** while present on disk. Legacy registered runner entries are retained. New imports use local files only.
 
 1. Browse to the script or program you normally start and give it a name.
 2. Optionally set a working folder. Blank uses that script/program's folder.
@@ -9,7 +9,7 @@ Open **Add runners** beneath Home. Choose **Add local runner** to register an ex
 
 For a Larp `.cmd` or `.bat` launcher already set up with `configure.cmd`, choose that launch script. It uses its existing game location and setup. Leave **Advanced: direct Larp launch** off; SimpLoader does not need another game, data or cache path. Direct mode is unavailable while a script is selected.
 
-`larp.exe` means the actual Larp program file inside the downloaded runtime package, often in its `bin` folder. The optional advanced mode starts this program **instead of** your launch script, so its game/data/cache fields apply only to this direct mode. Complete the package's setup yourself first. SimpLoader never runs `configure.cmd` automatically. A compiled `larp.exe` on its own lacks the full package's DLLs and shader files.
+`larp.exe` means the actual Larp program file inside an existing local runtime package, often in its `bin` folder. The optional advanced mode starts this program **instead of** your launch script, so its game/data/cache fields apply only to this direct mode. Complete the package's setup yourself first. SimpLoader never runs `configure.cmd` automatically. A compiled `larp.exe` on its own lacks the full package's DLLs and shader files.
 
 Settings persist in the existing launcher configuration. No loader is launched on startup. Removing an entry does not delete its files. The file and working folder are checked when saving and again before launching. Move a file using Explorer, then browse to its new location in the editor.
 
@@ -25,7 +25,7 @@ The editor warns before discarding edits when selecting another entry, starting 
 
 Native Larp profiles require the full runtime: compiled .dxil files and a nonempty SDL3.dll when the executable imports it in shader-replace beside larp.exe. The launcher checks known package locations without executing setup scripts or changing caches. Shader, DLSS and FSR folders use explicit absolute paths when present, so a different working folder does not redirect their lookup. These checks detect missing files; they do not certify package authenticity or game compatibility. First launch can compile pipelines for several minutes before accepting input.
 
-After registering a runner's actual saves folder in Add runners, Auto Save offers that entry as an explicit destination. Saves also offers Load kept save for offline loading of an already-kept archive. Each replacement first makes a verified snapshot available through Restore backup. Choose only compatible save formats: only the selected saves folder is replaced, with no conversion or transfer of a separate storage folder. Missing or overlapping selected destinations are refused.
+After registering a runner's actual saves folder in Add runners, Saves offers that entry as an explicit destination and also offers Load kept save for offline loading of an already-kept archive. Each replacement first makes a verified snapshot available through Restore backup. Choose only compatible save formats: only the selected saves folder is replaced, with no conversion or transfer of a separate storage folder. Missing or overlapping selected destinations are refused.
 
 - Configuration saves now write a temporary file in the same directory and replace the destination after serialization succeeds, reducing partial-write corruption.
 - Sidebar navigation scrolls when space is limited. The local loader editor scrolls independently, and action buttons remain outside the editor's scroll area.
@@ -44,15 +44,9 @@ The dependency-free checks execute only their own executable and temporary batch
 
 The application and checks target .NET 10. See `review/STATUS.md` for current build/check results and the distinction between fixture, isolated-render and live application coverage.
 
-## GitHub CNF / Larp installation
+## Import an existing native package
 
-Add a repository as **CNF / Larp**, then choose **Install / Update**. Pick a complete Windows release ZIP for your GPU; preview releases are included because AMD channels may be previews. UPDATE-only, source and non-Windows archives are excluded. Packages need a GitHub SHA-256 digest and are checked again before extraction. A FULL package needs no Rust/C++ compilation. The nested folder layout stays intact under the selected runner storage folder's `native-runtimes` directory.
-
-Open the installed entry in Library. **Choose packaged launcher** lists its Series S/X CMD files and launcher application, if present. **Run configure.cmd** starts setup only when you explicitly request it; Series S/X use the game location it saves. A launcher application may provide its own setup. Leave advanced direct mode off for scripts. The installer never runs maintenance, Defender exclusion or administrator scripts.
-
-Updates stage and validate the entire package before replacement, preserving options, game-dir.txt, saves, mods, cache and untracked files. Edited packaged scripts, conflicting user files and changed package-home layouts stop the update and keep the current installation. Removing a repository or cleaning source/build files keeps installed native runtimes and data. Advanced direct-launch data is stored separately in `%LOCALAPPDATA%\SimpLoaderVI-NativeData` by default.
-
-**Build from source** remains an explicit fallback. An EXE without its compiled shaders and required runtime companions is rejected instead of appearing installed. Build output must be a complete runnable layout; fork-specific packaging recipes are not inferred or executed. Complete runtime versions are selected through the release picker, avoiding EXE-only rollback against mismatched shaders/DLLs.
+Choose a local executable or launch script from an already-unpacked complete package. The app never obtains a package, builds source, or downloads missing components. Keep companion DLLs and shader files in their original layout. Existing registrations remain usable when their local files are present, and existing saves, settings and backups are retained.
 
 ## Native launch diagnostics
 

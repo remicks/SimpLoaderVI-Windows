@@ -21,10 +21,6 @@ public partial class MainWindow
 
     private void AddRunners_Click(object sender, RoutedEventArgs e) => OpenAddRunnersWizard();
 
-    /// <summary>Built-in runners that are built from source and not in the Library yet.</summary>
-    private List<RunnerProfile> WizardSourceRunners() =>
-        _profiles.Where(p => p.Id != "nvidia" && !p.IsCustom && !p.IsLocalLoader && !InLibrary(RunnerRegistry.Key(p))).ToList();
-
     private void OpenAddRunnersWizard()
     {
         if (RefuseWhileStorageWorkActive("Adding a runner")) return;
@@ -40,17 +36,12 @@ public partial class MainWindow
 
         void ChooseKind()
         {
-            var remaining = WizardSourceRunners();
-            string Added(string key, string detail) => InLibrary(key) ? Localizer.T("Already in your Library.") : detail;
             var choices = new List<WizardChoice>
             {
-                new("darner", "", "Darner", Added(InstalledRunnerLibrary.DarnerKey, "A prebuilt runner: downloads darner.exe. Its page has the game settings, runner setups and Restore previous build."), !InLibrary(InstalledRunnerLibrary.DarnerKey)),
-                new("revictory", "", "ReVIctory", Added(InstalledRunnerLibrary.ReVIctoryKey, "A prebuilt runner: downloads ReVIctory's victory.exe. Its page has the launcher and overlay settings."), !InLibrary(InstalledRunnerLibrary.ReVIctoryKey)),
-                new("source", "", "A runner built from source", remaining.Count == 0 ? Localizer.T("Every built-in source runner is already in your Library.")
-                    : Localizer.T("Built on this PC from its repository: ") + string.Join(", ", remaining.Select(p => p.Name)) + ".", remaining.Count > 0),
-                new("repository", "", "A repository", "A runner or CNF / Larp runtime from GitHub, git.larpcity.xyz or git.gtahub.st. Its type is detected for you.", true),
-                new("find", "", "Find runners on this PC", "Looks on every drive (C:, D: and the rest) for runners you've already unpacked, and adds the ones you tick.", true),
-                new("local", "", "A runner already on this PC", "A .exe, .cmd or .bat you already have, such as a configured Larp series-x.cmd. Nothing is copied or installed.", true),
+                new("darner", "", "Darner already on this PC", "Choose an existing darner.exe to use its dedicated settings page.", true),
+                new("revictory", "", "ReVIctory already on this PC", "Choose an existing victory.exe to use its dedicated settings page.", true),
+                new("find", "", "Find runners on this PC", "Looks on every drive for runners you have already unpacked.", true),
+                new("local", "", "A runner already on this PC", "Choose a local EXE, CMD or BAT. Nothing is downloaded or installed.", true),
             };
             var list = CardList();
             foreach (var choice in choices) list.Items.Add(Card(choice.Glyph, choice.Title, choice.Detail, choice, choice.Enabled));
@@ -63,55 +54,13 @@ public partial class MainWindow
                 if (list.SelectedItem is not ListBoxItem { Tag: WizardChoice choice }) return;
                 switch (choice.Kind)
                 {
-                    case "darner": Prebuilt(InstalledRunnerLibrary.DarnerKey, "Darner", "Downloads darner.exe. The first install asks which folder to keep it in, and Install asks before it replaces anything."); break;
-                    case "revictory": Prebuilt(InstalledRunnerLibrary.ReVIctoryKey, "ReVIctory", "Downloads ReVIctory's victory.exe. Install asks before it replaces anything."); break;
-                    case "source": SourceRunner(); break;
-                    case "repository": win.Close(); AddRepositoryToLibrary(); break;
+                    case "darner": win.Close(); NvidiaCheckManual_Click(this, new RoutedEventArgs()); break;
+                    case "revictory": win.Close(); ReVIctoryCheckManual_Click(this, new RoutedEventArgs()); break;
                     case "local": LocalRunner(); break;
                     case "find": FindRunners(); break;
                 }
             }
             Show([Heading("What would you like to add?"), Muted("Runners you add appear in the Library in the sidebar, each with its own page. You can remove them again from that page."), list], next, Cancel());
-        }
-
-        void Prebuilt(string key, string name, string detail)
-        {
-            var install = Check("Install it now", true);
-            var back = Footer("Back"); back.Click += (_, _) => ChooseKind();
-            var add = Footer("Add to Library", true);
-            add.Click += (_, _) =>
-            {
-                if (!AddToLibrary(key)) return;
-                var now = install.IsChecked == true;
-                win.Close();
-                OpenLibraryEntry(key);
-                if (!now) return;
-                if (key == InstalledRunnerLibrary.DarnerKey) NvidiaInstallLast_Click(this, new RoutedEventArgs());
-                else ReVIctoryInstallLast_Click(this, new RoutedEventArgs());
-            };
-            Show([Heading(name), Muted(detail), install, Muted("Without it, the runner is added and its page shows Install when you are ready.")], back, add, Cancel());
-        }
-
-        void SourceRunner()
-        {
-            var list = CardList();
-            foreach (var profile in WizardSourceRunners())
-                list.Items.Add(Card(RunnerIcons.Resolve(_config, RunnerRegistry.Key(profile)).Glyph, profile.Name, profile.Notes ?? "", profile, true, userContent: true));
-            var install = Check("Install it now (downloads the source and builds it)", false);
-            var back = Footer("Back"); back.Click += (_, _) => ChooseKind();
-            var add = Footer("Add to Library", true); add.IsEnabled = false;
-            list.SelectionChanged += (_, _) => add.IsEnabled = list.SelectedItem != null;
-            add.Click += (_, _) =>
-            {
-                if (list.SelectedItem is not ListBoxItem { Tag: RunnerProfile profile }) return;
-                var key = RunnerRegistry.Key(profile);
-                if (!AddToLibrary(key)) return;
-                var now = install.IsChecked == true;
-                win.Close();
-                OpenLibraryEntry(key);
-                if (now && ActiveRunnerPage is { } page && page.Key == key) RunnerPageAction(page, "install");
-            };
-            Show([Heading("A runner built from source"), Muted("These runners are built on this PC with Git, Visual Studio Build Tools and Rust. Install checks those first and asks before installing anything."), list, install], back, add, Cancel());
         }
 
         void FindRunners()
@@ -236,14 +185,8 @@ public partial class MainWindow
         win.ShowDialog();
     }
 
-    /// <summary>Opens Add repository, then the new runner's page. Port Status passes the project's name and address.</summary>
-    private void AddRepositoryToLibrary(string? name = null, string? url = null)
-    {
-        if (RefuseWhileStorageWorkActive("Adding a repository")) return;
-        var before = _config.CustomRunnerProfiles.ToHashSet();
-        if (!EditRepository(null, name, url)) return;
-        if (_config.CustomRunnerProfiles.FirstOrDefault(p => !before.Contains(p)) is { } added) OpenLibraryEntry(RunnerRegistry.Key(added));
-    }
+    private void AddRepositoryToLibrary(string? name = null, string? url = null) =>
+        LocBox.Show(this, "Runner acquisition is import-only. Choose a file already on this PC.", "Add runners", MessageBoxButton.OK, MessageBoxImage.Information);
 
     /// <summary>
     /// A name for a picked file: for generic names (series-x.cmd, victory.exe, larp.exe) the nearest folder that isn't a

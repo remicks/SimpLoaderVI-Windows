@@ -148,10 +148,11 @@ public partial class MainWindow
         var has = p != null;
         var nvidia = p != null && IsNvidiaProfile(p);
         OneClickInfoText.Text = has
-            ? $"Runner: {p!.Name}. Check for runner updates, Build, then Play."
-            : "Set up once: pick a runner and its settings. After that it is just Check for runner updates, Build and Play.";
+            ? $"Runner: {p!.Name}. Use your saved local runner."
+            : "Set up once: pick a runner and its settings. Then Play using your local runner.";
         OneClickSetupButton.Visibility = has ? Visibility.Collapsed : Visibility.Visible;
-        OneClickCheckButton.Visibility = OneClickBuildButton.Visibility = OneClickPlayButton.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
+        OneClickCheckButton.Visibility = OneClickBuildButton.Visibility = Visibility.Collapsed;
+        OneClickPlayButton.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
         OneClickCheckButton.Content = _oneClickUpdateReady ? "Update runner" : "Check for runner updates";
         OneClickBuildButton.IsEnabled = has && !nvidia;
         OneClickBuildButton.ToolTip = nvidia ? "Darner has nothing to build: Update downloads darner.exe." : null;
@@ -310,7 +311,7 @@ public partial class MainWindow
             _oneClickUpdateReady = false;
             if (!IsNvidiaProfile(profile)) RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == profile.Id);
             UpdateOneClickState();
-            OneClickStatusText.Text = "Setup saved. Press Check for runner updates.";
+            OneClickStatusText.Text = "Setup saved. Press Play when the local runner is ready.";
         }
     }
 
@@ -345,75 +346,14 @@ public partial class MainWindow
 
     // Check Update / Update ------------------------------------------------------------------------------------
 
-    private async void OneClickCheck_Click(object sender, RoutedEventArgs e)
+    private void OneClickCheck_Click(object sender, RoutedEventArgs e)
     {
-        if (OneClickProfile is not { } p) return;
-
-        if (_oneClickUpdateReady)
-        {
-            _oneClickUpdateReady = false;
-            UpdateOneClickState();
-            if (IsNvidiaProfile(p))
-            {
-                NvidiaNavButton.IsChecked = true;
-                NvidiaInstall_Click(this, new RoutedEventArgs());
-            }
-            else
-            {
-                FocusRunner(p);   // its page shows the progress; the log is in Activity
-                if (_config.ReviewBeforeBuild) UpdateSource_Click(this, new RoutedEventArgs());
-                else Install_Click(this, new RoutedEventArgs());
-            }
-            return;
-        }
-
-        OneClickCheckButton.IsEnabled = false;
-        OneClickStatusText.Text = "Checking...";
-        try
-        {
-            if (IsNvidiaProfile(p))
-            {
-                if (!NvidiaInstalled) { _oneClickUpdateReady = true; OneClickStatusText.Text = "darner.exe is not downloaded yet. Press Update."; }
-                else
-                {
-                    var latest = (await GetLatestNvidiaAsync()).Tag;
-                    if (ReleaseVersions.IsUpdate(_config.NvidiaTag, latest))
-                    { _oneClickUpdateReady = true; OneClickStatusText.Text = $"A new release is available ({latest}). Press Update."; }
-                    else OneClickStatusText.Text = $"Up to date (release {latest}).";
-                }
-            }
-            else if (IsMissingCustomUrl(p))
-            {
-                OneClickStatusText.Text = "This Custom Runner has no GitHub URL yet. Use the gear > Change Settings.";
-            }
-            else
-            {
-                var st = await _runners.CheckForUpdateAsync(p);
-                switch (st)
-                {
-                    case UpdateStatus.UpToDate: OneClickStatusText.Text = "Up to date."; break;
-                    case UpdateStatus.UpdateAvailable: _oneClickUpdateReady = true; OneClickStatusText.Text = "A new release is available. Press Update."; break;
-                    case UpdateStatus.NotInstalled: _oneClickUpdateReady = true; OneClickStatusText.Text = "Not installed yet. Press Update to download it, then Build."; break;
-                    default: OneClickStatusText.Text = "Could not check (offline or git missing)."; break;
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            OneClickStatusText.Text = "Could not check: " + ex.Message;
-        }
-        finally
-        {
-            OneClickCheckButton.IsEnabled = true;
-            UpdateOneClickState();
-        }
+        OneClickStatusText.Text = DownloadService.ImportOnlyMessage;
     }
 
     private void OneClickBuild_Click(object sender, RoutedEventArgs e)
     {
-        if (OneClickProfile is not { } p || IsNvidiaProfile(p)) return;
-        FocusRunner(p);
-        Install_Click(this, new RoutedEventArgs());   // Build with Review Before Build on, else download and build
+        OneClickStatusText.Text = DownloadService.ImportOnlyMessage;
     }
 
     private void OneClickPlay_Click(object sender, RoutedEventArgs e)
@@ -425,7 +365,7 @@ public partial class MainWindow
         var installed = IsNvidiaProfile(p) ? NvidiaInstalled : RunnerInstalled(p);
         if (!installed)
         {
-            OneClickCheck_Click(sender, e);
+            OneClickStatusText.Text = "Local runner missing. Import an existing runner first.";
             return;
         }
         if (IsNvidiaProfile(p))

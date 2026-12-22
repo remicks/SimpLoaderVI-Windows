@@ -17,20 +17,10 @@ public partial class MainWindow
     private async void NvGetFsr_Click(object sender, RoutedEventArgs e) => await RunDarnerCommandAsync("get-fsr");
 
     /// <summary>Runs one of Darner's own download commands; its output and questions appear in the Darner log.</summary>
-    private async Task RunDarnerCommandAsync(string command)
+    private Task RunDarnerCommandAsync(string command)
     {
-        if (!NvidiaInstalled)
-        {
-            LocBox.Show("Install darner.exe first (Install last or Install old).", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        if (_nvidiaRunning || _nvidiaBusy)
-        {
-            LocBox.Show("Wait until darner has finished.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        if (RefuseWhileFileWorkActive("Running darner " + command)) return;
-        await RunDarnerAsync(command, null);
+        LocBox.Show(DownloadService.ImportOnlyMessage, "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
+        return Task.CompletedTask;
     }
 
     private void NvOpenSettingsTxt_Click(object sender, RoutedEventArgs e)
@@ -52,52 +42,32 @@ public partial class MainWindow
     /// Gear > Check manually added exe: uses a darner.exe the user put in place, as if it had been downloaded. Its release
     /// is found by its SHA-256 among all releases (asset digest or a hash in the release notes); otherwise "unknown".
     /// </summary>
-    private async void NvidiaCheckManual_Click(object sender, RoutedEventArgs e)
+    private void NvidiaCheckManual_Click(object sender, RoutedEventArgs e)
     {
         NvidiaGearMenu.IsOpen = false;
-        if (_nvidiaBusy || _nvidiaRunning)
-        {
-            LocBox.Show("Wait until darner has finished.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
+        if (_nvidiaBusy || _nvidiaRunning || RefuseWhileStorageWorkActive("Choosing a local runner")) return;
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
-            Title = Localizer.T("Choose the darner.exe you added yourself"),
-            Filter = "darner.exe|darner.exe",
+            Title = Localizer.T("Choose an existing darner.exe"),
+            Filter = "darner.exe|darner.exe", CheckFileExists = true,
             InitialDirectory = Directory.Exists(_config.NvidiaFolder) ? _config.NvidiaFolder : ""
         };
-        if (dlg.ShowDialog(this) != true) return;
-        var path = dlg.FileName;
-        if (!string.Equals(Path.GetFileName(path), "darner.exe", StringComparison.OrdinalIgnoreCase))
+        if (dlg.ShowDialog(this) != true || RefuseWhileStorageWorkActive("Choosing a local runner")) return;
+        var path = Path.GetFullPath(dlg.FileName);
+        if (!File.Exists(path) || !string.Equals(Path.GetFileName(path), "darner.exe", StringComparison.OrdinalIgnoreCase))
+        { LocBox.Show("Choose an existing darner.exe.", "Darner", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+        var previousFolder = _config.NvidiaFolder; var previousTag = _config.NvidiaTag;
+        var hadEntry = InLibrary(InstalledRunnerLibrary.DarnerKey);
+        _config.NvidiaFolder = Path.GetDirectoryName(path)!; _config.NvidiaTag = "unknown";
+        IncludeInLibrary(InstalledRunnerLibrary.DarnerKey);
+        if (!_configService.Save(_config))
         {
-            LocBox.Show("The file must be darner.exe.", "Darner", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            _config.NvidiaFolder = previousFolder; _config.NvidiaTag = previousTag;
+            if (!hadEntry) _config.LibraryRunners!.Remove(InstalledRunnerLibrary.DarnerKey);
+            LocBox.Show("The runner registration could not be saved.", "Darner", MessageBoxButton.OK, MessageBoxImage.Warning); return;
         }
-
-        _nvidiaBusy = true;
-        UpdateNvidiaState();
-        NvidiaStatusText.Text = "Checking darner.exe against all releases...";
-        var tag = "unknown";
-        string? problem = null;
-        try
-        {
-            var hash = (await DownloadService.Sha256FileAsync(path)).ToLowerInvariant();
-            NvidiaLog("darner.exe SHA-256: " + hash);
-            tag = await FindNvidiaReleaseByHashAsync(hash) ?? "unknown";
-        }
-        catch (Exception ex) { problem = ex.Message; }
-        finally { _nvidiaBusy = false; }
-        if (problem != null)
-            LocBox.Show("Could not check the release page: " + problem, "Darner", MessageBoxButton.OK, MessageBoxImage.Warning);
-
-        _config.NvidiaFolder = Path.GetDirectoryName(path)!;
-        _config.NvidiaTag = tag;
-        _configService.SaveInBackground(_config);
-        NvidiaLog(tag == "unknown" ? "No release has this darner.exe: its version is unknown." : $"This darner.exe is release {tag}.");
-        UpdateNvidiaState();
-        if (!File.Exists(Path.Combine(_config.NvidiaFolder, "game_scarlett_master.exe")))
-            LocBox.Show("darner.exe is set. Note: game_scarlett_master.exe was not found in that folder; darner must be in the game's folder.",
-                "Darner", MessageBoxButton.OK, MessageBoxImage.Warning);
+        NvidiaLog("Registered existing local runner; no release metadata requested.");
+        UpdateNvidiaState(); OpenLibraryEntry(InstalledRunnerLibrary.DarnerKey);
     }
 
     /// <summary>

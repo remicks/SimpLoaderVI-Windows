@@ -12,23 +12,11 @@ internal static class MovedSourceChecks
 
     public static void Run(string root, Action<bool, string> check)
     {
-        const string good = "https://git.gtahub.st/WorldSmith/WorldSmithTrainerVI/releases/download/v2026.12.09.4/worldsmith.dll";
-        check(MainWindow.IsWorldSmithDownload(good), "A World Smith release file on git.gtahub.st is accepted.");
-        foreach (var bad in new[]
+        foreach (var url in new[] { "https://example.com/mod.zip", "https://example.com/api", "file:///fixture.zip" })
         {
-            "https://github.com/worldsmithh/WorldSmithTrainerVI/releases/download/v1/worldsmith.dll",
-            "http://git.gtahub.st/WorldSmith/WorldSmithTrainerVI/releases/download/v1/worldsmith.dll",
-            "https://git.gtahub.st:8443/WorldSmith/WorldSmithTrainerVI/releases/download/v1/worldsmith.dll",
-            "https://user@git.gtahub.st/WorldSmith/WorldSmithTrainerVI/releases/download/v1/worldsmith.dll",
-            good + "?x=1", good + "#x",
-            "https://git.gtahub.st/Other/WorldSmithTrainerVI/releases/download/v1/worldsmith.dll",
-            "https://git.gtahub.st/WorldSmith/WorldSmithTrainerVI/releases/download/../../../Other/x/worldsmith.dll",
-            "https://git.gtahub.st.evil.example/WorldSmith/WorldSmithTrainerVI/releases/download/v1/worldsmith.dll",
-            "", "not a url",
-        })
-            check(!MainWindow.IsWorldSmithDownload(bad), "A World Smith download from anywhere else is refused: " + bad);
-        check(MainWindow.WorldSmithPage.StartsWith("https://git.gtahub.st/WorldSmith/", StringComparison.Ordinal), "The World Smith page points at its new home.");
-        check(ModCatalog.Entries.First(i => i.Id == "worldsmith").Project.StartsWith("https://git.gtahub.st/", StringComparison.Ordinal), "The mod catalog links World Smith's new home.");
+            try { DownloadService.GetApiTextAsync(url).GetAwaiter().GetResult(); throw new Exception("Remote request accepted"); }
+            catch (InvalidOperationException e) { check(e.Message == DownloadService.ImportOnlyMessage, "Metadata is blocked before I/O."); }
+        }
 
         check(NativePackages.CanonicalRepository("""{"full_name":"larpcity/larp"}""", "gamingwithhomie/larp") == "larpcity/larp", "A renamed repository is followed to its new name.");
         check(NativePackages.CanonicalRepository("""{"full_name":"a/b/c"}""", "x/y") == "x/y", "An invalid new name is ignored.");

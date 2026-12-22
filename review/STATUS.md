@@ -1,3 +1,13 @@
+# Unreleased - local import only (2026-12-22)
+
+Runner and mod downloads, remote release/catalog checks, source acquisition and build actions are disabled. Existing local libraries, files, data locations and backup operations are retained. Local EXE/CMD/BAT registration and local mod ZIP/file/folder imports remain. Missing runner dependencies must be supplied locally. Only the signed app updater retains its existing online behavior; it is unchanged. User-selected local programs/scripts are not sandboxed, and their contents remain the user's responsibility.
+
+Cloud results on .NET SDK 10.0.405: 46 import-only headless checks; 14 runner-preview headless checks; Windows-targeted app, setup, ShellChecks, StorageChecks, and LocalLoaderChecks all compiled successfully with zero warnings/errors. Native Windows fixture execution: 46 import-only, 14 runner-preview, 75 local-loader, 3,125 ShellChecks, and 962 StorageChecks passed after adding eight locale translations (4,222 assertions total). No real third-party runner, mod or game was acquired or launched. Hosted packaging, signed stable-to-candidate upgrade, and release verification remain required.
+
+Earlier entries below describe historical functionality; remote third-party acquisition is superseded by the import-only change.
+
+---
+
 # Unreleased - runner update preview and Now Playing
 
 Individual publisher-backed runner pages offer Preview runner changes. This explicitly reads bounded publisher metadata and shows installed, pinned and publisher identifiers with plain-text release/commit notes. It does not infer update eligibility, download packages, or change signature verification. Offline/invalid metadata remains retryable.
