@@ -68,8 +68,8 @@ internal static class FamilyPaletteChecks
         check(settings.Descendants().Select(e => (string?)e.Attribute(x + "Name")).Where(expectedOrder.Contains).SequenceEqual(expectedOrder), "Rendered section order must match jump order.");
         var appCheck = Named("CheckLauncherUpdateButton");
         check((string?)appCheck.Attribute("Click") == "CheckLauncherUpdate_Click" && (string?)appCheck.Attribute("Content") == "Check for app updates", "App update label retains existing app update action.");
-        check((string?)Named("NvidiaCheckButton").Attribute("Content") == "Check for runner updates" &&
-            (string?)Named("WorldSmithCheckButton").Attribute("Content") == "Check for mod updates", "Runner and mod update labels must not imply an app update.");
+        check((string?)Named("NvidiaCheckButton").Attribute("Visibility") == "Collapsed" &&
+            !markup.Descendants().Any(e => (string?)e.Attribute(x + "Name") == "WorldSmithCheckButton"), "Third-party update options are not visible.");
         check((string?)Named("StartWithWindowsCheck").Attribute("Checked") == "StartupSetting_Changed" &&
             (string?)Named("StartInTrayCheck").Attribute("Checked") == "StartupSetting_Changed" &&
             Named("StartInTrayCheck").Attribute("IsEnabled") is null, "Don't disable start-in-tray when sign-in startup is off.");

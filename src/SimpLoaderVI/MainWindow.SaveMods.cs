@@ -309,7 +309,6 @@ public partial class MainWindow
         var generation = ++_modsRefreshGeneration;
         var key = FillRunnerBox(ModsRunnerBox, RunnerHomes, _modsRunner) ?? "";
         _modsRunner = key; // The shown selection and every operation must use the same fallback after a runner is removed.
-        RefreshWorldSmithPanel();
         RefreshModCatalog();
         ModsFolderHint.Text = Localizer.T(key switch
         {

@@ -73,7 +73,7 @@ internal static class ReviewRegressionChecks
             var edited = Path.Combine(source, "my-work.txt"); File.WriteAllText(edited, "preserve");
             var messages = new List<string>();
             var updated = new RunnerService().UpdateSourceAsync(profile, messages.Add).GetAwaiter().GetResult();
-            check(!updated && File.ReadAllText(edited) == "preserve" && messages.Any(m => m.Contains("local changes")), "Dirty source must be refused before fetching or deleting.");
+            check(!updated && File.ReadAllText(edited) == "preserve" && messages.Any(m => m.Contains(DownloadService.ImportOnlyMessage)), "Import-only blocks source acquisition and preserves existing files.");
         }
         finally { RunnerService.CustomRunnersRoot = previous; }
     }

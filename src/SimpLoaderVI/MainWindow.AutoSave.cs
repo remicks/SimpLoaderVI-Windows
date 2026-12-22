@@ -191,34 +191,20 @@ public partial class MainWindow
     private void UpdateAutoSaveButtons()
     {
         if (AutoSaveInstallButton == null) return;
-        AutoSaveInstallButton.IsEnabled = !_autoSaveBusy;
+        AutoSaveInstallButton.IsEnabled = false; AutoSaveInstallButton.Visibility = Visibility.Collapsed;
         AutoSaveReSaveButton.IsEnabled = !_autoSaveBusy && AutoSaveHasBackup();
     }
 
     /// <summary>Loads the list of save zips from the GitHub saves folder.</summary>
     private DateTime _autoSaveListAt = DateTime.MinValue;
 
-    private async Task RefreshAutoSaveListAsync(bool force = false)
+    private Task RefreshAutoSaveListAsync(bool force = false)
     {
-        if (AutoSaveListBox == null) return;
-        // GitHub allows few anonymous API calls an hour: the list is asked for again only after five minutes.
-        if (!force && _autoSaveSaves.Count > 0 && DateTime.UtcNow - _autoSaveListAt < TimeSpan.FromMinutes(5)) return;
-        AutoSaveInfoText.Text = "Loading saves...";
-        try
-        {
-            List<(string Name, string Url)> list;
-            try { list = ParseAutoSaveIndex(await DownloadService.GetApiTextAsync(AutoSaveIndexUrl, refresh: force)); }
-            catch (Exception ex) when (ex is not OperationCanceledException) { list = await AutoSaveListFromApiAsync(); }
-            _autoSaveSaves = list.OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ToList();
-            _autoSaveListAt = DateTime.UtcNow;
-            AutoSaveInfoText.Text = _autoSaveSaves.Count == 0 ? "No saves in the list yet." : "";
-        }
-        catch (Exception ex)
-        {
-            _autoSaveSaves = new();
-            AutoSaveInfoText.Text = "Could not load the saves list: " + ex.Message;
-        }
+        if (AutoSaveListBox == null) return Task.CompletedTask;
+        _autoSaveSaves = new();
+        AutoSaveInfoText.Text = "Import local saves or restore an existing backup.";
         RebuildAutoSaveList();
+        return Task.CompletedTask;
     }
 
     private static async Task<List<(string Name, string Url)>> AutoSaveListFromApiAsync()
@@ -253,147 +239,9 @@ public partial class MainWindow
         }).ToList();
     }
 
-    private async void AutoSaveInstall_Click(object sender, RoutedEventArgs e)
+    private void AutoSaveInstall_Click(object sender, RoutedEventArgs e)
     {
-        if (_autoSaveBusy) return;
-        if (RefuseWhileStorageWorkActive("Installing a save")) return;
-        if (AutoSaveListBox.SelectedItem is not AutoSaveItem save)
-        {
-            LocBox.Show("Choose a save in the list first.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-
-        // Busy from here on, so the choices, backup and install cannot overlap another save operation.
-        _autoSaveBusy = true;
-        UpdateAutoSaveButtons();
-        var zipPath = Path.Combine(Path.GetTempPath(), ProductInfo.Name + "-save-" + Guid.NewGuid().ToString("N") + ".zip");
-        var done = new List<string>();
-        try
-        {
-            // 1) Which runner(s) to install the save into.
-            var darnerBox = new CheckBox { Content = "Darner", IsChecked = _saveRunner == AutoSaveDarner, Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
-            var victoryBox = new CheckBox { Content = "VIctory based runners", IsChecked = _saveRunner == AutoSaveVictory, Margin = new Thickness(0, 0, 0, 8), FontSize = 13 };
-            var reviBox = new CheckBox { Content = "ReVIctory", IsChecked = _saveRunner == AutoSaveReVIctory, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, ToolTip = Localizer.T("Becomes a save profile of its own in ReVIctory, used at its next start. ReVIctory's own saves stay as they are.") };
-            var registered = RunnerHomes.Where(IsRegisteredRunner).Distinct().Select(key => (Key: key, Folder: RegisteredFolder(key, true)))
-                .Where(x => Directory.Exists(x.Folder)).ToList();
-            var registeredBoxes = registered.Select(x => new CheckBox { Content = new TextBlock { Text = SaveRunnerName(x.Key) + "\n" + x.Folder, TextWrapping = TextWrapping.Wrap },
-                ToolTip = x.Folder, IsChecked = x.Key == _saveRunner, Margin = new Thickness(0, 0, 0, 10) }).ToList();
-            var ok = new Button { Content = "Install", Style = (Style)FindResource("PrimaryActionButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
-            var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-            var win = NewDialog("Install save", 640, 540);
-            var picked = false;
-            ok.Click += (_, _) =>
-            {
-                if (darnerBox.IsChecked != true && victoryBox.IsChecked != true && reviBox.IsChecked != true && !registeredBoxes.Any(x => x.IsChecked == true))
-                {
-                    LocBox.Show(win, "Choose at least one runner.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
-                    return;
-                }
-                picked = true;
-                win.Close();
-            };
-            var destinationControls = new List<UIElement>
-            {
-                Txt("Install \"" + save.Name + "\" into:", 14, "#F8FAFC"),
-                darnerBox,
-                victoryBox,
-                reviBox,
-                Txt("Registered destinations use only their chosen saves folder. Choose only runners whose save format you know is compatible; this does not convert saves or copy a separate storage folder.", 12)
-            };
-            destinationControls.AddRange(registeredBoxes);
-            destinationControls.Add(Txt("Your current saves are backed up first, so you can restore them later.", 12));
-            win.Content = DialogLayout(destinationControls.ToArray(), ok, cancel);
-            win.ShowDialog();
-            if (!picked) return;
-
-            var labels = new List<string>();
-            if (darnerBox.IsChecked == true) labels.Add(AutoSaveDarner);
-            if (victoryBox.IsChecked == true) labels.Add(AutoSaveVictory);
-            if (reviBox.IsChecked == true) labels.Add(AutoSaveReVIctory);
-            for (var index = 0; index < registered.Count; index++)
-                if (registeredBoxes[index].IsChecked == true) labels.Add(registered[index].Key);
-
-            // 2) Which title folder of each runner. A runner with several asks; one without any is skipped.
-            var targets = new List<(string Label, string Saves)>();
-            var missing = new List<string>();
-            foreach (var label in labels)
-            {
-                if (IsRegisteredRunner(label))
-                {
-                    var folder = RegisteredFolder(label, true);
-                    if (!Directory.Exists(folder)) throw new IOException("A registered saves destination is no longer available. Choose it again in Add runners.");
-                    targets.Add((label, folder));
-                    continue;
-                }
-                var titles = SaveBackups.FindTitles(AutoSaveDataFolder(label));
-                if (titles.Count == 0) { missing.Add(label); continue; }
-                var title = ChooseSaveTitle(label, SaveRunnerName(label));
-                if (title == null) return;   // cancelled: nothing is installed anywhere
-                targets.Add((label, title.SavesPath));
-            }
-            if (missing.Count > 0)
-            {
-                LocBox.Show("Start " + string.Join(" and ", missing.Select(SaveRunnerName)) + " once first, so its saves folder (data\\<TITLE_ID>\\saves) is created. Nothing was installed there.",
-                    "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
-                if (targets.Count == 0) return;
-            }
-            // The dialogs were open a while: something else may have started meanwhile.
-            if (RefuseWhileStorageWorkActiveExceptAutoSave("Installing a save")) return;
-            RegisteredSaveInstall.ValidateDistinctDestinations(targets.Select(target => target.Saves));
-
-            // 3) Download the zip, back up each current saves folder, then put the zip's saves folder in its place.
-            AutoSaveInfoText.Text = "Installing " + save.Name + "...";
-            await DownloadAsync(save.Url, zipPath, 512L * 1024 * 1024, s => AutoSaveInfoText.Text = Localizer.T("Downloading") + " " + save.Name + "... " + s);
-            // Kept, so it can be chosen as a default save later without a download.
-            try { SaveLibrary.Keep(zipPath, save.Name); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log("Could not keep the save " + save.Name + ": " + ex.Message); }
-            var pruneErrors = new List<string>();
-            foreach (var (label, saves) in targets)
-            {
-                if (IsRegisteredRunner(label))
-                {
-                    await LoadRegisteredArchiveAsync(label, saves, zipPath);
-                }
-                else if (label == AutoSaveReVIctory)
-                {
-                    // A profile of its own; one of that name is replaced only after asking (it is backed up first).
-                    var titleFolder = Path.GetDirectoryName(saves)!;
-                    var profile = SaveLibrary.ProfileNameFor(save.Name);
-                    if (SaveBackups.HasFiles(SaveLibrary.ProfileSaves(titleFolder, profile)))
-                    {
-                        var answer = LocBox.Show(string.Format(Localizer.T("ReVIctory already has a save profile named {0}. Replace it with this save? It is backed up first. No uses it as it is."), profile),
-                            "Auto Save", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
-                        if (answer == MessageBoxResult.Cancel) continue;
-                        if (answer == MessageBoxResult.Yes) await Task.Run(() => InstallReVIctoryProfile(titleFolder, profile, zipPath));
-                    }
-                    else await Task.Run(() => InstallReVIctoryProfile(titleFolder, profile, zipPath));
-                    SetReVIctoryProfile(profile);
-                }
-                else
-                {
-                    var errors = await Task.Run(() => LoadZipIntoSaves(label, saves, zipPath));
-                    pruneErrors.AddRange(errors);
-                }
-                _config.AutoSaveInstalled[label] = save.Name;
-                done.Add(label);
-            }
-            AutoSaveInfoText.Text = "Backed up your saves, then installed " + save.Name + " into " + string.Join(", ", done.Select(SaveRunnerName)) + ".";
-            if (pruneErrors.Count > 0)
-                LocBox.Show("Some old backups could not be removed:\n" + string.Join("\n", pruneErrors), "Auto Save", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-        catch (Exception ex)
-        {
-            LocBox.Show("Install failed: " + ex.Message, "Auto Save", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-        finally
-        {
-            try { File.Delete(zipPath); } catch { /* the temp file is removed by Windows later */ }
-            if (done.Count > 0) _configService.SaveInBackground(_config);
-            _autoSaveBusy = false;
-            UpdateAutoSaveButtons();
-            RebuildAutoSaveList();
-            RefreshSavePage();
-        }
+        AutoSaveInfoText.Text = DownloadService.ImportOnlyMessage;
     }
 
     private async void AutoSaveReSave_Click(object sender, RoutedEventArgs e)

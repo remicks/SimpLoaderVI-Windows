@@ -24,7 +24,6 @@ public partial class MainWindow
     private HttpClient? _sgHttp;
     private int _sgPort;
     private string _sgToken = "";
-    private string? _sgLatest;
 
     /// <summary>What was handed to Save Garage with Edit: the runner, its saves folder and how that folder looked then.</summary>
     private sealed record SaveGarageSession(string Label, string TitleFolder, string Saves, string Fingerprint, string Title);
@@ -38,14 +37,12 @@ public partial class MainWindow
         if (SaveGarageInstallButton == null) return;
         var installed = SaveGarage.InstalledVersion(SaveGarage.Folder);
         var running = SaveGarageRunning;
-        var update = installed != null && _sgLatest != null && SaveGarage.ParseVersion(_sgLatest) > SaveGarage.ParseVersion(installed);
         SaveGarageInstallButton.Content = Localizer.T(installed == null ? "Install" : "Update");
         SaveGarageInstallButton.IsEnabled = !_sgBusy;
         SaveGarageOpenButton.IsEnabled = !_sgBusy && installed != null;
         SaveGarageStopButton.IsEnabled = !_sgBusy && running;
         SaveGarageUninstallButton.IsEnabled = !_sgBusy && installed != null;
         var text = installed == null ? Localizer.T("Not installed.") : string.Format(Localizer.T("Installed: version {0}."), installed);
-        if (update) text += " " + Localizer.T("Update available:") + " " + _sgLatest;
         if (running) text += " " + Localizer.T("Running.");
         if (_sgSession != null && running) text += " " + string.Format(Localizer.T("Open in it: {0} ({1})."), _sgSession.Title, SaveRunnerName(_sgSession.Label));
         SaveGarageStatusText.Text = text;
@@ -80,66 +77,9 @@ public partial class MainWindow
         return (version, zip, digest, sums, sig);
     }
 
-    private async void SaveGarageInstall_Click(object sender, RoutedEventArgs e)
+    private void SaveGarageInstall_Click(object sender, RoutedEventArgs e)
     {
-        if (_sgBusy) return;
-        if (RefuseWhileFileWorkActive("Installing Save Garage")) return;
-        _sgBusy = true;
-        RefreshSaveGarageCard();
-        var temp = Path.Combine(Path.GetTempPath(), ProductInfo.Name + "-savegarage-" + Guid.NewGuid().ToString("N"));
-        string? staging = null;
-        try
-        {
-            SaveGarageStatusText.Text = Localizer.T("Checking for updates...");
-            var latest = await SaveGarageLatestAsync();
-            _sgLatest = latest.Version;
-            var installed = SaveGarage.InstalledVersion(SaveGarage.Folder);
-            if (installed != null && SaveGarage.ParseVersion(installed) >= SaveGarage.ParseVersion(latest.Version))
-            {
-                LocBox.Show(string.Format(Localizer.T("Save Garage is up to date ({0})."), installed), "Save Garage", MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
-            if (SaveGarageRunning)
-            {
-                if (LocBox.Show("Save Garage is running. Stop it to update? Edits you have not saved there are lost.", "Save Garage",
-                        MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-                await StopSaveGarageAsync();
-            }
-
-            Directory.CreateDirectory(temp);
-            var sumsPath = Path.Combine(temp, SaveGarage.SumsName);
-            var sigPath = Path.Combine(temp, SaveGarage.SignatureName);
-            var zipPath = Path.Combine(temp, SaveGarage.PackageName(latest.Version));
-            await DownloadAsync(latest.Sums, sumsPath, 64 * 1024, null);
-            await DownloadAsync(latest.Sig, sigPath, 1024, null);
-            // The signed list decides which package is the real one; GitHub's own digest must agree with it.
-            var list = SaveGarage.VerifiedSums(await File.ReadAllBytesAsync(sumsPath), await File.ReadAllBytesAsync(sigPath), latest.Version);
-            if (!list.TryGetValue(SaveGarage.PackageName(latest.Version), out var sha))
-                throw new InvalidDataException(Localizer.T("the signed list does not name the Windows package."));
-            if (latest.ZipDigest != null && latest.ZipDigest != sha)
-                throw new InvalidDataException(Localizer.T("GitHub's checksum of the package differs from the signed one."));
-            await DownloadAsync(latest.Zip, zipPath, SaveGarage.MaxPackageBytes,
-                s => SaveGarageStatusText.Text = Localizer.T("Downloading Save Garage...") + " " + s, sha);
-
-            SaveGarageStatusText.Text = Localizer.T("Unpacking...");
-            await Task.Run(() =>
-            {
-                staging = SaveGarage.StagePackage(zipPath, SaveGarage.Folder, latest.Version);
-                SafeStorage.SwapDirectory(staging, SaveGarage.Folder);
-            });
-            Log($"Save Garage {latest.Version} installed in {SaveGarage.Folder} (signature and checksum checked).");
-        }
-        catch (Exception ex)
-        {
-            LocBox.Show(Localizer.T("Could not install Save Garage:") + " " + ex.Message, "Save Garage", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-        finally
-        {
-            try { if (staging != null && Directory.Exists(staging)) SafeStorage.DeleteOwnedDirectory(staging, SaveGarage.ToolsFolder); } catch { /* left for the next install */ }
-            try { if (Directory.Exists(temp)) SafeStorage.DeleteTreeNoFollow(temp); } catch { /* temporary files: Windows clears them */ }
-            _sgBusy = false;
-            RefreshSaveGarageCard();
-        }
+        Log(DownloadService.ImportOnlyMessage);
     }
 
     private async void SaveGarageUninstall_Click(object sender, RoutedEventArgs e)
@@ -296,14 +236,9 @@ public partial class MainWindow
         ForgetSaveGarage();
     }
 
-    private async void SaveGarageOpen_Click(object sender, RoutedEventArgs e)
+    private void SaveGarageOpen_Click(object sender, RoutedEventArgs e)
     {
-        if (_sgBusy) return;
-        _sgBusy = true;
-        RefreshSaveGarageCard();
-        try { if (await EnsureSaveGarageAsync()) OpenSaveGaragePage(); }
-        catch (Exception ex) { ShowSaveGarageError(ex); }
-        finally { _sgBusy = false; RefreshSaveGarageCard(); }
+        Log(DownloadService.ImportOnlyMessage);
     }
 
     private async void SaveGarageStop_Click(object sender, RoutedEventArgs e)
@@ -373,18 +308,14 @@ public partial class MainWindow
         return (titleFolder, saves);
     }
 
-    private async void SaveGarageEdit_Click(object sender, RoutedEventArgs e)
+    private void SaveGarageEdit_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement { Tag: string label }) return;
-        try { await SaveGarageEditAsync(label); }
-        catch (Exception ex) { ShowSaveGarageError(ex); }
+        Log(DownloadService.ImportOnlyMessage);
     }
 
-    private async void SaveGarageLoad_Click(object sender, RoutedEventArgs e)
+    private void SaveGarageLoad_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement { Tag: string label }) return;
-        try { await SaveGarageLoadAsync(label); }
-        catch (Exception ex) { ShowSaveGarageError(ex); }
+        Log(DownloadService.ImportOnlyMessage);
     }
 
     /// <summary>An unexpected failure (a locked save, no free port) is shown instead of being lost or closing the app.</summary>

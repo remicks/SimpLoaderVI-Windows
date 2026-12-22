@@ -46,7 +46,7 @@ internal static class SaveActionLayoutChecks
             (View: "SettingsView", Buttons: new[] { "SaveAppearanceButtonRevertButton", "SaveAppearanceButton" }),
             (View: "HomeView", Buttons: new[] { "SaveGameProfileButton" }),
             (View: "SaveView", Buttons: Array.Empty<string>()), (View: "ModsView", Buttons: Array.Empty<string>()),
-            (View: "HelpView", Buttons: Array.Empty<string>()), (View: "PortStatusView", Buttons: Array.Empty<string>()) };
+            (View: "HelpView", Buttons: Array.Empty<string>()) };
         FrameworkElement? sample = null;
         foreach (var mode in new[] { "Dark", "Light" })
         foreach (var size in new[] { (Width: 1024, Height: 620), (Width: 1360, Height: 860) })
@@ -110,57 +110,6 @@ internal static class SaveActionLayoutChecks
                 var brandBounds = brand.TransformToAncestor(root).TransformBounds(new Rect(brand.RenderSize));
                 check(brandBounds.Width > 20 && brandBounds.Height > 10 && brandBounds.Left >= 0 && brandBounds.Right <= size.Width, "Clickable branding must fit the window.");
             }
-            if (scenario.View == "ModsView")
-            {
-                var mod = ModCatalog.Entries.Single(x => x.Id == (drawer ? "vice-mods" : "mfg-unlocker"));
-                ((ComboBox)root.FindName("ModCatalogBox")).ItemsSource = ModCatalog.Entries;
-                ((ComboBox)root.FindName("ModCatalogBox")).SelectedItem = mod;
-                ((TextBlock)root.FindName("ModCatalogDescription")).Text = mod.Description;
-                ((TextBlock)root.FindName("ModCatalogCompatibility")).Text = mod.Compatibility;
-                ((TextBlock)root.FindName("ModCatalogRequirements")).Text = mod.Requirements;
-                var project = (Button)root.FindName("CatalogProjectButton");
-                var downloads = (Button)root.FindName("CatalogDownloadsButton");
-                var worldSmith = (FrameworkElement)root.FindName("CatalogWorldSmithPanel");
-                var install = (Button)root.FindName("CatalogInstallButton");
-                var safety = (TextBlock)root.FindName("ModCatalogSafetyText");
-                SimpLoaderVI.MainWindow.ApplyCatalogActions(null, project, downloads, worldSmith, install, safety);
-                check(new FrameworkElement[] { project, downloads, worldSmith, install, safety }.All(el => el.Visibility == Visibility.Collapsed),
-                    "Empty results hide every result action and the unrelated safety note.");
-                SimpLoaderVI.MainWindow.ApplyCatalogActions(mod, project, downloads, worldSmith, install, safety);
-                var menyooCheck = (Button)root.FindName("CatalogMenyooCheckButton");
-                var menyooStatus = (TextBlock)root.FindName("CatalogMenyooStatus");
-                var openMenyoo = (Button)root.FindName("CatalogMenyooFolderButton");
-                var folderStatus = (TextBlock)root.FindName("CatalogMenyooFolderStatus");
-                var menyoo = ModCatalog.Entries.Single(x => x.Id == "menyoo");
-                check(menyooCheck.Focusable, "The Menyoo publisher check is keyboard accessible.");
-                SimpLoaderVI.MainWindow.ApplyMenyooAction(menyoo, menyooCheck, menyooStatus, true, "Fixture only", openMenyoo, folderStatus, "Folder only");
-                check(menyooCheck.Visibility == Visibility.Visible && !menyooCheck.IsEnabled && menyooStatus.Text == "Fixture only", "Menyoo check disables repeat requests while busy.");
-                check(openMenyoo.Focusable && openMenyoo.Visibility == Visibility.Visible && folderStatus.Text == "Folder only", "Menyoo folder action is accessible and clearly separate from release status.");
-                SimpLoaderVI.MainWindow.ApplyMenyooAction(mod, menyooCheck, menyooStatus, false, "Fixture only", openMenyoo, folderStatus, "Folder only");
-                check(openMenyoo.Visibility == Visibility.Collapsed && folderStatus.Text.Length == 0, "Other mods never show Menyoo folder state.");
-                check(menyooCheck.Visibility == Visibility.Collapsed && menyooStatus.Visibility == Visibility.Collapsed && menyooStatus.Text == "", "Another selected mod never displays a returning Menyoo result.");
-                check(drawer ? project.Visibility == Visibility.Collapsed && downloads.Visibility == Visibility.Collapsed && safety.Visibility == Visibility.Collapsed
-                    : project.Visibility == Visibility.Visible && downloads.Visibility == Visibility.Visible && safety.Visibility == Visibility.Visible,
-                    "The production action renderer keeps retired entries inert and warns before active publisher links.");
-                Layout();
-            }
-            if (scenario.View == "PortStatusView")
-            {
-                var ranked = PortStatusService.Parse("""
-                    {"builds":{"blocked":{"status":"testing","repo":"ByBogdy/victory-bogdy","withEvidence":10,"lab":{"score":81}},
-                    "moved":{"status":"testing","repo":"git.larpcity.xyz/larpcity/larp","withEvidence":10,"lab":{"score":80}}}}
-                    """).Race;
-                var list = (ItemsControl)root.FindName("PortRaceList"); list.ItemsSource = ranked; Layout();
-                var actions = Descendants(list).OfType<Button>().ToArray();
-                var add = actions.Where(button => button.Tag is RaceEntry).ToArray();
-                var reports = actions.Where(button => button.Tag is string address && address.StartsWith(PortStatusService.ReportUrlPrefix)).ToArray();
-                var repos = actions.Where(button => Equals(button.Content, "Open repository")).ToArray();
-                check(add.Length == 2 && !add[0].IsEnabled && add[1].IsEnabled &&
-                      reports.Length == 2 && reports.All(button => button.IsEnabled) &&
-                      repos.Length == 2 && !repos[0].IsEnabled && repos[1].IsEnabled &&
-                      Equals(repos[1].Tag, PortStatusService.LarpCityRepositoryUrl),
-                    "Rendered Port Status rows keep reports clickable and enable repository actions only for the reviewed destination.");
-            }
             var page = (FrameworkElement)root.FindName(scenario.View);
             var viewBounds = page.TransformToAncestor(root).TransformBounds(new Rect(page.RenderSize));
             if (scenario.View == "SettingsView")
@@ -172,7 +121,6 @@ internal static class SaveActionLayoutChecks
             }
             if (scenario.View == "ModsView")
             {
-                var selected = (ModCatalog.Mod)((ComboBox)root.FindName("ModCatalogBox")).SelectedItem;
                 var modsSelector = (ComboBox)root.FindName("ModsRunnerBox");
                 var modsHeader = (Border)root.FindName("ModsTargetHeader");
                 var modsScroll = (ScrollViewer)root.FindName("ModsViewScroller");
@@ -195,51 +143,19 @@ internal static class SaveActionLayoutChecks
                       location.Bottom <= modsScroll.TranslatePoint(new Point(), root).Y + 1,
                     "The pinned target fits without overlapping the scroll area or open Activity drawer, even with a long runner name.");
                 modsScroll.ScrollToEnd(); Layout();
-                check(modsScroll.VerticalOffset > scrollStart &&
+                check((modsScroll.ScrollableHeight == 0 || modsScroll.VerticalOffset > scrollStart) &&
                       modsHeader.TransformToAncestor(root).TransformBounds(new Rect(modsHeader.RenderSize)) == location &&
                       SimpLoaderVI.MainWindow.PickedRunner(modsSelector) == "loader:one",
                     "Scrolling the Mods body must not move the active runner selector or change its key.");
                 modsScroll.ScrollToTop(); Layout();
-                var search = (TextBox)root.FindName("ModCatalogSearchBox");
-                var filter = (ComboBox)root.FindName("ModCatalogFilterBox");
-                var reset = (Button)root.FindName("ModCatalogResetButton");
-                check(search.Focusable && search.Visibility == Visibility.Visible && search.ActualWidth > 30 && filter.Items.Count == 4, "The actual WPF Mods screen has a keyboard-accessible search and four filters.");
-                check(reset.Focusable && !reset.IsEnabled, "Reset is keyboard reachable and disabled until there is a filter to clear.");
                 var zip = (Button)root.FindName("ModsAddZipButton");
                 var manualWarning = (TextBlock)root.FindName("ModImportSafetyText");
-                var catalogWarning = (TextBlock)root.FindName("ModCatalogSafetyText");
-                check(zip.Focusable && manualWarning.Text.Contains("harmful code") && catalogWarning.Text.Contains("checksum"),
-                    "The actual WPF Mods screen exposes ZIP import and distinct import and publisher safety warnings.");
                 var restore = (Button)root.FindName("CatalogRestoreButton");
                 var modsFolder = (Border)root.FindName("ModsCard");
-                check(modsFolder.IsAncestorOf(restore), "Folder backup restore is not a retired or empty catalog action.");
-                foreach (var culture in new[] { Localizer.Portuguese, Localizer.Russian })
-                {
-                    Localizer.SetLanguage(culture);
-                    foreach (var item in filter.Items.Cast<ComboBoxItem>())
-                    {
-                        var original = (string)item.Content;
-                        item.Content = Localizer.T(original);
-                    }
-                    zip.Content = Localizer.T("Add ZIP...");
-                    reset.Content = Localizer.T("Reset");
-                    Layout();
-                    foreach (var control in new Control[] { search, filter, reset, zip, restore })
-                    {
-                        var bounds = control.TransformToAncestor(root).TransformBounds(new Rect(control.RenderSize));
-                        check(control.ActualWidth > 20 && bounds.Left >= viewBounds.Left && bounds.Right <= viewBounds.Right + 1,
-                            "Localized Mods controls must stay within the page beside Activity.");
-                    }
-                    Localizer.SetLanguage(Localizer.English);
-                    for (var i = 0; i < 4; i++) ((ComboBoxItem)filter.Items[i]).Content = new[] { "All mods", "In-app install", "Publisher instructions", "Retired" }[i];
-                    zip.Content = "Add ZIP...";
-                    reset.Content = "Reset";
-                    Layout();
-                }
-                var project = (Button)root.FindName("CatalogProjectButton");
-                var downloads = (Button)root.FindName("CatalogDownloadsButton");
-                check(project.Focusable && downloads.Focusable && (selected.Id != "vice-mods" || selected.Project.Length == 0 && selected.Downloads.Length == 0),
-                    "The actual WPF catalog has link controls and the retired listing exposes no link targets.");
+                check(zip.Focusable && manualWarning.Text.Contains("harmful code") &&
+                      root.FindName("ModCatalogBox") == null && root.FindName("CatalogDownloadsButton") == null,
+                    "Only local import remains, with warnings preserved.");
+                check(modsFolder.IsAncestorOf(restore), "Local backup restore remains available.");
             }
             if (scenario.View is "HomeView" or "NvidiaView" or "ReVIctoryView")
             {
@@ -255,13 +171,6 @@ internal static class SaveActionLayoutChecks
                 var notes = (FrameworkElement)root.FindName("ReleaseNotesColumn");
                 check(viewBounds.Width >= 720 || (Grid.GetRow(notes) == 1 && main.ActualWidth >= viewBounds.Width - 25), "Narrow Home must stack release notes below full-width Quick Play.");
             }
-            if (scenario.View == "ModsView")
-                foreach (var name in new[] { "ModCatalogDescription", "ModCatalogCompatibility", "ModCatalogRequirements" })
-                {
-                    var field = (TextBlock)root.FindName(name);
-                    var bounds = field.TransformToAncestor(root).TransformBounds(new Rect(field.RenderSize));
-                    check(field.TextWrapping == TextWrapping.Wrap && bounds.Width > 20 && bounds.Right <= viewBounds.Right + 1, "External mod guidance must wrap within the page beside Activity: " + name);
-                }
             void Render(string suffix)
             {
                 var density = size.Width == 1024 ? 1.5 : 1;

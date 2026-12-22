@@ -67,8 +67,7 @@ public sealed class RunnerPage : UserControl
         var runner = new StackPanel(); runner.Children.Add(Title("1. Runner")); runner.Children.Add(_location);
         var tools = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
         InstallButton = Action(tools, "Install / update", "install"); SourceButton = Action(tools, "Update source", "source");
-        if (IsLocal) { InstallButton.Visibility = SourceButton.Visibility = Visibility.Collapsed; }
-        else { Action(tools, "Check for runner updates", "updates"); Action(tools, "Preview runner changes", "release-preview"); Action(tools, "Releases page", "release"); }
+        InstallButton.Visibility = SourceButton.Visibility = Visibility.Collapsed;
         if (HasLocalSettings) Action(tools, "Inspect native logs", "native-diagnostics");
         Action(tools, "Check readiness", "readiness"); Action(tools, "Choose icon", "icon"); Action(tools, "Create shortcut", "shortcut");
         Action(tools, "Launch details", "launch-details");
@@ -89,8 +88,8 @@ public sealed class RunnerPage : UserControl
         {
             if (profile.IsNativeRepository)
             {
-                var nativeTools = new WrapPanel(); Action(nativeTools, "Choose packaged launcher", "native-launcher"); Action(nativeTools, "Run configure.cmd", "native-configure"); Action(nativeTools, "Open runtime folder", "native-folder"); Action(nativeTools, "Build from source", "native-build"); Action(nativeTools, "Edit repository", "edit-repository"); Action(nativeTools, "Open repository", "repository"); if (NativePackages.IsLarpCity(profile.GitUrl)) Action(nativeTools, "Error guide", "error-guide"); Action(nativeTools, "Remove entry", "remove"); settings.Children.Add(nativeTools);
-                settings.Children.Add(Text("Install a FULL Windows release, then choose its launcher. Run configure.cmd once when the package requires it. CMD launchers use their saved game path; direct larp.exe uses the advanced fields."));
+                var nativeTools = new WrapPanel(); Action(nativeTools, "Choose packaged launcher", "native-launcher"); Action(nativeTools, "Run configure.cmd", "native-configure"); Action(nativeTools, "Open runtime folder", "native-folder"); Action(nativeTools, "Remove entry", "remove"); settings.Children.Add(nativeTools);
+                settings.Children.Add(Text("Choose an existing packaged local launcher. Run configure.cmd once when the package requires it. CMD launchers use their saved game path; direct larp.exe uses the advanced fields."));
             }
             AddField(_localFields, "Name", "name"); AddField(_localFields, "Loader file", "file", "browse-file");
             AddField(_localFields, "Working folder (optional)", "working", "browse-working"); _localFields.Children.Add(Text("Leave blank to use the loader's folder."));
@@ -109,7 +108,7 @@ public sealed class RunnerPage : UserControl
         else
         {
             settings.Children.Add(Text("Use this runner's launch options to review game paths, arguments and recommended settings."));
-            var options = new WrapPanel(); Action(options, "Launch options", "options"); if (!string.IsNullOrWhiteSpace(profile.GitUrl)) Action(options, "Open repository", "repository"); if (profile.IsCustom) { Action(options, "Edit repository", "edit-repository"); Action(options, "Remove entry", "remove"); } else Action(options, "Remove from Library", "library-remove"); settings.Children.Add(options);
+            var options = new WrapPanel(); Action(options, "Launch options", "options"); if (profile.IsCustom) { Action(options, "Remove entry", "remove"); } else Action(options, "Remove from Library", "library-remove"); settings.Children.Add(options);
         }
         SettingsSection = Expand("2. " + (HasLocalSettings ? "Runner settings" : "Game settings"), settings, true); body.Children.Add(Card(SettingsSection));
         var paths = new StackPanel(); paths.Children.Add(Text("These folders belong to this runner. Existing files stay in place."));

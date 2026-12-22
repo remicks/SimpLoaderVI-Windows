@@ -392,7 +392,7 @@ public partial class MainWindow : Window
     /// </summary>
     private bool StorageWorkActive => (_operations.HasWork && !_operations.OwnsLease) ||
         _backupBusy || _mainBusy || _storageBusy || _launchCts != null || _autoSaveBusy ||
-        _nvidiaBusy || _nvidiaRunning || _localLoaderProcess != null || _reviBusy || _reviRunning || _wsBusy || _modsImportBusy || _launcherUpdateBusy || _sgBusy;
+        _nvidiaBusy || _nvidiaRunning || _localLoaderProcess != null || _reviBusy || _reviRunning || _modsImportBusy || _launcherUpdateBusy || _sgBusy;
 
     private bool _mainBusy;
     private bool _storageBusy;
@@ -402,7 +402,7 @@ public partial class MainWindow : Window
     /// <see cref="StorageWorkActive"/> a running game or loader does not count, since it only reads.
     /// </summary>
     private bool FileWorkActive => (_operations.HasWork && !_operations.OwnsLease) ||
-        _backupBusy || _mainBusy || _storageBusy || _autoSaveBusy || _nvidiaBusy || _reviBusy || _wsBusy || _modsImportBusy || _launcherUpdateBusy || _sgBusy;
+        _backupBusy || _mainBusy || _storageBusy || _autoSaveBusy || _nvidiaBusy || _reviBusy || _modsImportBusy || _launcherUpdateBusy || _sgBusy;
 
     /// <summary>Shows a message and returns true when another job is writing files, so the caller stops.</summary>
     private bool RefuseWhileFileWorkActive(string action)
@@ -642,7 +642,7 @@ public partial class MainWindow : Window
     private const string NvidiaSite = "https://git.gtahub.st";
     private const string NvidiaRepo = "TrustNo1/Darner";
 
-    private void NvidiaReleases_Click(object sender, RoutedEventArgs e) => OpenSite($"{NvidiaSite}/{NvidiaRepo}/releases");
+    private void NvidiaReleases_Click(object sender, RoutedEventArgs e) => Log(DownloadService.ImportOnlyMessage);
 
     /// <summary>Release lists and link files: short answers, so a short time limit (downloads use <see cref="DownloadAsync"/>).</summary>
 
@@ -697,9 +697,10 @@ public partial class MainWindow : Window
         if (!_nvidiaBusy)
             NvidiaStatusText.Text = installed
                 ? $"Installed: {NvidiaExe}" + (string.IsNullOrEmpty(_config.NvidiaTag) ? "" : $" (release {_config.NvidiaTag})")
-                : "Not installed yet. Click Install.";
+                : "Choose a local darner.exe.";
+        NvidiaInstallButton.Content = "Choose local darner.exe";
         NvidiaInstallButton.IsEnabled = !_nvidiaBusy && !_nvidiaRunning;
-        NvidiaCheckButton.IsEnabled = !_nvidiaBusy && installed;
+        NvidiaCheckButton.IsEnabled = false; NvidiaCheckButton.Visibility = Visibility.Collapsed;
         NvidiaFramegenButton.IsEnabled = !_nvidiaBusy && !_nvidiaRunning && installed;
         NvidiaStopButton.IsEnabled = _nvidiaRunning;
     }
@@ -748,7 +749,7 @@ public partial class MainWindow : Window
         return (list, warning);
     }
 
-    private void NvidiaInstall_Click(object sender, RoutedEventArgs e) => OpenMenu(NvidiaInstallMenu, NvidiaInstallButton);
+    private void NvidiaInstall_Click(object sender, RoutedEventArgs e) => NvidiaCheckManual_Click(sender, e);
 
     private void NvidiaGear_Click(object sender, RoutedEventArgs e) => OpenMenu(NvidiaGearMenu, NvidiaGearButton);
 
@@ -784,18 +785,14 @@ public partial class MainWindow : Window
         UpdateNvidiaState();
     }
 
-    private async void NvidiaInstallLast_Click(object sender, RoutedEventArgs e)
+    private void NvidiaInstallLast_Click(object sender, RoutedEventArgs e)
     {
-        NvidiaInstallMenu.IsOpen = false;
-        if (!ConfirmGamePathsBeforeInstall("Darner")) return;
-        await NvidiaInstallAsync(null);
+        Log(DownloadService.ImportOnlyMessage);
     }
 
-    private async void NvidiaInstallOld_Click(object sender, RoutedEventArgs e)
+    private void NvidiaInstallOld_Click(object sender, RoutedEventArgs e)
     {
-        NvidiaInstallMenu.IsOpen = false;
-        if (!ConfirmGamePathsBeforeInstall("Darner")) return;
-        await ShowNvidiaOldReleasesAsync();
+        Log(DownloadService.ImportOnlyMessage);
     }
 
     /// <summary>Downloads darner.exe into a folder the user picks. No tag = the newest release; else that release's file.</summary>
@@ -833,111 +830,14 @@ public partial class MainWindow : Window
         await NvidiaInstallAsyncCore(picked);
     });
 
-    private async Task NvidiaInstallAsyncCore(RunnerBinaryOffer? picked)
+    private Task NvidiaInstallAsyncCore(RunnerBinaryOffer? picked)
     {
-        if (_nvidiaBusy || _nvidiaRunning) return;
-        if (RefuseWhileStorageWorkActive("Installing Darner")) return;
-        _nvidiaBusy = true;
-        UpdateNvidiaState();
-        try
-        {
-
-            // Asked only the first time: later installs and updates reuse the folder darner.exe was saved in
-            // (Gear > Change folder picks another one).
-            string folder;
-            if (!string.IsNullOrWhiteSpace(_config.NvidiaFolder) && Directory.Exists(_config.NvidiaFolder))
-                folder = _config.NvidiaFolder;
-            else
-            {
-                LocBox.Show(
-                    "darner.exe must be downloaded into the folder where your game files and the game's exe are " +
-                    "(the folder that contains game_scarlett_master.exe).\n\nNext, choose that folder.",
-                    "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
-                if (PickDarnerFolder() is not { } chosenFolder) return;
-                folder = chosenFolder;
-            }
-            var target = Path.Combine(folder, "darner.exe");
-            var part = target + ".part";
-            _nvidiaBusy = true;
-            UpdateNvidiaState();
-            ShowActivity(1);
-            NvidiaStatusText.Text = Localizer.T("Checking for updates...");
-            try
-            {
-                var offer = picked ?? await GetLatestNvidiaAsync();
-                var tag = offer.Tag;
-                var exeUrl = offer.Url;
-                var known = KnownDownloadSha(KnownDarner, tag);
-                if (known != null && offer.Sha256 != null && !string.Equals(known, offer.Sha256, StringComparison.OrdinalIgnoreCase))
-                    throw ChangedReleaseError("darner.exe", tag);
-                var expected = known ?? offer.Sha256;
-                var checksum = known != null ? "Previously accepted SHA-256; checked after download." :
-                    offer.Sha256 != null ? "Published SHA-256; checked after download." : "No SHA-256 published. You will review the staged file's computed checksum before replacement.";
-                if (!ConfirmBinaryOffer("Darner", offer, "NVIDIA runner", target, checksum) ||
-                    !ConfirmTrust(TrustDarner, "Darner", $"{NvidiaSite}/{NvidiaRepo}") || RefusePinned("darner")) return;
-                if (NvidiaInstalled && !await BackupSavesBeforeUpdateAsync(AutoSaveDarner, "Darner", NvidiaLog)) return;
-                NvidiaLog($"Downloading {offer.Name} ({tag}) from {NvidiaSite}/{NvidiaRepo}/releases ...");
-                try
-                {
-                    await DownloadPrebuiltAsync("darner", _config.NvidiaTag, exeUrl, target, 1L << 30, s => NvidiaStatusText.Text = Localizer.T("Downloading darner.exe...") + " " + s, expected,
-                        staged => ConfirmUnverifiedDownloadAsync(KnownDarner, "darner.exe", exeUrl, tag, staged));
-                }
-                catch (InvalidDataException ex) when (expected != null && ex.Message.Contains("SHA-256", StringComparison.Ordinal)) { throw ChangedReleaseError("darner.exe", tag); }
-                var sha = await RememberDownloadAsync(KnownDarner, tag, target);
-                NvidiaLog($"SHA-256: {sha}" + (known != null ? " (the same file as the earlier download of this release)" : tag.Length > 0 ? " (remembered for this release)" : ""));
-
-                _config.NvidiaFolder = folder;
-                _config.NvidiaTag = tag;
-                _configService.SaveInBackground(_config);
-                NvidiaLog($"Downloaded: {target}" + (tag.Length > 0 ? $" (release {tag})" : ""));
-                NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "Darner"), true);
-            }
-            catch (DownloadDeclinedException ex)
-            {
-                // The user said No after seeing the host and SHA-256: nothing was replaced.
-                NvidiaLog(ex.Message);
-                NvidiaStatusText.Text = ex.Message;
-                _operations.ReportResult(false, ex.Message);
-            }
-            catch (Exception ex)
-            {
-                try { if (File.Exists(part)) File.Delete(part); } catch { /* ignore */ }
-                NvidiaLog("Install failed: " + ex.Message);
-                NvidiaStatusText.Text = "Install failed: " + ex.Message;
-                NotifyJobDone(string.Format(Localizer.T("Installing {0}"), "Darner"), false);
-                throw;
-            }
-            finally
-            {
-                _nvidiaBusy = false;
-                UpdateNvidiaState();
-            }
-        }
-        finally { _nvidiaBusy = false; UpdateNvidiaState(); }
+        throw new InvalidOperationException(DownloadService.ImportOnlyMessage);
     }
 
-    private async void NvidiaCheck_Click(object sender, RoutedEventArgs e)
+    private void NvidiaCheck_Click(object sender, RoutedEventArgs e)
     {
-        DownloadService.RequestMetadataRefresh();
-        _nvidiaBusy = true;
-        UpdateNvidiaState();
-        NvidiaStatusText.Text = "Checking for updates...";
-        string message;
-        try
-        {
-            var latest = (await GetLatestNvidiaAsync()).Tag;
-            if (string.IsNullOrEmpty(_config.NvidiaTag)) message = $"Latest release: {latest}. The installed version is unknown: click Install to update.";
-            else if (string.Equals(latest, _config.NvidiaTag, StringComparison.OrdinalIgnoreCase)) message = $"Up to date (release {latest}).";
-            else if (!ReleaseVersions.IsUpdate(_config.NvidiaTag, latest)) message = string.Format(Localizer.T("Up to date: you have {0}, which is newer than the latest release {1}."), _config.NvidiaTag, latest);
-            else message = $"An update is available ({_config.NvidiaTag} -> {latest}). Click Install to update.";
-        }
-        catch
-        {
-            message = "Could not check (offline?).";
-        }
-        _nvidiaBusy = false;
-        UpdateNvidiaState();
-        NvidiaStatusText.Text = message;
+        Log(DownloadService.ImportOnlyMessage);
     }
 
     private async void NvidiaFramegen_Click(object sender, RoutedEventArgs e)
@@ -961,6 +861,7 @@ public partial class MainWindow : Window
     /// </summary>
     private async Task RunDarnerAsync(string? command, IReadOnlyDictionary<string, string?>? environment)
     {
+        if (command != null) { Log(DownloadService.ImportOnlyMessage); return; }
         if (!NvidiaInstalled || _nvidiaRunning || _nvidiaBusy) return;
         if (command == null && RefuseWhileStorageWorkActive("Starting Darner")) return;   // one game at a time
         var exe = NvidiaExe;
@@ -2074,30 +1975,12 @@ public partial class MainWindow : Window
         }).ToList();
     }
 
-    private async Task LoadPortStatusAsync()
+    private Task LoadPortStatusAsync()
     {
+        PortUpdatedText.Text = "External runner listings are not available in this import-only edition.";
         PortRefreshButton.IsEnabled = false;
-        PortUpdatedText.Text = "Loading...";
-        try
-        {
-            var report = await _portStatus.FetchAsync();
-            var leader = report.Leader;
-            PortUpdatedText.Text = string.IsNullOrWhiteSpace(report.UpdatedAt) ? "Updated" : $"Updated: {report.UpdatedAt}";
-            PortLeaderNameText.Text = leader?.Name ?? "-";
-            PortOverallScoreText.Text = leader == null ? "--%" : leader.ScoreText;
-            PortOverallProgressBar.Value = leader?.Score ?? 0;
-            PortTop3Text.Text = $"Top 3 avg: {report.Top3Average:0.0}% · Reached: {leader?.Reached ?? "-"}";
-            _portRace = report.Race;
-            ShowPortLibraryState();
-        }
-        catch (Exception ex)
-        {
-            PortUpdatedText.Text = "Failed to load: " + ex.Message;
-        }
-        finally
-        {
-            PortRefreshButton.IsEnabled = true;
-        }
+        PortRaceList.ItemsSource = Array.Empty<RaceEntry>();
+        return Task.CompletedTask;
     }
 
     private void PortReport_Click(object sender, RoutedEventArgs e) => OpenSite(PortStatusService.SiteUrl);
@@ -2109,7 +1992,12 @@ public partial class MainWindow : Window
 
     private static void OpenSite(string url)
     {
-        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
+            !uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) || uri.Port != 443 || uri.UserInfo.Length != 0 ||
+            !(uri.AbsolutePath.TrimEnd('/').Equals("/remicks/SimpLoaderVI-Windows", StringComparison.OrdinalIgnoreCase) ||
+              uri.AbsolutePath.StartsWith("/remicks/SimpLoaderVI-Windows/", StringComparison.OrdinalIgnoreCase)))
+            return;
+        try { Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true }); }
         catch (Exception ex) { LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
@@ -2497,38 +2385,14 @@ public partial class MainWindow : Window
     /// </summary>
     private void ApplyReviewBeforeBuild()
     {
-        var review = _config.ReviewBeforeBuild;
-        UpdateSourceButton.Visibility = review ? Visibility.Visible : Visibility.Collapsed;
-        InstallButton.Content = review ? "⚙  Build" : "Install / update";
-        InstallButton.ToolTip = review ? "Build the source that is already downloaded. The source is not updated." : null;
+        UpdateSourceButton.Visibility = InstallButton.Visibility = Visibility.Collapsed;
         UpdateRunnerLegendAndButtons(Selected);
     }
 
     /// <summary>Opens a runner's repository in the browser (its page's Open repository). Only an https repository address is opened.</summary>
     private void OpenRunnerRepository(RunnerProfile profile)
     {
-        var url = (profile.GitUrl ?? "").Trim();
-        if (string.IsNullOrWhiteSpace(url))
-        {
-            LocBox.Show("No repository address is set for this runner yet.", "Runners", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        if (url.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
-            url = url[..^4];
-        // Only an https repository address is handed to the shell, never a file path or another scheme.
-        if (RunnerService.ProblemWithGitUrl(url) is { } problem)
-        {
-            LocBox.Show("This runner's URL cannot be opened. " + problem, "Runners", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-        try
-        {
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-        }
-        catch (Exception ex)
-        {
-            LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
+        Log(DownloadService.ImportOnlyMessage);
     }
 
     /// <summary>
@@ -2616,98 +2480,17 @@ public partial class MainWindow : Window
         await CheckAllRunnersHealthAsync();
     }
 
-    private async Task RefreshVersionAsync()
+    private Task RefreshVersionAsync()
     {
         RefreshInstalledNavigation();
-        var ticket = ++_refreshCounter;   // ignore results if the selection changed meanwhile
         UpdateRestorePreviousButton();
-
-        if (Selected is not { } profile)
-        {
-            VersionText.Text = "Emulator version: -";
-            SetStatus("", "MutedBrush");
-            return;
-        }
-
-        if (profile.IsNativeRepository)
-        {
-            NativePackages.Manifest? runtime;
-            try { runtime = NativePackages.Read(profile); }
-            catch (Exception ex) { VersionText.Text = "Runtime needs attention"; SetStatus(ex.Message, "WarningBrush"); return; }
-            var installed = NativePackages.ActiveExe(profile) != null;
-            VersionText.Text = !installed ? "No complete native runtime installed" : runtime!.Version + " — " + runtime.Asset;
-            profile.HealthState = !installed ? RunnerHealthState.NotInstalled : RunnerHealthState.Unknown;
-            UpdateRunnerLegendAndButtons(profile); UpdateSourceButton.Visibility = Visibility.Visible;
-            InstallButton.Content = "Install runtime / update";
-            SetStatus(!installed ? "Install a complete Windows ZIP; a bare source-built exe or missing runtime files cannot launch." : "Use this runner's page to choose and configure its packaged launcher.", "MutedBrush");
-            return;
-        }
-        try
-        {
-            var gitAvailable = await CanCheckRunnerUpdatesAsync();
-            if (ticket != _refreshCounter) return;
-            if (!gitAvailable)
-            {
-                VersionText.Text = RunnerInstalled(profile)
-                    ? "Emulator version: " + (BuiltVersion(profile) ?? "unknown")
-                    : "Emulator version: not installed";
-                SetStatus("Git is unavailable", "MutedBrush");
-                return;
-            }
-
-            if (!RunnerInstalled(profile))
-            {
-                var source = await _runners.GetSourceVersionAsync(profile);
-                if (ticket != _refreshCounter) return;
-                if (source != "")
-                {
-                    VersionText.Text = $"Source: {source} · not built yet";
-                    SetStatus("Downloaded, not built", "WarningBrush");
-                }
-                else
-                {
-                    VersionText.Text = "Emulator version: not installed";
-                    SetStatus("Not installed", "MutedBrush");
-                }
-                SyncCardInstallState(profile, installed: false);
-                return;
-            }
-
-            var version = await _runners.GetInstalledVersionAsync(profile);
-            if (ticket != _refreshCounter) return;
-            var built = BuiltVersion(profile);
-            var needsBuild = built != null && version != "" && !string.Equals(built, version, StringComparison.OrdinalIgnoreCase);
-            VersionText.Text = needsBuild
-                ? $"Source: {version} · built: {built}"
-                : "Emulator version: " + (version == "" ? "unknown" : version);
-            SetStatus("Checking for updates...", "MutedBrush");
-
-            var status = await _runners.CheckForUpdateAsync(profile);
-            if (ticket != _refreshCounter) return;
-            SyncCardInstallState(profile, installed: true,
-                updateAvailable: status == UpdateStatus.UpdateAvailable || needsBuild,
-                checkedUpstream: status != UpdateStatus.Unknown);
-
-            switch (status)
-            {
-                case UpdateStatus.UpToDate when needsBuild:
-                    SetStatus("Source newer than build", "WarningBrush");
-                    break;
-                case UpdateStatus.UpToDate:
-                    SetStatus("Up to date", "SuccessBrush");
-                    break;
-                case UpdateStatus.UpdateAvailable:
-                    SetStatus("New update available", "WarningBrush");
-                    break;
-                default:
-                    SetStatus("Could not check for updates", "MutedBrush");
-                    break;
-            }
-        }
-        catch
-        {
-            if (ticket == _refreshCounter) SetStatus("Could not check for updates", "MutedBrush");
-        }
+        UpdateSourceButton.Visibility = InstallButton.Visibility = Visibility.Collapsed;
+        if (Selected is not { } profile) { VersionText.Text = "Runner version: -"; SetStatus("", "MutedBrush"); return Task.CompletedTask; }
+        var installed = RunnerInstalled(profile);
+        VersionText.Text = installed ? "Local version: " + (BuiltVersion(profile) ?? "unknown") : "Not installed locally";
+        SetStatus(installed ? "Local runner available" : "Select an existing local runner in Add runners.", "MutedBrush");
+        SyncCardInstallState(profile, installed);
+        return Task.CompletedTask;
     }
 
     /// <summary>The short revision this runner was last built from, or null if the launcher does not know.</summary>
@@ -2732,11 +2515,11 @@ public partial class MainWindow : Window
         _mainBusy = busy;
         RefreshDedicatedRunnerState();
         if (busy) ShowActivity();
-        var isBroken = Selected?.HealthState == RunnerHealthState.Broken;
-        var missingCustom = IsMissingCustomUrl(Selected);
-        UpdateSourceButton.IsEnabled = !isBroken && !missingCustom;
-        InstallButton.IsEnabled = !isBroken && !missingCustom;
-        LaunchButton.IsEnabled = !busy && !missingCustom;
+
+
+        UpdateSourceButton.IsEnabled = false;
+        InstallButton.IsEnabled = false;
+        LaunchButton.IsEnabled = !busy;
         RunnerBox.IsEnabled = true;
         RestorePreviousButton.IsEnabled = !busy;
         ResetOperationProgress();
@@ -2747,12 +2530,12 @@ public partial class MainWindow : Window
     private void SetLaunchUi(bool active)
     {
         RefreshDedicatedRunnerState();
-        var isBroken = Selected?.HealthState == RunnerHealthState.Broken;
-        var missingCustom = IsMissingCustomUrl(Selected);
+
+
         LaunchButton.Content = active ? "■  Stop game" : "▶  Launch game";
-        LaunchButton.IsEnabled = active || !missingCustom;   // while active this is the Stop button, so it must stay clickable
-        UpdateSourceButton.IsEnabled = !active && !isBroken && !missingCustom;
-        InstallButton.IsEnabled = !active && !isBroken && !missingCustom;
+        LaunchButton.IsEnabled = true;   // while active this is the Stop button, so it must stay clickable
+        UpdateSourceButton.IsEnabled = false;
+        InstallButton.IsEnabled = false;
         RestorePreviousButton.IsEnabled = !active;
         RunnerBox.IsEnabled = !active;
         ResetOperationProgress();
@@ -2803,51 +2586,15 @@ public partial class MainWindow : Window
 
     // Each health check gets a number; a check that was overtaken by a newer one (a second install, a folder
     // change) is stopped and its late answers are not shown over the newer ones.
-    private int _healthGeneration;
-    private CancellationTokenSource? _healthCts;
 
-    private async Task CheckAllRunnersHealthAsync()
+    private Task CheckAllRunnersHealthAsync()
     {
-        if (Paths.IsReview) return;
-        var gitAvailable = await CanCheckRunnerUpdatesAsync();
-
-        var generation = ++_healthGeneration;
-        _healthCts?.Cancel();
-        var cts = new CancellationTokenSource();
-        _healthCts = cts;
-        using var limiter = new SemaphoreSlim(3);
-        var tasks = _launchProfiles.ToArray().Select(async p =>
+        foreach (var profile in _launchProfiles.ToArray())
         {
-            try
-            {
-                await limiter.WaitAsync(cts.Token);
-                try
-                {
-            var state = gitAvailable ? await _runners.CheckHealthAsync(p, cts.Token) : RunnerHealthState.Unknown;
-            // Source already updated but not built yet: show it like an update (yellow).
-            if (state == RunnerHealthState.UpToDate && BuiltVersion(p) is { } built)
-            {
-                var source = await _runners.GetSourceVersionAsync(p, cts.Token);
-                if (source != "" && !string.Equals(source, built, StringComparison.OrdinalIgnoreCase))
-                    state = RunnerHealthState.UpdateAvailable;
-            }
-            // This continues on the window's thread (no Dispatcher call needed).
-            if (generation != _healthGeneration) return;
-            p.HealthState = state;
-            if (Selected?.Id == p.Id)
-                UpdateRunnerLegendAndButtons(p);
-                }
-                finally { limiter.Release(); }
-            }
-            catch (OperationCanceledException) { }
-        });
-        try { await Task.WhenAll(tasks); }
-        finally
-        {
-            if (ReferenceEquals(_healthCts, cts)) _healthCts = null;
-            cts.Dispose();
+            profile.HealthState = RunnerInstalled(profile) ? RunnerHealthState.Unknown : RunnerHealthState.NotInstalled;
+            if (Selected?.Id == profile.Id) UpdateRunnerLegendAndButtons(profile);
         }
-        if (generation == _healthGeneration) ShowPortLibraryState();
+        return Task.CompletedTask;
     }
 
     private void UpdateRunnerLegendAndButtons(RunnerProfile? profile)
@@ -2860,24 +2607,18 @@ public partial class MainWindow : Window
             return;
         }
 
-        var review = _config.ReviewBeforeBuild;
         RunnerColorLegendText.Text = profile.HealthState switch
         {
-            RunnerHealthState.UpToDate => "Green: Runner is installed and up to date.",
-            RunnerHealthState.Broken => "Repository unavailable",
-            RunnerHealthState.Unknown => "Update status unknown. Local files can still be used.",
-            RunnerHealthState.UpdateAvailable => review
-                ? "Yellow: New source upstream (Update Source), or downloaded but not built yet (Build)."
-                : "Yellow: Runner is installed, but an update is available.",
-            _ => review ? "Black: Runner is not built yet." : "Black: Runner is not installed yet."
+            RunnerHealthState.UpToDate or RunnerHealthState.UpdateAvailable => "Runner is available locally.",
+            RunnerHealthState.Broken => "Local runner unavailable.",
+            RunnerHealthState.Unknown => "Local runner status unknown.",
+            _ => "Runner is not imported yet."
         };
 
         LaunchButton.Content = profile.IsNativeRepository ? "▶  Launch game" : _launchCts != null ? "■  Stop game" : "▶  Launch game";
-        var missingCustom = IsMissingCustomUrl(profile);
-        var enabled = profile.HealthState != RunnerHealthState.Broken && (!_mainBusy || _operations.HasWork) && _launchCts == null && !missingCustom;
-        UpdateSourceButton.IsEnabled = enabled;
-        InstallButton.IsEnabled = enabled;
-        LaunchButton.IsEnabled = _launchCts != null || (!_mainBusy && !missingCustom);
+        UpdateSourceButton.IsEnabled = false;
+        InstallButton.IsEnabled = false;
+        LaunchButton.IsEnabled = _launchCts != null || !_mainBusy;
     }
 
     private void BrowseFolder_Click(object sender, RoutedEventArgs e)
@@ -2952,40 +2693,14 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void UpdateSource_Click(object sender, RoutedEventArgs e)
+    private void UpdateSource_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { } profile || RefusePinned(profile.Id)) return;
-        if (!ConfirmSourceOperation(profile, build: false) || !ConfirmTrust(profile.Id, profile.Name, profile.GitUrl)) return;
-        await QueueOperationAsync("runner:" + profile.Id, "Update source: " + profile.Name, () => RunnerDefinition(profile), async ct => {
-            if (RefusePinned(profile.Id)) return;
-            SetBusy(true);
-            try {
-                if (!await _runners.UpdateSourceAsync(profile, Log, ct: ct)) throw new InvalidOperationException("Source update did not finish. Check Activity.");
-                _operations.ReportResult(true);
-                await RefreshVersionAsync();
-            } finally { SetBusy(false); }
-        });
+        Log(DownloadService.ImportOnlyMessage);
     }
 
-    private async void Install_Click(object sender, RoutedEventArgs e)
+    private void Install_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { } profile || RefusePinned(profile.Id)) return;
-        if (!ConfirmGamePathsBeforeInstall(profile.Name)) return;
-        if (profile.IsNativeRepository) { await InstallNativeRepositoryAsync(profile); return; }
-        if (!ConfirmSourceOperation(profile, build: true) || !ConfirmTrust(profile.Id, profile.Name, profile.GitUrl)) return;
-        await QueueOperationAsync("runner:" + profile.Id, "Install / build: " + profile.Name, () => RunnerDefinition(profile), async ct => {
-            if (RefusePinned(profile.Id)) return;
-            SetBusy(true);
-            try {
-                if (RunnerInstalled(profile) && !await BackupSavesForProfileAsync(profile, Log, ct)) return;
-                var ok = _config.ReviewBeforeBuild ? await _runners.BuildAsync(profile, _config, Log, ct) : await _runners.InstallOrUpdateAsync(profile, _config, Log, ct);
-                _configService.SaveInBackground(_config);
-                if (!ok) throw new InvalidOperationException("Setup did not finish. Check Activity.");
-                _operations.ReportResult(true);
-                NotifyJobDone("Installing " + profile.Name, true);
-                await RefreshVersionAsync();
-            } finally { SetBusy(false); }
-        });
+        Log(DownloadService.ImportOnlyMessage);
     }
 
     private async Task<bool> BackupSavesForProfileAsync(RunnerProfile profile, Action<string> log, CancellationToken ct = default)
@@ -3022,14 +2737,14 @@ public partial class MainWindow : Window
 
         if (profile.IsNativeRepository)
         {
-            if (!RunnerInstalled(profile)) { await InstallNativeRepositoryAsync(profile); return; }
+            if (!RunnerInstalled(profile)) { Log("Select a complete local runner in Add runners."); return; }
             if (OpenInstalledRunnerPage(profile) && ActiveRunnerPage is { } page) RunnerPageAction(page, "launch");
             return;
         }
 
         if (!RunnerInstalled(profile))
         {
-            Log(_config.ReviewBeforeBuild ? "Click 'Update Source', then 'Build' first." : "Click 'Install / Update' first.");
+            Log("Select a complete local runner in Add runners.");
             return;
         }
         if (string.IsNullOrWhiteSpace(_config.GameFolder) || string.IsNullOrWhiteSpace(_config.GameExe))

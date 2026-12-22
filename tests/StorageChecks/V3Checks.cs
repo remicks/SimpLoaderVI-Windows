@@ -67,15 +67,10 @@ internal static class V3Checks
 
         PrebuiltRollback.Keep("fixture-provider", externalExe, "v2", storageRoot: root); // Simulate a verified update whose final commit failed.
         check(PrebuiltRollback.Restore("fixture-provider", externalExe, "v2", storageRoot: root) == "v1" && File.ReadAllText(externalExe) == "old provider exe", "failed update backup identical to the current payload does not hide the prior working release");
-        var json = JsonSerializer.Serialize(new { tag_name = "v1", assets = new[] { new { name = "Kerosene-v1-victory-darner.zip", browser_download_url = "https://github.com/ACDevkit/Kerosene/releases/download/v1/package.zip", digest = "sha256:" + new string('a', 64) } } });
-        check(ModCatalog.ReadKeroseneRelease(json).Sha256 == new string('a', 64), "catalog selects only documented Kerosene package with release digest");
-        foreach (var invalid in new[] { json.Replace("sha256:", "sha512:"), json.Replace("github.com/ACDevkit", "evil.example/ACDevkit"), json.Replace("victory-darner.zip", "larp.zip") })
-        { try { ModCatalog.ReadKeroseneRelease(invalid); throw new Exception("Invalid catalog package accepted"); } catch (InvalidDataException) { check(true, "missing digest, off-project URL or wrong runner variant rejected"); } }
         var zipFile = Path.Combine(root, "mod-fixture.zip");
-        using (var zip = ZipFile.Open(zipFile, ZipArchiveMode.Create))
-            foreach (var name in new[] { "mods/ViceHook.dll", "mods/Kerosene.asi", "mods/Kerosene/themes/demo.ini", "install.cmd" }) { using var writer = new StreamWriter(zip.CreateEntry(name).Open()); writer.Write("fixture"); }
-        var unpack = Path.Combine(root, "mod-payload"); ModCatalog.ExtractKerosene(zipFile, unpack);
-        check(File.Exists(Path.Combine(unpack, "ViceHook.dll")) && !File.Exists(Path.Combine(unpack, "install.cmd")), "catalog extraction copies only approved mods payload; installation scripts are excluded");
+        File.WriteAllText(zipFile, "existing local data");
+        try { DownloadService.DownloadToFileAsync("https://example.com/mod.zip", zipFile, 1024).GetAwaiter().GetResult(); throw new Exception("Remote acquisition accepted"); }
+        catch (InvalidOperationException e) { check(e.Message == DownloadService.ImportOnlyMessage && File.ReadAllText(zipFile) == "existing local data", "Blocked acquisition preserves existing local file."); }
         QueueChecks(check).GetAwaiter().GetResult();
         RedirectChecks(check).GetAwaiter().GetResult();
         var retentionSource = Path.Combine(root, "retention-data"); Directory.CreateDirectory(retentionSource); File.WriteAllText(Path.Combine(retentionSource, "save.dat"), "progress");

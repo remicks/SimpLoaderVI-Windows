@@ -49,9 +49,9 @@ internal static class RunnerPageChecks
         s.LoadLocal(localS);
         var source = new RunnerPage(new RunnerProfile { Id = "fixture-source", Name = "VIctory - SandBar" }, RunnerIcons.Choices[0].Glyph);
         var native = new RunnerPage(new RunnerProfile { Id = "custom-native-page", Name = "Native Larp", GitUrl = "https://github.com/example/larp", RepositoryKind = "larp", NativeLaunch = new LocalLoader { Name = "Native Larp", FilePath = @"C:\fixture\Larp\series-x.cmd", DataDirectory = @"C:\fixture\data", CacheDirectory = @"C:\fixture\cache" } }, RunnerIcons.Choices[0].Glyph);
-        check(native.HasLocalSettings && native.SaveButton.Visibility == Visibility.Visible && native.InstallButton.Visibility == Visibility.Visible, "A native repository needs both managed installation actions and its own editable launch settings.");
+        check(native.HasLocalSettings && native.SaveButton.Visibility == Visibility.Visible && native.InstallButton.Visibility == Visibility.Collapsed, "A retained native runner has editable launch settings without installation actions.");
         native.SetPath("arguments", "example"); check(native.Dirty, "Native launch settings must have their own independent draft.");
-        check(source.SaveButton.Visibility == Visibility.Collapsed && source.InstallButton.Visibility == Visibility.Visible, "Source pages must expose source actions rather than a local loader editor.");
+        check(source.SaveButton.Visibility == Visibility.Collapsed && source.InstallButton.Visibility == Visibility.Collapsed, "Retained source-runner pages expose neither acquisition nor an unrelated loader editor.");
         foreach (var mode in new[] { "Dark", "Light" })
         {
             ThemeService.Apply(new AppConfig { ThemeMode = mode });

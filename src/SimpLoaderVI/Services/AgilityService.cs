@@ -138,44 +138,13 @@ public static class AgilityService
     /// there: downloaded once from nuget.org and installed only if its SHA-256 is the expected one.
     /// Returns false if it could not be installed.
     /// </summary>
-    public static async Task<bool> EnsureRuntimeAsync(string exePath, Action<string> log, CancellationToken ct = default)
+    public static Task<bool> EnsureRuntimeAsync(string exePath, Action<string> log, CancellationToken ct = default)
     {
-        if (!Needed) return true;
-        // A runner that brings its own exports also brings its own runtime version (e.g. 614): the launcher's
-        // 1.620.2 must not be put beside it. Only an exe that exports 620 (our object) gets ours.
-        var exported = ExportedSdkVersion(exePath);
-        if (exported is { } version && version != SdkVersion)
-            return await EnsureRunnerRuntimeAsync(exePath, log, ct);
+        if (!Needed) return Task.FromResult(true);
         var target = Path.Combine(Path.GetDirectoryName(exePath)!, "D3D12");
-        if (RuntimeDlls.All(d => File.Exists(Path.Combine(target, d)))) return true;
-
-        try
-        {
-            Directory.CreateDirectory(WorkDir);
-            var package = Path.Combine(WorkDir, $"microsoft.direct3d.d3d12.{PackageVersion}.nupkg");
-            if (!File.Exists(package) || !HashMatches(package))
-            {
-                log($"[..] Windows 10: downloading the D3D12 Agility SDK {PackageVersion} (nuget.org)");
-                await DownloadService.DownloadToFileAsync(PackageUrl, package, 512L << 20, sha256: PackageSha256, ct: ct);
-            }
-
-            const string folder = "build/native/bin/x64/";
-            SafeStorage.ExtractZip(package, target, 10_000, 512L * 1024 * 1024, name =>
-                name.StartsWith(folder, StringComparison.Ordinal) && RuntimeDlls.Contains(name[folder.Length..]) ? name[folder.Length..] : null, overwrite: true);
-            foreach (var dll in RuntimeDlls)
-                if (!File.Exists(Path.Combine(target, dll))) throw new InvalidDataException($"{dll} is missing from the package");
-            log($"[ok] Windows 10: D3D12 Agility SDK {PackageVersion} installed in {target}");
-            return true;
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception e)
-        {
-            log($"[!!] Could not install the D3D12 Agility SDK: {e.Message}");
-            return false;
-        }
+        if (RuntimeDlls.All(d => File.Exists(Path.Combine(target, d)))) return Task.FromResult(true);
+        log("Required local runtime files are missing. Import a complete local runner.");
+        return Task.FromResult(false);
     }
 
     /// <summary>

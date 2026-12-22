@@ -34,10 +34,10 @@ public sealed class LaunchService
         if (AgilityService.Needed)
         {
             if (AgilityService.HasExports(exe))
-                await AgilityService.EnsureRuntimeAsync(exe, log, ct);
+                { if (!await AgilityService.EnsureRuntimeAsync(exe, log, ct)) throw new InvalidOperationException("Required local runtime files are missing. Import a complete local runner."); }
             else
                 log("WARNING: Windows 10 and this runner was built without the D3D12 Agility SDK: it will likely fail " +
-                    "with \"the device supports SM 0x65 only\". Press Install / Update (or Build) to build it again.");
+                    "with \"the device supports SM 0x65 only\". Import a complete compatible local runner.");
         }
 
         // The runner's recommended settings for the chosen graphics card, with the user's own launch options on top.
